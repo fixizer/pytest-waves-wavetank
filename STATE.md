@@ -20,9 +20,15 @@ Updated on 2026-12-14.
   of a part is tried); the reviewer's tools and records stay here.
 * The block was audited by an independent reader before it was handed over: once in its first form
   (`reviews/2026-12-14-696098a/audit-block-696098a-followup.md`) and once after the additions of the
-  same day, with follow-up checks of the corrections (`reviews/2026-12-14-696098a/block-audit-2/`).
-  The points that the block adds beyond the user's decisions are marked in it as the review's (its
-  item 3.7), and the user is asked to confirm them.
+  same day, with follow-up checks of the corrections and of the stricter rules
+  (`reviews/2026-12-14-696098a/block-audit-2/`).
+  The points that the audit added were put to the user, who confirmed them on 2026-12-14 and chose the
+  stricter form for two of them (the block's item 4.5): an entry whose run again is killed by the five
+  tests that depend on the environment alone, a second time, is reported and not passed; and an entry
+  whose lines differ in their verdicts is reported and not passed. The review reads the second to hold
+  as well for a line SURVIVED of a marked run, unless a file that pytest would read as its
+  configuration was seen in that run; the user was told. CI also runs the new script for the list
+  (item 4.6).
 * The temporary branch `review-696098a-handoff` of the project's repository, which held this material
   for some hours on 2026-12-14, is deleted; everything that was on it is here.
 
@@ -32,9 +38,12 @@ Updated on 2026-12-14.
 2. Its review, at full depth: the trials of `tests/mutation_part.py` again (`tools/part-script/`), the two
    new scripts, the documents.
 3. Before the full check, `tools/part-script/check_records.py` is brought up to the rules of the block
-   (the last line that counts is an entry's verdict; the lines of the runs with pytest-xdist 3.8.0 are
-   listed apart), so that the records can be read independently of the project's own script.
+   (an entry's verdict is that of its lines that count when they agree, and an entry whose lines differ
+   is reported; the lines of the runs with pytest-xdist 3.8.0 are listed apart), so that the records
+   can be read independently of the project's own script.
 4. The full check, on the user's go: 326 entries in 29 parts with pytest-xdist 3.9.0, about 36 hours.
    While it runs, the reviewer runs nothing heavy on the machine.
-5. The records read with both scripts; then main on the user's go, and 0.3.0, whose upload only the user
-   approves.
+5. The records read with both scripts. In that reading the reviewer also looks at every entry that one
+   test alone killed: does that test belong to the rule of the entry? A test that failed by chance
+   would hide a survivor.
+6. Then main on the user's go, and 0.3.0, whose upload only the user approves.
