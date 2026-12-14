@@ -52,6 +52,16 @@ the package from the copy, the five tests run, and the clone stays clean.
   `pip list` (`pip/_internal/commands/list.py`, `pip_version_check`), and a new environment printed no
   notice: a state cannot differ from another by such a notice.
 
+## One real entry through the new command of a part
+
+Entry 119 by name, with pytest-xdist 3.9.0, at 2884f2d (`records-of-the-reviewer/a-byname-119.txt`,
+2026-12-14T22:10:41Z to 22:22:46Z): the control reported 592 tests passed in 363 s, the entry was killed by
+4 tests (the test of the channel and the three stop cases) in 362 s, no run was marked (load at most 1.82),
+the exit code was 0 and the state after showed the same commit and a clean tree. The script had no child
+in state Z at any of 687 looks, one a second, and nothing was left afterwards: no directory of a check,
+no process. The record has 14 KB for two runs. `tests/mutation_records.py` and the reviewer's reader
+read it alike: a run by name, the line counts, nothing to be dealt with, exit code 1 (one entry of 326).
+
 ## A correction to the reviewer's own block
 
 Item 2.3 of `blocks/696098a-followup.txt` gave the endings that an audit got for a project of one module
