@@ -13,6 +13,7 @@ which waves are made, to see what they do to what is put into them.
 
 ## Layout
 
+* `STATE.md`: where the reviewer's work stands and what comes next.
 * `tools/scenarios/scenarios.py`: 224 runs of small projects for whole-group selection (stage 8), each
   with the exit code that the rules give. `SCEN_PY=<python> SCEN_SRC=<src of a checkout>
   SCEN_CODES_ONLY=1 python scenarios.py` compares an implementation with them.
