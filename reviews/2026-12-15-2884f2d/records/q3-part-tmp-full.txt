@@ -1,0 +1,68 @@
+2026-12-14T21:48:40Z tests/mutation_part.py, a part: $REALTMP_SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/r288/q3-part-tmp-full.txt --
+2026-12-14T21:48:40Z state before
+    commit: 70f9ee081400c6001b94cde90a3ddfd6672672152f54ac804814b70da132d894
+    git status --porcelain --untracked-files=all: empty
+    python: $REALTMP_SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    In $REALTMP_SP/x39/venv/lib/python3.15/site-packages/__editable__.pytest_waves-0.2.1.pth: $SP/x39/repo/src does not exist; skipping sys.path append
+    variables taken out of the environment: none
+    niceness: 0; cores: 0,1,2,3,4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /var/tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /var/tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    /dev/nvme0n1p1  938G   91G  801G  11% /
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-14T21:48:40Z command: $REALTMP_SP/x39/venv/bin/python $REALTMP_SP/r288/P/repo/tests/mutation_check.py
+2026-12-14T21:48:40Z sample: load 0.86, waited for a processor 2706.1 s, memory available 8045 MB, out-of-memory kills 0, temporary directory 819315 MB free, configuration files: none
+2026-12-14T21:48:40Z In $REALTMP_SP/x39/venv/lib/python3.15/site-packages/__editable__.pytest_waves-0.2.1.pth: $SP/x39/repo/src does not exist; skipping sys.path append
+2026-12-14T21:48:44Z ok        control (no change): 4 tests passed
+2026-12-14T21:48:44Z sample: load 0.79, waited for a processor 2706.1 s, memory available 8034 MB, out-of-memory kills 0, temporary directory 819315 MB free, configuration files: none
+2026-12-14T21:48:44Z this run: 4 s, 2 samples at most 3.6 s apart, load at most 0.86, waited for a processor 0.0 s, memory available at least 8034 MB, out-of-memory kills 0, temporary directory at least 819315 MB free, configuration files: none
+2026-12-14T21:48:44Z STALE     fake stale one: the text stands 0 times in plugin.py
+2026-12-14T21:48:44Z sample: load 0.79, waited for a processor 2706.1 s, memory available 8034 MB, out-of-memory kills 0, temporary directory 819315 MB free, configuration files: none
+2026-12-14T21:48:44Z this run: 0 s, 2 samples at most 0.1 s apart, load at most 0.79, waited for a processor 0.0 s, memory available at least 8034 MB, out-of-memory kills 0, temporary directory at least 819315 MB free, configuration files: none
+2026-12-14T21:48:44Z 0 killed, 0 SURVIVED, 1 STALE, 0 BROKEN
+2026-12-14T21:48:44Z exit code: 1
+2026-12-14T21:48:44Z state after
+    commit: 70f9ee081400c6001b94cde90a3ddfd6672672152f54ac804814b70da132d894
+    git status --porcelain --untracked-files=all: empty
+    python: $REALTMP_SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    In $REALTMP_SP/x39/venv/lib/python3.15/site-packages/__editable__.pytest_waves-0.2.1.pth: $SP/x39/repo/src does not exist; skipping sys.path append
+    variables of the list that are set in the environment of this command: none
+    temporary directory: /var/tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /var/tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    /dev/nvme0n1p1  938G   91G  801G  11% /
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none

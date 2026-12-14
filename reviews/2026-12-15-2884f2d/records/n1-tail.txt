@@ -1,0 +1,31 @@
+2026-12-14T21:06:09Z tests/mutation_part.py, a part: $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/r288/n1-tail.txt --
+2026-12-14T21:06:10Z state before
+    commit: 70f9ee081400c6001b94cde90a3ddfd6672672152f54ac804814b70da132d894
+    git status --porcelain --untracked-files=all: empty
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: 0; cores: 0,1,2,3,4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.3G  3.6G  55% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: 
+    1706801 tail -f tests/mutation_check.py
+2026-12-14T21:06:10Z start refused, exit code 2: a process of a check, of its runs or of tests/mutation_part.py: 1706801

@@ -1,0 +1,147 @@
+2026-12-14T21:52:22Z tests/mutation_part.py, a part: $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/r288/z1-same-record.txt --nice -10 --cores 4-7 --
+2026-12-14T21:52:23Z state before
+    commit: 70f9ee081400c6001b94cde90a3ddfd6672672152f54ac804814b70da132d894
+    git status --porcelain --untracked-files=all: empty
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: -10; cores: 4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.3G  3.6G  56% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-14T21:52:23Z command: $SP/x39/venv/bin/python $SP/r288/P/repo/tests/mutation_check.py
+2026-12-14T21:52:23Z sample: load 0.12, waited for a processor 2706.7 s, memory available 8045 MB, out-of-memory kills 0, temporary directory 3589 MB free, configuration files: none
+2026-12-14T21:52:35Z ok        control (no change): 28 tests passed
+2026-12-14T21:52:35Z sample: load 0.47, waited for a processor 2706.7 s, memory available 8030 MB, out-of-memory kills 0, temporary directory 3588 MB free, configuration files: none
+2026-12-14T21:52:36Z this run: 13 s, 2 samples at most 12.7 s apart, load at most 0.47, waited for a processor 0.0 s, memory available at least 8030 MB, out-of-memory kills 0, temporary directory at least 3588 MB free, configuration files: none
+2026-12-14T21:52:38Z tests/mutation_part.py, a part: $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/r288/z1-same-record.txt --nice -10 --cores 4-7 --
+2026-12-14T21:52:38Z sample: load 0.47, waited for a processor 2706.7 s, memory available 7919 MB, out-of-memory kills 0, temporary directory 3588 MB free, configuration files: none
+2026-12-14T21:52:38Z state before
+    commit: 70f9ee081400c6001b94cde90a3ddfd6672672152f54ac804814b70da132d894
+    git status --porcelain --untracked-files=all: empty
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: -10; cores: 4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.3G  3.6G  56% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: /tmp/tmpgm7ig9iw
+    processes of a check, of its runs or of tests/mutation_part.py: 
+    1775546 $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-
+    1775557 $SP/x39/venv/bin/python $TMP_ROOT
+    1775879 $SP/x39/venv/bin/python -m pytest --no-waves -q -p no:cacheprovider --tb=
+    1775895 $SP/x39/venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+    1775898 $SP/x39/venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+2026-12-14T21:52:38Z start refused, exit code 2: a directory of a check: /tmp/tmpgm7ig9iw; a process of a check, of its runs or of tests/mutation_part.py: 1775546, 1775557, 1775879, 1775895, 1775898
+2026-12-14T21:52:46Z tests/mutation_part.py, a state alone: $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/r288/z1-same-record.txt --state 'a look at the machine during the part'
+2026-12-14T21:52:47Z state a look at the machine during the part
+    commit: 70f9ee081400c6001b94cde90a3ddfd6672672152f54ac804814b70da132d894
+    git status --porcelain --untracked-files=all: empty
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables of the list that are set in the environment of this command: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.3G  3.6G  56% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: /tmp/tmpgm7ig9iw
+    processes of a check, of its runs or of tests/mutation_part.py: 
+    1775546 $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-
+    1775557 $SP/x39/venv/bin/python $TMP_ROOT
+    1775879 $SP/x39/venv/bin/python -m pytest --no-waves -q -p no:cacheprovider --tb=
+    1776053 $SP/x39/venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+    1776056 $SP/x39/venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+2026-12-14T21:52:47Z killed    blocked tests not skipped: tests failed: 16
+2026-12-14T21:52:47Z sample: load 0.62, waited for a processor 2706.7 s, memory available 8037 MB, out-of-memory kills 0, temporary directory 3587 MB free, configuration files: none
+2026-12-14T21:52:47Z             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-14T21:52:47Z             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-14T21:52:47Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-14T21:52:47Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]
+2026-12-14T21:52:47Z             ...
+2026-12-14T21:52:48Z this run: 11 s, 3 samples at most 9.0 s apart, load at most 0.62, waited for a processor 0.0 s, memory available at least 7919 MB, out-of-memory kills 0, temporary directory at least 3587 MB free, configuration files: none
+2026-12-14T21:52:53Z sample: load 0.73, waited for a processor 2706.7 s, memory available 7967 MB, out-of-memory kills 0, temporary directory 3586 MB free, configuration files: none
+2026-12-14T21:52:59Z killed    reports not counted: tests failed: 8
+2026-12-14T21:52:59Z sample: load 1.01, waited for a processor 2706.7 s, memory available 8029 MB, out-of-memory kills 0, temporary directory 3586 MB free, configuration files: none
+2026-12-14T21:52:59Z             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-14T21:52:59Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-14T21:52:59Z             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[setup-error-sequential]
+2026-12-14T21:52:59Z             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[teardown-passed, error-sequential]
+2026-12-14T21:52:59Z             ...
+2026-12-14T21:52:59Z this run: 13 s, 3 samples at most 6.7 s apart, load at most 1.01, waited for a processor 0.0 s, memory available at least 7967 MB, out-of-memory kills 0, temporary directory at least 3586 MB free, configuration files: none
+2026-12-14T21:52:59Z 2 killed, 0 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-14T21:52:59Z exit code: 0
+2026-12-14T21:53:00Z state after
+    commit: 70f9ee081400c6001b94cde90a3ddfd6672672152f54ac804814b70da132d894
+    git status --porcelain --untracked-files=all: empty
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables of the list that are set in the environment of this command: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.3G  3.6G  56% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none

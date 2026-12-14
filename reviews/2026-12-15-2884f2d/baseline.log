@@ -1,0 +1,18 @@
+== start 2026-12-14T13:03:53Z load 0.17 0.22 0.62
+2884f2d
+0
+check_docs exit 0 | checked 1340 references and 3 quotations: no problems
+verify_interface exit 0 | result: all checks passed
+verify_order_hook exit 0 | result: all checks passed
+mutation_list exit 0 |     114 'distribution left on for the plan' is part of 115 'distribution left on for the plan when turned off' exit code 0 
+mutation_list 696098a exit 0 | not judged here: whether a test that failed under an entry was changed or removed, or what it uses from tests/conftest.py or from its own module (plan section 6); judge it by hand from the files of te
+== suite 3.9.0 13:04:30
+exit 0 | 592 passed in 367.65s (0:06:07) | seconds 369
+2884f2d
+0
+== suite 3.8.0 13:10:39
+exit 0 | 592 passed in 367.64s (0:06:07) | seconds 368
+== end 2026-12-14T13:16:47Z load 1.54 1.57 1.20
+0
+0
+== done

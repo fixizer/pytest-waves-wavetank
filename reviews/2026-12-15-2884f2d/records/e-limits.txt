@@ -1,0 +1,94 @@
+2026-12-14T20:59:28Z tests/mutation_part.py, a part: $SP/x39/venv/bin/python mutation_part.py /root/pytest-waves-review-records/r288/e-limits.txt --nice -10 --cores 4-7 --
+2026-12-14T20:59:28Z state before
+    commit: 70f9ee081400c6001b94cde90a3ddfd6672672152f54ac804814b70da132d894
+    git status --porcelain --untracked-files=all: empty
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: -10; cores: 4,5,6,7
+    started with --start-anyway: no
+    temporary directory: $SP/r288/P/faketmp/sub
+    files that pytest would read as its configuration, there and above: none
+    df -h $SP/r288/P/faketmp/sub:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           700M     0  700M   0% $SP/r288/P/faketmp/sub
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-14T20:59:28Z command: $SP/x39/venv/bin/python $SP/r288/P/repo/tests/mutation_check.py
+2026-12-14T20:59:28Z sample: load 0.74, waited for a processor 2699.2 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: none
+2026-12-14T20:59:33Z ok        control (no change): 4 tests passed
+2026-12-14T20:59:33Z sample: load 0.68, waited for a processor 2699.2 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: $SP/r288/P/faketmp/tox.ini
+2026-12-14T20:59:34Z this run: 5 s, 2 samples at most 5.4 s apart, load at most 0.74, waited for a processor 0.0 s, memory available at least 8135 MB, out-of-memory kills 0, temporary directory at least 700 MB free, configuration files: $SP/r288/P/faketmp/tox.ini; DOES NOT COUNT: a file that pytest would read ($SP/r288/P/faketmp/tox.ini)
+2026-12-14T20:59:43Z sample: load 0.57, waited for a processor 2699.2 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: $SP/r288/P/faketmp/tox.ini
+2026-12-14T20:59:58Z sample: load 0.53, waited for a processor 2699.2 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:00:09Z SURVIVED  tests of a stopped group not skipped: all tests passed
+2026-12-14T21:00:09Z sample: load 0.52, waited for a processor 2699.3 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:00:10Z this run: 35 s, 4 samples at most 15.0 s apart, load at most 0.68, waited for a processor 0.1 s, memory available at least 8135 MB, out-of-memory kills 0, temporary directory at least 700 MB free, configuration files: $SP/r288/P/faketmp/tox.ini; DOES NOT COUNT: a file that pytest would read ($SP/r288/P/faketmp/tox.ini)
+2026-12-14T21:00:13Z sample: load 0.48, waited for a processor 2699.3 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:00:28Z sample: load 0.37, waited for a processor 2699.3 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 440 MB free, configuration files: none
+2026-12-14T21:00:43Z sample: load 0.36, waited for a processor 2699.3 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:00:44Z SURVIVED  stop of a group checked before the missing verdict and the block: all tests passed
+2026-12-14T21:00:44Z sample: load 0.36, waited for a processor 2699.3 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:00:45Z this run: 35 s, 5 samples at most 15.0 s apart, load at most 0.52, waited for a processor 0.1 s, memory available at least 8135 MB, out-of-memory kills 0, temporary directory at least 440 MB free, configuration files: none; DOES NOT COUNT: less than 500 MB free in the temporary directory
+2026-12-14T21:00:58Z sample: load 0.28, waited for a processor 2699.4 s, memory available 1023 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:01:13Z sample: load 0.35, waited for a processor 2699.4 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:01:19Z SURVIVED  stop of a group checked before the block: all tests passed
+2026-12-14T21:01:19Z sample: load 0.33, waited for a processor 2699.4 s, memory available 8135 MB, out-of-memory kills 0, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:01:20Z this run: 35 s, 4 samples at most 15.0 s apart, load at most 0.36, waited for a processor 0.1 s, memory available at least 1023 MB, out-of-memory kills 0, temporary directory at least 700 MB free, configuration files: none; DOES NOT COUNT: less than 1024 MB of memory available
+2026-12-14T21:01:28Z sample: load 0.27, waited for a processor 2699.5 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:01:43Z sample: load 0.21, waited for a processor 2699.5 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:01:54Z SURVIVED  one stopped group stops the later groups of its process as well: all tests passed
+2026-12-14T21:01:54Z sample: load 0.18, waited for a processor 2699.5 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:01:55Z this run: 35 s, 4 samples at most 15.1 s apart, load at most 0.33, waited for a processor 0.1 s, memory available at least 8135 MB, out-of-memory kills 1, temporary directory at least 700 MB free, configuration files: none; DOES NOT COUNT: an out-of-memory kill
+2026-12-14T21:01:58Z sample: load 0.16, waited for a processor 2699.5 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:02:13Z sample: load 0.13, waited for a processor 2699.6 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:02:28Z sample: load 0.10, waited for a processor 2699.6 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:02:29Z SURVIVED  reason of a stopped test does not name the failed test: all tests passed
+2026-12-14T21:02:29Z sample: load 0.10, waited for a processor 2699.6 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:02:30Z this run: 35 s, 5 samples at most 15.1 s apart, load at most 0.18, waited for a processor 0.1 s, memory available at least 8135 MB, out-of-memory kills 0, temporary directory at least 700 MB free, configuration files: none
+2026-12-14T21:02:43Z sample: load 0.08, waited for a processor 2699.7 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:02:58Z sample: load 0.14, waited for a processor 2699.7 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:03:04Z SURVIVED  reason of a stop calls every group a group, so a named or a file group reads as the module group (open item 23): all tests passed
+2026-12-14T21:03:04Z sample: load 0.21, waited for a processor 2699.7 s, memory available 8135 MB, out-of-memory kills 1, temporary directory 700 MB free, configuration files: none
+2026-12-14T21:03:04Z this run: 35 s, 4 samples at most 15.0 s apart, load at most 0.21, waited for a processor 0.1 s, memory available at least 8135 MB, out-of-memory kills 0, temporary directory at least 700 MB free, configuration files: none
+2026-12-14T21:03:04Z 0 killed, 6 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-14T21:03:04Z exit code: 1
+2026-12-14T21:03:04Z state after
+    commit: 70f9ee081400c6001b94cde90a3ddfd6672672152f54ac804814b70da132d894
+    git status --porcelain --untracked-files=all: empty
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables of the list that are set in the environment of this command: none
+    temporary directory: $SP/r288/P/faketmp/sub
+    files that pytest would read as its configuration, there and above: none
+    df -h $SP/r288/P/faketmp/sub:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           700M     0  700M   0% $SP/r288/P/faketmp/sub
+    out-of-memory kills (oom_kill in /proc/vmstat): 1
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none

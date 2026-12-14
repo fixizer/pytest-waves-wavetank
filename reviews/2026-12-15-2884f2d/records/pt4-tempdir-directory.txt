@@ -1,0 +1,30 @@
+2026-12-14T21:48:07Z tests/mutation_part.py, a part: $SP/x39/venv/bin/python $SP/r288/P/repo2/tests/mutation_part.py /root/pytest-waves-review-records/r288/pt4-tempdir-directory.txt --
+2026-12-14T21:48:07Z state before
+    commit: f505a1fe4d1e0876da12106754369d6293522d829f90f9724ab0b97486b092a8
+    git status --porcelain --untracked-files=all: empty
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: 0; cores: 0,1,2,3,4,5,6,7
+    started with --start-anyway: no
+    temporary directory: $SP/r288/P/faketmp/sub
+    files that pytest would read as its configuration, there and above: none
+    df -h $SP/r288/P/faketmp/sub:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.3G  3.6G  56% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: $SP/r288/P/faketmp/sub/left
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-14T21:48:07Z start refused, exit code 2: a directory of a check: $SP/r288/P/faketmp/sub/left

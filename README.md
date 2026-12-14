@@ -23,6 +23,13 @@ which waves are made, to see what they do to what is put into them.
   environment), and `narrowed-check.patch`, which narrows a copy of `tests/mutation_check.py` to two
   test files and a few entries so that a "part" takes a minute. Apply it to a copy, never to a checkout
   that is used for anything else.
+  `for-2884f2d/` has the tools of the review of 2884f2d, which try the script beyond its own trials (a
+  process name that is no UTF-8, a second run on the same record, a second signal, a blocked output,
+  a full `/tmp`, injected moments of a signal).
+* `tools/records-reader/`: the reviewer's own reader of the records of a full check (`reader.py`),
+  written from the rules without the project's `tests/mutation_records.py`, with a generator of
+  records (`gen.py`), 230 cases (`cases.py`), the comparison of the two readers (`diff.py`) and random
+  combinations (`fuzz.py`). `reader.CHOICES` lists every place where the rules left a choice.
 * `tools/run-scenarios/`: drivers for scratch projects (a stopped parallel run, Ctrl-C, timings).
 * `blocks/`: the instruction blocks that the reviewer wrote for the implementer, by round. A block is
   written for the options that the reviewer recommends; the decisions are the user's.
@@ -35,7 +42,8 @@ which waves are made, to see what they do to what is put into them.
 * Each directory of `reviews/` names the commit of pytest-waves that it is about.
 * The paths of the machine are shortened: `$SP` is the reviewer's scratch directory, `$OTHER_SP` that of
   another session, `$SESSION_TMP`, `$TASKS`, `$SESSION_DIR` and `$PROJECT_DIR` other directories of a
-  session. A script that names one of them needs it set, or the path replaced.
+  session. `$REALTMP_SP` and `$SP_BELOW_TMP` are the scratch directory as it was seen through a bind of
+  the real `/tmp` in a private mount namespace. A script that names one of them needs it set, or the path replaced.
 * Dates are those of the machine (KST) unless a time is marked as UTC.
 * A finding that was fixed is kept in pytest-waves as a test; an accepted limit is recorded in its
   design documents. What is here is the evidence and the way to it.

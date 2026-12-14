@@ -1,0 +1,1 @@
+2026-12-14T21:28:13Z tests/mutation_part.py, a state alone: $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/r288/u1-state.txt --state 'with a process whose name is cut in the middle of a character'
