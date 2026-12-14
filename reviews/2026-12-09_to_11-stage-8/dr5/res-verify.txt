@@ -1,0 +1,98 @@
+==================== verify
+SUMMARY: I tried to refute the eight findings of severity error, missing-test or record (R1, R2, MUT-1, MUT-7, D1, D5, D7) by rerunning their decisive cases or reading the cited sentences. None was refuted. D1/R2 turn out wider than reported, and D7 drops to a nit. No finding needs the user's decision except the optional README question in D13.
+
+All work was under V=$SP/dr5/verify:
+- copies of src from 1ddb044 (head), cbbfcee (cbb) and v0.2.1, made with `git archive`;
+- mutants m8, v5 and e175 (made by $V/mkmut.py);
+- projects in $V/proj and logs in $V/logs.
+The review clone is untouched (`git status` shows 0 lines at 1ddb044).
+
+Results:
+- **MUT-1 holds.** m8 collects a failed collector again for the check instead of raising its kept error. It survives tests/test_whole.py plus the partial-selection tests of test_parallel.py (241 passed, rc 0). It also survives both cases of the new test on pytest 9.2.0, 9.0.0/3.11 and 26a3e48. A probe that counts pytest_collectstart kills it on all three versions ("assert 2 == 1") and passes on 1ddb044.
+- **D1/R2 hold.** When a test has failed before a worker's later list arrives, the second schedule call ends the run with "Interrupted: 1 error during collection", exit 2:
+  - 3/3 at 1ddb044, 2/2 with v0.2.1, and 1/1 each on 9.0.0 and on 26a3e48;
+  - --no-waves gives "2 failed, 2 passed", exit 1.
+  Also, "every selected test runs twice" fails even for the collect-twice shape that §4 names: with four tests by function, 7 passed (3 twice, 1 once) on every version. Architecture §3 step 3 (line 91) is one more place that states the same thing.
+- **R1 holds as a record gap.** In real `pytest -f`, loop 2 now ends with the RemoteError/UsageError (exit 1); cbbfcee waited for changes. The change is sequential only. xdist/looponfail.py:206-218 collects the failed tests and then the arguments, not "the same tests twice". The ending follows decision 25 and item 18's priority.
+- **MUT-7 holds.** Under entry 175, the 182 parallel tests outside test_whole.py took 821.92 s (32 failed, each held 20 s). Without a change they took 184.20 s (182 passed). So a part with that entry takes about 96 minutes with 25 parts and about 90 with 26.
+- **D5 holds by reading.** §6 line 172 names one of the three assumptions of item 9 line 129.
+- **D7 is a nit.** The gap at 25 is explained at item 26's last bullet (open-items.md:565), and architecture.md:374 points there.
+
+All confirms stand; I spot-checked C1, C2 (variant v5 fails both cases), T1, D9 and D12. The worker's three questions: the numbering 24/25 inside item 21 is fine (D8); keeping the number 25 is fine (D7 is optional); correcting the scheduler docstrings was right (D9), and plugin.py:482-483 and architecture.md:91 need the same correction.
+ - [MUT-1] (missing-test, run=True, user=False) CONFIRMED (missing test). No test detects mutation m8. m8 changes what happens when the check reaches again a collector that failed to collect for it: instead of raising the kept error, it collects the collector again. Every ending stays the same, so both cases of the new test pass. But the class's collection hooks run twice, and its warnings come twice. The documents say the collector is not collected again.
+ - [D1] (record, run=True, user=False) CONFIRMED, and wider than reported. The record of item 26's accepted limit misses an ending. When a test has failed before a worker's later list arrives, the second call of schedule runs the stop of item 18 and takes that failure for a collection error. The run then:
+- prints "pytest-waves runs no test: a test that failed to collect has no known wave";
+- prints "Interrupted: N error(s) during collection";
+- ends with exit code 2;
+- does not report the tests that the late worker runs afterwards.
+
+Architecture §3 step 3 (line 91, "The collected tests have not reached the scheduler yet, so no test has run") states the same as plugin.py:482-483, and neither reviewer named it.
+ - [R2] (record, run=True, user=False) CONFIRMED (record). The user decision that code-tests asked for is not needed. Item 26's decision recorded the limit and left "what the scheduler does with a second list" undecided; describing its endings correctly keeps that decision.
+
+The claim is wider than code-tests stated: "every selected test runs twice" fails even for the shape that §4 names, a worker that collects twice. A worker that only ends its collection twice also sends a second list. The false stop for collection errors is D1. The scheduler diff changes docstrings only.
+ - [R1] (record, run=True, user=False) CONFIRMED as a record gap. No user decision is needed, against the reviewer's request.
+
+The ending that changes with the fix (open-items.md:468):
+- is sequential only;
+- is reached by pytest-xdist's own --looponfail from its second loop on, where `pytest -f` now prints pytest's collection error and ends with the RemoteError/UsageError (exit 1), whereas cbbfcee waited for changes.
+
+"--looponfail collects the same tests twice" is not what it does in later loops.
+
+The new ending is what settled rules give:
+- decision 25;
+- item 18: "A configuration error keeps its priority (exit code 4)";
+- open-items.md:467: -f "ends with the UsageError, exit code 1, as it ends with any configuration error".
+The alternative, letting pytest's error win, would contradict both decisions, and the reviewer itself advises against it.
+ - [MUT-7] (record, run=True, user=False) CONFIRMED (record). With 25 parts, the part that holds entry 175, 'run taken for one that ends as soon as one worker is shutting down', takes about 96 minutes. That is part 14/25 (entries 163-175), or part 15/25 once MUT-1's entry is added. The records say 'at most about 85 minutes each', and the user decided 'at most about 90 minutes'. With 26 parts every part stays within about 90 minutes.
+ - [D5] (record, run=False, user=False) CONFIRMED (record). The parenthesis at architecture §6 line 172 names only one of the three assumptions that open item 9 line 129 says this round's tests exercise. It has "each collection of a session makes new collector objects". It lacks:
+- that the UsageError raised in pytest_collection_finish leaves perform_collect, where a plugin catches it, collects again and calls the hooks;
+- that a caught exception leaves the session able to collect again.
+
+Yet architecture §7 line 373 says "§6 names the assumptions that the tests of the last two rounds exercise".
+ - [D7] (nit, run=False, user=False) DOWNGRADED to nit. The gap at item 25 is already explained: item 26's last bullet (open-items.md:565) gives the reason, and architecture.md:374 points there ('the finding for which the number 25 is kept (open item 26 ...)'). No rule is broken, since the numbers do not change. The next round writes item 25 and closes the gap. Moving the bullet is optional.
+ - [D2] (nit, run=True, user=False) CONFIRMED (nit). The plugin of decision 24's seventh limit has an except clause, so open-items.md:470 'with no `except` clause anywhere' is literally wrong. architecture.md:40 says 'with no exception handled', which is right.
+ - [D3] (nit, run=True, user=False) CONFIRMED (nit). The nested-collection limit needs a plugin that catches pytest's UsageError for a missing file or a missing name. Without the catch, nothing passes. architecture.md:40 and open-items.md:470 leave the catch out.
+ - [D4] (nit, run=False, user=False) CONFIRMED (nit). Decision 24 (open-items.md:409) and architecture.md:371 sum up the limits as 'while an exception is handled'. That leaves out the seventh limit, a plugin that ends the collection again with no exception handled.
+ - [D6] (nit, run=False, user=False) CONFIRMED (nit). In the test_whole.py docstring (lines 20-27), the parenthesis that ends with 'decision 24' also holds limits from earlier rounds.
+ - [N1] (nit, run=False, user=False) CONFIRMED (nit).
+- test_whole.py:26 names the limit as 'one that ends the collection again after it caught the error of a hook'. The limit is about the error of a wrapper of pytest_collection_modifyitems raised after its yield. The asserted ENDS_AGAIN case catches pytest-waves's own error and does not reach the limit's moment, since its first collection is whole.
+- test_whole.py:13, :1538 and :1565, and scheduler.py:156, say 'collects twice', but ending a collection twice is enough.
+ - [MUT-6] (nit, run=False, user=False) ACCEPTED as an optional nit. The record of the rejected alternative, the failure kept under the node id (open-items.md:467), holds only when the node id is asked after the copy.
+ - [MUT-5] (info, run=False, user=False) ACCEPTED (info). m3 needs no entry.
+ - [D13] (info, run=False, user=True) ACCEPTED as information, with an optional user decision. Decisions 12 and 17 put their limits in the README. Item 26 says 'without a sentence in the README'. Decisions 24 and 25 say nothing about the README. Recording that choice needs the user's word; nothing blocks on it.
+ - [C1] (confirms, run=True, user=False) CONFIRMED.
+ - [C2] (confirms, run=True, user=False) CONFIRMED.
+ - [T1] (confirms, run=True, user=False) CONFIRMED.
+ - [T2] (confirms, run=False, user=False) ACCEPTED.
+ - [MUT-2/MUT-3/MUT-4/MUT-8] (confirms, run=False, user=False) ACCEPTED.
+ - [D8/D9/D10/D11/D12/D14] (confirms, run=True, user=False) ACCEPTED, with additions to D9 and D14.
+- D9: plugin.py:482-483 and architecture.md:91 need the same correction as the scheduler docstrings.
+- D14: the block items are done, apart from the places that D1 and R1 add.
+RECOMMENDATION: None of the eight findings was refuted. MUT-1 is a missing test. D1, R2, R1, D5 and MUT-7 are records. D7 drops to a nit, and D2, D3, D4, D6, N1 and MUT-6 are nits.
+
+**What the worker must change.** All of it keeps the approved meaning, so none of it needs the user's decision.
+1. Before the full mutation check (MUT-1):
+   - In test_collector_that_failed_to_collect_for_the_check_stays_failed (tests/test_whole.py:1519), use `conftest + COLLECTSTART` and assert that TestBad is collected once per process.
+   - Add the m8 entry after tests/mutation_check.py:670-675 and run it by name; both cases kill it. The list then has 314 entries.
+2. Re-choose the parts (MUT-7): use `--part 1/26` to `26/26`, about 90 minutes at most and about 2086 minutes in all, or record the part of about 96 minutes. Update plan.md:70 and :184 and architecture.md:374.
+3. Records:
+   - **D1/R2:** item 26's endings at architecture.md:143, :371 and :91, open-items.md:560-561 (with :312 and :153 kept consistent), scheduler.py:154-158 and plugin.py:482-483. Tests run again: 3 of 4 twice, one once. Or the run ends with pytest-xdist's internal error. Or, once a test has failed, the stop for collection errors ends it with exit code 2 and does not report the remaining results.
+   - **R1:**
+     - open-items.md:468: add 'sequentially', and that --looponfail reaches this shape from its second loop on, where `pytest -f` ends with the UsageError (exit 1) instead of waiting.
+     - architecture.md:40 and open-items.md:469: say what --looponfail collects.
+     - architecture.md:37: add decision 25's exception.
+   - **D5:** add the two assumptions to architecture.md:172.
+4. Wording:
+   - D2, D3, D4, D6 and N1.
+   - Optional: MUT-6, and D7, which the next round makes moot.
+   - Optional and pre-existing: the warning count at architecture.md:37 in -f's later loops. It is an approved sentence, so list it rather than change it silently.
+
+   Then run the three document scripts.
+
+**User's decision.** Only D13, which is optional and not blocking. Recommended: decisions 24 and 25 say 'without a sentence in the README'.
+
+**For the user's information:**
+- Item 26 has a third ending: a false 'N errors during collection' (exit 2). That may raise the priority of its option that schedule returns after its first call. The item stays undecided, as decided.
+- In --looponfail's later loops, `pytest -f` now ends with the UsageError instead of waiting for changes. Decision 25 and item 18 give that ending.
+
+**Readiness.** 1ddb044 is ready for the next round, the duplicate node ids of item 25. Its fix and tests are right on all three pytest versions. The follow-up above fits in one small commit before that round or at its start. It is not ready for the full mutation check until MUT-1's test and entry are in and the parts are re-chosen. The check then runs after the item 25 round, as architecture.md:374 records.

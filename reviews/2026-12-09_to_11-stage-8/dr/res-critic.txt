@@ -1,0 +1,79 @@
+==================== critic
+SUMMARY: I checked seven points the reviewers had left open, by running and reading in $SP/dr/critic. Two of them change what the supervisor should send.
+
+(1) The follow-up block records a limit for option (a), R1: "the same case in a run that pytest.main() starts in an except clause". That limit is too narrow. Under R1 a partial selection also passes (exit 0) in three more situations:
+- pytest.main() called in a finally clause while an exception is propagating (C8f).
+- pytest.main() called in a context manager's __exit__ during an exception (C8w).
+- A plugin that calls perform_collect inside an except clause (C7p), in both modes.
+There is also S26b: a wrapper that re-raises the caller's exception with a bare raise ends with 4 where pytest gives 3. All of these give the same wrong result at fc220a3, so R1 still loses nothing.
+
+(2) The audit's traceback rule (PROTO) was described as untried. I have now run it. It gave the expected ending in every case the reviewers built, on pytest 9.0.0, 9.2.0 and dev, with pluggy 1.5, 1.6 and 1.7, in both modes. That includes C8, C8f, C8w, C7p and S26b, where R1 is wrong. It is wrong in one new case I built: C11q, a plugin that collects again inside the except clause of a failed collection without calling the hooks again. There PROTO gives 0 where R1 gives 4.
+
+The other five points support the recommendations:
+- pytest-waves already ends --fixtures, --fixtures-per-test and --setup-plan runs on any configuration error, as decision 6 says. The partial-selection error there is not a new question.
+- --waves-plan behaves as decisions 6 and 15 say.
+- pluggy 1.5.0 and 1.6.0, which pytest 9.0.0 allows, give the same endings.
+- Decision numbers 21 to 23 are free.
+- The "no test runs" correction belongs in §2 and §6, not in the approved decision 15.
+ - [K1] (changes-a-recommendation, run=True) The block's limit for R1 is too narrow. The same skipped wrapper (C7) also lets a partial selection pass in three further situations, each recorded with the R1 result:
+- pytest.main() runs in a finally clause while an exception propagates (C8f): 0 sequentially.
+- pytest.main() runs in a context manager's __exit__ during an exception (C8w): 0 sequentially.
+- A plugin's pytest_collection calls session.perform_collect() inside an except clause (C7p): 0 in BOTH modes, not only sequentially like C8.
+There is also S26b: a modifyitems wrapper re-raises, with a bare raise after its yield, the exception that the caller of pytest.main() handles. R1 gives 4 where pytest gives 3.
+fc220a3 (R0) gives the same wrong result in all four, so R1 still loses nothing.
+So the limit should read: pytest.main() called while an exception is being handled or is propagating (an except clause, a finally clause or __exit__); a plugin that collects inside an except clause; and the bare re-raise.
+The 'outer frame is handling' wording in §2 is also too narrow for the mechanism itself. C5f and C5w (a plain partial selection inside a finally clause or __exit__) correctly end with 4 under R0, R1 and PROTO.
+ - [K2] (changes-a-recommendation, run=True) The audit's traceback rule (PROTO, $SP/dr/audit/src-proto) is now tried. It treats a collection as not whole when the exception pending at finish passed through Session.perform_collect, and otherwise keeps the shouldfail and shouldstop terms. It needs no wrapper and no note.
+It gave the expected ending in all 22 earlier cases on three pytest versions, in both modes, and with pluggy 1.5.0 and 1.6.0. Those cases are C1 to C12, C7h, C7p, C8, C8f, C8w, C9, C11p, S26 and S26b. That includes every case where R1 is wrong (C8, C8f, C8w, C7p, S26b).
+It is wrong in one new case, C11q: a plugin's pytest_collection calls perform_collect on a missing path, catches the UsageError, and collects again inside the except clause without calling the hooks again. PROTO gives 0 where 4 is expected; R0 and R1 give 4. In the real looponfail, the hooks are called again afterwards and PROTO's final result is right.
+Costs:
+- It relies on the code object of pytest's Session.perform_collect and on the traceback frames an exception passes through.
+- It is a larger rewrite of approved text: §2, the §4 row, item 9, the mutation entries, and new tests for the cases that become right.
+The report's option (c), the note moved to plugin setup (R3), is wrong on C11p. whole-runs and verify-whole ran that case, so the report's '(not run)' no longer holds.
+ - [K3] (corrects-a-detail, run=True) Two reviewers left one question open: --fixtures and --fixtures-per-test ending with the partial-selection error. This is not a new question for the user.
+pytest-waves takes part in those runs, and every configuration error already ends them, as it does --setup-plan and --collect-only. An undeclared wave on the selected test ends `--fixtures-per-test test_m.py::test_a` with exit 4 at fc220a3. Decision 6 ('every run that pytest-waves takes part in') covers it.
+The whole module, or --no-waves, gives 0. At most, tell the user as information that `pytest --fixtures-per-test <one test of such a group>` now fails.
+ - [K4] (confirms, run=True) --waves-plan follows decisions 6 and 15 under R0, R1 and PROTO, in both modes:
+- A partial selection gives 4.
+- -x with a collection error in another file gives pytest's 2.
+- The same without -x gives 4.
+- Ctrl-C gives 2.
+fc220a3's C7 hole also reaches --waves-plan there: it prints the plan of a partial selection and exits 0. R1 and PROTO give 4.
+ - [K5] (confirms, run=True) pytest 9.0.0 accepts pluggy 1.5 and newer, and pytest-waves declares no pluggy bound. CI's lowest job installs pluggy 1.7.0, and the stage 8 assumptions were read only in pluggy 1.7.0. pluggy 1.5.0 enters wrappers and throws exceptions into them the same way. Every decisive case gives the same endings with pluggy 1.5.0 and 1.6.0 on Python 3.11 with pytest 9.0.0, for R0, R1 and PROTO. Nothing changes; item 13 records execnet this way but not pluggy, which is pre-existing.
+ - [K6] (corrects-a-detail, run=False) Two reviewers recommend changing 'no test runs' in decision 15. That approved sentence is right for the causes it lists: an exception ended the collection, or -x/--maxfail was reached. A plugin's session.shouldstop is not among them. The shouldstop condition comes from approved §2 ('session.shouldstop not at all ... unset'), and the C10 sentence of §6 was added by the worker in fc220a3. So the wording fix belongs in §2 and §6 (pytest runs the first test before it checks shouldstop, as without the keyword), and decision 15 stays as it is.
+ - [K7] (confirms, run=False) Decision numbering is consistent. Item 21 has decisions 1 to 20, and no document, source or test refers to a decision 21, 22 or 23 of it. Decision 15 leaves the way of telling a whole collection to the implementation (open-items.md:418), so the R1 change needs no number. The replaced §2 wording should still be kept in item 21 as a rejected way, as line 418 does for the earlier ways.
+RECOMMENDATION: What the supervisor should tell the user, corrected:
+
+1. Whole collection: keep (a), R1 (remove `self._modifyitems`).
+   - Four reviewers and I confirmed it on pytest 9.0.0, 9.2.0 and dev, on pluggy 1.5 to 1.7, in both modes. It fixes C7 and C7h, and loses nothing against fc220a3.
+   - Record the limit fully, without a test (K1). It covers C7 while pytest.main() runs in an except clause, a finally clause or __exit__ (sequential only); C7p, a plugin collecting in an except clause (both modes); and S26b (4 in place of 3). All are also wrong at fc220a3.
+   - The block must also:
+     - add the sequential C9 test, the only test that catches the 'note made when the wrapper completes' entry;
+     - rewrite the five entries that go stale;
+     - add an entry that re-adds the condition, which the C7 test catches;
+     - run C7 in both modes.
+   - Replace the report's option (c) (R3: run, wrong on C11p). Offer PROTO as the tried alternative (K2). It is right in every case except C11q, but relies on pytest's perform_collect code object and rewrites more approved text. R4 is not recommended: it is still wrong on S26b and C7p, and adds S26.
+2. Undecided 1: change the recommendation from K to A. Then ask A1 or A2 for the case of a wrong stop_on_failure value; the reviewers split on it.
+3. Undecided 2:
+   - Keep the absolute path, and correct how the alternative is described.
+   - Ask whether to quote the hint, or record the unquoted hint as a limit.
+   - Record the rsync/chdir workers as a limit.
+   - Give the Linux/macOS mutation check as the reason for having no test.
+4. Undecided 3:
+   - Keep the order, and state two parts of it as rules: the classified tests' own-marker errors come before a partial selection, and the disagreement comes before it.
+   - Fix the 'group cannot be known' rationale.
+   - Note the parallel case: the first worker the controller handles wins.
+5. Undecided changes:
+   - Add tests for X5, X6/Y44, X7, Y7 and Y33, and for N1, N2+N3, N7 and N8, plus the lower-weight N5+N6 and N9.
+   - Record the X13/X14 wording as a correction, then test it.
+6. Records:
+   - 20 changes, not 19 (X16 is a misnamed deletion).
+   - Cite execnet and pytest for the workers' directory.
+   - Reword the mutation-log claim.
+   - Change '미결 2번' to '미결 1번(결정 항목 2)'.
+   - Fix 'no test runs' for C10 in §2 and §6 only (K6).
+   - Send the block only after the user answers.
+7. Ask about the README clause (ii) wording; it is an approved sentence.
+8. --fixtures and --fixtures-per-test need no decision: decision 6 covers them, as it covers every other configuration error. At most, mention it as information.
+
+Strongest argument against item 1's recommendation: PROTO is the only rule right on every case built except one. R1 keeps five wrong endings and adds no fix for them. But each of those five needs an already-broken pair of hooks or a bare re-raise of the caller's exception. PROTO trades them for C11q and a dependence on pytest internals. R1 is the smallest change to approved text, so it remains the better default; the user should see both.

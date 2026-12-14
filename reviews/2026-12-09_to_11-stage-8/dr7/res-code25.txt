@@ -1,0 +1,42 @@
+==================== code25
+SUMMARY: Lens item-25-code-tests at 20eec5a. I ran everything listed in the lens and found no error in the code or in tests/test_node_ids.py.
+
+- **Layouts.** Every layout of dr4 and dr6/item-25 behaves as the decisions say, sequentially and with -n 2, on pytest 9.2.0/3.15.2, 9.0.0/3.11.15 and 26a3e48: 186 runs, 0 differ. The error text names the right two files (from the directory of the run), the node id and the root directory. L1b ends with the error, as the accepted cost says. The monorepo ends with the error (exit code 4) with --import-mode=importlib, and without it, where pytest's "import file mismatch" is still printed. The cases that must give no error give none: the limit of decision 7, L9fix, the --rootdir/-c hint, --keep-duplicates of one path, a module with its DoctestModule or with a lint-like File, a run left alone, and --no-waves.
+- **What counts.** A file that fails to collect, one that importorskip skips, one that --lf skips (with a real cache, both modes, all three versions), one from an earlier collection, and one whose tests are all deselected all count.
+- **Order.** The settings' errors come first, then this error, then the markers' errors. Against collection errors it ends with exit code 4: also with --continue-on-collection-errors, --collect-only and --maxfail=2, and after Ctrl-C, the same as an undeclared wave. With -x it gives 4 sequentially; with -n 2, pytest-xdist ends the run with exit code 2.
+- **Parallel.** The controller reports the error once, also when only gw0 or only gw1 sees the duplicate. It also wins over "collected different tests" (6 of 6 runs).
+- **Windows, from source.** Path equality is case-insensitive there. relpath to another drive raises ValueError, which `_from_run` catches; this covers the root directory as well.
+- **Tests.** Against 09e8457, 26 of the 33 cases fail and the 7 no-error cases pass. Each new entry, plus decision 25's "copy started anew" and "failed collector not added", fails exactly the tests whose names imply it. Repeats give the same result, the file passes on 9.0.0/3.11 (and 18 selected cases on 26a3e48), and no test asserts an accepted limit.
+
+Two consequences to record. Both are within the decisions' words but not in the documents:
+1. One file reached through a symbolic link (or, on macOS, through a case-only spelling) ends with the error, where pytest and 0.2.1 run it twice.
+2. The accepted cost's likeliest realistic trigger is not named: `pytest --doctest-modules svc_a svc_b` in a monorepo whose services each have a conftest.py or an `__init__.py` now ends with the error even when the test files have other names. 0.2.1 runs it right.
+
+Two nits: no mutation entry for the root directory in the error (changing it is killed by 8 or 26 tests); and "before any marker is read" is literally wrong in a run without settings. That wording is tied to the text of one mutation entry.
+
+Undecided behaviors 1 to 3: keep each as implemented.
+ - [C1] (confirms, run=True, user=False) Every layout of dr4/duplicate-node-ids and dr6/item-25/lay ends as the decisions of open item 25 say, sequentially and with -n 2, on pytest 9.2.0 (3.15.2), 9.0.0 (3.11.15) and 26a3e48. The error names the right files (from the directory of the run), node id and root directory.
+ - [C2] (confirms, run=True, user=False) What counts and what does not count is as decided, on all three pytest versions and in both modes.
+ - [C3] (confirms, run=True, user=False) The order and the endings are right: settings' errors first, then this error, then the markers' errors. It ends a run with collection errors with exit code 4, and gives the decided endings under -x and after Ctrl-C.
+ - [C4] (confirms, run=True, user=False) In a parallel run the controller reports the error once, also when only one worker sees the duplicate, and also when that worker's test list differs from the other's.
+ - [C5] (confirms, run=True, user=False) On Windows, reasoned from source: the path comparison and the paths in the error are right.
+ - [R1] (record, run=True, user=True) One file reached through two spellings of its path ends with the error, where pytest and 0.2.1 run it twice. Through a symbolic link this was run on Linux; a case-only spelling on macOS's default case-insensitive file system follows by reasoning. The documents do not record it.
+ - [R2] (record, run=True, user=False) The accepted cost's likeliest realistic trigger is not named in the record. In a monorepo whose services each have a conftest.py (or an __init__.py), `pytest --doctest-modules svc_a svc_b` now ends with the error even when the test files have other names, where 0.2.1 ran right.
+ - [C6] (confirms, run=True, user=False) Each test of tests/test_node_ids.py asserts what its name says and fails against the entry that breaks its rule. The tests are deterministic and assert no accepted limit. The worker's counts match.
+ - [N1] (nit, run=True, user=False) No mutation entry covers the root directory in the error. The tests do kill such a change.
+ - [N2] (nit, run=True, user=False) "Before any marker is read" is literally wrong in a run without settings, where classify reads markers to decide whether pytest-waves takes part before it checks the files. Decision 2's words, "before the markers are classified", hold. A comment fix must change the mutation entry that quotes it.
+ - [V1] (info, run=True, user=True) Undecided behavior 1: keep the root directory relative to the directory of the run.
+ - [V2] (info, run=True, user=True) Undecided behavior 2: keep naming the first file that reported and the first with another path.
+ - [V3] (info, run=True, user=True) Undecided behavior 3: keep the settings' errors before this error.
+RECOMMENDATION: From this lens nothing in the code or the tests needs fixing before the full mutation check or the 0.3.0 release.
+
+Before the 28 parts start, decide on three optional items that touch the code or the entry list:
+1. Add an entry for the root directory in the error (N1), or leave the list at 323.
+2. If the comment at classify.py:109 is reworded (N2), change tests/mutation_check.py:2367-2389 in the same commit, or that entry goes STALE.
+3. Choose R1's option. The recommendation is (a): record the symbolic-link and case-only spellings as a consequence, with no code change. Option (b), samefile, would change the code and must come before the full check.
+
+Records for the follow-up, documents only: R1 (symbolic links, and case-only spellings on macOS), and R2 (`--doctest-modules` monorepos with conftest.py or `__init__.py` in each service, as the likeliest example of the accepted cost).
+
+Undecided behaviors 1 to 3: keep all three as implemented (V1-V3).
+
+Evidence: $SP/dr7/item-25-code-tests. Scripts are in tools/ (layouts.py, one.py, mut.py, plan*.json), outputs in out/, projects in proj/, and copies of the layouts in lay4/ and lay6/. The review clone was not touched (git status clean at 20eec5a).

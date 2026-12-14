@@ -1,0 +1,162 @@
+==================== verify
+SUMMARY: I checked the findings of the three reviews of e2d9689 and could not refute any of the six with severity record (G5, D1, D2, FR-5, FR-6, FR-7). Two of them change: D1 needs a different correction, and FR-5 does not block the start of the full check. Nothing found needs a change to src/ or to how the tests behave.
+
+All my runs are under $SP/dr9/verify, with TMPDIR set there. The review clone is untouched (clean, HEAD e2d9689), / and /tmp hold none of the eight configuration file names, and no process is left. My stray configuration files exist only in $SP/dr9/verify/stray/<kind>/, which is above my own temporary directories only.
+
+Verdicts:
+- **D1, confirmed, but its proposed text also misses a condition.** With `--doctest-ignore-import-errors`, the two-services `--doctest-modules` run in the default import mode without packages also ran right before the check: 09e8457 and 0.2.1 gave "1 failed, 2 skipped" on pytest 9.0.0, 9.2.0 and 26a3e48 (sequential and `-n 2` on 9.2.0). e2d9689 ends it with exit code 4. Open item 25's new note at decision 6 (open-items.md:591) misses the same condition. Both places should be worded by the mechanism instead.
+- **D2, confirmed.** The order test has 6 cases, 4 of them new; architecture §7:399 says "the four new cases", and plan:74 says "two more cases".
+- **G5, confirmed by running.** A tox.ini or setup.cfg that cannot be parsed makes pytest exit 4, and the guard counts it, but plan §6:189 does not list it. Several files make the registration test fail that plan §6:191 does not list: a .pytest.ini or .pytest.toml that cannot be parsed, a pyproject.toml with both tables, and a readable pytest.ini whose addopts holds an unknown option or `-p no:waves`. D3 and FR-8.3/8.4 are the same point.
+- **FR-5, confirmed, but not a blocker.**
+  - No repository document gives the run conditions.
+  - A process group starved of CPU time turned a test that passes in 0.81 s into "conftest.Hung: the run did not end within 20 seconds" (exit 1). tests/mutation_check.py:2523 counts that as killed.
+  - These are conditions for how the check is run, not changes to src/ or tests/. They belong in the go-message now, and in plan §6 with the record.
+- **FR-6, confirmed; the user decides.** The documents give no rule for a change that survives the full check. Stage 6 is a precedent: after its full check, tests were added and the new entries ran by name, with no second full check (architecture §7:310). That supports option B.
+- **FR-7, confirmed.** Entry 114's name is part of entry 115's name, and the script prints neither the commit nor any times. This is a step to add to the procedure, not an error.
+- **G4 (nit; the user decides), confirmed by running.** A stray file that pytest cannot read gives "1 failed, 4 skipped", which counts as killed. The worker's 19 logs (167 verdict lines) have no entry killed only by these five tests, so option (a) costs nothing.
+- **Nits:** D4 holds when run (with the file that fails to import first, `-x` gives exit code 1). D5, D6 and D7 hold on reading. G6 holds when run (CI set to an empty string skips).
+
+FR-1 recomputed: the full check is about 2272 minutes (about 38 hours) of runs, not the 34 hours quoted in the task.
+ - [V-D1] (record, run=True, user=False, blocks=False) D1 is confirmed, but its proposed text would itself miss a condition.
+
+What holds:
+- architecture.md:31 calls the two-services `--doctest-modules` run the most likely case of the accepted cost. That cost is defined as a run 'which runs right without the check'.
+- In the default import mode without packages, pytest's 'import file mismatch' already ended that run with exit code 2, so it is not a case of the cost.
+
+What D1 misses:
+- With `--doctest-ignore-import-errors`, pytest skips the doctest module it cannot import instead of failing.
+- That run was right without the check, and e2d9689 ends it with exit code 4.
+- open-items.md:591 (the new note at decision 6) says, without that condition, that in the default import mode without packages the mismatch 'ended them already'.
+
+Correction, by the mechanism:
+- architecture.md:31: 'Its most likely case is a run of two services with `--doctest-modules` and no configuration file above both, where pytest's "import file mismatch" does not end the run first (with `--import-mode=importlib`, with packages, or with `--doctest-ignore-import-errors`, which skips a module that cannot be imported):'.
+- open-items.md:591: add a dated clause that with `--doctest-ignore-import-errors` the default import mode without packages ran right as well ('1 failed, 2 skipped') and ends with this error now (exit code 4).
+- open-items.md:576 is not affected: test modules of one name still fail to collect, because the option covers only doctest modules.
+ - [V-D2] (record, run=True, user=False, blocks=False) D2 is confirmed.
+- plan.md:74 says 'a new test and two more cases of the test of the order'.
+- The order test went from 1 marker in 2 modes to 3 markers in 2 modes: 4 new cases.
+- The same commit says 'two more markers' (architecture.md:396) and 'the four new cases of the order' (:399). The worker's report says the same.
+
+Correction: plan.md:74 'a new test and two more markers in the test of the order, four cases in the two modes, pin them'.
+ - [V-G5] (record, run=True, user=False, blocks=False) G5 is confirmed. D3, FR-8.3 and FR-8.4 are the same point.
+
+plan.md:189:
+- Its list of files that break the four cases leaves out a tox.ini or setup.cfg that cannot be parsed.
+- pytest exits 4 on such a file anywhere in its search, and the guard counts it (tests/test_node_ids.py:96-101).
+
+plan.md:191:
+- It says the registration test fails 'when one of those files cannot be read' and lists only some kinds.
+- These also fail it:
+  - a .pytest.ini or .pytest.toml that cannot be parsed;
+  - a pyproject.toml with both [tool.pytest] and [tool.pytest.ini_options];
+  - readable pytest.ini files whose addopts holds an unknown option or `-p no:waves`.
+
+The rerun rule goes by failing tests, so the procedure itself holds.
+
+Corrections:
+- :189: after '...with which pytest fails' add '; and a `tox.ini` or a `setup.cfg` that cannot be parsed, with which pytest fails as well'.
+- :191: 'That test fails as well when pytest cannot use such a file or the options in it, for example ...' (not a closed list).
+- :191, the check before and after each part: 'no file of these eight names in `/` or `/tmp`, whatever it holds'.
+ - [V-FR5] (record, run=True, user=False, blocks=False) FR-5 is confirmed as a gap in the record, but it does not block the start.
+
+What no repository document states:
+- nothing else heavy runs beside a part;
+- the checkout stays clean at the commit, with no edit or commit until the last part;
+- /tmp has free space, and no process is left from an earlier part.
+
+The task text tells the runner 'alone on the machine', but the repository does not.
+
+Why load matters: tests/conftest.py:269 sets ITIMER_REAL, so a slow run fails as Hung, and mutation_check.py:2523 counts exit 1 with a failed test as killed. Load can therefore hide a survivor.
+
+These are conditions for how the check is run; src/ and tests/ do not change. So:
+- give them to the runner in the go-message before the start;
+- add them to plan §6 ('The procedure, for each part') with the record;
+- also run with CI, TMPDIR, TEMP and TMP unset, so that tempfile.gettempdir() is /tmp;
+- record HEAD, `git status --porcelain`, the UTC time, `df -h /tmp` and `uptime` before and after each part.
+ - [V-FR6] (record, run=False, user=True, blocks=False) FR-6 is confirmed, and the user decides.
+
+No document says what a SURVIVED (or STALE or BROKEN) line of the full check means for plan §6:187 ('passes only when every part of one split has passed on the same commit') or §6:188 ('runs once').
+- Option A follows the rule literally: after any commit that handles a survivor, all parts again (about 38 hours, with a new split).
+- Option B changes that settled rule, so it is the user's decision.
+- Precedent for B: after stage 6's full check, the review added tests without changing any existing one, and the new entries ran by name; the full check did not run again (architecture §7:309-310).
+
+Recommendation: B. Run all 28 parts on e2d9689, then handle every survivor in one commit.
+- If src/ and the existing tests stay unchanged, run by name, with a control run, the survivors and every new or changed entry, and keep the other verdicts.
+- If src/ changes, run all parts again on the new split.
+
+The decision is best made before the start, because option C (stop at the first survivor) changes how the parts run. A and B run the 28 parts the same way.
+ - [V-FR7] (record, run=True, user=False, blocks=False) FR-7 is confirmed. Plan §6 says neither how a part cut off by the 2-hour stop or a restart is completed nor what is recorded for each part.
+- Words select entries by substring, and --part then splits that selection (mutation_check.py:2487, :2492-2497).
+- Entry 114's name is part of entry 115's name.
+- main() prints no commit and no times.
+
+Addition to the procedure: a part that is cut off runs again whole (at most about 87 minutes). Each part's log keeps the commit and the times. The record in architecture §7 gives, for each part, the commit, the minutes, the control count and the verdict counts.
+ - [V-G4] (nit, run=True, user=True, blocks=False) G4 is confirmed: a nit, and the user decides.
+
+The gap: a file that pytest cannot read, which appears in /tmp after a part's control run and is gone before the check after the part, makes every entry in that window 'killed' by the registration test alone. Plan §6:191 reruns those entries only 'If not', so their survivors stay hidden.
+
+Options:
+- (a) Apply the rerun rule to every part's output, whatever the checks before and after show. No repository change; costs nothing in a clean part. Recommended.
+- (b) Guard the registration test as well. This changes a test, so the full check would then have to run on that new commit.
+- (c) Accept the risk.
+ - [V-nits] (nit, run=True, user=False, blocks=False) The nits hold. They are corrections that keep the approved meaning.
+- D3, FR-8.3 and FR-8.4 go into V-G5.
+- D4: open-items.md:164's note holds only with the file that fails to import as the second file. With it first, a sequential run with -x ends with exit code 1 and no configuration error, as :612 records.
+- D5: comma splice at architecture.md:41. The block itself used semicolons.
+- D6: architecture.md:71 and :146 still say what the corrected docstring at scheduler.py:155-162 no longer says.
+- D7: tests/test_node_ids.py:21-25 says 'no directory above their project', but the guard also checks the project (:93); architecture §7:401 has the same wording. The comment at :239 keeps the README's old 'collected'. Both are comments only and optional; if made after the check, confirm that only comments and docstrings changed.
+- FR-8.1 and FR-8.2: a killed line lists at most four tests, and the -rfE output prints no skip reason. When the control count is low and no stray file is found, run the four cases with -rs.
+- G6: with CI set to an empty string the guard skips; GitHub Actions sets CI=true. The docstring could say 'set to a non-empty value'. Optional.
+ - [V-confirms] (confirms, run=True, user=False, blocks=False) The confirming findings stand: G1-G3, C1-C4, FR-1 to FR-4 and FR-9. Corrected figure: a full check in 28 parts at 325 entries is about 2272 minutes, about 38 hours of runs plus the checks between parts, not the 34 hours quoted in the task.
+- With 325 entries the longest part is 16/28 (entries 175-185), about 87.4 minutes, and part 14/28 is about 85.2.
+- With 324 or 326 entries in 28 parts, part 16 takes about 93.8 minutes; with 29 parts, about 87.4.
+RECOMMENDATION: **User decisions, best taken with the go for the full check:**
+- **U1 (G4), a stray file that comes and goes within a part.**
+  - (a) Recommended: apply plan §6:191's rerun rule to every part's output, whatever the checks before and after show. When a killed line names five tests and '...', or more tests failed than it lists, the operator reruns it as well.
+  - (b) Guard tests/test_registration.py::test_plugin_can_be_blocked_by_its_name too. This changes a test, so the full check would then run on that commit.
+  - (c) Accept the risk.
+- **U2 (FR-6), what a change that survives the full check means for 'every part of one split has passed on the same commit'.**
+  - B, recommended, follows the stage 6 precedent (architecture §7:310): run all 28 parts on e2d9689 and handle every survivor in one commit.
+    - If src/ and the existing tests stay unchanged, run by name, with a control run, the survivors and every new or changed entry, and keep the other verdicts.
+    - If src/ changes, run all parts again on the new split.
+  - A: all parts again after any commit that handles a survivor, about 38 hours.
+  - C: stop at the first survivor.
+
+**Corrections that keep the approved meaning (documents and comments only, one commit):**
+- **K1 (D1, with a new correction):**
+  - architecture.md:31: word the `--doctest-modules` case by the mechanism: 'where pytest's "import file mismatch" does not end the run first (with `--import-mode=importlib`, with packages, or with `--doctest-ignore-import-errors`)'.
+  - open-items.md:591: add a dated clause that with `--doctest-ignore-import-errors` the default import mode without packages ran right as well ('1 failed, 2 skipped' with 09e8457 and 0.2.1) and ends with this error now, exit code 4 (tried 2026-12-12 on pytest 9.0.0, 9.2.0 and 26a3e48).
+  - D1's own proposed text would miss this condition.
+- **K2 (D2):** plan.md:74: 'two more markers in the test of the order, four cases in the two modes'.
+- **K3 (G5, D3, FR-8.3, FR-8.4):**
+  - Plan §6:189: add 'and a `tox.ini` or a `setup.cfg` that cannot be parsed, with which pytest fails as well'.
+  - Plan §6:191: state the registration-test failures without a closed list ('when pytest cannot use such a file or the options in it, for example ...').
+  - Plan §6:191: the check before and after each part becomes 'no file of the eight names in `/` or `/tmp`, whatever it holds'.
+- **K4 (FR-5), in plan §6, 'The procedure, for each part':**
+  - nothing else heavy on the machine;
+  - a checkout that stays clean at the commit, with no edit or commit until the last part;
+  - CI, TMPDIR, TEMP and TMP unset;
+  - free space in /tmp and no process left from an earlier part;
+  - before and after each part, record HEAD, `git status --porcelain`, the UTC time, `df -h /tmp` and `uptime`;
+  - if consecutive entries are killed by nearly all tests, the environment is broken: run the part again.
+- **K5 (FR-7, FR-8.1, FR-8.2):**
+  - A part that is cut off runs again whole. Running its missing entries by name without --part also works, but a name selects by substring (114 also selects 115).
+  - Each part's log keeps the commit and the times, and architecture §7 records, for each part, the commit, the minutes, the control count and the verdict counts.
+  - Explain how to read the killed lines and when to run the four cases with -rs.
+- **K6, nits:**
+  - D4: open-items.md:164, with the failing file as the second.
+  - D5: architecture.md:41, semicolons.
+  - D6: architecture.md:71 and :146.
+  - D7: tests/test_node_ids.py:21-25 and :239, and architecture.md:401's 'above their project'. Optional; comments only.
+  - G6: optional.
+- Record U1 and U2 in plan §6.
+- Then run the three document scripts. Run tests/test_node_ids.py once only if the D7 comments are changed.
+
+**Can the full check start on e2d9689?** Yes. No finding changes src/ or how the tests behave, unless the user picks U1 (b).
+- The verdicts of a check on e2d9689 carry over to a later documents-only commit. Stage 6's did: its check is recorded in 6a6d81c, and later documents commits followed.
+- The results of a full check must be recorded in a commit after it, so the commit it runs on is never the last one before main. This answers the documents reviewer's reason for one more commit first.
+- Preconditions:
+  - the user's go, with U1 and U2;
+  - a go-message that gives the runner K4 and K5;
+  - a plan of about 2272 minutes (about 38 hours) of runs plus the checks between parts, not 34 hours.
+- Put K1-K6 and the decisions into the documents commit that records the results. If the user wants the procedure in the repository before the run, make that commit first and run the check on it instead, after confirming that src/ and tests/ are equal to e2d9689 apart from comments and docstrings. Either way is valid.

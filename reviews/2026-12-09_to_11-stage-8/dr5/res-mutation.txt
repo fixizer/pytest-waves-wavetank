@@ -1,0 +1,41 @@
+==================== mutation
+SUMMARY: Mutation lens on 1ddb044. The review clone was only read; its git status is still clean, and all my work is under $SP/dr5/mutation (tools/narrow.py, audit.py, screen.py, parts.py, make_extra.py; extra.json; extra/test_extra.py; proj/m8real; logs/).
+
+(1) The 4 new entries, the 1 renamed and the 1 brought up to date are sound. They are tests/mutation_check.py:561, :569, :670, :676 (new), :638 (renamed) and :704 (brought up to date).
+- Each name says what its change does, and each old text stands exactly once.
+- Each new text compiles and imports in context, and none duplicates another entry.
+- Each is killed by the tests the report names, with the worker's counts (mut4/part1.log, part2.log): 1, 1, 2, 2, 8 of 8, and the 4 logged of 22. The control was 6/6 passed (rc 0).
+
+(2) I wrote and ran 8 new mutations.
+- Six were killed: m1, m2, m4, m5, m6 and m7.
+- m8 survived the whole of tests/test_whole.py (239 passed, rc 0) and breaks a documented rule. It collects a collector that failed for the check again when the check reaches it again. A reproduction kills it on three pytest versions, and a real `pytest -f` shows the difference: 1 warning at 1ddb044, 2 warnings with m8.
+- m3 also survived all 239 tests (rc 0). It keys the failure by node id, and it changes no ending in any run of pytest, pytest-xdist or --looponfail, so it needs no entry.
+
+(3) Every one of the 313 entries applies to text that stands once, compiles, and gives a module different from every other entry. 25 parts give 12 parts of 12 entries and 13 parts of 13, at 79.3 or 85.4 minutes at 6.1 minutes a run, 338 runs and about 2062 minutes.
+- No entry hangs the check.
+- Two entries make parallel runs wait for the 20-second limit. Entry 175 does so in 32 tests (+636 s) and entry 161 in 6 (+113 s).
+- So part 14/25 (entries 163-175) takes about 96 minutes. That is over the "about 90" of the user's decision and the "at most about 85 minutes each" recorded in plan §6:184 and architecture §7:374. 26 parts would keep every part within about 90 minutes.
+ - [MUT-1] (missing-test, run=True, user=False) The list lacks, and no test detects, a change that collects again a collector that failed to collect for the check, when the check reaches it again. This is mutation m8. It replaces the raise at src/pytest_waves/plugin.py:405-406 with code that drops the collector from _failed, _children and _reported. The code then falls through to collect_one_node, which fails the same way and raises the same message. So every ending stays the same, but the class is collected for the check a second time: its hooks run twice and its collection warnings come twice. m8 survives all of tests/test_whole.py (239 passed, rc 0, 160 s) and the 34 related sequential tests (rc 0). Only test_whole.py can reach _failed: the one other test with the keyword, in test_parallel.py:110, has no collector that fails for the check.
+ - [MUT-2] (confirms, run=True, user=False) The 4 new entries, the 1 renamed and the 1 brought up to date each do what their names say. Each old text stands once, each new text compiles and imports in context, and none duplicates another entry. Each is killed by the tests the worker's report names, with the worker's counts.
+ - [MUT-3] (confirms, run=True, user=False) Every entry of the whole list applies to text that stands once, compiles, and gives a module different from every other entry.
+ - [MUT-4] (confirms, run=True, user=False) Six of my eight new mutations were killed by the new tests. Two of them, m1 and m2, behave exactly as entry :670 and need no entry. m4, m5 and m7 are each pinned by a single case, and m6 by both cases.
+ - [MUT-5] (info, run=True, user=False) m3 keeps the failure under the node id and asks it first, without taking the failed report out of the copy. It survives all of tests/test_whole.py (239 passed, rc 0, 159 s) and changes no ending in any run of pytest, pytest-xdist or --looponfail, so it needs no entry.
+ - [MUT-6] (nit, run=True, user=False) The record of the rejected alternative is only true for one placement. It says that the failure kept under the node id needs the failed report taken out of the copy. That holds only when the node id is asked after the _children check; asked first (m3), it needs nothing more.
+ - [MUT-7] (record, run=True, user=False) Not every part of the 25-part full check stays within about 90 minutes. Entry 175, "run taken for one that ends as soon as one worker is shutting down", makes 32 parallel tests wait for the 20-second limit, which adds about 10.6 minutes to its run. So part 14/25 (entries 163-175, 13 entries) takes about 85.4 + 10.6, roughly 96 minutes. Entry 161, "worker parks on the most distant wave, not the nearest", adds about 1.9 minutes in part 13 (151-162, 12 entries), about 81 minutes. All other parts take 79.3 or 85.4 minutes at 6.1 minutes a run.
+ - [MUT-8] (confirms, run=True, user=False) No entry hangs the check. Each run that an entry makes wait is interrupted by the 20-second limit. The runs outside that limit end quickly under every entry that could affect them, and no entry makes an unbounded loop.
+RECOMMENDATION: Before the full check, which architecture §7:374 places after the round that keeps open item 25 anyway, do two things.
+
+First, handle MUT-1 as CLAUDE.md prescribes, since the behavior is in the documents:
+- In test_collector_that_failed_to_collect_for_the_check_stays_failed (tests/test_whole.py:1520), add COLLECTSTART to the conftest of both cases.
+- Assert there that `collected(pytester, run)` logs test_p.py::TestBad once per process, as in $SP/dr5/mutation/extra/test_extra.py.
+- Add the m8 entry (text in MUT-1) after tests/mutation_check.py:670-674, and run it by name.
+- The list then has 314 entries, and 25 parts still hold 12 or 13 entries each.
+
+Second, run the full check in 26 parts rather than 25 (MUT-7). Entry 175 adds about 10.6 minutes, so its part would take about 96 minutes with 25 parts and about 90 with 26, at the cost of one more control run (about 2074 minutes in all). Bring the figures in plan §6:184 and architecture §7:374 up to date to match. If 25 parts are kept, record that the part with entry 175 takes about 96 minutes, which is still within the 2-hour limit.
+
+Run the parts one at a time, or two at most. Under heavy load a parallel run of the control can reach the 20-second limit and abort its part.
+
+The remaining items need nothing more:
+- No entries for m1, m2 or m3: m1 and m2 behave as :670, and m3 changes no ending.
+- m4, m5, m6 and m7 are killed; entries for them would be optional.
+- The wording nit at open-items:467 (MUT-6) is optional.

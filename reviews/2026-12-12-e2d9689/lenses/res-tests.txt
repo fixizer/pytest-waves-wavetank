@@ -1,0 +1,36 @@
+==================== tests
+SUMMARY: I found no errors in the tests or the guard of e2d9689. Everything below was run under $SP/dr9/tests-and-guard (SP=$SP); the review clone is untouched (git status clean, HEAD e2d9689).
+
+(1) New tests. The new tests behave as claimed on Python 3.15/pytest 9.2.0, Python 3.11/9.0.0 and pytest 26a3e48:
+- test_run_whose_tests_are_all_deselected_gives_the_error (tests/test_node_ids.py:244) and the order test with its three markers (:424-451) pass 8/8 on e2d9689 in all three environments.
+- Entry 324 (N1) fails exactly the 2 deselected cases, with ExitCode.NO_TESTS_COLLECTED (5).
+- Entry 325 (N2), and N2p rebuilt for the comment now saying "classified", each fail exactly the 4 new order cases, with the stop_on_failure disagreement and the undeclared-wave error.
+- Entry 318 fails all 6 order cases.
+
+(2) Guard (tests/test_node_ids.py:72-111). It matches pytest's search for the root directory:
+- findpaths.py of 9.2.0 and 26a3e48 are identical (diff exit 0); 9.0.0 has the same search.
+- Logging locate_config shows pytest's first search starts at pytester.path in both tests, exactly where the guard starts.
+- I ran 28 stray kinds plus 3 extra (x01-x03) in directories above my own TMPDIR, against the clone and against a copy without the guard (repos/noguard), on all three versions:
+  - Every kind pytest reads or rejects (12 readable, 11 unreadable or rejected) skips the four cases, and the reason names the file. Without the guard those kinds fail exactly the four, plus the registration test for the unreadable and rejected ones.
+  - 8 negative kinds change nothing with or without the guard: tox.ini [tox], setup.cfg [metadata], a raising conftest.py, PYTEST.INI, pytest.ini as a directory, a broken symlink, __init__.py, tox.ini [PYTEST].
+  - With CI=true the four fail with the reason.
+- Two whole-file runs, with strays at three levels: without CI, 38 passed, 4 skipped, 1 failed (the registration test); with CI, 5 failed, 38 passed. The other 35 cases of test_node_ids.py do not change; they all pass -c.
+- A stray written into the session basetemp is also caught. pytester creates no configuration file.
+- A static scan shows every other test file writes a config with [pytest] at pytester.path or passes -c. So only these four cases and the registration test depend on stray files.
+- iniconfig: pytest 9.0.0 requires iniconfig>=1.0.1, 9.2.0 requires >=2, and 26a3e48's pyproject.toml requires >=2. The 1.0.1 wheel, inspected without installing, exports ParseError, IniConfig and .sections, the same API pytest 9.0.0's findpaths.py uses. 2.3.1 is installed locally and in all 9 CI jobs.
+
+(3) CI and Windows. Run 48901301112 is on e2d96898… (= e2d9689). All 9 jobs collected 588 and passed 588. The progress line of test_node_ids.py shows 39 dots, with no s or F, in every job, including the 3 Windows jobs. The guard uses the same Path.is_file() and iniconfig call as pytest, so case-insensitive matching, the drive root and permission errors behave the same in both. Under CI the guard never skips.
+
+Remaining points:
+- One gap in the procedure (a user decision).
+- One description in the plan that is narrower than what happens.
+- One note on how the guard reads CI.
+
+One of my ad-hoc runs (2 tests, logging locate_config) fell back to the default /tmp/pytest-of-root/pytest-7593 because I created its TMPDIR too late. It wrote no configuration file there, and no stray files are in /, /tmp or /tmp/pytest-of-root now. My stray files remain under $SP/dr9/tests-and-guard/stray and whole/, below my own directory only.
+ - [G1-new-tests-and-entries] (confirms, run=True, user=False, blocks=False) The new test and the order test's new parameters do what their names say. Each change fails exactly the cases the report says and passes on e2d9689, on 3.15/9.2.0, 3.11/9.0.0 and 26a3e48.
+ - [G2-guard-matches-pytest-search] (confirms, run=True, user=False, blocks=False) no_configuration_above (tests/test_node_ids.py:79-111) counts exactly the files that change pytest's root directory search for the four cases. It skips with a reason naming the file, fails under CI, and changes nothing else in test_node_ids.py.
+ - [G3-ci-windows] (confirms, run=True, user=False, blocks=False) In CI run 48901301112 (head e2d96898…, which is e2d9689) the four cases ran and passed in all 9 jobs, Windows included. The guard has no Windows-specific way to skip or fail where pytest's search is unaffected.
+ - [G4-transient-unreadable-stray] (nit, run=True, user=True, blocks=False) The full-check procedure misses a file that pytest cannot read when it appears after a part's control run and is gone before the after-check. Entries in that window are reported killed by tests/test_registration.py::test_plugin_can_be_blocked_by_its_name alone, which hides real survivors.
+ - [G5-registration-failure-description] (record, run=True, user=False, blocks=False) Two descriptions are narrower than what running shows. Plan §6's list of files that break the four cases omits a tox.ini or setup.cfg that cannot be parsed, whatever its sections. The registration test fails not only when a file 'cannot be read' but also with files pytest can parse yet rejects, or whose options pytest rejects or that block the plugin. The rerun rule names the test whatever the cause, so the procedure itself holds.
+ - [G6-ci-variable-truthiness] (info, run=True, user=False, blocks=False) The guard tests os.environ.get('CI') for truthiness. CI='' therefore skips, while CI=false and CI=0 fail. The docstring says 'Where the environment variable CI is set, it fails instead'.
+RECOMMENDATION: Accept e2d9689's tests and guard: the new tests, entries 318, 324 and 325, the guard and its CI behavior hold on 9.0.0, 9.2.0 and 26a3e48, and on Windows CI. Nothing here blocks the full check. Before it starts, the user decides on G4. I recommend option (a): in each part's output, rerun alone every entry whose failing tests are all among the four cases and tests/test_registration.py::test_plugin_can_be_blocked_by_its_name, whatever the before/after check shows. In a clean part no entry qualifies, so it costs nothing, and it closes the window for a stray file that appears and disappears within a part. G5 is a wording correction that keeps the procedure's meaning (plan §6 lines 189 and 191, architecture §7 line 401) and can go with the next commit that touches those records.

@@ -1,0 +1,56 @@
+[
+ {
+  "name": "E1 file group keyed by the parent of its test (nested collectors)",
+  "file": "classify.py",
+  "old": "    return kind, item.nodeid.split(\"::\", 1)[0]",
+  "new": "    return kind, item.nodeid.split(\"::\", 1)[0] if kind == \"module\" else item.parent.nodeid"
+ },
+ {
+  "name": "E2 file group key cut at the last '::' (ruff::format)",
+  "file": "classify.py",
+  "old": "    return kind, item.nodeid.split(\"::\", 1)[0]",
+  "new": "    return kind, item.nodeid.split(\"::\", 1)[0] if kind == \"module\" else item.nodeid.rsplit(\"::\", 1)[0]"
+ },
+ {
+  "name": "E3 scheduler takes groups of one wave and key as one unit, whatever their kind",
+  "file": "scheduler.py",
+  "old": "            groups.setdefault(self.classification.groups[nodeid], []).append(index)\n",
+  "new": "            groups.setdefault(self.classification.groups[nodeid]._replace(kind=\"\"), []).append(index)\n"
+ },
+ {
+  "name": "E4 scheduler notes a stop for every group of the same wave and key",
+  "file": "scheduler.py",
+  "old": "            self._stopped.setdefault(group, report.nodeid)",
+  "new": "            for other in set(self.classification.groups.values()):\n                if (other.wave, other.key) == (group.wave, group.key):\n                    self._stopped.setdefault(other, report.nodeid)"
+ },
+ {
+  "name": "E5 crash item looked up among the stops of any group of the same wave and key",
+  "file": "scheduler.py",
+  "old": "        if self._stopped.get(self.classification.groups[test], test) != test:",
+  "new": "        same = self.classification.groups[test]\n        if next((first for g, first in self._stopped.items() if (g.wave, g.key) == (same.wave, same.key)), test) != test:"
+ },
+ {
+  "name": "E6 plan does not say that a file group stops",
+  "file": "plugin.py",
+  "old": "            yield f\"{line} (stop on failure)\" if group in classification.stops else line",
+  "new": "            yield f\"{line} (stop on failure)\" if group in classification.stops and group.kind != \"file\" else line"
+ },
+ {
+  "name": "E7 an item under the root directory joins the items under the session",
+  "file": "classify.py",
+  "old": "    return kind, item.nodeid.split(\"::\", 1)[0]",
+  "new": "    return kind, item.nodeid.split(\"::\", 1)[0].removeprefix(\".\")"
+ },
+ {
+  "name": "E8 kind decided by the type of the test, not the collector above it",
+  "file": "classify.py",
+  "old": "    kind = \"module\" if item.getparent(pytest.Module) is not None else \"file\"",
+  "new": "    kind = \"module\" if isinstance(item, pytest.Function) or type(item).__module__ == \"_pytest.doctest\" else \"file\""
+ },
+ {
+  "name": "E9 a Package above the test taken for a module",
+  "file": "classify.py",
+  "old": "item.getparent(pytest.Module)",
+  "new": "item.getparent((pytest.Module, pytest.Package))"
+ }
+]

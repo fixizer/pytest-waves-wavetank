@@ -1,0 +1,125 @@
+==================== note-reset
+SUMMARY: Lens "note-reset": a zero-base review of cbbfcee. The review clone was not changed (`git -C $SP/review status --short` prints nothing; HEAD is cbbfcee). All evidence is in $SP/dr4/note-reset: tools/ (mkvar.py, mkproj.py, cases.py, run.py, table.py, suite.sh), proj/ (42 projects, each with kw and nokw), var/ (17 copies of src), res-*.jsonl (2982 runs), logs/, suite/.
+
+Variants used below:
+- V0: cbbfcee, where the note is reset once it is read at pytest_collection_finish (plugin.py:209).
+- VA: the reset only where the check is made. VB: the reset after the classification. These are the two planned changes.
+- VN: no reset.
+- VS: a fresh note at the start of each collection, from a wrapper of pytest_collectstart for the Session, with no reset at finish.
+- VM: the same fresh note, set at the entry of the existing trylast pytest_make_collect_report wrapper for the Session.
+- VSP: VS as a plain implementation. VSX/VMX: the fresh note for every collector, not only the Session.
+- VSB: both resets.
+- VCS/VCSF/VCF: the copy made per collection (VCS: copy and note reset at the start; VCSF: copy at the start, note at finish; VCF: both at finish).
+
+Q1. Decision 15 and section 2 give pytest's internal error (exit code 3) for both A and B, with no partial selection reported. V0 gives exactly that on 9.2.0/3.15, 9.0.0/3.11 and 26a3e48. Each case kills exactly one planned change: A kills VA (exit 4), B kills VB (exit 4). Both cases also kill VN. VA and VB pass all 19 whole-collection tests on all three versions, so the planned test is needed for its two entries.
+
+Q2. VS, VM, VSP and VCS end every realistic run exactly as V0 does:
+- the 22 projects, sequentially and with -n 2;
+- R2, C8second, the looponfail-like projects and the real `pytest -f`;
+- pytester.getnode;
+- all 233 tests of test_whole.py (run against VM and VCS).
+
+They differ only where an exception is handled around a collection whose hooks a plugin calls itself or nests. In those cases V0 gives four endings against decision 15 that open item 21 does not list:
+- D1/D1x and E3/E3b: a partial selection passes with exit code 0.
+- D2: exit code 4 where pytest's 3 is due.
+
+The fresh note gets all four right. It is wrong in one case, F1, where V0 is right only inside the except clause. E3c and F1p are wrong under every mechanism.
+
+"Both" (VSB) is not more robust. Its reset at finish is what makes D1, E3 and E3b wrong, and under it the two planned changes pass A, B and R2. Whether the fresh note comes before pytest's tryfirst Session.pytest_collectstart does not matter: VS, VSP, VM and VMY are the same in all 48 cases.
+
+Q3. Under the current mechanism, the planned A, B and their two entries are exactly what is needed. Under the fresh note, those two entries do not exist (there is no reset at finish). Two other tests are needed instead: E4, for the Session condition, and D2 or D1, for the rejected reset at finish.
+
+Q4. Only a reset at the start can serve both the copy and the note. VCS ends every case as VS does, and the 233 tests pass with it. A reset at finish (VCF) breaks the copy: D1p, E3p and E3cp pass a partial selection with no handled exception, and the looponfail pattern collects a class twice.
+ * OPTION Reset at finish once read (cbbfcee) with the planned commit: Keep `self._pending = None` right after `_whole` reads the note (plugin.py:209). Add the sequential test with cases A and B, and the entries 'the note reset only where the check is made' and 'the note reset after the classification, not once it is read'.
+   docs: Keeps architecture.md:38, 'The note is reset once it is read, at `pytest_collection_finish`, so that this holds for each collection ... a later collection in which the wrapper is never entered does not find the note of an earlier one', and open items :456, 'the note is reset once it is read'.
+
+Breaks decision 15 (open items :399, 'When the collection did not complete ... the check is not made') and concept.md:320 ('whatever made the selection'; 'It judges a selection only on a whole collection') in D1/D1x, D2, E3 and E3b. None of these is among the limits at architecture.md:38 or open items :447.
+   silent: - D1: `cd $SP/dr4/note-reset/proj/D1_explicit_finish_after_deselect/kw && PYTHONPATH=../../../var/V0 python main_in_except.py test_g.py` gives '1 passed, 1 deselected', exit 0. Without the except clause it gives 4.
+- D1x: `python -m pytest -p no:cacheprovider test_g.py`, with the plugin's own except clause, gives 0.
+- E3 and E3b: `main_in_except.py test_g.py::test_a` gives 0.
+- E3c gives 0, as under every mechanism.
+- The recorded limits C8, C8f, C8w, C7p and C8second also give 0.
+   strict: - D2: `main_in_except.py test_g.py::test_a test_other.py` gives the error of a partial selection, exit 4, where pytest's internal error (3) is due.
+- F1p: `python -m pytest -p no:cacheprovider test_g.py::test_a` gives 4 where 5 is due, under every mechanism.
+- S26b is recorded.
+   cost: As planned: one sequential test with two cases and two entries, each killed only by its case. Plus documents only: record D1/D1x, D2, E3 and E3b, and E3c and F1p, as accepted limits in open item 21 and §2, without tests.
+   VERDICT: Sound for the next commit if the copy stays session-wide. The unlisted wrong endings must be recorded, and the user decides that.
+ * OPTION Fresh note at the start of each collection, in the existing trylast pytest_make_collect_report wrapper: At the entry of the trylast wrapper, add `if isinstance(collector, pytest.Session): self._pending = None` and remove the reset at plugin.py:209. VS (a new wrapper of pytest_collectstart) and VSP (a plain implementation) give the same endings.
+   docs: Keeps decision 15 and the user's decision at open items :445 ('where the wrapper was never entered, it noted none'), for each collection, also in D1/D1x, D2, E3 and E3b.
+
+Breaks the approved sentence at architecture.md:38, 'The note is reset once it is read, at `pytest_collection_finish`', and open items :456. It also needs the docstrings at plugin.py:139-141, :174 and :203-205 changed.
+   silent: - E3c: `main_in_except.py test_g.py::test_a` gives 0, as under every mechanism.
+- The recorded limits C8, C8f, C8w, C7p and C8second give 0, as under cbbfcee.
+   strict: - F1: `main_in_except.py test_g.py::test_a` gives 4 where 5, the ending without the keyword, is due. cbbfcee gives 5 there, but 4 in F1p.
+- F1p gives 4 under every mechanism.
+- S26b is recorded.
+   cost: Code: 2 lines added, 1 removed.
+
+Documents: the §2 sentence, the open item 21 record and §6.
+
+Tests: E4, for the Session condition, and D2 or D1, for the rejected reset at finish. Both are sequential through main_in_except.py.
+
+Entries: rewrite 'the note kept from an earlier collection' as 'the fresh note removed', killed by test_whole.py:1908. Add 'fresh for every collector's report', killed only by E4 (VMX 0 against 4). Add 'reset once read at pytest_collection_finish', killed only by D1/D1x/D2/E3/E3b.
+
+The two planned entries disappear. A and B are optional.
+   VERDICT: Recommended if the copy becomes per collection: the same block resets the copy (VCS). Otherwise optional, and more robust only in exotic cases.
+ * OPTION Both: fresh note at the start and reset once read at finish: Add the start reset (VS) and keep plugin.py:209.
+   docs: Keeps both wordings, but reproduces cbbfcee's breaches of decision 15 and concept.md:320 in D1, D1x, E3 and E3b.
+   silent: D1, D1x, E3, E3b and E3c give 0. For example, D1 `main_in_except.py test_g.py` gives '1 passed, 1 deselected'.
+   strict: F1p gives 4.
+   cost: Most code. The two planned entries pass A, B and R2 (VSBA/VSBB: 3/3/3), so they would need E3b/F1-like tests. Against the fresh note alone, the reset at finish only makes D1, E3 and E3b wrong, and F1 right by coincidence: CLAUDE.md's 'if it is not [in the documents], remove the code'.
+   VERDICT: Rejected.
+ * OPTION Per-collection copy and the note reset together at pytest_collection_finish (VCF): One reset point at finish. The copy is replaced after the classification has used it.
+   docs: Keeps the note sentence at architecture.md:38. For the copy it breaks decision 15 and concept.md:320: any later pytest_collection_finish of the same collection finds an empty copy.
+   silent: With no handled exception:
+- D1p `python -m pytest -p no:cacheprovider test_g.py` gives 0 where 4 is due.
+- E3p and E3cp give 0.
+- cbbfcee's D1, E3 and E3b also give 0.
+   strict: D2 gives 4.
+   cost: One reset point, but the looponfail pattern collects a class again for the check. P4c: 'TestK collected 2 time(s)' against 1, so its hooks run twice.
+   VERDICT: Rejected as the copy's reset point.
+ * OPTION Per-collection copy reset at the start, note kept at finish (VCSF): Two reset points: the copy at the Session's report entry, the note at plugin.py:209.
+   docs: Keeps architecture.md:38 as written. The note behaves exactly as in cbbfcee (equal in all 48 cases).
+   silent: Those of cbbfcee: D1, D1x, E3 and E3b give 0.
+   strict: Those of cbbfcee: D2 gives 4, F1p gives 4.
+   cost: The copy's own change, plus A, B and the two planned entries as in the first option.
+   VERDICT: Possible, but two reset points where one suffices. Prefer the fresh-note option if the copy moves to the start.
+ - [N1] (confirms, run=True) The endings of cases A and B that decision 15 and section 2 give are pytest's internal error (exit code 3) with no partial selection reported, and cbbfcee gives exactly that on pytest 9.2.0/3.15, 9.0.0/3.11 and 26a3e48/3.15.
+ - [N2] (confirms, run=True) Each case kills exactly one of the two planned changes, as claimed. Both cases also kill the removal of the reset. Both planned changes pass every existing whole-collection test, so the planned test and its two entries are needed.
+ - [N3] (confirms, run=True) In pytest 9.0.0, 9.2.0 and 26a3e48, every Session.perform_collect that gets past argument resolution calls pytest_collectstart(collector=session) as its first hook, before any other report. resolve_collection_argument raises a new UsageError before that call, and pytest_collection_finish then runs with that exception pending and no collection hook before it. pytest-xdist's looponfail and pytester.getnode only add pytest_collection_modifyitems/finish calls after a perform_collect, or a perform_collect on a new Session.
+ - [N4] (changes-a-recommendation, run=True) cbbfcee's reset at finish gives four endings against decision 15 and concept §8.2 that §2 and open item 21 do not list among the accepted limits. All occur when an exception is handled around a collection whose hooks a plugin calls itself or nests. A fresh note at the start of each collection gives the rule's ending in all four.
+ - [N5] (info, run=True) The fresh note has its own wrong ending in F1, where cbbfcee is right only inside the except clause. E3c and F1p are wrong under every mechanism tried.
+ - [N6] (confirms, run=True) On every realistic path, cbbfcee and the fresh note give identical endings: pytest's own collection, -n 2 workers, plugins that collect twice, the looponfail pattern and the real --looponfail, pytester.getnode, and a second collection whose argument is missing.
+ - [N7] (changes-a-recommendation, run=True) 'Both' (a fresh note at the start and the reset once read) is not more robust than the fresh note alone, and under it the two planned entries would pass the planned tests.
+ - [N8] (corrects-a-detail, run=True) It does not matter whether the fresh note comes before pytest's tryfirst Session.pytest_collectstart. A plain implementation, a wrapper of pytest_collectstart, and the entry or the end of the session's report in the existing trylast pytest_make_collect_report wrapper give the same endings.
+ - [N9] (info, run=True) Tests and mutation entries that CLAUDE.md's rule needs under each mechanism.
+- Reset at finish (cbbfcee): tests A and B and the two planned entries, nothing else.
+- Fresh note at the start: no A/B entries. Instead an entry for the Session condition, which only an E4-like test kills, and one for the reset at finish as the rejected neighbour, which only a D1/D2/E3-like test kills.
+ - [N10] (changes-a-recommendation, run=True) Q4: if the copy (_Collection) is made per collection, only a reset point at the start of each collection serves both the copy and the note. Resetting the copy at pytest_collection_finish breaks it even with no handled exception. Keeping the note's reset at finish beside a copy reset at the start leaves the note exactly as it is now.
+ - [N11] (confirms, run=True) The records at open items :456 and :458 hold when rerun.
+- With and without the reset, the 22 projects end the same way in both modes.
+- C8second gives 0 with the reset and 4 without it sequentially, and 4 with both with -n 2.
+ - [N12] (info, run=True) A -n 2 run in which a plugin collects twice inside a worker is not a meaningful parallel case, whatever the note mechanism. The worker announces collectionfinish twice.
+RECOMMENDATION: Do not adopt "both". It is wrong wherever cbbfcee is wrong in D1, E3 and E3b, because its reset at finish is what causes those endings. It also lets the two planned changes pass A, B and R2.
+
+Decide the note's reset point together with the copy question, and have the user decide, because either way an approved sentence of §2 or open item 21 changes.
+
+(a) If _Collection becomes per collection:
+- Reset the copy at the start. A reset at finish lets D1p, E3p and E3cp pass a partial selection with no handled exception, and collects a class twice under looponfail's explicit finish.
+- Reset the note in the same `if isinstance(collector, pytest.Session):` block at the entry of the existing trylast pytest_make_collect_report wrapper (VCS), and remove `self._pending = None` at plugin.py:209.
+- This fixes D1, D1x, D2, E3 and E3b, and keeps every other ending tried, including all 233 tests of test_whole.py.
+- In place of the two planned entries, list:
+  - "fresh note removed", killed by test_whole.py:1908;
+  - "the note made fresh for every collector's report", which needs a sequential test like E4;
+  - "the note reset once read at pytest_collection_finish", which needs a test like D2.
+- Keep A and B only if §6 wants them as cases.
+- Rewrite the sentence at architecture.md:38 and the record at open items :456.
+- Record E3c and F1/F1p as limits.
+
+(b) If the copy stays session-wide:
+- The planned commit is sound and sufficient. A and B each kill exactly their entry on pytest 9.0.0, 9.2.0 and 26a3e48, and VR is already covered.
+- Record D1/D1x, D2, E3 and E3b in open item 21 and §2 as accepted limits without tests: they are wrong endings of the current mechanism that the documents do not list. Record E3c and F1p there too; they are wrong under every mechanism.
+
+For the note alone, the fresh note at the start is the more robust choice. It is equal on every realistic path and right in four of the five exotic shapes where cbbfcee is wrong.
+
+The strongest argument against switching: it changes approved wording and reviewed code right before the 34-hour full check, only to fix plugin patterns no known plugin uses. Those patterns are a plugin calling pytest_collection_modifyitems or pytest_collection_finish itself, or nesting a collection, inside a handled exception. pytest-xdist's looponfail does call both hooks, but together, and both mechanisms handle that. The switch also needs two tests as exotic as A and B, and turns F1 inside an except clause from pytest's ending into the error.

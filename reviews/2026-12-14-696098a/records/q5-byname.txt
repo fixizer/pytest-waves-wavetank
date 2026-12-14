@@ -1,0 +1,68 @@
+2026-12-13T22:52:50Z state before
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: -10; cores: 4,5,6,7
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  52% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none
+2026-12-13T22:52:50Z command: $SP/x39/venv/bin/python $SP/r696/P/repo/tests/mutation_check.py reports not counted
+2026-12-13T22:53:02Z ok        control (no change): 24 tests passed
+2026-12-13T22:53:03Z this run: 12 s, 2 samples at most 12 s apart, load at most 2.72, waited for a processor 0.9 s, memory available at least 8361 MB, out-of-memory kills 0, temporary directory at least 3900 MB free, configuration files: none
+2026-12-13T22:53:05Z sample: load 2.90, waited for a processor 2461.9 s, memory available 8256 MB, out-of-memory kills 0, temporary directory 3900 MB free, configuration files: none
+2026-12-13T22:53:13Z killed    reports not counted: tests failed: 8
+2026-12-13T22:53:13Z             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-13T22:53:13Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-13T22:53:13Z             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[setup-error-sequential]
+2026-12-13T22:53:13Z             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[teardown-passed, error-sequential]
+2026-12-13T22:53:13Z             ...
+2026-12-13T22:53:13Z this run: 11 s, 3 samples at most 8 s apart, load at most 2.91, waited for a processor 1.1 s, memory available at least 8256 MB, out-of-memory kills 0, temporary directory at least 3899 MB free, configuration files: none
+2026-12-13T22:53:13Z 1 killed, 0 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-13T22:53:13Z exit code: 0
+2026-12-13T22:53:13Z state after
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  52% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none

@@ -1,0 +1,56 @@
+==================== critic
+SUMMARY: I reviewed what the other lenses left unchecked in 1ddb044. All my work is under $SP/dr5/critic; the review clone was only read. I checked five points, and two of them gave new findings.
+
+**P1. The record says the limits and cases held on three pytest versions; the reviewers had run them on 9.2.0 only.**
+- I ran all 37 cases on pytest 9.2.0, 9.0.0 (Python 3.11) and 26a3e48, 111 runs at 1ddb044. Cases:
+  - decision 24's limits D1, D1x, D2/D2p, E3, E3b, E3c, F1/F1p;
+  - the note cases A and B, plus A-nokw and B-nokw, which nobody had run (exit code 3, as in the record);
+  - the copy cases c12, f11s, C, D, P5, K, e3o, c13;
+  - each case also without the keyword.
+- Every exit code and summary line is the same on all three versions, and the same as the documents lens's 9.2.0 runs. No finding.
+- Tool and results: tools/run.py, tools/all.cases, p1-results.jsonl.
+
+**P2. I searched the whole repository for places that state the corrected assumptions.**
+- On "schedule runs once" or "no test has run", I found one place that D1 and verify did not list: plugin.py:667 (F2).
+- On "--looponfail collects the same tests twice", I found no place beyond the two that R1 names.
+
+**P3. Windows CI and the development versions.**
+- I downloaded the job logs of CI run 48687334845 (ci/job-*.log). All 9 jobs ran the 549 tests with 549 passed and nothing skipped. The three Windows jobs took 170 s (3.11, pytest 9.0.0), 297 s (latest) and 304 s (development), against a 20-minute job limit.
+- The development jobs used pytest-xdist 3.8.1.dev123+gda9a3050b. pytest-xdist master is still da9a3050 today (git ls-remote), so the documents' "the same at da9a305" is the current development version.
+- pytest's main is 29fb1db, 9 commits after 26a3e48, and they change only assertion code. No finding.
+
+**P4. Hang screen of the entries on the configuration-error path, which MUT-8's screen did not cover.**
+- MUT-8 screened all 313 entries against 3 parallel tests, none of which ends with a configuration error. Stage 8 added many parallel runs that do.
+- I screened entries 101-143 and 187-197 (54 entries, plus a control) against 4 such tests: two of test_configuration.py, test_partial_selection_is_a_configuration_error_whatever_selects_it[parallel], and test_collector_that_fails_to_collect_for_the_check_is_a_configuration_error[parallel].
+- Control: 8.7 s. Every entry: 3.8 to 9.1 s, with 0 interrupts. Entries 116, 117, 120 and 187 fail all 4 tests in about 4 s.
+- So the configuration-error path adds no waiting time to the full check, and MUT-7's estimate needs no further correction from there. Tool and results: tools/screen.py, screen1.jsonl.
+
+**P5. A shape that the fix itself changes.**
+- A class that fails to collect for the check in the earlier of two collections only, and that the later collection collects without error. 1ddb044 now ends that run with decision 4's error, where cbbfcee ran the tests. This ending is missing from the recorded limits of decision 25 (F1).
+
+**Other confirmations.**
+- The block's items are all done at the places it names.
+- A grep for no_partial_selection over tests/ finds it outside test_whole.py only at test_parallel.py:110, a module with no collector that fails for the check. So no test outside test_whole.py can kill m8, and MUT-1 stands.
+- The chdir record of decision 22 matches its evidence ($SP/dr3/verify/out/D1-a-norsync-noarg.txt: "as with: pytest test_m.py", exit code 4).
+
+**Verdict.** The fix and tests of 1ddb044 are correct on the three pytest versions, and CI passes on all 9 jobs, including Windows. Nothing I found blocks the round of item 25. Before the full mutation check, the earlier findings still need to be applied:
+- MUT-1: the test and the entry;
+- MUT-7: the parts;
+- the record corrections D1/R2, R1 and D5.
+To these I add F1, a third limit of decision 25 that the user should accept and that should be recorded, and F2, one more place for D1's correction.
+ - [F1] (record, run=True, user=True) The fix of 1ddb044 (plugin.py:405-406, 414-418) adds an ending that the recorded limits of decision 25 do not include. A class can fail to collect for the check in an earlier collection of the session and then collect without error in a later collection. In that case a whole selection of the later collection ends with decision 4's error, exit code 4. cbbfcee ran the tests there. The limits record two endings only: a whole selection that gets the error of a partial selection, and a partial selection that passes.
+ - [F2] (nit, run=False, user=False) D1's list of places to correct is incomplete. The docstring of _stop_after_collection_errors (plugin.py:667) still says "End the run before any test runs if collection has errors". Under D1's third ending of item 26, this function ends the run after tests have run, and it counts a failed test as a collection error.
+RECOMMENDATION: 1. Keep the earlier recommendations as they are. My five checks found nothing that changes them:
+   - MUT-1: add the COLLECTSTART assertion and the m8 entry before the full check.
+   - MUT-7: use 26 parts, or record the part of about 96 minutes.
+   - Correct the records D1/R2 (item 26's endings), R1 (--looponfail's later loops and the sequential-only change of ending) and D5.
+   - Apply the wording nits.
+   - The README question D13 is left to the user.
+
+2. F1 needs the user's decision. I recommend accepting it as a third limit of decision 25 and recording it without a test and without a code change, in architecture §2 line 40 and in open item 21 (decision 25 and the limits bullet, line 469). Proposed wording: "and where a class failed to collect for the check in the earlier collection only, a later collection that collects it ends with decision 4's error (tried: a pytest_generate_tests that raises on its first call; cbbfcee ran the tests)". Tell the user that this ending is the price of decision 25's rule ("the error comes again, without collecting it again"). The rejected alternative, a copy made anew for each collection, would avoid it. Changing the code is not worth it for a shape that no known plugin has.
+
+3. F2: add plugin.py:667 to D1's list of places in the same follow-up commit.
+
+4. No further timing correction is needed for the full mutation check from the configuration-error path. The 54 controller and channel entries add no waiting time to the parallel runs that end with a configuration error.
+
+5. Readiness: 1ddb044 can go on to the round of item 25. The full mutation check waits for MUT-1's test and entry and for the new split into parts.

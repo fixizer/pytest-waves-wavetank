@@ -1,0 +1,51 @@
+== start 2026-12-12T03:08:22Z
+ 12:08:22 up 7 days,  2:52,  1 user,  load average: 0.10, 0.12, 0.16
+tmpfs           7.8G  3.6G  4.3G  46% /tmp
+e2d9689
+execnet      2.1.2
+pluggy       1.7.0
+pytest       9.2.0
+pytest-xdist 3.9.0
+== suite 03:08:22
+........................................................................ [ 85%]
+........................................................................ [ 97%]
+............                                                             [100%]
+588 passed in 357.82s (0:05:57)
+suite seconds: 359
+== entries by name 03:14:21
+03:21:18 ok        control (no change): 588 tests passed
+03:27:35 killed    worker ends with the configuration error itself: tests failed: 1
+03:27:35             tests/test_channel.py::test_configuration_error_of_a_worker_is_in_the_channel_when_its_collection_is_finished
+03:33:27 killed    worker keeps the configuration error to itself: tests failed: 136
+03:33:27             tests/test_channel.py::test_configuration_error_of_a_worker_is_in_the_channel_when_its_collection_is_finished
+03:33:27             tests/test_channel.py::test_channel_is_gone_when_the_run_has_ended[configuration error]
+03:33:27             tests/test_channel.py::test_channel_is_gone_when_the_run_has_ended[configuration error without a declaration]
+03:33:27             tests/test_channel.py::test_channel_is_still_there_when_the_workers_end
+03:33:27             ...
+03:39:48 killed    no error for a worker that went down without a crash item: tests failed: 9
+03:39:48             tests/test_parallel.py::test_worker_that_goes_down_without_a_crash_item_gets_an_error[no item left]
+03:39:48             tests/test_parallel.py::test_worker_that_goes_down_without_a_crash_item_gets_an_error[parked]
+03:39:48             tests/test_parallel.py::test_worker_that_goes_down_without_a_crash_item_gets_an_error[handling a blocked wave]
+03:39:48             tests/test_parallel.py::test_worker_that_goes_down_without_a_crash_item_gets_an_error[handling a test that the stop of its group skips]
+03:39:48             ...
+03:45:37 killed    error reported for a worker that exits normally: tests failed: 89
+03:45:37             tests/test_channel.py::test_classification_of_a_worker_is_in_the_channel_when_its_collection_is_finished
+03:45:37             tests/test_channel.py::test_id_of_a_worker_need_not_be_fit_for_the_name_of_a_file
+03:45:37             tests/test_channel.py::test_parallel_run_makes_one_channel_for_all_workers
+03:45:37             tests/test_channel.py::test_channel_is_gone_when_the_run_has_ended[tests run]
+03:45:37             ...
+03:51:52 killed    error reported for a worker that has a crash item: tests failed: 8
+03:51:52             tests/test_parallel.py::test_worker_crash_fails_the_test_it_was_running_and_ends_the_run[call]
+03:51:52             tests/test_parallel.py::test_worker_crash_fails_the_test_it_was_running_and_ends_the_run[setup]
+03:51:52             tests/test_parallel.py::test_worker_crash_after_a_failure_of_its_group_fails_the_test_it_was_running[in the teardown of the test that stopped its group]
+03:51:52             tests/test_parallel.py::test_worker_crash_after_a_failure_of_its_group_fails_the_test_it_was_running[in a group that does not stop]
+03:51:52             ...
+03:57:39 killed    configuration error of a worker read as nothing: tests failed: 138
+03:57:39             tests/test_channel.py::test_configuration_error_arrives_as_the_error_it_was
+03:57:39             tests/test_channel.py::test_each_worker_has_its_own_classification
+03:57:39             tests/test_channel.py::test_configuration_error_of_a_worker_is_in_the_channel_when_its_collection_is_finished
+03:57:39             tests/test_channel.py::test_channel_is_gone_when_the_run_has_ended[configuration error]
+03:57:39             ...
+03:57:39 6 killed, 0 SURVIVED, 0 STALE, 0 BROKEN
+== end 2026-12-12T03:57:39Z
+ 12:57:39 up 7 days,  3:41,  1 user,  load average: 1.74, 1.84, 1.82

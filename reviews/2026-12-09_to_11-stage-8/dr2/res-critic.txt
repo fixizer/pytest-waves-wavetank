@@ -1,0 +1,66 @@
+==================== critic
+SUMMARY: Completeness critic for the review of 46b05d6. I read the follow-up block, the worker report (which exists now, 7791 bytes) and the five results. Then I checked six points the other reviewers had not covered, with runs only, under $SP/dr2/critic/ (SP=$SP). No edits were made in $SP/review.
+
+**One new error (CR1).** It is pre-existing since 0.1.0, and stage 8 extends it. pytest gives the same node id to tests of two different files outside the root directory, for example two files each passed as an argument, whose module node id is "" (as decision 22 itself records). pytest-waves keys everything by node id, so the two modules merge.
+- Wave order: a failed wave stops blocking. The run gives "1 failed, 3 passed" where it should give "1 failed, 1 passed, 2 skipped".
+- Stops and agreement: one module's failure stops the other module's tests, and a false stop_on_failure disagreement ends the run with exit code 4.
+- Whole-group selection: a partial selection passes silently with exit code 0, sequentially and with -n 2, on 9.2.0, 9.0.0/3.11 and 26a3e48.
+
+**The five other points found nothing wrong.**
+1. **pytest-xdist development version da9a305**, which nobody ran locally. I used an importable copy at $SP/dr2/critic/xdist-dev-src and confirmed by a conftest that both workers import it.
+   - Command: `cd $SP/review && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$SP/dr2/critic/xdist-dev-src .venv/bin/python -m pytest -p no:cacheprovider --basetemp=$SP/dr2/critic/bt/xd -q --no-waves -k "(<the 15 new and 5 changed tests>) and parallel" tests/test_whole.py tests/test_parallel.py::test_partial_selection_is_told_once_also_when_one_worker_alone_finds_it`
+   - Result: "25 passed", rc=0.
+   - The new item 11 statement on which worker's error is reported, with $SP/dr2/critic/order11 on da9a305: HOLD=gw0 gave 'undeclared_gw1' and HOLD=gw1 gave 'undeclared_gw0', rc=4 each time, twice each.
+2. **The worker's "killed" claims for the 21 list entries the mutation reviewer did not sample**: X5, N7, N6, N8, X6, Y44, "a module checked as soon as it has any selected test", X7, N1, Y7, "a group without a selected test", N5, N9, N4, X13, X14, Y33, N2, N3, and the two rewritten _asks entries.
+   - Each was applied by exact name with $SP/dr2/critic/tools/runner.py and run against the tests the report names.
+   - Control: 4 passed, exit 0. Every entry: exit 1, with its named tests failing (54 FAILED lines; log $SP/dr2/critic/pairs-result.txt).
+3. **The X5 rule with --continue-on-collection-errors**, project $SP/dr2/critic/x5c: a class that fails in pytest's own collection, with a selection that leaves out only that class.
+   - `pytest --continue-on-collection-errors [-n 2] [-k "test_a or test_b"] test_p.py`: rc=2, "pytest-waves runs no test", no decision 4 error.
+   - With --collect-only or --waves-plan: rc=1, with the collection error shown. No silent partial selection gets through, so the X5 sentence of §2 holds (open item 18).
+4. **Decision 21 against decisions 2, 18, 19 and 23** where something else does ask, project $SP/dr2/critic/d21, run on 9.2.0 sequentially and with -n 2:
+   - The three forms not shown, on a test that is not selected in a checked module or class: the form error, rc=4, in all 12 runs, not the disagreement and not the partial selection.
+   - stop_on_failure=False written out, a form shown: the partial selection, rc=4, in all 4 runs. This agrees with T1, whose missing test stands.
+5. **Every item of the follow-up block was done.** Section 6 (architecture.md:173-180) lists each case of block 2 (X5, X6/Y44, X7, Y7, Y33, N1, N2/N3, N5/N6, N7, N8, N9, X13/X14, C7, C9). Section 4:112/:114, item 9, item 21, the plan, CHANGELOG and README were changed as the block asks. What the block's items left open was found by the other lenses: code F1, docs F1-F3, T1.
+ - [CR1] (error, run=True, user=True) pytest-waves identifies tests by node id without regard to file: classification is a dict keyed by node id, a module group's key is the node id's path part, and the whole-group check's `seen` set is built from node ids. pytest's node ids are not unique for files outside the root directory. A file given itself as an argument gets the module node id "" (pytest 9.0.0 nodes.py:547-557, 9.2.0 :568-578, 26a3e48 :633-643, `_check_initialpaths_for_relpath`), as decision 22 records. Two such files therefore share their module key, and their same-named tests share node ids. The two modules then become one group, and one test's classification overwrites the other's. As a result: (a) a failed wave no longer blocks the next one; (b) one module's stop skips the other module's tests, and a disagreement on stop_on_failure between two different modules is reported as a configuration error; (c) under stage 8, a partial selection passes silently. Pre-existing since v0.1.0 (classify.py `groups[item.nodeid]` at v0.1.0:60; module key at v0.1.0:108); stage 8 extends it to the check. Nobody ran it: the M6 scenario of the mutation lens used one file outside the root directory, where nothing collides.
+RECOMMENDATION: **Final list for 46b05d6, most severe first.** The other lenses' findings were confirmed by the verifier unless marked otherwise.
+
+**Errors**
+1. **Code F1 (R2).** `_Run._pending` is never reset (plugin.py:141, :174, :181). In a session that collects twice, a later collection where the wrapper is never entered keeps the earlier note, which contradicts "where the wrapper was never entered, it noted none" (architecture §2:38, item 21:444). Fix, keeping the approved meaning:
+   - Add `self._pending = None` after the read in pytest_collection_finish, and correct the comments at plugin.py:139-140 and :170-172.
+   - Keep R2 as a sequential test and add the entry "the note kept from an earlier collection".
+   - Tell the user the trade-off the verifier found: C8 placed in a second collection goes from 4 to 0, which is inside the recorded C8 limit.
+2. **CR1 (new, pre-existing since 0.1.0; user decision).** Colliding node ids of files outside the root directory merge modules: wave blocking, stops and whole-group selection all fail. Options:
+   - (a) Record an accepted limit in the README and an open item: pytest gives such tests the same node id, and pytest-waves needs unique node ids.
+   - (b) A configuration error when tests of different files (different `item.path`) share a node id, with a hint to set --rootdir to a common parent. Same-file duplicates of --keep-duplicates stay allowed. This is a new public behavior, so it needs the user's decision.
+   - (c) Key groups by path internally. This is invasive: the channel and the scheduler pass node ids, and README:82 promises the node id as the key.
+   - Recommendation: (b). Silently running a later wave after a failed one is the worst outcome, and (b) is small. If (b) is not wanted, do (a).
+   - CR1 does not block the follow-up of 46b05d6, since 46b05d6 neither causes nor relies on it.
+
+**Missing tests** (test first, then an entry for each)
+- **T1:** `stop_on_failure=False` written out with the keyword asks, in a module and in a class.
+- **M7:** --keep-duplicates with a node id and then the path.
+- **M9:** C11p, in both modes.
+- **M3:** `name=` as a keyword in NOT_SHOWN.
+- **M4:** a class whose own marker asks while every test in it overrides that marker.
+- **M1, M2:** decision 23's order, with a third test left out, and with a selected test's keyword error beside a partial selection.
+- **M6:** a file outside the root directory.
+- **M5:** a parametrized id that contains '::'.
+- **M8:** S26.
+- **M10:** a pending exception compared by type.
+- **M11:** the check's reports passed to pytest_collectreport.
+
+**Records**
+- **Docs F1 (user decision):** concept §8.2 and README:63 against C10. Option A, recommended: add to item 21's "No test runs" bullet.
+- **Docs F2:** the §6 parentheses at :172 lack three assumptions.
+- **Docs F3:** the item 11 statement at §2:39 is not marked "tried".
+
+**Nits**
+- T2 (comment at test_whole.py:1283-1286), T3 (PYTEST_XDIST_WORKER at :107), T4, T5.
+- Mutation N1/N2 (entry names).
+- Docs F4-F8.
+- E0 is refuted: the worker report exists.
+
+**Next steps**
+- Hold 46b05d6 from main and from the full mutation run until one follow-up lands with code F1, the 12 missing tests and their entries (309 entries if each gets one), and the records.
+- Ask the user about docs F1 and CR1.
+- Afterwards, run the three document scripts, tests/test_whole.py, and the new entries by name. The full run follows.

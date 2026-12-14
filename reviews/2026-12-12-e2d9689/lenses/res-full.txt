@@ -1,0 +1,135 @@
+==================== full
+SUMMARY: Lens full-check-readiness on e2d9689. I only read the review clone ($SP/review): HEAD is e2d9689 and `git status --porcelain` is empty. All my work is under $SP/dr9/full-check-readiness: tools/, probe/, run-new/, run-hang/, run-sub/, run-rest/, stray/ and stray2/. I left no configuration file anywhere: / and /tmp hold none of the eight names (grep exit 1).
+
+The figures in plan §6 hold exactly. Nothing in src/, tests/ or tests/mutation_check.py has to change.
+- The new tests end during collection under all 325 entries (at most 4.5 s, against 3.9 s for the control).
+- In samples run under every entry, only entries 162 and 176 made parallel runs wait for the 20-second limit, which is what the estimates assume.
+- The two subprocess tests, which no time limit covers, ended within 3.8 s under every entry.
+- The guard works as plan §6 says, and so does the check of the control count, 588 (584 with a stray file).
+- Only the four guarded cases and test_plugin_can_be_blocked_by_its_name look for a configuration file above their project.
+
+What plan §6 does not yet give the runner:
+- the conditions, besides stray files, that keep a part's verdicts valid: nothing else heavy beside a part; the checkout fixed at the commit, with no commit during the check; free space; no process left from an earlier part;
+- how a part cut off by the 2-hour stop or a restart is completed, and what is recorded for each part;
+- what a real survivor means for "every part of one split has passed on the same commit". This needs the user's decision.
+
+There are also four small gaps (nits) in the rule for what to run again.
+ - [FR-1] (confirms, run=True, user=False, blocks=False) The arithmetic in plan §6 holds for 325 entries.
+- mutation_check._bounds gives 28 parts of 11 or 12 entries: 1:1-11, 2:12-23, 3:24-34, 4:35-46, 5:47-58, 6:59-69, 7:70-81, 8:82-92, 9:93-104, 10:105-116, 11:117-127, 12:128-139, 13:140-150, 14:151-162, 15:163-174, 16:175-185, 17:186-197, 18:198-208, 19:209-220, 20:221-232, 21:233-243, 22:244-255, 23:256-266, 24:267-278, 25:279-290, 26:291-301, 27:302-313, 28:314-325.
+- At 6.4 min a run plus each part's control run:
+  - an 11-entry part takes about 76.8 min and a 12-entry part about 83.2;
+  - part 14/28 holds entry 162 (+2 min): about 85.2;
+  - part 16/28 holds entry 176 (+10.6 min): about 87.4, the longest.
+- Every part stays within about 90 minutes.
+- Totals: 353 runs, about 2272 min. One run of the script without parts: 326 runs, about 2099 min.
+- With 324 or 326 entries, the part that holds entry 176 gets 12 entries (93.8 min). 29 parts bring the longest back to 87.4, as §6 says.
+- 2270 minutes is about 38 hours of runs, not the 34 quoted for the check.
+ - [FR-2] (confirms, run=True, user=False, blocks=False) The new tests of e2d9689 cannot make any entry slow.
+- I ran the 8 cases of test_run_whose_tests_are_all_deselected_gives_the_error and test_error_comes_before_the_errors_of_the_markers by node id under each of the 325 entries, the way the script runs the tests: a changed copy of src/, its own PYTHONPATH and TMPDIR, `--no-waves -q -p no:cacheprovider --tb=no -rfE`.
+- No case waited for the 20-second limit. An entry took at most 4.5 s, against 3.9 s for the control (entry 162: 4.5 s; entry 176: 3.9 s).
+- These tests end with the configuration error during collection, before the scheduler hands out any test.
+- 11 entries kill some of them:
+  - 117, 118, 121 and 188: the four parallel cases;
+  - 315 and 316: all eight;
+  - 280, 317, 318, 324 and 325: some of them.
+- Every entry gave exit code 0 or 1 with test results, so none breaks the import of the plugin.
+ - [FR-3] (confirms, run=True, user=False, blocks=False) Only entries 162 and 176 make parallel runs wait for the 20-second limit. That is what the estimates in §6 assume.
+
+(a) 16 parallel tests under the 84 controller, channel and scheduler entries 103-104 and 117-198. The sample covers waves, stops, parking, crashes, exitfirst, and the two tests that start pytest in a subprocess.
+- Control: 25.1 s.
+- Entry 162: 63.5 s; two tests waited 20 s.
+- Entry 176: 198.3 s; eight tests waited, one of them twice.
+- Every other entry: at most 34.7 s, and no test took 15 s or more. Under 134, 147 and 158, test_surplus_workers_finish_first fails after about 11 s; that is the test's own wait, not the limit.
+- Entry 175 ('verdicts written after pytest-xdist has shut the workers down') waited for nothing.
+
+(b) 8 multi-wave parallel tests under the other 241 entries (1-102, 105-116, 199-325): at most 12.1 s against 11.3 s for the control; no test took 15 s or more.
+
+(c) The two subprocess tests ended within 3.8 s under all 325 entries, so no entry hangs a part until the 2-hour stop.
+- test_channel.py:376 calls runpytest_subprocess without a timeout, so the 20-second limit (conftest.py:242) does not cover it, on Linux either.
+- test_parallel.py:1551 has timeout=60.
+
+No pytest-xdist worker was left after the interrupted runs. Limit: a sample is not the whole suite, so an entry whose waits fall only on other tests would not show.
+ - [FR-4] (confirms, run=True, user=False, blocks=False) The guard cannot hide a survivor, and the control count is the number plan §6 tells the runner to check.
+
+Which tests look above their project. A probe recorded where the first inner run of each of the 570 tests that start one looks for a configuration file.
+- Only the two cases of test_two_services_whose_only_configuration_file_is_in_the_first_are_a_configuration_error and test_registration.py::test_plugin_can_be_blocked_by_its_name look above their project.
+- test_file_that_lf_skips_counts does so in its second run (test_node_ids.py:305, without -c).
+- 37 runs pass -c. By reading the code, every other run( call without -c stays in its project, and no test writes above its pytester.path.
+- So a stray file reaches only the four guarded cases and, when it cannot be read, the registration test, as §6 says.
+
+How a stray file shows. With an empty pyproject.toml above TMPDIR:
+- the guarded cases and the registration test gave '1 passed, 4 skipped', exit 0, with the skip reason naming the file;
+- mutation_check._passed (:2608-2610) returns the count of passed tests, so the control line (:2510) of a whole run would print 584 and the part would go on.
+
+Effect on verdicts:
+- An entry that only the four cases kill then shows SURVIVED.
+- An entry that other tests kill stays killed.
+- The skip turns no survivor into a kill.
+ - [FR-5] (record, run=False, user=False, blocks=True) Plan §6's procedure for each part covers stray files and the control count. It does not state three conditions that matter just as much for whether a part's verdicts hold, and that the part's log cannot show afterwards.
+
+(a) Nothing else heavy runs beside a part. tests/conftest.py:42 and :242 turn a run slower than 20 seconds into a failed test, so load can turn an undetected change into 'killed' and hide it. The user's memory note of 2026-12-05 and the block ('alone on the machine') say so; no document in the repository does.
+
+(b) The checkout stays at the commit, clean, with no commit until the last part.
+- main() copies src/ from the working tree for every entry (mutation_check.py:2513; _copy at :2567-2570).
+- It runs tests/ from the working tree (:2600-2602).
+- It prints no commit.
+- So an edit or a checkout during a part changes the code of the later entries without a trace, and a commit between parts (for example, one recording the parts done) puts the parts on different commits.
+
+(c) Free space, and no process left from an earlier part. /tmp is a 7.8 GB tmpfs shared with the agents' scratchpads (3.5 GB used now). When it filled on 2026-12-09, every entry of a mutation run was 'killed' by 288-289 of 299 tests (memory note).
+ - [FR-6] (record, run=False, user=True, blocks=False) Plan §6 says what to run again after a stray file, but not what a real SURVIVED line (or a STALE or BROKEN one) means for the full check:
+- whether the remaining parts still run on e2d9689;
+- what must run again after the commit that handles it (per CLAUDE.md: add a test, remove the code, or remove the entry).
+
+Read literally with 'A full check passes only when every part of one split has passed on the same commit' and 'it runs once', any such commit, even one that only adds a test, means all 28 parts again: about 38 hours. An entry added or removed also changes the split: 324 or 326 entries need 29 parts.
+
+Options:
+- (A) As written: all parts again on the commit that handles the survivors, split by _bounds anew.
+- (B) Recommended: run all 28 parts on e2d9689 whatever they find, then handle every survivor in one commit.
+  - If that commit leaves src/ and the existing tests unchanged (tests and entries only added, entries only removed), run on it by name, with a control run, the entries that survived and every new or changed entry. Keep the other verdicts from e2d9689: an added test does not change whether the tests that killed an entry fail.
+  - If src/ changes, run all parts again.
+- (C) Stop at the first survivor, handle it, and start again at part 1.
+ - [FR-7] (record, run=False, user=False, blocks=False) Plan §6 does not say how a part that ends without its summary line is completed, nor what is recorded for each part.
+- Background commands stop at 2 hours and die with a container restart. Per the memory note, a restart killed a mutation run on 2026-12-06 after 8 of 25 entries.
+- Words select entries by substring (mutation_check.py:2487), and --part splits that selection again (:2494-2497). So the missing entries of a part must run by name without --part.
+- Entry 114's name ('distribution left on for the plan') is part of entry 115's name, so passing it runs 115 as well.
+- The script prints no commit and no times. The record of stage 6's parts (architecture §7:309) kept only their minutes. So nothing in the logs, as §6 asks for them, shows that every part ran on one commit.
+ - [FR-8] (nit, run=True, user=False, blocks=False) Four small gaps (nits) in the rule for what to run again in plan §6:191.
+1. The rule ('every entry whose failing tests are all among those four cases and test_plugin_can_be_blocked_by_its_name') needs the whole list of failing tests, but a killed line lists at most four (mutation_check.py:2530-2533). With CI set and an unreadable file, five tests fail and the fifth shows as '...'.
+2. If the control prints fewer than 588 while / and /tmp hold none of the files, the step 'remove the file' cannot be followed from the log. The runs use -rfE (:2600), so the skip reason that names the file is not printed. Running the four cases with -rs shows it.
+3. The list of files that cannot be read names pytest.ini and pytest.toml but not .pytest.ini and .pytest.toml. Each of these, when it cannot be parsed, also fails test_plugin_can_be_blocked_by_its_name, while the guard skips the four cases.
+4. The before/after check is simplest as 'no file of the eight names in / or /tmp, whatever it holds', because an unparsable tox.ini or setup.cfg counts and its sections cannot be read. The shell that starts the parts should also give tempfile.gettempdir() == '/tmp'. It does here: TMPDIR, TEMP, TMP and CI are unset, and / and /tmp hold none of the eight names.
+ - [FR-9] (info, run=True, user=False, blocks=False) The environment can carry a 38-hour run, with these cautions.
+- A background Bash command stops after 30 minutes unless it is given timeout 7200000 ms (2 hours, the maximum). Every part needs that, and the longest part (about 87 min) leaves about 33 min to spare.
+- A subagent's background commands end with its final response, so the parts must be driven from a session that stays, as the worker's earlier parts were.
+- Disk use is small, under 100 MB per part:
+  - two copies of src/, 96 KB each;
+  - the three basetemp trees pytest keeps under the check's TMPDIR; a whole run's tree is about 21 MB.
+- A part that is cut off leaves its directory in /tmp. /tmp has 4.4 GB free of 7.8 GB.
+- The 20-second limit has room when the machine is quiet: the slowest passing run in my samples took about 4 s.
+- Expect about 2270 minutes of runs, plus the checks between parts.
+RECOMMENDATION: Nothing in src/, tests/ or tests/mutation_check.py has to change, and none of the figures does. Before the check starts:
+
+1. FR-5: put the following in the runner's go-message and in plan §6, 'The procedure, for each part'. Either commit it in a small document commit before the start, on which the check then runs (src/ and tests/ stay those of e2d9689), or record it with the results.
+   - Run the parts one at a time, with nothing else heavy on the machine.
+   - Run from a checkout, or a worktree of its own, that stays at the commit: clean, and with no commit until the last part.
+   - Before and after each part, record `git rev-parse HEAD`, `git status --porcelain`, the UTC time and `df -h /tmp`, and check that no process of an earlier part is left.
+   - Consecutive entries killed by nearly all tests mean a broken environment: run the part again.
+
+2. FR-6: ask the user what a real survivor means for 'every part of one split has passed on the same commit'. I recommend option B:
+   - run all 28 parts on e2d9689 whatever they find, and handle every survivor in one commit;
+   - if that commit leaves src/ and the existing tests unchanged, run by name on it, with a control run, the entries that survived and every new or changed entry, and keep the other verdicts;
+   - if src/ changes, run all parts again on the new split.
+   The alternatives are A (all parts again after any handling commit, about 38 h) and C (stop at the first survivor).
+
+3. FR-7: state how parts are completed and recorded.
+   - A part cut off by the 2-hour stop or a restart runs again whole. The alternative is to run its missing entries by name without --part, with their own control run.
+   - Each part's log keeps the script's output with the commit and the times.
+   - The final record in architecture §7 gives, for each part, the commit, the minutes, the control count and the verdict counts.
+
+4. FR-8: fold in the four nits:
+   - run the four cases with -rs when the count is low and no file is found;
+   - add .pytest.ini and .pytest.toml to the list of files that cannot be read;
+   - check for any file of the eight names, whatever it holds;
+   - confirm that tempfile.gettempdir() is /tmp.
+
+5. In this environment, start each part as a background command with timeout 7200000, from the worker's own session (not a subagent), and plan for about 38 hours rather than 34.

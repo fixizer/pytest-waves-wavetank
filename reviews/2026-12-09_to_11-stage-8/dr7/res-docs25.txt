@@ -1,0 +1,128 @@
+==================== docs25
+SUMMARY: Review of the item 25 documents, lens "item-25-documents" (c5803b1 and the document parts of 20eec5a). I edited nothing in $SP/review. All runs were under $SP/dr7/item-25-documents: runner run.sh, layouts in lay/, the 09e8457 source in src-09e8457/src. I used pytest 9.2.0 on Python 3.15 for every run. The main remedy and import-mode runs were repeated on pytest 9.0.0 (Python 3.11) and on 26a3e48, and two layouts on 0.2.1.
+
+What holds:
+- The decisions of block 2.1 and 2.2 are in every place the block names: README lines 62 and 63, concept section 7.1, architecture sections 1, 2, 4, 6, 7 and 8, open item 25, the notes in items 21 (decisions 22 and 23) and 26, open item 9, the plan history and the CHANGELOG.
+- Every source reference is correct in pytest 9.0.0, 9.2.0 and 26a3e48: nodes.py, main.py, findpaths.py, config/__init__.py:1587, and customize.rst lines 165 to 167.
+- The new concept paragraph does not contradict "pytest-waves keeps pytest's test identification".
+- The README's remedies, run as written, fix L1, the monorepo (sup-mono with --import-mode=importlib), L3, L4, L5 and L6.
+- The three undecided behaviors behave as the documents say.
+
+What needs a fix or a decision:
+- **F1, the most important:** for a run that takes its arguments from testpaths (L9), neither remedy works as written. Both end with "no tests ran", exit code 5. The tests are collected only when the run starts from the new root directory, or when the directories are given as arguments.
+- **Places the round missed:** the Classification row of the architecture's component table (line 16) and the §4 row of Config.invocation_params.dir (line 115).
+- **The symbolic-link case is not recorded.** One file given twice through a symlink now ends with the error, where pytest and 09e8457 ran "4 passed".
+- **A stale statement about the default import mode:** open item 25 line 574 and tests/test_node_ids.py:29-30 say pytest's "import file mismatch" ends the run first. At 20eec5a this error ends it, exit code 4.
+- **Missing evidence:** decision 6's accepted cost (L1b and the others) is not recorded with what the run did before the check.
+- **Wording:** the concept basis talks about tests, the rule compares files; decision 1's last sentence is ambiguous; "before any marker is read" is not literally true.
+- **CHANGELOG:** the "Fixed:" entry lists a report.waves symptom, but report.waves is new in the same release.
+- **The two introductions** do not mention the implementation.
+
+None of my findings needs a code change. The only exceptions are options I do not recommend. So a documents-only follow-up can come before the full mutation check.
+ - [F1] (error, run=True, user=True) README.md:63 gives one remedy for every cause it names, testpaths included: "Choose a root directory above both files: a configuration file in a directory above both, or `--rootdir` together with `-c` and the configuration file." For testpaths outside the root directory (L9), neither remedy fixes the run as written. The records also say that `-c` completes `--rootdir`, which is wrong for L9.
+
+Places:
+- README.md:63 (last sentence).
+- architecture.md:31: "since with `--rootdir` alone pytest looks for a configuration file only in the common directory of the arguments and above it". This does not say why L9 fails.
+- open-items.md:586 (decision 3): "so `--rootdir` alone is not enough in every layout (below)". In L9, `--rootdir` alone keeps ci/pytest.ini: with no arguments the common directory is ci. What fails is testpaths, and `-c` changes nothing.
+- open-items.md:604: records only `--rootdir=..` alone, and L9fix run from its own directory.
+
+Proposed corrections:
+- README.md:63: "Choose a root directory above both files: a configuration file in a directory above both, or `--rootdir` together with `-c` and the configuration file. pytest reads `testpaths` only in a run from the root directory."
+- open-items.md:586: replace "so `--rootdir` alone is not enough in every layout (below)" by "so `--rootdir` alone loses a configuration file that is not in that directory or above it (the monorepo), and in a run from `testpaths` neither way collects the tests unless the run starts from the new root directory, with `testpaths` relative to it, or names the directories (below)".
+- open-items.md:604: add the runs in the evidence below.
+- architecture.md:31: append ", and it reads `testpaths` only in a run from the root directory".
+ - [F2] (record, run=False, user=False) In the architecture's component table, the Classification row (architecture.md:16) was not updated. It says "Finds configuration errors, among them a partial selection of a group that allows none, ...", and its Basis is "Concept §4, §5.6, §8.2; open items 11, 17 and 21". 20eec5a updated the classify.py module docstring, which says the same thing, to "among them two files with one node id and a partial selection". The §8 row now names classification as what enforces concept §7.1.
+
+Corrections:
+- architecture.md:16: "Finds configuration errors, among them two files with one node id and a partial selection of a group that allows none, ..." and Basis "Concept §4, §5.6, §7.1, §8.2; open items 11, 17, 21 and 25".
+- Optional, architecture.md:156 (§5): "Classification, including the check of files with one node id and of whole-group selection".
+ - [F3] (nit, run=False, user=False) In §4, the row of `Config.invocation_params.dir` (architecture.md:115) still lists only "the error of a partial selection". The item 25 error now also uses that directory: `_from_run` gives the files and the root directory from it (classify.py:384-405). 20eec5a also starts using `Config.rootpath` (classify.py:387), and no §4 row names it.
+
+Correction: in the "Used for" cell of architecture.md:115, add ", and from which the error of two files with one node id gives the files and the root directory (open item 25)". Name `Config.rootpath` (public: the root directory that the error names), either in the row of line 116 or in a row of its own.
+ - [F4] (record, run=True, user=True) One file given twice through a symbolic link is not recorded anywhere in the documents. It has two paths, so 20eec5a ends the run with the error, where pytest and the code before the check run it. Decision 1 says both "different paths" (so an error) and "One file collected twice ... is no error, since its path is one". A symlink gives one file two paths, so the letter and the stated intent part here. This is a behavior the decisions do not give.
+
+Places to record it:
+- open item 25's "Undecided" list (open-items.md:598-601), with its alternative;
+- the sentence in architecture.md:31 "Three things that the decisions do not give ...";
+- the next §7 and plan record. Leave the dated §7 record at line 390 as written.
+
+Options:
+- (i) Keep the error. Recommended: it is decision 1's letter and the simplest. pytest itself runs the tests twice under one node id ("PASSED ::test_1" twice), which is rarely meant. It happens only when both paths are outside the root directory. The README's "two files" can stay.
+- (ii) Compare the real paths (`Path.resolve()` or `os.path.samefile`), so that it is no error, as with --keep-duplicates. That needs a code change, a test with a symlink (Windows runners may need privileges to create one) and a mutation entry, all before the full check.
+ - [F5] (record, run=True, user=False) open-items.md:574 says: "Files of one name in two directories can share a node id only once they can be imported at all: with `--import-mode=importlib`, or with the test directories as packages. In the default import mode without packages, pytest's own \"import file mismatch\" ends the run first, exit code 2." tests/test_node_ids.py:29-30 says the same.
+
+At 20eec5a this is wrong. The node id is shared either way: the file that failed to collect reports with it. That file counts (decision 1), so the item 25 error ends the run, exit code 4, and pytest's collection error is printed as well. open-items.md:607 already records this correctly.
+
+Corrections:
+- open-items.md:574: "The tests of files of one name in two directories can be taken for one only once both can be imported: with `--import-mode=importlib`, or with the test directories as packages. In the default import mode without packages, the second fails to collect with pytest's own \"import file mismatch\", and without the check the run ended with pytest's collection error, exit code 2 (with the check, below)."
+- tests/test_node_ids.py:29-30: "With it, files of one name in two directories can be imported: without it, and without packages, the second fails to collect with pytest's \"import file mismatch\", which counts as well (test_file_that_fails_to_collect_counts), and the run has a collection error besides." This is a comment only, and no mutation entry quotes it.
+ - [F6] (nit, run=True, user=False) concept.md:263 says: "pytest can give the tests of two files the same node id, as it does for some files outside its root directory. Such tests cannot be run in waves, so ... two files with the same node id are a configuration error". The rule compares files, not tests (decision 1; architecture.md:31 "Files are compared, not tests"). As written, the basis covers only colliding tests. It does not cover the decided error for two modules whose tests have other names (test_two_modules_whose_tests_have_other_names, L1b).
+
+README.md:63 and the block's basis say "the tests of two files with the same node id".
+
+Correction, which keeps the approved meaning: "pytest can give two files the same node id, as it does for some files outside its root directory. The tests of such files cannot be run in waves, so in a run that pytest-waves takes part in (§4, §8.3), two files with the same node id are a configuration error, reported during collection."
+
+There is no contradiction with "pytest-waves keeps pytest's test identification" or principle 9: node ids are not changed, and ambiguous ones are refused.
+ - [F7] (nit, run=True, user=False) The last sentence of open item 25 decision 1 (open-items.md:584), "The check compares files, not tests: modules whose tests have other names are taken for one all the same", has two problems:
+- it reads as if the check takes them for one;
+- it is unconditional. In L1b (other waves) nothing is taken for one, which is exactly the accepted cost.
+
+Correction, using the wording of architecture.md:31: "The check compares files, not tests: two modules whose tests have other names would still form one group."
+
+"Taken for one" otherwise reads clearly. It is the project's existing idiom for mistaken identity (the mutation entry "run taken for one that ends as soon as one worker is shutting down"), and unlike "merge" it does not suggest a deliberate merge. For the CHANGELOG, "could treat their tests and groups as one" is optional.
+ - [F8] (record, run=True, user=False) The evidence for decision 6's accepted cost is incomplete. The block says "Tried with the prototype: exit code 4 in each, where 1ddb044 ran right". Open item 25's "Tried" bullets (open-items.md:603-605) do not list L1b (two files in other waves whose tests have other names) at all. For a module with another plugin's file, for -k and for importorskip, they give only the exit code 4 half.
+
+Correction: add the runs below to the "What counts" bullet.
+
+Also, the rejected alternative "Counting only the files whose report has children" (line 595) can cite its mutation entry, "a file whose report has no children not counted", which 7 tests kill.
+ - [F9] (nit, run=False, user=True) The CHANGELOG's "Fixed:" entry (CHANGELOG.md:8) lists "and `report.waves` gave the other file's wave". report.waves is introduced by the first entry of the same unreleased section, so no release ever had that symptom. The unreleased stage 8 symptoms are left out, so the treatment is inconsistent. The content came from the block, so the user decides.
+
+Options:
+- drop the clause (recommended);
+- or write "and in `report.waves`, new in this release, a test of one file would carry the other file's wave".
+ - [F10] (nit, run=True, user=False) Several places say "before any marker is read" or "before it reads a marker": architecture.md:30, :31 and :411 (§8), open-items.md:597, plan.md:72 and :73, tests/test_node_ids.py:9 and :370, classify.py:109 (a comment).
+
+The code reads the markers of the selected tests first. classify.py:97 calls `_has_marker` to decide whether the run is left alone, before the check at :110-113. Decision 2 ("before the markers are classified"), architecture.md:40 and item 21 decision 23 ("before every error of a marker") are exact.
+
+Correction in the documents: "before any marker is classified".
+
+If classify.py:109 is changed as well, the old text of the mutation entry "files with one node id: the check made after the markers are classified" (tests/mutation_check.py:2367-2369) quotes that comment and must be updated and run by name. Leaving the code comment alone avoids touching the list before the full check.
+ - [F11] (nit, run=False, user=False) Neither introduction records the implementation of item 25.
+- open-items.md:3 says "(item 25, with notes in items 21 and 26)". It does not say that the implementation added item 9's note (line 130) and item 25's undecided behaviors. For item 23 the introduction says "its implementation the same day added to item 9 what its tests exercised".
+- architecture.md:3 lists the statements changed to "verified by running" and ends with "those that the stage 8 tests exercised (2026-12-10)". 20eec5a changed architecture.md:31 and :116 to "verified by running".
+
+Corrections:
+- open-items.md:3: append "; its implementation the same day added to item 9 what its tests exercised, and to item 25 three behaviors that the user has yet to decide".
+- architecture.md:3: "... the stage 8 tests exercised (2026-12-10) and those that the tests of open item 25 exercised (2026-12-11)".
+ - [F12] (info, run=True, user=True) Pre-existing, not caused by item 25. README.md:64 says "the run ends as pytest ends it unless another configuration error ends it". With -n, after a collection error under -x, no configuration error ends the run: open item 11's known difference, now including this error. The README states it without that condition. Possible qualification before 0.3.0: "unless another configuration error ends it (in a sequential run; with pytest-xdist, pytest-xdist ends it)".
+ - [C1] (confirms, run=True, user=False) Apart from testpaths (F1), the README remedies work as written for every layout that was tried. Each remedied run ends with the waves right: the failed wave blocks the next, exit code 1.
+ - [C2] (confirms, run=False, user=False) Every source and documentation reference that item 25 and the §4 row cite matches the three pytest versions. The concept paragraph is a sound basis and does not contradict "pytest-waves keeps pytest's test identification".
+ - [D1] (confirms, run=True, user=True) Undecided behavior 1: the root directory in the error is given relative to the directory of the run. My view: keep it.
+- It is consistent with the two files in the same message, so the user can see at once that they are outside it: "../o1/test_x.py ... root directory (.)", or "o1/test_x.py ... (proj)" from L1.
+- pytest's header prints the absolute rootdir in the same output.
+- On another drive it is absolute already (`_from_run`).
+
+The alternative, the absolute path, is harder to compare with relative file paths.
+ - [D2] (confirms, run=True, user=True) Undecided behavior 2: with more than two files, the error names the first that reported and the first after it with another path. My view: keep it.
+- It is consistent with the disagreement error, which names two tests.
+- One root directory above both usually removes every collision.
+- Every file, or one error per node id, makes a long message for no gain.
+ - [D3] (confirms, run=True, user=True) Undecided behavior 3: the errors of the settings come before this error. My view: keep it. The settings errors do not read the collection, so a merge cannot make them false. The reason for putting this error before the marker errors does not apply to them, and decision 23 promises no other order.
+ - [D4] (confirms, run=True, user=True) Behavior 4, the wording of the error. My view: keep it. It has every part decision 3 asks for, it matches the style of the other errors (one sentence after a colon, no final period), and the README promises no wording.
+
+Optional, for the user:
+- split it into two sentences: "...: pytest makes a node id relative to the root directory (.), and for a file outside it relative to an argument of the run. pytest-waves tells tests and groups apart by their node ids, so choose a root directory above both files: ...";
+- name the configuration file in the -c hint (config.inipath, relative to the run), which the user otherwise has to find in the header.
+
+If F1's README sentence is adopted, the error text need not change for testpaths. Recording the wording in open item 25 is not needed, since it is not a behavior.
+RECOMMENDATION: For the user to decide:
+- **F1:** add one README sentence, "pytest reads `testpaths` only in a run from the root directory.", and correct the records (open-items.md:586 and :604, architecture.md:31). Keep the error text.
+- **F4 (symlink):** keep the error and record it in open item 25 as undecided, with the alternative of comparing real paths.
+- **F9:** drop the report.waves clause from the CHANGELOG's "Fixed:" entry.
+- **D1-D4:** keep all four behaviors as implemented.
+- **F12:** optional, pre-existing: qualify README.md:64 for parallel runs with -x.
+
+Then one documents-only follow-up commit can apply the corrections that keep the approved meaning: F2, F3, F5, F6, F7, F8, F10 (documents only, so that the mutation entry quoting classify.py:109 stays as it is) and F11. It should run the three document scripts, and python -m pytest because the README changes.
+
+None of this changes code, so the 28-part full mutation check can start on that commit without re-running entries. If the user takes F4's alternative (ii) or D4's wording changes instead, that becomes a code change with tests and entries, to be made before the full check.

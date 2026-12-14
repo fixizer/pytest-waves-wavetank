@@ -1,0 +1,151 @@
+==================== a
+SUMMARY: Audit of prompts/item25-followup.txt: the first paragraph and items 1, 2 and 4, checked against the review clone at 20eec5a. The clone was not changed: HEAD is 20eec5a and git status is clean. All my work is in $SP/dr8/tests-decisions-check (MY), with an index in tools/README.txt. Subfolders:
+- v/: source copies of 20eec5a, 09e8457 and cbbfcee, plus N1, N2, N2p and entries 162 and 176 applied
+- extra/: the candidate tests
+- param/, guard/: scratch tests
+- env/, env2/: stray configuration files placed above TMPDIR
+- proj/: lf5, lf6, SYM, L9, L9m, X1, X2
+- out/: every output
+
+**What I reran (load: the test file run twice, everything else by node id groups or single projects)**
+- N1 and N2 each pass all 33 cases of tests/test_node_ids.py.
+- The candidate tests (test_extra.py): at 20eec5a 6 pass. N1 fails 2 (exit code 5). N2 fails 4, and so does N2p (the check moved after the tests that are not selected). The existing order test passes against N2p. Same results on pytest 9.0.0.
+- lf5 and lf6 under the real `pytest -f`, with a timeout:
+  - At 20eec5a both end with rc 1 (lf5 with decision 4's error, lf6 with the error of a partial selection naming `test_c[0]`), on 9.2.0 and 9.0.0.
+  - At cbbfcee, lf5 runs the tests and waits; lf6 ends with the same error.
+  - Without the keyword, both run and wait.
+- Symbolic link: outside the root directory it ends with exit code 4; at 09e8457 and with `--no-waves` it gives "4 passed". Inside the root directory it gives "4 passed".
+- L9 and L9m: both remedies give exit code 5 from the old directory, and `-c` changes nothing. From the new root directory with testpaths left unchanged, pytest warns "No files were found in testpaths" and falls back to collecting everything below the root.
+- `-n 2` with `-x` or `--maxfail=1`: exit code 2 and no configuration error is reported, for item 25's error and for an undeclared wave alike. Sequentially: exit code 4.
+- Environment: each of the 8 kinds of file that counts makes exactly the 4 cases fail. tox.ini or setup.cfg without a pytest section does not.
+- A skip guard that checks file names and sections agrees with pytest's own `locate_config` plus the setup.py walk on all 11 variants, on both versions.
+
+**Confirmed**
+- Every cited line and quotation:
+  - test_node_ids.py:125, :181, :224, :358
+  - classify.py:109
+  - entry 318 (1-based)
+  - architecture lines 41, 168, 372, 393
+  - open items lines 411, 469, 470, 586, 604
+  - plan lines 70 and 187
+  - README lines 63 and 64
+- check_docs.py reports 1151 references and 3 quotations; 582 tests are collected; all 323 entries apply exactly once.
+- The arithmetic of the parts with `_bounds`:
+  - At 325 entries, 28 parts hold: part 16/28 is entries 175-185, about 86.8 minutes.
+  - At 324 or 326 entries, part 16/28 gets 12 entries, about 93.2 minutes.
+  - 29 parts hold for both 324 and 326.
+- Under entries 162 and 176 the new parallel cases take under a second, so the measured timings still hold.
+
+**Problems**
+1. The first paragraph has three overclaims:
+   - "582 tests in each job" holds only at 20eec5a. CI ran 549 tests at 09e8457 and c5803b1.
+   - "every layout tried ends with the error" ignores the layouts that are meant to give no error.
+   - "done at every place" is contradicted by architecture.md:20 and plugin.py:23, which item 3 itself corrects.
+2. Item 1 refers to "(4. below)" where item 3 is meant. Copying test_extra.py's stop_on_failure marker into the order test under its ini (`waves = main`) passes at head and kills N2 through a second marker error, not through the disagreement on stop_on_failure.
+3. Item 2.1:
+   - Its sense of "without a plugin of the project's own" needs stating, and the keyword condition is missing.
+   - "a plain run … ends with the same error" holds for lf5 but not lf6.
+   - "a module can have other children" is wrong: the module's children are the same in both collections; it is the class that differs.
+4. Item 2.2 states the symbolic link case unconditionally, though it only happens outside the root directory. Items 2.1 and 2.2 do not say what rejecting the decision means.
+5. Item 2.3 does not say how to change architecture §2 line 31 and open item 25's undecided list.
+6. Item 2.4's clause also needs testpaths to be relative to the new root directory.
+7. Item 2.5 gives no qualifier text and leaves out `--maxfail`.
+8. Item 4:
+   - The file list is vague; the exact names and section conditions are below.
+   - With the guard, the rule "rerun alone any entry whose only failing tests are those four" never fires. It should rerun survivors instead and check the control's count of passed tests.
+   - tests/test_registration.py:16 also fails when a file above cannot be read.
+   - CI could pass silently with the four cases skipped.
+   - Plan §6 and architecture §7 must move entry 162 to part 14/28 and update the totals.
+
+**Not rerun:** the 224 scenario runs; dr7 holds no evidence of them.
+
+ - [P1-CI-count] (wrong) WHERE: First paragraph: "CI passed 9/9 on each commit (582 tests in each job, Windows included)"
+   PROBLEM: 582 tests per job is true only at 20eec5a. tests/test_node_ids.py, with its 33 cases, came with 20eec5a, so the CI runs of 09e8457 and c5803b1 had 549 tests per job.
+   REPLACEMENT: CI passed 9/9 on each commit (549 tests in each job at 09e8457 and c5803b1, 582 at 20eec5a; Windows included)
+
+ - [P1-layouts] (wrong) WHERE: First paragraph: "every layout tried ends with the error, sequentially and with -n 2"
+   PROBLEM: Overstated. The layouts that must give no error end without it, as decided: the limit of decision 7, L9fix, the remedy runs, --keep-duplicates of one path, a run left alone, --no-waves, and a symbolic link inside the root directory.
+   REPLACEMENT: every layout tried ends as the decisions say, with the error where two files that reported have one node id and without it in the cases that must give none, sequentially and with -n 2, on pytest 9.0.0 (Python 3.11), 9.2.0 and 26a3e48
+
+ - [P1-commit1-places] (wrong) WHERE: First paragraph: "The items of commit 1 are done at every place"
+   PROBLEM: The block's own item 3 contradicts this. Two places still lack item 26's condition, and architecture §2 line 41 kept decision 24's summary, which commit 1 fixed only in open item 21.
+   REPLACEMENT: The items of commit 1 are done at every place that its block named (two more places lack item 26's condition, and architecture §2 line 41 kept decision 24's old summary: item 3 below)
+
+ - [I1-crossref] (wrong) WHERE: Item 1, fourth bullet: "if you change it to \"classified\" (4. below), change the old texts in the same commit and run 318 by name"
+   PROBLEM: The cross-reference is wrong. The change to 'classified' is in item 3, Wording (block line 29); item 4 is the full check. Item 3 also asks for the change 'in the documents' only, so whether the code comment changes needs to be said. N2 must also run by name if its old text changes.
+   REPLACEMENT: The comment at classify.py:109 ("Before any marker is read") is quoted by the old text of entry 318 and of N2: if you change it to "classified" as well (3. below, Wording, asks it for the documents), change both old texts in the same commit and run 318 and N2 by name.
+
+ - [I1-order-ini] (unclear) WHERE: Item 1, second bullet: "Parametrize the order test, both modes, with a false disagreement on stop_on_failure and with wave(\"third\") on a selected test (test_extra.py)"
+   PROBLEM: The order test at test_node_ids.py:358 uses the ini `waves = main` (line 366). test_extra.py:50's stop_on_failure value includes `pytest.mark.wave("first")`, which is undeclared under that ini. Copied as is, the 'false disagreement' case passes at head and kills N2, but through an undeclared-wave error, not the disagreement it is named for. The block also does not say whether the keyword case stays.
+   REPLACEMENT: Parametrize the order test (test_node_ids.py:358), both modes, keeping its ini (waves = main) and its keyword case, with two more values of test_a.py's pytestmark: pytest.mark.wave_group(by="module", stop_on_failure=True), a false disagreement on stop_on_failure (no wave marker: test_extra.py's wave("first") is not declared there), and pytest.mark.wave("third"), the error of a selected test's marker. Check against N2 that the first fails with the disagreement on stop_on_failure and the second with the undeclared wave. Both kill N2, and they also kill the change that moves the check after the classification of the tests that are not selected.
+
+ - [I1-confirms] (confirms) WHERE: Item 1, all four bullets (N1, N2, entries, test_node_ids.py:358, classify.py:109, entry 318, architecture line 168)
+   PROBLEM: None: the claims hold as run.
+   REPLACEMENT: None.
+
+ - [I21-shape] (unclear) WHERE: Item 2.1, first sentence: "reaches the limits of decision 25 without a plugin of the project's own, where a class's parametrization depends on what another test module registered when it was imported: ... collects the class ... and the class fails"
+   PROBLEM: Unclear in three ways:
+- lf5 and lf6 do have a plugin of the project's own: a conftest.py whose pytest_generate_tests reads the registry. What they lack is a plugin that collects more than once.
+- The condition that the module's group has no_partial_selection=True is not stated, though only such groups are affected. That also bounds the consequence: the keyword is new in 0.3.0.
+- 'and the class fails' is true for lf5 only. In lf6 the class collects, with another test.
+   REPLACEMENT: 2.1 pytest-xdist's --looponfail reaches the limits of decision 25 by itself, without a plugin of the project's own that collects more than once. It does so in a group with no_partial_selection=True that has a failed and a passed test, where a class's parametrization (in lf5 and lf6, a pytest_generate_tests of the conftest) depends on what another test module registered when it was imported. In a later loop, the collection of the failed tests runs in a fresh process that does not import that module, and the check collects the class there: it fails (lf5) or gets another test (lf6). pytest's own collection of the arguments then succeeds, and the run ends with decision 4's error (lf5: the third limit, where cbbfcee ran the tests and waited; rc 1, on 9.2.0 and 9.0.0), or with a partial selection that names test_m.py::TestC::test_c[0], a test that only the check's collection had (lf6: the first limit, rc 1, at cbbfcee as well, on 9.2.0 and 9.0.0).
+
+ - [I21-plain-run] (wrong) WHERE: Item 2.1: "Decision: the limits stay accepted, without a README sentence; a plain run of the failed test's node id ends with the same error"
+   PROBLEM: True for lf5, false for lf6. A plain run of lf6's failed test ends with the error of a partial selection that names test_m.py::test_b as well. The -f run ends with an error that names only test_m.py::TestC::test_c[0], a test its own whole collection does not have.
+   REPLACEMENT: Decision: the limits stay accepted, without a README sentence. A plain run of the failed test's node id ends with a configuration error as well (lf5: the same error, exit code 4; lf6: the error of a partial selection, which names test_m.py::test_b as well). Only a group with no_partial_selection=True, new in 0.3.0, is affected, and --looponfail is deprecated in pytest-xdist 3.8.0 ("will be removed in pytest-xdist 4.0"). Rejecting the decision reopens decision 25's alternatives: a change of the code, which must come before the full check.
+
+ - [I21-children] (wrong) WHERE: Item 2.1: "(... : with -f and no arguments, the first collection reads test_m.py only, and a module can have other children in the two)"
+   PROBLEM: In the documents, 'children' are the children that a collector's report lists. In lf5 and lf6 the module test_m.py lists the same children in both collections (test_a, test_b, TestC). What differs is the class: it fails to collect in the first collection only (lf5), or it has test_c[0] in the first and test_c[1] and test_c[2] in the second (lf6). The correction as written would put a false sentence in the records.
+   REPLACEMENT: ("No known plugin has any of these shapes: ... its two collections read the same files, so a module has the same children in both": with -f and no arguments, the collection of the failed tests reads test_m.py only, so a class of the module can fail to collect in one of the two collections and not in the other (lf5), or have other children in the two (lf6))
+
+ - [I21-line410] (unclear) WHERE: Item 2.1: "Correct the records whose reason does not hold: architecture §2 line 41 and open item 21 line 470 ...; open item 21 line 469 ...; and a dated note at open item 21 line 411"
+   PROBLEM: The search that CLAUDE.md requires will also find decision 24's 'shapes that no known plugin has (below)' at open item 21 line 410. The block does not say whether that sentence stays. -f was tried against decision 25's limits only. From source, --looponfail collects a second time inside `except pytest.UsageError:` and then calls pytest_collection_modifyitems and pytest_collection_finish itself, which is near decision 24's shapes. This was not tried.
+   REPLACEMENT: Add to 2.1: "Decision 24's 'shapes that no known plugin has' (open item 21 line 410) stays as written unless a run shows that --looponfail has one of them: -f was tried against decision 25's limits only."
+
+ - [I21-confirms] (confirms) WHERE: Item 2.1: the lf5 and lf6 endings, cbbfcee, versions, the quotations at architecture lines 41 and 372, open items lines 411, 469 and 470, and plan line 70
+   PROBLEM: None: these hold as run and as quoted.
+   REPLACEMENT: None.
+
+ - [I22-scope] (wrong) WHERE: Item 2.2: "One file given twice through a symbolic link has two paths, so it ends with the error, where pytest and 09e8457 ran it (\"4 passed\"); a case-only spelling ... (from source only; only outside the root directory, where node ids can collide)"
+   PROBLEM: The symbolic link sentence is unconditional, but the condition 'only outside the root directory' applies to it as well. Inside the root directory the link has a node id of its own, and the run is pytest's. Recording it as written in open item 25 and architecture §2 would be wrong. What rejecting the decision means is not stated either.
+   REPLACEMENT: 2.2 One file given twice through a symbolic link, outside the root directory where node ids can collide, has two paths and one node id, so it ends with the error, where pytest and 09e8457 ran it ("4 passed"). Inside the root directory the link has a node id of its own, and the run is pytest's ("4 passed"). A case-only spelling of a path on a case-insensitive file system (macOS by default) would end the same way (from source only; also only outside the root directory). Decision: keep the error, as decision 1 says ("different paths"; its reason for one file collected twice, "since its path is one", does not cover a link). Record it in open item 25 and architecture §2 as a consequence that is not promised, without a test. Rejecting it means comparing the real paths: a change of the code, a test that is skipped where no symbolic link can be made, and the entry N5, before the full check, with the parts counted again.
+
+ - [I23-records] (missing) WHERE: Item 2.3: "Of more than two files, the first that reported and the first with another path, and the settings' errors before this error, are recorded in open item 25 as not promised, without a test."
+   PROBLEM: Missing: how the existing records change. Open item 25 lists all three behaviors as 'Undecided', each with its alternative, and architecture §2 line 31 says they hold 'until the user decides'. Behavior 1 (the root directory relative to the directory of the run) also leaves the undecided list. CLAUDE.md (When changing the documents, step 4) keeps the alternatives as rejected.
+   REPLACEMENT: 2.3 Your four behaviors: keep all four. The root directory in the error relative to the directory of the run, and the wording of the error, are pinned by the tests already. Of more than two files, the first that reported and the first with another path, and the settings' errors before this error, are not promised and get no test. Open item 25's undecided list (lines 598-601) becomes the user's decision of 2026-12-11, with the three alternatives kept as rejected, and architecture §2 line 31 says that they are decided, in place of "until the user decides".
+
+ - [I24-clause] (wrong) WHERE: Item 2.4: "Add a short clause to the existing sentence: with testpaths, run from the directory that is now the root directory."
+   PROBLEM: Incomplete. testpaths are matched from the directory of the run, and only in a run from the root directory. Written for the old directory (../svc_a ../svc_b), they match nothing from the new root directory. pytest then warns and collects everything below the root directory. So the clause must also say that testpaths are relative to the new root directory. The rest of 2.4 holds as run.
+   REPLACEMENT: Add a short clause to the existing sentence: with testpaths, run from the directory that is now the root directory, with testpaths relative to it (as written for the old directory they match nothing there, and pytest warns and collects everything below the root directory). And open item 25 line 604 can add that -c changes nothing there.
+
+ - [I25-qualifier] (unclear) WHERE: Item 2.5: "Add the qualifier to the existing sentence."
+   PROBLEM: No qualifier is given, so the user would approve unspecified README text. It must also cover --maxfail, which README line 64 and open item 11 name beside -x. The behavior is as the item says, for this error and for the older ones.
+   REPLACEMENT: 2.5 README line 64 (older than this round): "the run ends as pytest ends it unless another configuration error ends it" is not so with pytest-xdist after a collection error under -x or --maxfail, where pytest-xdist ends the run with exit code 2 and reports no configuration error (open item 11's known difference, which now includes this error as well). Add to the existing sentence, after "unless another configuration error ends it": "(with pytest-xdist, a collection error under `-x` or `--maxfail` ends the run with exit code 2, and no configuration error is reported)".
+
+ - [I22-I24-I25-confirms] (confirms) WHERE: Items 2.2 to 2.5: the runs and line numbers they cite (README lines 63 and 64; open item 25 lines 586 and 604)
+   PROBLEM: None for the parts not listed above.
+   REPLACEMENT: None.
+
+ - [I4-files] (unclear) WHERE: Item 4: "they hold only while no directory above the temporary directory holds a pytest configuration file, a pyproject.toml, a tox.ini, a setup.cfg or a setup.py"
+   PROBLEM: Vague, so the check and the guard can miss files or catch too many. 'A pytest configuration file' must name four files: pytest.ini, .pytest.ini, pytest.toml and .pytest.toml. tox.ini counts only with a [pytest] section, and setup.cfg only with a [tool:pytest] or [pytest] section. pyproject.toml and setup.py count whatever they hold. The search starts at the project itself (the common directory of the arguments).
+   REPLACEMENT: they hold only while their project and the directories above it, up to /, hold none of the files that pytest's root directory search reads (_pytest/config/findpaths.py, 9.0.0 and 9.2.0): pytest.toml, .pytest.toml, pytest.ini, .pytest.ini, pyproject.toml or setup.py, whatever they hold; a tox.ini with a [pytest] section; or a setup.cfg with a [tool:pytest] or [pytest] section (the latter makes pytest fail). Only then does pytest take the configuration of the first argument.
+
+ - [I4-rerun-rule] (wrong) WHERE: Item 4: "(a skip then shows as a survivor, not a false kill), and in plan §6, before and after each part, check that / and /tmp hold none of them, and rerun alone any entry whose only failing tests are those four."
+   PROBLEM: The rule does not fit the guard. With the guard, such a file makes the four cases skip, so they never fail and the rerun rule never fires. What the file can cause is survivors, and CLAUDE.md would then have a survivor 'handled' by adding a test or removing code. A skip in the control shows only as a smaller count of passed tests. Also, a file pytest cannot read fails a fifth test that the guard does not cover.
+   REPLACEMENT: ... (a skip then shows as a survivor, not a false kill). Record in plan §6, with the procedure: before and after each part, check that / and /tmp (the directories above the check's temporary directory with the default TMPDIR) hold none of those files, and that the control line reports the whole number of tests passed (a skip lowers it). If not, remove the file, and rerun alone every entry of that part that survived, and every entry whose failing tests are only those four and tests/test_registration.py::test_plugin_can_be_blocked_by_its_name (which fails as well when one of those files cannot be read), before handling any of them.
+
+ - [I4-guard-ci] (missing) WHERE: Item 4: "Make both tests skip, with the reason, when a directory above their project holds one of those files"
+   PROBLEM: The guard is sound under CLAUDE.md for the mutation check, on two conditions: it reads exactly pytest's search, and survivors are rerun before they are handled. Missing: protection for CI. In CI a skip leaves the job green. A runner with such a file above its temporary directory would then pass without the two behaviors being checked, where without the guard it fails loudly. No runner has one today.
+   REPLACEMENT: Make both tests skip when their project or a directory above it holds one of those files, checked as pytest checks them (the names and sections above, or _pytest.config.findpaths.locate_config on the project and then setup.py), with a reason that names the file. Where the environment variable CI is set, as GitHub Actions sets it, they fail instead of skipping, so that CI cannot pass without the four cases (all 9 jobs ran them at 20eec5a, none skipped).
+
+ - [I4-parts-162] (missing) WHERE: Item 4: "Record the time of a full run in CLAUDE.md, and the count, the parts and the longest part in plan §6 (line 187) and the record of architecture §7 (line 393)."
+   PROBLEM: Missing: at 325 entries, the entry measured about 2 minutes longer (162, 'worker parks on the most distant wave, not the nearest') moves from part 15/28 to part 14/28. Both texts name part 15/28 'about 84'. The totals in both texts and in CLAUDE.md:25 also change. Updating only 'the count, the parts and the longest part' leaves wrong sentences behind.
+   REPLACEMENT: Record the time of a full run in CLAUDE.md (line 25, now about 2070 minutes; about 2080 at 325 entries). In plan §6 (line 187) and in the record of architecture §7 (line 393), record the count, the parts, the longest part, the part that holds entry 162 (at 325 entries part 14/28, entries 151-162, about 85 minutes, where both texts now say part 15/28), and the totals (at 325 entries 353 runs, about 2250 minutes, and one run without parts about 2080).
+
+ - [I4-arith-envtests] (confirms) WHERE: Item 4: "at 325 entries 28 parts hold (part 16/28, entries 175-185, about 87 minutes); at 324 or 326 they do not, and 29 parts are needed" and "four cases depend on the environment (... both modes)"
+   PROBLEM: None: both claims hold.
+   REPLACEMENT: None.
+
+ - [P1-confirms] (confirms) WHERE: First paragraph: "the three document scripts pass (1151 references, 3 quotations), 582 tests pass, ... the 323 entries apply once each ... The README's list of configuration errors names every error the code raises"
+   PROBLEM: None for these claims. The '224 scenario runs give 0 differences' was not rerun, and dr7 holds no evidence of it.
+   REPLACEMENT: None.

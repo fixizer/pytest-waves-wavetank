@@ -1,0 +1,169 @@
+==================== critic
+SUMMARY: I am the completeness critic of the zero-base review at cbbfcee. I ran six checks in C=$SP/dr4/critic. The review clone is untouched (still at cbbfcee, `git status` empty).
+
+Four results change the recommendations.
+
+**1. verify-cr1-block's recommended copy is silent too.** Its "copy made anew at the Session's pytest_collectstart" (m3b) passes a partial selection with no error in e3o (rc 0, "1 passed"; cbbfcee gives 4). In f11s it loses decision 4's error (rc 5, "1 passed"). P behaves the same. The block's untried option (c), which block-audit and verify2 did try as m4c, is silent in four cases: e3o, f11s, F2 and K. So no option that resets or re-indexes the copy when a collection starts holds.
+
+**2. Two options no lens built remove almost every remaining case.** Both keep the copy for the whole session, read only the module collectors of the last collection that reported the file (a counter started at the Session's report), and remember a failed collection for the check.
+- SFL keeps cbbfcee's rule: a node id reported in any collection is not collected again.
+- PLF counts a report only from the collection of the collector's module on.
+
+Both give the documented ending in P5, e3o, e3s, f11s, A and B. Both raise decision 4's error in F2, with the looponfail hook copy (rc 4), with the real `pytest -f` (rc 1), and with -n 2 (5 of 5 runs). They differ only in K/c9 (SFL silent) against C/D/c10 (PLF gives P's extra warning, and exit 4 in place of 2). The 49 note cases are unchanged. tests/test_whole.py passes 233/233 for each. Results match on pytest 9.0.0 (Python 3.11), 9.2.0 and 26a3e48.
+
+Each dominates a lens's pick: SFL beats S+F (it fixes P5), and PLF beats P/m3b (it fixes e3o and f11s). With pytest-xdist's real -f, the one real plugin that collects twice, cbbfcee, PLF and SFL end identically over two loop runs, warnings included.
+
+**3. The fresh note can share the same block.** PLFM and SFLM match note-reset's VS in all 49 cases, and PLFM passes 233/233.
+
+**4. A user decision the timing options missed.** The user decided on 2026-12-08 that "the full mutation check runs once before the release of 0.3.0, after stage 8" (plan:58, architecture:331). Plan:182 adds that a full check is one split on one commit. So scheduling item 25 (or the F6 fix) after the full check, but before 0.3.0, ships code the one full check never covered. The block's item 3, duplicate-node-ids' T2 and verify2's N2 all do that, unless the user decides again.
+
+**Parts.** Every option adds entries beyond 312, and at 6.1 minutes a run that needs 25 parts, not 24.
+ * OPTION PLF (+ fresh note: PLFM): session copy, modules of the last collection, earlier reports count from the module's collection on, failure kept: In the trylast wrapper, the Session's report starts a numbered collection. modules() returns the module collectors of the last collection that reported the file. A report of a node id stops a collection for the check only if it comes from the collection of the collector's module or a later one. A failure of the collection for the check is kept and raised again. PLFM also makes the note fresh in the same block and drops plugin.py:209.
+   docs: Keeps:
+- concept.md:318, "whatever made the selection", in every case run;
+- decision 4 and README.md:62, also with the real -f and -n 2;
+- open-items.md:128 as written ("what pytest-waves notes for one collection must not reach the next");
+- architecture.md:37, "its collection error ends the run as pytest ends it" (c13 exit 2).
+
+Changes the approved session-wide reading of architecture.md:37, "A collector whose node id has a report is not collected again". A report from a collection before that of its module no longer counts. The costs are covered by decision 11 (:37, "What this collection costs is part of the keyword") and by item 18 (README.md:63). PLFM also changes architecture.md:38 and open-items.md:456. The user decides on these approved sentences.
+   silent: None in the 13 copy cases, the 49 note cases, the real -f (both loop runs and F2) or -n 2 F2. Under PLFM, the note's E3c is still wrong, as under every mechanism the note-reset lens tried.
+   strict: Over-strict:
+- PLFM only, F1 inside an except clause: 4 where 5 is due (note-reset N5).
+
+Changed endings, only with a plugin that collects twice:
+- C: 2 warnings in place of 1.
+- c10: 2 warnings in place of 1.
+- D: exit 4 with decision 4's error, where pytest gives 2.
+
+With the real -f these endings do not change.
+   cost: Code: +21 lines (+22 for PLFM) and docstrings at plugin.py:137-142, :146-152, :352-360 and :381-391.
+
+Tests, sequential: P5 whole and test_b, K (c9), e3o, f11s, and F2 with the hook copy (not the real -f, which waits forever).
+
+Entries: every collection, failure not kept, any collection counts, copy anew at the Session's report; simplify or test PLF-current. With PLFM, add note-reset's entries.
+
+Documents: architecture.md:37 (and :38), item 21, section 6.
+
+Total about 315 entries, so 25 parts.
+
+Passed tests/test_whole.py: PLF 233 in 162 s, PLFM 233 in 159 s.
+   VERDICT: Recommended (PLFM if the user also moves the note). It is the only option with no known silent or over-strict ending on the copy side. The user decides, since it changes architecture.md:37.
+ * OPTION SFL (+ fresh note: SFLM): session copy, modules of the last collection, any earlier report counts, failure kept by node id: As PLF, but cbbfcee's rule stays: a node id reported in any collection of the session is not collected again. The failure is keyed by node id, since the last collection's object is another.
+   docs: Keeps:
+- architecture.md:37 read session-wide: C 1 warning, D exit 2;
+- decision 4, also with the real -f and -n 2;
+- README.md:43 in P5.
+
+Breaks:
+- concept.md:318 in K, silently;
+- architecture.md:37's "its collection error ends the run as pytest ends it" in c13, where it gives exit 4 against pytest's 2.
+
+open-items.md:128 must be narrowed to the note (verify1 V12).
+   silent: K: `cd C && python tools/run.py proj/c9-kw SFL 315 -- test_m.py::test_a test_m.py::test_b` gives rc 0, "2 passed, 1 skipped". The same on 9.0.0 and 26a3e48.
+   strict: c13 gives 4 where pytest's own collection error, 2, is due. With SFLM, F1 inside an except clause gives 4.
+   cost: Code: +18 lines.
+
+Tests: P5, F2 with the hook, f11s, C and D (the block's C/D stay).
+
+Entries: every collection, failure not kept, failure by object, copy anew.
+
+Documents: architecture.md:37 gains two sentences; K and c13 are recorded as limits; open-items.md:128 is narrowed.
+
+Passed tests/test_whole.py: 233 in 163 s.
+   VERDICT: Acceptable alternative if the user keeps the approved session-wide reading of architecture.md:37. It strictly improves on S+F.
+ * OPTION P / m3b (copy anew when a collection starts) — collection-copy's and verify2's choice: A new _Collection at the Session's report (P) or at the Session's pytest_collectstart (m3b).
+   docs: Breaks concept.md:318 in e3o, and decision 4 in f11s.
+   silent: - e3o: rc 0, "1 passed".
+- f11s: rc 5, "1 passed".
+   strict: C: 2 warnings; D: exit 4 in place of 2 (as PLF).
+   cost: 4 lines, but the copy is lost under a nested collection.
+   VERDICT: Rejected. PLF dominates it.
+ * OPTION S+F (verify1's SFminM or SF2): cbbfcee plus a memory of a failed collection for the check; modules of every collection.
+   docs: Keeps architecture.md:37 session-wide. Breaks README.md:43 in P5 (over-strict) and concept.md:318 in K.
+   silent: K: rc 0.
+   strict: P5 whole: rc 4, naming test_a[first], with the run itself as the hint.
+   cost: 4 to 6 lines.
+   VERDICT: Rejected. SFL fixes P5 for 3 more lines.
+ * OPTION S (cbbfcee, as the block has it): The copy is kept for the session, and nothing is changed.
+   docs: Breaks decision 4 and README.md:62 under the real -f.
+   silent: - F2 with the hook: rc 0.
+- Real -f: rc 124, "1 passed", then waiting.
+- -n 2: rc 0 in 5 of 5 runs.
+- f11s: rc 5.
+- K: rc 0.
+   strict: P5: rc 4.
+   cost: None in code. It needs limits that contradict decision 4.
+   VERDICT: Rejected.
+ * OPTION T1': item 25 (and F6, if the user wants it in 0.3.0) as their own reviewed commits on the stage branch, before the one full check: The next commit and its review come first. Then item 25's documents, decisions, implementation and review. Then one full check over the code of 0.3.0, then main, then 0.3.0.
+   docs: Keeps plan:58 and architecture:331 (once, before 0.3.0), plan:182 (same commit) and plan:183.
+   silent: main and 0.3.0 never carry W3.
+   strict: L1b, as with option (b) of item 25.
+   cost: The 34-hour check and the merge of stage 8 wait for a whole round. Item 25's documents and decisions can be prepared while the next commit is reviewed.
+   VERDICT: Recommended if the user wants item 25 in 0.3.0.
+ * OPTION T2 with a second full check before 0.3.0: The full check runs on the next commit as planned. Item 25's round follows after main, then a second full check on the final commit before 0.3.0.
+   docs: Keeps plan:182 and plan:183. Departs from "runs once" (plan:58), so the user decides.
+   silent: main carries W3 until item 25's round lands.
+   strict: None beyond item 25's own.
+   cost: About 34 more hours of checking.
+   VERDICT: Alternative.
+ * OPTION T2 with item 25's entries run by name only: As the block and verify2 propose.
+   docs: Contradicts the user's decision of 2026-12-08 unless the user amends it.
+   silent: 0.3.0's final code is not fully checked.
+   strict: None.
+   cost: The least work.
+   VERDICT: Only on the user's explicit decision.
+ - [CR1] (changes-a-recommendation, run=True) verify-cr1-block's N1 says its recommended m3b has no silent wrong result; that is wrong. m3b, like P, passes a partial selection in e3o and loses decision 4's error in f11s. The block's option (c), as tried by block-audit and verify2 (m4c), is silent in four cases. So the per-collection recommendations of collection-copy and verify2 fall as stated, and so does keeping (c) as merely "tried".
+ - [CR2] (changes-a-recommendation, run=True) No lens built the following pair of options. Both keep _Collection for the whole session, read only the module collectors of the last collection that reported the file, and remember a failed collection for the check, raising decision 4's error again whenever asked.
+- SFL keeps cbbfcee's rule that a node id reported in any collection is not collected again; the failure is keyed by node id.
+- PLF counts a report of the node id only from the collection of the collector's module on; the failure is keyed by object.
+
+On every case tried, each dominates a lens's pick: SFL beats S+F (SFminM) and PLF beats P/m3b. They differ from each other only in K, C, D, c10 and c13.
+ - [CR3] (corrects-a-detail, run=True) Under pytest-xdist's real -f, the only known plugin that collects twice, cbbfcee, PLF and SFL end identically over two loop runs, warnings included. That holds also when the second run's trails make a partial selection and looponfail retries with the arguments. So PLF's cost (C/D/c10) and SFL's silent K appear only with plugins whose collections differ. The realistic difference between all options is F2 alone, which PLF and SFL both fix. This reweighs collection-copy's and verify1's "costs of P" argument.
+ - [CR4] (corrects-a-detail, run=True) The fresh note recommended by the note-reset and verify-per-collection lenses fits in the same Session block as the collection counter, giving one reset point for what pytest-waves keeps for a collection. PLFM and SFLM equal note-reset's VS in all 49 cases, and PLFM passes the whole test file. If the note moves, the planned A/B test and its VA/VB entries give way to note-reset's E4 and D2 (or D1) cases.
+ - [CR5] (changes-a-recommendation, run=False) No lens noted a decision the user has already made: the full mutation check runs once before the release of 0.3.0, after stage 8. A full check is one split on one commit.
+
+The block's item 3 (item 25 fixed in its own round after stage 8 reaches main, before 0.3.0), duplicate-node-ids' T2 and verify2's N2 ("T2 does not need a second 34-hour check in substance") would release 0.3.0 with code that the one full check never ran on. The same holds for an F6 fix made before 0.3.0. The timing of items 25 and F6 is therefore the user's decision, set against the decision of 2026-12-08.
+ - [CR6] (corrects-a-detail, run=True) The block's "24 parts of 12 or 13 entries" holds only for 311 or 312 entries. Every option on the table adds entries: A/B, or the note's E4/D2 entries, plus about 4 for the copy. At 6.1 minutes a run, 313 to 317 entries in 24 parts give parts of 13 or 14 entries, up to 91.5 minutes, over the limit of about 90. That needs 25 parts.
+ - [CR7] (info, run=True) For each of PLF and SFL, I ran the neighbours that mutation entries would make, and identified the tests that kill each. One PLF neighbour survives all seven cases: "the report counts from the collection under way, not from the module's". Under CLAUDE.md that means simplifying the code to the collection under way, or finding a case for it; the shapes that would separate them are contrived.
+RECOMMENDATION: **What the supervisor should tell the user**
+
+**1. The copy (block item 2)**
+- The options the lenses recommended all fail a case:
+  - S, the block's choice: silent in F2, also with the real `pytest -f`.
+  - S+F (verify1): over-strict in P5.
+  - P/m3b (collection-copy, verify2): silent in e3o and f11s.
+  - (c)/m4c: silent in four cases.
+- Recommend PLF, preferably as PLFM with the fresh note in the same block. It is the only one with no silent or over-strict ending on the copy side.
+- Offer SFL as the alternative that keeps architecture.md:37's session-wide reading. It accepts K as a silent limit and c13's exit 4.
+- With the real -f, the only real plugin that collects twice, PLF and SFL end exactly as cbbfcee does, apart from F2. Their differences are confined to contrived plugins.
+- The user decides, because PLF changes the approved sentence at architecture.md:37 (and PLFM :38).
+
+**2. The note (block item 1)**
+- If the note moves into the Session block (PLFM or SFLM, both equal to VS), replace the A/B test and the VA/VB entries with note-reset's E4 and D2 (or D1) cases and entries.
+- If the note stays as approved, keep A/B, and record D1, D1x, D2, E3 and E3b, plus E3c and F1p, as limits.
+
+**3. Timing (block item 3)**
+- The user decided on 2026-12-08 that the full check runs once before 0.3.0, after stage 8.
+- Ask the user to choose: T1' (item 25, and F6 if wanted in 0.3.0, as their own reviewed commits before the one check), a second full check, or an explicit exception.
+- Recommend T1' if item 25 goes into 0.3.0. Its documents and decisions can be prepared during the next review.
+
+**4. F6 and item 25**
+- Record both as undecided only on the user's word, with the corrected facts (BA-1 to BA-3, DN1 to DN4, V-DN9).
+
+**What to change in the block**
+- Drop "the user's decision of 2026-12-10" in line 1 and in items 2 and 3. Verify1's V1 ("already decided") falls with it.
+- Rewrite item 2 for the chosen option, using the CR2 table.
+  - Tests (all sequential): P5, K or C/D, e3o, f11s, and F2 through the looponfail hook copy (never the real -f in a test, since it waits forever). The projects are in C/proj.
+  - Entries: the CR7 list. Simplify PLF's "since" to the collection under way, or test it.
+  - Record P/m3b, S+F, S and m4c as rejected, with their runs.
+- Numbers: 25 parts for 313 or more entries at 6.1 minutes a run (about 315 entries, 340 runs, about 2074 minutes), and the run time measured after the commit.
+- Keep the corrections of block-audit and verify2: BA-2, BA-4 (re-derived), BA-5 to BA-9, BA-11 and BA-16.
+
+**Why**
+- The block, as written, would pin cbbfcee's C/D endings while shipping a silent loss of decision 4 under the real -f.
+- Each lens's own pick is dominated by an option of about the same size.
+- The timing conflicts with a recorded decision of the user.
+
+**Strongest argument against**
+- About 20 lines, 4 to 6 entries, 5 or more tests and another review round just before the 34-hour check, all for plugin shapes no known plugin has except F2.
+- A 4-line memory of the failure alone (S+F) fixes F2. It leaves P5 over-strict and K silent, as limits that need only documents.

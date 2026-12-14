@@ -1,0 +1,36 @@
+==================== mutation
+SUMMARY: Mutation review of cbbfcee, run against the review clone at cbbfcee (git status clean; I made no edits there). All my work is in $SP/dr3/mutation (SP=$SP).
+
+(1) The 13 new and 3 renamed entries (tests/mutation_check.py:486, 492, 556, 562, 568, 575, 623, 631, 637, 1969, 1975, 1981, 1987, 2026, 2086, 2092). Each old text occurs exactly once. Each new text compiles and imports in context. None duplicates another entry. I applied each to a fresh copy (runent.py) and ran only the tests that the worker's log names, by node id. All 16 were killed (rc=1), with the same failing node ids and counts as mut3/part1.log and part2.log. The control was 46/46 passed. Each name says what its change does, except the renamed entry at :623 (F4).
+
+(2) Whole-list sanity (sanity.py, sanity2.py). All 309 entries apply exactly once. Every mutated module compiles and executes at import under 3.15 with pytest 9.2.0, under 3.11 with pytest 9.0.0, and under 3.15 with pytest dev 26a3e48. A symtable check found no new unresolved global names; it caught an injected one in a self-test. There are no textual or AST-level duplicates, no AST no-ops, and the names are unique (exit 0 each). 309 entries split into 24 parts gives 12 or 13 entries a part.
+
+(3) I wrote and ran 10 new mutations: 5 were killed, 3 survive and break a document sentence, and 2 are equivalent.
+- Killed: a1 (reset before _whole is read, 4 tests), a3 (reset only where the collection is not whole, R2), a5 (reset in a wrapper of pytest_collection after its yield, R2) and a9 (decision 4's error from the first line of longrepr, 2 tests). a10 (the place error without the marker as written) survives 58 related tests, but no document describes that text.
+- Survive and break a document sentence: a2 (reset only when the check is made) and a7 (_Collection reset for each collection) each survive the whole of tests/test_whole.py (233 passed, rc=0). a8 (reset after classify) survives the 21 tests about a whole collection. A reproduction in extra/test_extra.py kills each, with the same exit codes on 3.15/9.2.0 and 3.11/9.0.0.
+- Equivalent, so they need no entry: a4 (reset at the start of each collection) and a6 (reset to an object() sentinel).
+
+I also confirmed the effect of the new assert_error rule. With the old containment check, entry N12 (:2086) survives its test (2 passed), and the whole-line comparison kills it.
+
+Because the full check must run on one commit, adding a test and an entry for a2 (and a8, and a7 if the user chooses) has to come before the 34-hour run.
+ - [F1] (missing-test, run=True, user=False, blocks=True) The list lacks a mutation that the tests miss. The reset of the note is not pinned for an earlier collection that was not whole. In mutation a2, the line at plugin.py:209 becomes `if collection is not None: self._pending = None`, so the note is reset only when the check is made. It survives all of tests/test_whole.py (233 passed). In this case pytest-waves reports a partial selection, exit code 4, where pytest would end with its internal error, exit code 3.
+ - [F2] (missing-test, run=True, user=True, blocks=True) Mutation a8, which moves the reset after classify() (plugin.py:209-210 swapped), survives the 21 tests about a whole collection. When classify raises pytest-waves' own configuration error and a plugin catches it and collects again, the note stays. The later collection is then taken as whole: exit code 4 in place of 3.
+ - [F3] (missing-test, run=True, user=True, blocks=True) Nothing pins that the copy of the collection (_Collection, created once at plugin.py:138) is kept for the whole session. Mutation a7 adds `self._collection = _Collection()` after classify, so a new copy starts with each collection. It survives all of tests/test_whole.py (233 passed). With a plugin that collects twice, a class reported in the first collection is collected again for the check in the second. The warning then comes twice, and under -W error, decision 4's error (exit 4) replaces pytest's own collection error (exit 2).
+ - [F4] (nit, run=True, user=False, blocks=False) The renamed entry at tests/mutation_check.py:623 does not do what its new name says. The name is 'a collector collected for the check by its collect() alone, without the hooks of collect_one_node, a failure or a skip let through'. With the change, collector.collect() raises its CollectError or Skipped out of pytest_collection_finish, and pytest ends with an internal error. Nothing is let through.
+ - [F5] (confirms, run=True, user=False, blocks=False) All 16 new and renamed entries are sound and killed by the tests that the report names.
+ - [F6] (confirms, run=True, user=False, blocks=False) Whole list: every one of the 309 entries applies exactly once, every mutated module compiles and imports without SyntaxError or NameError, and no entry is identical in effect to another.
+ - [F7] (confirms, run=True, user=False, blocks=False) Two of the requested reset variants change no behavior, so the list should not get entries for them: a4 (the reset moved to the start of each collection, in the wrapper of pytest_make_collect_report for the Session) and a6 (the note reset to, and started as, an object() sentinel).
+ - [F8] (confirms, run=True, user=False, blocks=False) Killed ad-hoc mutations: a1 (the reset placed before _whole is read), a3 (the reset only where the collection is not whole), a5 (the reset in a wrapper of pytest_collection after its yield) and a9 (decision 4's error from the first line of longrepr).
+ - [F9] (info, run=True, user=False, blocks=False) Effect of the new assert_error rule (test_whole.py:74-86): a part that starts with 'ERROR: ' is compared with the whole line, and that is what kills N12. The rule reaches only left_out() and disagree(); the other error parts are still compared by containment. So mutation a10, which drops `_written(marker)` from the place error (classify.py:250-252) and keeps the colon, survives 58 related tests.
+RECOMMENDATION: Before the 24-part full check, add one sequential test in the R2 style (test_whole.py near :1908), using pytest.main() in an except clause and a plugin that collects twice, with two cases:
+(a) The first collection is not whole: a tryfirst wrapper raises after its yield and the plugin catches it. This is F1.
+(b) The first collection ends with a pytest-waves configuration error that the plugin catches. This is F2.
+At cbbfcee both end with exit 3 and the mutants with exit 4.
+
+Add the matching entries: "the note reset only where the collection is whole" and "the note reset after classification, not once it is read". The reproductions are in $SP/dr3/mutation/extra/test_extra.py and the mutations in adhoc/a2_reset_only_when_whole.py and adhoc/a8_reset_after_classify.py.
+
+Ask the user to decide F3. My recommendation is option (i): write in §2/item 21 that a report from an earlier collection of the session counts, and add test C/D plus an entry for "the copy of the collection started anew for each collection".
+
+Rename the entry at mutation_check.py:623 (F4). Add no entries for a4 or a6.
+
+Then run the new entries by name and the three document scripts, commit, and start the full check on that commit. The changes so far are 2 to 3 entries, so the split stays at 24 parts of 13 entries, at most about 85 to 90 minutes each.

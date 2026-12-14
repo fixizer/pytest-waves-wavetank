@@ -1,0 +1,91 @@
+==================== verify
+SUMMARY: I re-ran every error, missing-test and record finding under $SP/dr2/verify. I read src/pytest_waves only and made no edits in $SP/review. Each scenario ran against the code of 46b05d6 and against a copy carrying only the reviewer's change, sequentially and with -n 2 where that applies.
+
+None of the findings is refuted. Two are only partly as stated:
+
+- **Code F1:** the fix it recommends, resetting the note, also changes a second case the reviewer did not try. That case lands inside the recorded C8 limit, so the fix is still the one that matches the documents.
+- **Documents F3:** the statement is correct; only the "tried" marking is missing.
+
+Survival of the reviewers' changes, by whole-file run:
+
+- Run A applied T1, M2, M3, M4, M5 and M6 together: tests/test_whole.py plus the keyword test of test_parallel.py gave 212 passed, rc 0.
+- Run B applied M7, M9, M10 and M11 together: 212 passed, rc 0.
+- A combined pass proves each change survives unless one change masks another. They touch disjoint code paths, and each scenario's difference was shown separately.
+
+Survival by targeted run:
+
+- M8 against the 14 whole-collection tests: 14 passed, rc 0.
+- M1 against the 92 related cases: 92 passed, rc 0. The mutation reviewer's whole-file run of M1 gave 210 passed.
+
+A sanity variant that drops True from `_asks` was killed in both modes (test_both_keywords_on_one_marker: 2 failed, rc 1). So PYTHONPATH variants do reach the xdist workers.
+
+Tools are in $SP/dr2/verify:
+
+- tools/mk.py builds the variants into v/<name>.
+- tools/sc.sh `<label> <src> <dir> <seq|n2> <args>` runs a scenario.
+- Logs are in logs/.
+
+Mutation reviewer E0 is out of date: $SP/s8i/worker-report-46b05d6.md now exists (7791 bytes). The nits (T2-T5, N1, N2, F4-F8) were read, not re-run, and are accepted as nits.
+ - [V-code-F1] (error, run=True, user=False) CONFIRMED, with a correction to the recommendation. `_Run._pending` is set at plugin.py:174 and read at :181. pytest_collection_finish never resets it (:203). In a session that collects twice, a later collection in which the wrapper is never entered therefore keeps the earlier collection's note. R2 then ends with the partial-selection error (4) where the documents give pytest's internal error (3). The reviewer missed one effect of the recommended reset. In C8 placed in the second collection of a plugin that collects twice (the `c8twice` project), the reset turns 4 into 0. That ending is the recorded C8 limit ('while pytest.main() runs in an except clause ... a partial selection passes, exit code 0, in a sequential run'). So the reset makes both cases end as the documents say. It still trades a loud wrong ending for a silent one, both in runs whose hooks are already broken.
+ - [V-tests-T1] (missing-test, run=True, user=False) CONFIRMED. A wave_group marker with stop_on_failure=False written out is in a form shown, so with no_partial_selection=True it must ask. No test pins this. With the change at classify.py:331 that drops False, a partial selection passes silently, in a module and in a class, in both modes.
+ - [V-mut-M7] (missing-test, run=True, user=False) CONFIRMED. If `_Collection.modules` (plugin.py:373) keeps only the first module collector of each class, `--keep-duplicates -k test_a test_m.py::test_a test_m.py` passes a partial selection silently, in both modes.
+ - [V-mut-M9] (missing-test, run=True, user=False) CONFIRMED. If the note is made at session start instead of on entry of the wrapper, C11p (a plugin that collects inside an except clause) passes a partial selection silently, in both modes. The documents name this as a rejected way, but no test reproduces C11p.
+ - [V-mut-M4] (missing-test, run=True, user=False) CONFIRMED. If a class whose own marker asks is checked even though every test directly in it overrides that marker without the keyword, an unselected test's error ends a run that should pass.
+ - [V-mut-M3] (missing-test, run=True, user=False) CONFIRMED. If `_asks` also accepts `name=` as a keyword, the marker wave_group(name='db', by='module', no_partial_selection=True), which is in a form not shown, asks. The module is then checked and the marker's form error ends a run that should pass. NOT_SHOWN (test_whole.py:1111-1115) covers only a positional name.
+ - [V-mut-M1] (missing-test, run=True, user=False) CONFIRMED. The errors that `_wave` or `_group` raise for a test that is not selected can be moved after the partial-selection error without any test failing. Every own-error project has only one unselected test, and that test is the one in error.
+ - [V-mut-M2] (missing-test, run=True, user=False) CONFIRMED. The keyword error of a selected test can be moved after a partial selection without any test failing.
+ - [V-mut-M6] (missing-test, run=True, user=False) CONFIRMED. If the path in the hint is built from the group key and the root directory, the hint is wrong for a file outside the root directory, and no test notices.
+ - [V-mut-M5] (missing-test, run=True, user=False) CONFIRMED, low impact. If the class part of the hint comes from the node id of the first test left out, a parametrized id that contains '::' gives a hint that does not run.
+ - [V-mut-M8] (missing-test, run=True, user=False) CONFIRMED. The rejected way 'the session-start note used where the wrapper was never entered' gives 4 for S26 where the documents give 3. No test reproduces S26. Once F1 is fixed, the R2 test and an S26 test belong together.
+ - [V-mut-M10] (missing-test, run=True, user=False) CONFIRMED. If the pending exception is compared with the note by its type instead of by identity, no test notices. The case is pytest.main() in `except KeyError` together with a tryfirst wrapper that raises a new KeyError after its yield. That is not the S26b limit, which needs a bare re-raise.
+ - [V-mut-M11] (missing-test, run=True, user=False) CONFIRMED. If the reports of the check's own collection are also passed to pytest_collectreport, a collector whose collection is skipped shows up as '1 skipped' in the summary of a run that should say only '2 passed'. No test notices.
+ - [V-doc-F1] (record, run=True, user=True) CONFIRMED, and it needs the user. Concept §8.2 (concept.md:320) still says that when the collection is cut short, the run ends as pytest ends it 'and no test runs'. In C10, a plugin that sets session.shouldstop during the collection, one test runs and no partial-selection error is reported. 46b05d6 corrected the same statement in architecture §2 and §6, and the item 21 bullet (open-items.md:447) names only those places. The follow-up block also named only §2 and §6 (prompts/stage8-impl-followup-v2.txt:23). Under either reading the concept disagrees: if C10 is 'cut short', a test still runs; if it is a whole collection, the concept requires the check. README.md:63 has the same gap; it predates 46b05d6, since the shouldstop condition is in fc220a3.
+ - [V-doc-F2] (record, run=True, user=False) CONFIRMED. The parentheses of the stage 8 tests (architecture.md:172) are byte-identical to fc220a3 (md5 158668dd...). They do not name three assumptions that the new tests exercise and that §4 and item 9 (open-items.md:127) record as checked by running: pluggy enters nothing inside a wrapper that raises before its yield (the C7 test); a worker started with -n has the directory of the run as `invocation_params.dir` (Y33, in both modes); pytest changes back to the directory of the run when the session ends (N2/N3).
+ - [V-doc-F3] (record, run=False, user=False) PARTLY. The statement itself is correct: item 11 (open-items.md:172) records the trial. But in §2 (architecture.md:39), the sentence on which worker's error a parallel run reports is neither tested nor marked as tried. The §2 header (architecture.md:32) excepts only what is marked as read in the source or tried. The other-drive path is marked 'recorded without a test' and is not in the header's list either. This is a marking gap, not a wrong statement.
+ - [V-mut-E0] (info, run=True, user=False) REFUTED (out of date). The worker report does exist.
+ - [V-nits] (nit, run=False, user=False) These nits are accepted as nits, from reading; none was re-run: T2 (comment at test_whole.py:1283-1286), T3 (PYTEST_XDIST_WORKER at test_whole.py:107), T4 (test_whole.py:567-584 does not check the exit code), T5 (docstring at test_whole.py:14-16), N1/N2 (entry names [51]/[52] and [65]), F4 (record of the chdir worker at open-items.md:405), F5 (forward slashes in the absolute path versus bestrelpath), F6 (the total of 22 parts is about 1880 min), F7 (the reason of the rejected alternative of decision 23 was dropped), F8 (pointers at open-items.md:441 and architecture.md:355).
+RECOMMENDATION: Hold 46b05d6 back from main and from the full mutation run until one more follow-up lands.
+
+User decision needed:
+
+1. **Documents F1 (concept §8.2 and README.md:63 against C10).**
+   - Option A, recommended: extend item 21's "No test runs" bullet (open-items.md:447) to name concept §8.2 as well. It would say that "cut short" there includes a plugin that stops the run during the collection, where pytest runs its first test as it does without the keyword. No approved sentence changes.
+   - Option B: change the concept sentence and README.md:63 to say so.
+2. **Code F1, for information.** The fix below keeps the approved meaning. Its trade-off is worth showing the user: R2 goes from 4 to 3, and C8 placed in a second collection goes from 4 to 0. The 0 is the recorded C8 limit. The alternative is to keep the code, qualify "where the wrapper was never entered" as "in the session", and record R2 as a limit. That changes an approved sentence and is not recommended.
+
+Corrections that keep the approved meaning, most severe first:
+
+1. **Error: code F1.**
+   - Reset the note after it is read: add `self._pending = None` after `collection = ...` in pytest_collection_finish (plugin.py:203).
+   - Correct the comments at plugin.py:139-140 and :170-172.
+   - Keep R2 as a sequential test: pytest.main() in an except clause, a plugin that collects twice, a bare raise in pytest_collectstart.
+   - Add the mutation entry "the note kept from an earlier collection".
+2. **Missing tests.** For each: write the test first, see it fail against its change, then add a list entry.
+   - Silent passes first:
+     - T1: stop_on_failure=False with the keyword asks, in a module and in a class, both modes. Add the clause to the decision-21 sentence of §6 (architecture.md:177).
+     - M7: --keep-duplicates, a node id and the path.
+     - M9: C11p, both modes.
+   - Errors where nothing should be checked:
+     - M3: name= as a keyword in NOT_SHOWN.
+     - M4: a class whose own marker asks while all its tests override it.
+   - Order of decision 23:
+     - M1: an own-error project with a third plain test left out.
+     - M2: a selected test with a keyword error beside a partial selection.
+   - Hint path:
+     - M6: a file outside the root directory, using -k with the directory.
+     - M5: a parametrized id that contains '::'.
+   - Endings:
+     - M8: S26, sequential.
+     - M10: pytest.main() in except KeyError plus a new KeyError raised after the yield, sequential.
+     - M11: assert the summary, or that no collection report exists for TestSkip.
+   - Then update the list size (296 + 13 = 309 with F1's entry), the parts and the times in architecture §7, plan §6 and CLAUDE.md.
+3. **Records.**
+   - F2: add the three assumptions to the parentheses at architecture.md:172.
+   - F3: mark the item 11 sentence at architecture.md:39 as tried, without a test, or extend the header list at :32.
+4. **Nits, optional:** T2, T3, T4, T5, N1, N2, F4, F5, F6, F7, F8, with the wording the reviewers gave.
+
+Afterwards, run:
+- the three document scripts;
+- tests/test_whole.py;
+- the new and changed mutation entries by name;
+- then the full mutation run before main.

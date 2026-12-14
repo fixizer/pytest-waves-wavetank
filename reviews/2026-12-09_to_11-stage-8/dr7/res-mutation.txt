@@ -1,0 +1,48 @@
+==================== mutation
+SUMMARY: Mutation-and-parts lens on 20eec5a. I only read the review clone: git status is unchanged and HEAD is 20eec5a. All my work is under $SP/dr7/mutation-and-parts: tools/, newmut/N1-N10.py, extra/tests/test_extra.py, and logs/ (part1, part2, screen, par16 and rerun8 .jsonl files, plus scen-seq.txt and scen-par.txt).
+
+(1) The 16 entries in scope are sound: 9 new (315-323), 6 updated (61, 280, 290, 305, 307, 308) and m8 (78).
+- Each name says what its change does.
+- Each old text stands once in its module, and each new text compiles and imports in context.
+- No two of the 323 entries produce the same module.
+- Each is killed by the tests the report names, and they are the same tests as in the worker's mut5 logs.
+
+(2) I wrote and ran 10 new mutations. Three were killed: N8, N9 and N10. Seven survived:
+- N1 (check only when a test is selected) and N2 (check moved after the selected tests' markers and their stop_on_failure disagreement) survive all 33 cases of tests/test_node_ids.py. Each breaks a documented rule, so tests are missing.
+- N3 and N4 fall under the worker's undecided points 3 and 2.
+- N5 (paths compared after resolving symbolic links) reverses the worker's consequence (b), which no document states.
+- N6 and N7 change no behavior.
+
+(3) The 28 parts hold for exactly 323 entries:
+- Longest: part 16/28 (entries 174-184, holds 176), about 86.8 min. Next: part 15/28 (162-173, holds 162), about 84.5 min. The other 12-entry parts take about 82.5 min, the 11-entry parts about 76.2. In all, 351 runs and about 2241 min.
+- The split is fragile. With 324, 326, 328, 329 or 331 entries, part 16/28 gets 12 entries including 176 (about 93 min), and from 333 on some part goes over 90.
+- No other entry is slow. A screen of all 323 entries against 5 new parallel tests had 0 interruptions (max 8.4 s against a 5.3 s control; the 8.4 s was noise, 5.1 and 5.5 s on rerun). A run of 21 entries against all 15 parallel cases also had 0 interruptions (11.6-12.8 s against 11.8 s).
+ - [MP-1] (confirms, run=True, user=False) The 9 new entries, the 6 updated ones and m8 are sound. Each name says what its change does, each old text stands exactly once, each new text compiles and imports, none duplicates another entry, and each is killed by the tests the report names.
+ - [MP-2] (missing-test, run=True, user=False) N2 survives all 33 cases of tests/test_node_ids.py. It moves the node id check from classify.py:109-113 to just before classify.py:129, after the selected tests' markers are read and after their disagreement on stop_on_failure. A false stop_on_failure disagreement, or any error of a marker, then comes before the node id error. The only test of this order uses the stage-8 keyword, and entry 318 moves the check only after the whole classification.
+ - [MP-3] (missing-test, run=True, user=False) N1 survives all 33 cases of tests/test_node_ids.py. It makes the check only when a test is selected (`for file in files if items else ():` at classify.py:111). A run whose tests are all deselected then loses the configuration error and ends with exit 5. The existing test, test_file_whose_tests_are_all_deselected_counts (test_node_ids.py:181), deselects only one file's tests.
+ - [MP-4] (info, run=True, user=True) N3 and N4 survive. N3 puts the node id check before the errors of the settings; N4 names the last file with another path among more than two. They match the worker's undecided points 3 and 2: no test pins the implemented order or which two files are named. Point 1 is pinned: N10 (root directory given as an absolute path) is killed.
+ - [MP-5] (info, run=True, user=True) N5 survives. It compares paths after Path.resolve(), which reverses the worker's consequence (b). One file given a second time through a symbolic link ends with the error at 20eec5a; with N5 it runs like one file given twice with --keep-duplicates. No document states either behavior.
+ - [MP-6] (confirms, run=True, user=False) N6 and N7 survive but change no behavior on Linux. N8, N9 and N10 are killed. So comparing by file name, counting only the files of the collection that ends, and giving the root directory as an absolute path are all pinned.
+ - [MP-7] (record, run=True, user=False) The 28-part split keeps every part within about 90 minutes at exactly 323 entries. Adding one entry breaks it: at 324, 326, 328, 329 and 331 entries, part 16/28 holds 12 entries including 176 (about 93 min), and from 333 on some part goes over 90.
+ - [MP-8] (confirms, run=True, user=False) No other entry is slow. Under no entry do the new parallel tests wait for the 20-second limit. Entries 162 and 176 add nothing on the new tests, so the measured +2 and +10.6 minutes still hold.
+RECOMMENDATION: Before the full check, in the follow-up:
+
+1. Add a test for MP-2. Parametrize test_error_comes_before_the_errors_of_the_markers (tests/test_node_ids.py:358), as in $SP/dr7/mutation-and-parts/extra/tests/test_extra.py, with these cases in one module's pytestmark:
+   - stop_on_failure=True;
+   - a marker error such as wave("third").
+
+2. Add a test for MP-3: `-k nomatch` deselecting every test of the run.
+
+3. Add N2 and N1 as entries (newmut/N2.py, N1.py) and run them by name. In my runs they were killed by 4 and 2 cases. Then update architecture §6 (architecture.md:168).
+
+4. Bring the user the worker's points 1-4 together with MP-4 and MP-5:
+   - Point 1 is already pinned by the tests.
+   - Points 2 and 3 and the symbolic-link consequence are pinned by none.
+   - Each needs a test and an entry (N4, N3, N5) only if the user makes it a rule.
+
+5. Recompute the split with mutation_check._bounds once the final count is known, and update plan.md:187, architecture.md:393 and the totals in CLAUDE.md:25 to match.
+   - With N1 and N2 appended (325 entries), 28 parts still hold.
+   - At 324, 326, 328, 329, 331 or 333+ entries they do not.
+   - 30 parts keep every part at or below about 87 minutes for 323-340 appended entries, at the cost of 2 more control runs (about 13 minutes).
+
+No entry needs a change for its timing, and none of the 16 entries in scope needs a fix.

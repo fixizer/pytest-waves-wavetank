@@ -1,0 +1,56 @@
+==================== documents
+SUMMARY: Lens "documents" on 1ddb044 (diff cbbfcee..1ddb044 over docs, CLAUDE.md, README.md, CHANGELOG.md, scheduler.py). The review clone is untouched (git status clean at 1ddb044). All evidence is under $SP/dr5/documents: variants in var/ (V0 = 1ddb044, CBB = cbbfcee, VS, VSB, VN, VA, SFL, PLF, PC, M4C, R021 = v0.2.1 source), projects in proj/, results in *.jsonl and runs/, tools in tools/.
+
+The block's items are done at the places the block names. Decisions 24 and 25 and item 26 record what the block asked, and they correct the block where running showed it wrong.
+
+Re-runs on 1ddb044 and variants built from it:
+- All the worker's "differed from the review" points that can be run hold (points 1, 2, 3, 4 and 6).
+- Point 1, the hook called before the collection (D2, by script): exit 4 with the reset once read, 3 with both resets, 3 with the fresh note. The fresh note is right in 5 of the 7 cases. Both resets are wrong in D1, D1x, E3 and E3b.
+- Point 2: E3c gets the error only with the note kept (VN) or reset only where the check is made (VA). Both of those are wrong in case A.
+- Point 3, the third copy alternative (SFL): K still passes. Its variant (PLF) gives "2 warnings" in C and exit 4 in place of 2 in D.
+- Point 4, c13: exit 2 at cbbfcee, exit 4 at 1ddb044, with pytest's collection error still printed.
+- Point 6: check_docs.py rejects '"No test runs" (concept §8.2'.
+
+The numbers hold, and the pytest-xdist line citations match 3.8.0 and da9a305.
+
+One record error: architecture §4 line 143 and open item 26 miss a third ending of the accepted limit. If a test fails before a worker's second test list arrives, the second schedule call runs the stop of item 18 and ends the run with "1 error during collection", exit code 2, while tests are still unrun. This happened in 3 of 3 runs at 1ddb044 and 2 of 2 with 0.2.1's source; --no-waves gives "2 failed, 2 passed", exit 1. Two docstrings state the same unconditioned assumption.
+
+Six wording nits, each with its exact correction in the findings.
+
+The README is untouched and true for every realistic run. Decisions 24 and 25 do not say, as item 26 does, that the README gets no sentence.
+ - [D1] (record, run=True, user=False) Architecture §4 line 143, open item 26, the §7 record (line 371) and two docstrings miss an ending of the accepted limit of a worker that sends its test list twice. When a test has failed before a worker's second list arrives, the second call of schedule runs the stop of a run with collection errors. That stop takes the failed test for a collection error and ends the run with exit code 2, before the remaining tests run.
+ - [D2] (nit, run=True, user=False) Open item 21 line 471 introduces the seventh limit of decision 24 with "with no `except` clause anywhere". The plugin of that case catches the error with an except clause. Architecture §2 line 40 calls the same case "one with no exception handled", which is right.
+ - [D3] (nit, run=True, user=False) Architecture §2 line 40 and item 21 line 470 describe the nested-collection limit for "a file that does not exist" and "a name that the module lacks" without saying that the plugin catches the UsageError that pytest raises for those. That catch is part of the shape: without it the run ends with pytest's own error, and nothing passes.
+ - [D4] (nit, run=True, user=False) Decision 24 (item 21 line 409) and the §7 record (architecture line 371) say that the accepted limits need a plugin that calls the hooks of a collection, or nests a collection, "while an exception is handled". The seventh limit that decision 24 lists "below" is a plugin that ends the collection again with no exception handled. The test docstring and architecture line 40 do include it.
+ - [D5] (record, run=False, user=False) Architecture §6 line 172 now names the five assumptions of item 9 line 128 and the new collector objects. It does not name the other two assumptions that the new item 9 bullet (line 129) records as exercised by the tests of this round. The §7 record (line 373) says "§6 names the assumptions that the tests of the last two rounds exercise".
+ - [D6] (nit, run=False, user=False) The module docstring of tests/test_whole.py (lines 20-27) puts "decision 24" at the end of a parenthesis that also holds the older limits of the note. Those older limits (a wrapper that raises before its yield and is caught; a wrapper that re-raises the caller's exception) came from earlier reviews and are listed at architecture line 38. Decision 24 accepts only "the wrong endings of this way that the review found".
+ - [D7] (record, run=False, user=False) The worker's question (e)(2): the gap at item 25 is not explained where a reader meets it. The headings go from "## 24." to "## 26.". The introduction (line 3) names item 26 but not the kept number. The only explanation is the last bullet of item 26 (line 565).
+ - [D8] (confirms, run=False, user=False) The worker's question (e)(1): the decisions numbered 24 and 25 within item 21 are not confused with open item 24 anywhere.
+ - [D9] (confirms, run=True, user=False) The worker's question (e)(3): correcting the two scheduler docstrings was right. They state the same thing as architecture §4, and docstrings are not a code change. One more docstring (plugin.py:482-483, "so no test has run") and the first sentence kept at scheduler.py:154-155 rest on the same assumption; their corrections are in D1.
+ - [D10] (confirms, run=True, user=False) The worker's "differed from the review" points 1, 2, 3, 4 and 6 are recorded and true. Decisions 24 and 25 and their rejected alternatives match the runs (point 5, the scheduler frequencies, was not re-run, as instructed).
+ - [D11] (confirms, run=False, user=False) The numbers in the documents and in the report hold.
+ - [D12] (confirms, run=True, user=False) Item 26's citations of pytest-xdist and the chdir records of decision 22 match the source of 3.8.0 and da9a305. The claim that --looponfail does not make a worker collect twice holds, also with -n.
+ - [D13] (info, run=False, user=True) The README is untouched (no diff) and still true for every realistic run, also with pytest-xdist and --looponfail. The new c13 ending (decision 4's error, exit 4, with pytest's collection error printed) agrees with README line 63, "A configuration error ends the run with its own error instead". The README's choice for the limits of decisions 24 and 25 is not recorded where item 26 records its own. In contrived plugins those limits contradict README line 43, "whatever selects them ... stops with a configuration error", as the older limits at architecture line 38 already do.
+ - [D14] (confirms, run=False, user=False) Beyond D2-D7, every item of the block is done at every place that states the same thing.
+RECOMMENDATION: Approve 1ddb044 on the documents lens after one small follow-up commit. It needs no code change and no change of an approved meaning. It can go before or together with the round of the duplicate node ids, but before the full mutation check.
+
+(1) Apply D1, a record of an accepted limit that stays undecided:
+- Architecture §4 line 143 and item 26 gain the third ending, with the s26 project as evidence.
+- The §7 record (line 371) and the docstrings at scheduler.py:154-158 and plugin.py:482-483 get the condition.
+- Tell the user that this ending reports a collection error that never happened ("1 error during collection", exit 2, tests left unrun). That may raise the priority of item 26's first option: schedule does nothing on later calls.
+
+(2) Apply the wording corrections D2-D7 as given in each finding:
+- D2: item 21 line 471, the plugin that catches has an except clause.
+- D3: architecture line 40 and item 21 line 470 mention the catch of pytest's UsageError for a missing file or name.
+- D4: decision 24 and the §7 summary include the plugin that ends the collection again.
+- D5: §6 line 172 names the two other assumptions of item 9 line 129.
+- D6: the test docstring attributes only the new limits to decision 24.
+- D7: put the bullet that keeps the number 25 at the top of item 26, or in the introduction, written as "the number 25" so that check_docs.py passes.
+Then run the three document scripts.
+
+(3) The user decides D13. I recommend option (i): decisions 24 and 25 say, as item 26 does, that their limits get no sentence in the README, since no known plugin has these shapes.
+
+Confirm the worker's three questions:
+- Numbering decisions 24 and 25 within item 21 is fine; no document confuses them with open item 24.
+- Leaving number 25 for the duplicate-node-id round is fine once D7 places the explanation where the reader meets the gap.
+- Correcting the scheduler docstrings was right, and D1 adds the remaining docstring.

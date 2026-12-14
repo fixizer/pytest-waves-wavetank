@@ -1,0 +1,304 @@
+==== lens:places
+SUMMARY: Lens "places". I searched the tracked files of e2d9689 with the given pattern: 155 hits (open items 75, architecture 33, plan 19, review 17, tests.yml 4, CLAUDE.md 3, and one each in README, CHANGELOG, plugin.py and scheduler.py). I also searched for unversioned line citations of pytest-xdist source and for statements about the latest release, and checked each one against v3.8.0 and v3.9.0 in the xdist clone. The untracked src/pytest_waves.egg-info/PKG-INFO hit is a build artifact and is ignored.
+
+1. **One present-tense statement is now false.** Open item 13 (open-items.md:193) says "3.8.0 (2025-06-30) is the latest release, and the only one whose source ... and that the tests ran with".
+2. **These places are outdated and need a replacement or a dated note:**
+   - architecture.md:142 (third argument of add_node_collection)
+   - the scheduler.py:136-137 docstring
+   - the architecture header at :3 (scope of "verified from source")
+   - architecture.md:146: its line citations are 3.8.0's but name no version; in 3.9.0 they are 315-327, 265-278 and 255-258
+   - open items 135 (#1402 "unreleased"; the argument actually came with #1388), 136, 138, 163 and 196
+   - plan §6:163, :173 and :186
+3. **New records are needed:**
+   - architecture §7: the move to 3.9.0 (versions, 588 passed, source equality, scheduler interface, named entries) and CI run 48901301112 with its versions
+   - the open items header and open-items.md:5
+   - open item 9's check of the scheduler interface (as the note at :135)
+   - the plan revision history
+   - later, the versions of the full check
+4. **Decisions for the user:**
+   - CLAUDE.md:31 now says "the release" while two releases are supported.
+   - Plan §6:186: changes whose effect depends on the version (entry 117) now differ from 3.8.0, not from the development version.
+   - Whether all parts of the full check must run with the same versions.
+5. **Needs a run:** the time per run on 3.9.0, against the 28-part split (part 16/28 stays within about 90 minutes while one run takes at most about 6.6 minutes).
+6. **No change needed** in README.md, CHANGELOG.md, pyproject.toml, tests.yml or CONTRIBUTING.md. Dated records stay as written.
+
+Everything about pytest-xdist was read in source with git show and git diff. CI facts come from x39/ci-48901301112.log. Facts about pip come from pip 26.3.1 in x39/venv. Run results not run by me (588 passed in 357.8 s; entries 117, 118 and 140) are as the supervisor stated. My scratch files are in x39/wf2/places/.
+ - [P01-oi193-latest-release] (error, user=False, blocks=False, run=False) Open item 13 states as present fact "3.8.0 (2025-06-30) is the latest release, and the only one whose source the "verified from source" statements were checked against and that the tests ran with." Both halves are now false. The rest of the bullet stays right: "As long as 3.8.0 is supported, the path that sends configuration errors through the channel is needed". The lowest supported version stays 3.8.0.
+     EVIDENCE: docs/design/pytest-waves-architecture-open-items.md:193.
+
+Read in git (x39/xdist-git):
+- Tag v3.9.0 is dated 2026-12-11 10:54:05 UTC (git for-each-ref); its CHANGELOG.rst:1 says "pytest-xdist 3.9.0 (2026-12-08)".
+- git diff --quiet da9a305 v3.9.0 -- src/ is empty. Between 5467a24 and v3.9.0, src/ differs only in the help of --maxprocesses (src/xdist/plugin.py:195).
+- The tests ran with 3.9.0: ci-48901301112.log:490/529, 873/912, 1155/1194, 1437/1476 and 2262/2300 show "pytest-xdist 3.9.0" and "588 passed"; the supervisor's local run also passed.
+
+The date "3.8.0 (2025-06-30)" is 3.8.0's changelog date (v3.8.0:CHANGELOG.rst:1), while tag v3.8.0 is dated 2025-07-01 13:31 UTC. 3.8.0's PyPI date was not checked here.
+     CHANGE: Append to the bullet, after "...(item 11; pytest-waves-architecture-review.md, §3.4).":
+
+"(2026-12-12: 3.9.0 is the latest release, on PyPI since 2026-12-11; its changelog dates it 2026-12-08. Under `src/` it is the development version da9a305, against which the statements of stages 6 to 8 were checked, and the tests ran with it in CI from 2026-12-11 and in the test environment from 2026-12-12 (architecture §7; item 9). It forwards a worker's usage errors itself (#1408), but the lowest supported version stays 3.8.0, so the path through the channel stays.)"
+
+Give 3.9.0's date as its PyPI upload in UTC, as open item 15 does for pytest-waves's own releases, with the changelog date beside it. Leave the dated "2025-06-30" as written.
+ - [P02-arch142-third-argument] (record, user=False, blocks=False, run=False) Architecture §4 says "The pytest-xdist development version passes a third argument to add_node_collection, so the scheduler accepts it as an optional argument from the start (open item 9)." This is outdated. The release 3.9.0 passes the argument in every parallel run, so every parallel test now exercises it. The closing "(pytest-xdist 3.8.0 and da9a305)" (mark_test_pending is never called, config is never read) stays right and covers 3.9.0.
+     EVIDENCE: docs/design/pytest-waves-architecture.md:142.
+
+Read in source:
+- v3.9.0 src/xdist/dsession.py:310 calls `self.sched.add_node_collection(node, ids, group_names)` unconditionally.
+- v3.9.0 src/xdist/scheduler/protocol.py:24-29 adds only `group_names: Sequence[str | None] | None = None`.
+- src/pytest_waves/scheduler.py:133 takes `*_: object`.
+- In v3.9.0 src/xdist, the only mentions of mark_test_pending are the docstring example at newhooks.py:121-125, and nothing reads the scheduler's config.
+
+That a passing parallel run shows the argument is accepted rests on the supervisor's run (588 passed on 3.9.0, not re-run) and on CI run 48901301112.
+     CHANGE: Replace the sentence with:
+
+"pytest-xdist passes a third argument to add_node_collection from 3.9.0 on (`xdist/dsession.py:310`), as its development version did before the release, so the scheduler accepts it as an optional argument from the start (open item 9); with 3.9.0 every parallel run of the tests passes it (verified by running, 2026-12-12)."
+
+Change the closing "(pytest-xdist 3.8.0 and da9a305)" to "(pytest-xdist 3.8.0 and da9a305, whose `src/` is that of 3.9.0)".
+ - [P03-scheduler-docstring] (record, user=False, blocks=True, run=False) The docstring of add_node_collection says "The development version of pytest-xdist passes another argument, which this scheduler does not need (open item 9)." This is outdated because 3.9.0 passes it. The docstring is in src/, so change it before part 1 of the full check. Then the check runs over the code of 0.3.0 on one commit (plan §6:187-188; architecture §7:394, "over the code of 0.3.0, before main").
+     EVIDENCE: src/pytest_waves/scheduler.py:136-137. Read in source: v3.9.0 src/xdist/dsession.py:310.
+
+No mutation entry quotes the docstring: grep in tests/mutation_check.py for add_node_collection and "another argument" finds nothing. So no entry goes STALE.
+
+The change is not user-visible, so no changelog entry is needed (CLAUDE.md:21).
+     CHANGE: Replace lines 136-137 with:
+
+"pytest-xdist passes another argument from 3.9.0 on,
+        which this scheduler does not need (open item 9)."
+
+Commit it, together with the document changes, before part 1 of the full check.
+ - [P04-oi135-check-scheduler-interface] (record, user=False, blocks=False, run=False) Open item 9 says "The pytest-xdist development version (2026-11-17, #1402, unreleased) adds a group_names argument to the scheduler's add_node_collection and passes it positionally. When the next version is released, check the scheduler interface first." The version is released, so a dated note must record the check.
+
+The attribution is also off. The argument came with #1388 (commit ffa67fe, merged on 2026-10-07). #1402 (2026-11-17) only moved the computation of the names to the final collection, in remote.py.
+     EVIDENCE: docs/design/pytest-waves-architecture-open-items.md:135.
+
+Read in git:
+- `git log -S group_names v3.8.0..v3.9.0` finds ffa67fe, which is in 4616feb "Merge pull request #1388" (2026-10-07). 4616feb:src/xdist/dsession.py:303 already has the three-argument call.
+- 9844b0e, in 9243bc1 (#1402), touches only remote.py.
+- Calls and attributes the scheduler gets, from grep of `self.sched.*` in v3.8.0 and v3.9.0 src: add_node, add_node_collection, collection_is_completed, has_pending, mark_test_complete, nodes, remove_node, remove_pending_tests_from_node, schedule, tests_finished. They are identical in both versions.
+- v3.9.0 remote.py:270-277: group_names is None unless loadgroup.
+- v3.9.0 protocol.py:24-29.
+     CHANGE: Append:
+
+"(2026-12-12: released in 3.9.0 on 2026-12-11, and the scheduler interface was checked first: 3.9.0 passes the argument positionally in every parallel run, `None` unless `--dist loadgroup` (`xdist/dsession.py:310`, `xdist/remote.py:270`-`:277`), and the scheduler takes it as `*_`; the protocol (`xdist/scheduler/protocol.py`) gained only that parameter, and pytest-xdist makes the same calls and reads the same attributes as 3.8.0. The tests pass with it (architecture §7). The argument came with #1388, merged on 2026-10-07; #1402 computes the names from the final collection.)"
+ - [P05-oi136-loadgroup-suffix] (record, user=False, blocks=False, run=False) Open item 9 says "The development version sends the group names separately and leaves node ids alone (#1388; from source)." This is now the behavior of the release. With 3.9.0 the `@<name>` suffix does not appear with any pytest, so "With pytest 9.1.1 the suffix appears" holds only for 3.8.0. The conclusion that the README and concept §6.2 stay unchanged still holds.
+     EVIDENCE: docs/design/pytest-waves-architecture-open-items.md:136.
+
+Read in source (git diff v3.8.0 v3.9.0 -- src/xdist/remote.py):
+- It removes the worker's pytest_collection_modifyitems that wrote `item._nodeid` (v3.8.0 remote.py:236-254).
+- It sends group_names with the collectionfinish event (v3.9.0 remote.py:265-278).
+
+README.md:73 and pytest-waves-concept.md:223 say --dist and xdist_group have no effect. That the suffix is absent with pytest 9.1.1 on 3.9.0 is read in source, not run.
+     CHANGE: Append:
+
+"(2026-12-12: released in 3.9.0 on 2026-12-11: its worker no longer writes `item._nodeid` and sends the group names beside its test list (`xdist/remote.py:265`-`:278`), so with 3.9.0 the suffix does not appear on any pytest (read in source). The README and concept §6.2 stay as they are.)"
+ - [P06-oi138-usage-errors-wrapper] (record, user=False, blocks=False, run=False) Open item 9 says "The development version (2026-11-30) forwards a worker's usage errors to the controller and changes how the session-finish hook is wrapped." Both changes are now in the release 3.9.0. What the bullet says follows from them still holds.
+     EVIDENCE: docs/design/pytest-waves-architecture-open-items.md:138.
+
+Read in source:
+- Commit 841a3cc "Preserve worker usage-error diagnostics and exit status (#1408)" (2026-11-27, fixes #109) makes the worker's pytest_sessionfinish `wrapper=True` and has it send usage_error with workerfinished (v3.9.0 remote.py:142-156).
+- The controller raises the error (v3.9.0 dsession.py:209-215).
+- 3.9.0 CHANGELOG.rst:28-30.
+     CHANGE: Append:
+
+"(2026-12-12: both are in 3.9.0, released on 2026-12-11, from #1408, which fixes issue #109: the worker's session-finish hook is a new-style wrapper that sends the usage error with its finished event (`xdist/remote.py:142`-`:156`), and the controller raises it (`xdist/dsession.py:209`-`:215`).)"
+ - [P07-oi163-worker-error-trial] (record, user=False, blocks=False, run=False) This 2026-12-01 trial in open item 11 says "The controller of the development version (5467a24) reports the worker's error once and ends with exit code 4." That is now the release 3.9.0, which the full check runs on. On 3.9.0, the change "worker ends with the configuration error itself" ends a run as the code does, and only the test that reads the channel kills it. "As long as 3.8.0 is supported, the path through the channel is needed." stays right.
+     EVIDENCE: docs/design/pytest-waves-architecture-open-items.md:163.
+
+Read in source: v3.9.0 dsession.py:209-215; src/pytest_waves/plugin.py:214-219; tests/test_channel.py:199-211.
+
+That entry 117 is killed by one test only is the supervisor's run, not repeated here.
+     CHANGE: Append:
+
+"(2026-12-12: 3.9.0, released on 2026-12-11, does what the development version did. With it in the test environment, the mutation check's change "worker ends with the configuration error itself" ends a run as the code does, and only the test that reads the channel kills it; the internal error that the path prevents shows only with 3.8.0, which CI's lowest jobs run.)"
+ - [P08-oi196-python-support] (record, user=False, blocks=False, run=False) Open item 13 says "The released pytest-xdist 3.8.0 lists Python up to 3.13 and execnet 2.1.2 up to 3.12; their support for 3.14 and 3.15 is in unreleased versions." This is outdated for pytest-xdist. The rest of the bullet is a dated record.
+     EVIDENCE: docs/design/pytest-waves-architecture-open-items.md:196.
+
+- Read in source: v3.9.0 pyproject.toml:27-34 has classifiers 3.10 to 3.15 and requires-python >=3.10; 3.9.0 CHANGELOG.rst:10 (#1252) and :18 (#1416).
+- execnet: CI run 48901301112 installed execnet 2.1.2 unpinned in every job (ci-48901301112.log:201, 482, 865, 1147, 1429, 1700, 1982, 2254, 2546). So 2.1.2 was still the latest execnet on 2026-12-11.
+     CHANGE: Append:
+
+"(2026-12-12: pytest-xdist 3.9.0, released on 2026-12-11, lists Python 3.10 to 3.15; execnet 2.1.2, which CI installed on 2026-12-11, is still its latest release.)"
+
+Optional, at open-items.md:199 ("its unreleased fragments 1252 and 1416", a dated list of sources): add "(released in 3.9.0 on 2026-12-11)".
+ - [P09-oi-header-and-5] (record, user=False, blocks=False, run=False) Two places in the open items need a dated sentence for 2026-12-12.
+- The header records, by date, what was added to which items.
+- open-items.md:5 records when the pytest-xdist behavior was checked against which sources ("checked again on 2026-11-30 (there were no new releases; ...)").
+Neither has an entry for 3.9.0's release or the move to it.
+     EVIDENCE: docs/design/pytest-waves-architecture-open-items.md:3 and :5.
+
+Read in git: the only src/ change between 841a3cc (2026-11-27) and v3.9.0 is da9a305 (help text). So every development version read since 2026-11-30 is, under src/, 3.9.0.
+     CHANGE: In :3, insert before "The settled rules are in the architecture document and the README.":
+
+"On 2026-12-12, after pytest-xdist 3.9.0 was released on 2026-12-11, the test environment moved to it; what was checked for it was added to items 9, 11 and 13."
+
+At the end of :5, append:
+
+"On 2026-12-12, the source of pytest-xdist 3.9.0, released on 2026-12-11, was compared with that of the development version: under `src/` it is that of da9a305, and it differs from 5467a24 only in the help of `--maxprocesses` (item 9)."
+ - [P10-arch-header-verified-from-source] (record, user=False, blocks=False, run=False) The architecture header defines the scope of "verified from source": "Statements marked "verified from source" were checked only against the source of pytest-xdist 3.8.0 and of its development version, ...". It should now say that the development version read (5467a24 for the review and stages 1 to 5, da9a305 for stages 6 to 8) is, under src/, the release that the test environment runs.
+     EVIDENCE: docs/design/pytest-waves-architecture.md:3.
+
+Read in git:
+- git diff --quiet da9a305 v3.9.0 -- src/ is empty.
+- Between 5467a24 and v3.9.0, src/ differs only in plugin.py, the --maxprocesses help.
+- v3.9.0 and 746b799 are the same under src/.
+     CHANGE: Insert after the sentence that ends "(commits 8834244 and 0bdcb28).":
+
+"(2026-12-12: the source of pytest-xdist 3.9.0, released on 2026-12-11, is under `src/` that of the development version da9a305, which differs from 5467a24 only in the help of `--maxprocesses`; §7, open item 9.)"
+ - [P11-unversioned-line-citations] (record, user=False, blocks=False, run=False) Architecture §4 cites pytest-xdist lines without naming a version, and they are 3.8.0's: `xdist/dsession.py:298`-`:306`, `xdist/remote.py:257`-`:262` and `xdist/scheduler/load.py:252`-`:255`. With the test environment on 3.9.0, the reader opens the installed source and finds other lines. The statements themselves hold for 3.9.0.
+
+The same applies to dated records:
+- open-items.md:624 says "the same at da9a305", but there the lines are 265-278 (as :420 and :436 say); its dsession.py:298-306 is unversioned.
+- open-items.md:625: load.py:252-255 and :136-:147.
+- open-items.md:408: plugin.py:291-296 and workermanage.py:125-157.
+
+These citations are the same in both versions: dsession.py:83-90 (architecture.md:115, open-items.md:127) and looponfail.py:206-218 / 210-213 (architecture.md:38, open-items.md:129, :467, :469).
+     EVIDENCE: Read in source (git show v3.8.0: and v3.9.0:):
+- The collection_is_completed...schedule() block of dsession.py is at 298-306 in 3.8.0 and 315-327 in 3.9.0.
+- pytest_collection_finish in remote.py is at 257-262 in 3.8.0 and 265-278 in 3.9.0.
+- The repeated-call block of load.py is at 252-255 in 3.8.0 and 255-258 in 3.9.0. Its add_node_collection check is at 136-147 in 3.8.0 and 139-150 in 3.9.0.
+- The rsync deprecation in plugin.py is at 291-296 in 3.8.0 and 408-413 in 3.9.0.
+- _getrsyncdirs in workermanage.py is at 125-157 in 3.8.0 and 129-161 in 3.9.0.
+
+Cited at docs/design/pytest-waves-architecture.md:146 and docs/design/pytest-waves-architecture-open-items.md:408, :624 and :625.
+     CHANGE: In architecture.md:146, write:
+- "(`xdist/dsession.py:298`-`:306` in 3.8.0, `:315`-`:327` in 3.9.0)"
+- "(`xdist/remote.py:257`-`:262` in 3.8.0, `:265`-`:278` in 3.9.0)"
+- "(`xdist/scheduler/load.py:252`-`:255` in 3.8.0, `:255`-`:258` in 3.9.0)"
+
+In the dated records at open-items.md:408, :624 and :625, add "in 3.8.0" to the unversioned citations, and change :624's "the same at da9a305" to "`:265`-`:278` at da9a305". Nit level for the records.
+ - [P12-plan163-test-environment-versions] (record, user=False, blocks=False, run=False) Plan §6 says "(on 2026-12-03: Python 3.15.2, pytest 9.2.0 and pytest-xdist 3.8.0). These are the versions of CI's latest job (below), so local runs and the mutation check use them." The test environment now has pytest-xdist 3.9.0.
+
+From 3.9.0's upload until the move, local runs used 3.8.0 while CI's latest jobs used 3.9.0. For example, architecture.md:395 records the review of open item 25 as "taken in on 2026-12-12 (Python 3.15.2; pytest 9.2.0; pytest-xdist 3.8.0 ...)".
+     EVIDENCE: docs/design/pytest-waves-architecture-plan.md:163; ci-48901301112.log:490 and others; docs/design/pytest-waves-architecture.md:395.
+     CHANGE: Write: "(on 2026-12-03: Python 3.15.2, pytest 9.2.0 and pytest-xdist 3.8.0; from 2026-12-12, pytest-xdist 3.9.0, released on 2026-12-11, with execnet 2.1.2 and pluggy 1.7.0)".
+ - [P13-plan164-how-to-move] (nit, user=False, blocks=False, run=False) Plan §6:164 says "When a new pytest or pytest-xdist is released, move the test environment to it and run the tests (open item 9). Record the versions that were run in architecture §7." This is now triggered. But the only install command in the repository, `pip install -e . pytest-xdist` (CLAUDE.md:19; plan.md:163), leaves an installed pytest-xdist 3.8.0 as it is. That is consistent with every local environment still having had 3.8.0.
+     EVIDENCE: Read in source (pip 26.3.1 in x39/venv):
+- pip/_internal/commands/install.py:570-572: the upgrade strategy is "to-satisfy-only" without --upgrade.
+- pip/_internal/resolution/resolvelib/provider.py:265-285 and :296: prefers_installed.
+
+Places: docs/design/pytest-waves-architecture-plan.md:164, CLAUDE.md:19.
+     CHANGE: In plan.md:164, after "(open item 9).", add:
+
+"`pip install -e . pytest-xdist` keeps a version that is already installed, so move it with `pip install -U pytest pytest-xdist` or a new environment, and compare `pip list` with the versions that CI's latest jobs print."
+
+CLAUDE.md:19 stays: it sets up a new environment. The comparison with CI is an optional new step.
+ - [P14-ci-versions-record] (record, user=False, blocks=False, run=False) Plan §6:173 says "The versions each job ran with are recorded in architecture §7." The last such record is the table of 2026-12-03 (architecture.md:283-300: latest pytest-xdist 3.8.0, development 3.8.1.dev123+gda9a3050b). CI's jobs now run 3.9.0 (latest) and 3.9.1.dev1+g746b79934 (development), and that is not recorded.
+     EVIDENCE: From ci-48901301112.log (run 48901301112 of e2d9689, 2026-12-11):
+- Lowest: :1708/:1747 (Windows, Python 3.11.9) and :1990/:2030 (Linux, Python 3.11.18), pytest 9.0.0, xdist 3.8.0.
+- Latest: :873/:912, :1155/:1194, :1437/:1476, :490/:529 and :2262/:2300; Python 3.12.16, 3.13.18, 3.14.10 and 3.15.2 (:886, :1168, :1450, :503, :2274).
+- Development: :209/:247 and :2554/:2593, 3.9.1.dev1+g746b79934.
+- execnet 2.1.2 and pluggy 1.7.0 in every job.
+- The documents scripts passed: :542, :581, :630.
+     CHANGE: Add to architecture §7, after :401:
+
+"CI ran the tests of e2d9689 on 2026-12-11 (run 48901301112), and every job passed, 588 tests each: the lowest jobs with pytest-xdist 3.8.0 (Python 3.11.18 on Linux and 3.11.9 on Windows, pytest 9.0.0), the five latest jobs with pytest-xdist 3.9.0 (Python 3.12.16, 3.13.18, 3.14.10 and 3.15.2 on Linux, 3.15.2 on Windows; pytest 9.2.0) and the two development jobs with 3.9.1.dev1+g746b79934 (commit 746b799 of its master branch, whose `src/` is that of 3.9.0); every job had execnet 2.1.2 and pluggy 1.7.0, and the latest job on Python 3.15 on Linux ran the three scripts in `docs/design`, which passed."
+ - [P15-records-of-the-move] (record, user=False, blocks=False, run=True) Plan §6:164 requires the versions that were run to be recorded in architecture §7, and the plan's revision history records each such step. Neither has the move to 3.9.0 yet. The record also needs the pending results of entries 141, 142 and 188, and later the versions of the full check.
+     EVIDENCE: docs/design/pytest-waves-architecture-plan.md:164 and :61-74 (history sub-bullets up to 2026-12-12); docs/design/pytest-waves-architecture.md:394-401 (the latest records).
+
+Supervisor's results: 588 passed in 357.8 s; entry 117 killed by 1 test, 118 by 136, 140 by 9; 141, 142 and 188 still running.
+     CHANGE: Architecture §7, after :401:
+
+"The test environment moved to pytest-xdist 3.9.0 on 2026-12-12 (plan §6; open item 9), released on 2026-12-11, before the full check of stage 8 (Python 3.15.2; pytest 9.2.0; pluggy 1.7.0; pytest-xdist 3.9.0; execnet 2.1.2). Until then, local runs used 3.8.0 while CI's latest jobs used 3.9.0; the records above stay as written."
+
+Then bullets for:
+- the tests: 588 passed in 357.8 seconds, none skipped;
+- the source and the scheduler interface (as P04);
+- the entries run by name with their control run on 3.9.0, with results 117/118/140 as above and 141/142/188 when they end.
+
+Plan history, after :74, a sub-bullet:
+
+"The test environment moved to pytest-xdist 3.9.0, released on 2026-12-11 (2026-12-12; §6; architecture §7; open items 9, 11 and 13): under `src/` it is the development version da9a305 that the documents read, the scheduler interface gained only the third argument of add_node_collection, which the scheduler takes from the start, and 588 tests pass; the full check of stage 8 runs on it."
+ - [P16-plan186-version-dependent-entries] (record, user=True, blocks=False, run=True) Plan §6:186 ends: "Changes whose effect shows differently depending on the pytest-xdist version (a worker raising a configuration error itself) were also run against the development version." With the test environment on 3.9.0, which is the development version, the version that differs is now 3.8.0, the lowest supported one and the reason for the path (open-items.md:193). The sentence no longer says what to run such changes against.
+     EVIDENCE: docs/design/pytest-waves-architecture-plan.md:186; stage 2 practice at docs/design/pytest-waves-architecture-review.md:225; read in source: v3.9.0 dsession.py:209-215.
+
+Supervisor's run: entry 117 on 3.9.0 is killed by tests/test_channel.py:199 only.
+
+The result of entry 117 against 3.8.0 at e2d9689 needs a run.
+     CHANGE: Replace with:
+
+"Changes whose effect shows differently depending on the pytest-xdist version (a worker raising a configuration error itself) were also run against the development version, and from 2026-12-12, with the test environment on 3.9.0, they are run against the lowest supported version, 3.8.0, as well."
+
+Options:
+- (a) Run entry 117, "worker ends with the configuration error itself", once by name in an environment with 3.8.0, with its control run (about 13 minutes), as part of the full check. Recommended.
+- (b) Rely on the channel-reading test alone and record that.
+ - [P17-parts-same-versions] (info, user=True, blocks=False, run=False) Plan §6:187 and the docstring of tests/mutation_check.py both say "A full check passes only when every part of one split has passed on the same commit." Neither says anything about versions. Plan §6:164 says to move the environment when a new version is released. A release during the roughly 38-hour check, as 3.9.0 came between the review and the check, would mix versions across parts.
+     EVIDENCE: docs/design/pytest-waves-architecture-plan.md:187 and :164; tests/mutation_check.py:21-23.
+     CHANGE: Decide before part 1. Recommended addition to both places: "and in one environment, whose versions its record names; a release during the check moves the environment only after it". The alternative is that a move restarts the check.
+ - [P18-timings-measured-on-3.8.0] (info, user=False, blocks=False, run=True) These time figures were measured with 3.8.0:
+- CLAUDE.md:25: "A full run takes about 2100 minutes"
+- plan.md:172
+- plan.md:186: the per-run times
+- plan.md:188: 28 parts, "about 6.4 minutes a run", part 16/28 "about 87 minutes", "The split is tight"
+- architecture.md:394 and :400
+
+Whether they hold on 3.9.0 needs a run. Plan §6:187 gives a part as about (n/N + 1) × t. Part 16/28 has 11 entries and the extra 10.6 minutes of entry 176, so it stays within about 90 minutes while t is at most about 6.6 minutes (12 × t + 10.6 ≤ 90).
+     EVIDENCE: docs/design/pytest-waves-architecture-plan.md:186-188; docs/design/pytest-waves-architecture.md:394 and :400; CLAUDE.md:25.
+
+The supervisor's plain run on 3.9.0 took 357.8 s, but that is not a run under the check, so it is not comparable.
+     CHANGE: Take t from the control runs on 3.9.0 (those of the named entries, or part 1's). If t is clearly more than 6.4 minutes, count the parts again with mutation_check._bounds and add dated notes to plan §6:188 and architecture §7. Otherwise nothing changes.
+ - [P19-claude31-which-release] (nit, user=True, blocks=False, run=False) CLAUDE.md "When reviewing a stage" says "against the source of the release and of the development version of pytest-xdist". With two supported releases, 3.8.0 (lowest, still the reason for the channel path) and 3.9.0 (latest, which differs from it in dsession.py and remote.py), "the release" is ambiguous.
+     EVIDENCE: CLAUDE.md:31; docs/design/pytest-waves-architecture-open-items.md:193 and :203 ("Every 'verified from source' statement would have to be checked again against the older source"); git diff v3.8.0 v3.9.0 --stat -- src/ (13 files).
+     CHANGE: "against the source of the lowest supported release (3.8.0), of the latest release and of the development version of pytest-xdist". While the latest release's src/ equals master, one reading covers both. CLAUDE.md is approved text, so ask the user first.
+ - [P20-plugin216-comment] (nit, user=False, blocks=False, run=False) The comment "Every worker finds the error, and the controller of pytest-xdist 3.8.0 sees a worker that exits with it only as a worker that has exited. So the worker carries on, and the controller ends the run with the error, once." names its version and is still right: it gives the reason that holds while 3.8.0 is supported. Mentioning 3.9.0 is optional.
+     EVIDENCE: src/pytest_waves/plugin.py:216-218; read in source: v3.9.0 dsession.py:209-215. No mutation entry quotes the comment: entry 117 quotes plugin.py:214-215 and entry 118 plugin.py:219.
+     CHANGE: Optional: append "(3.9.0 forwards it, but 3.8.0 is still supported: open items 11 and 13)". If changed, commit it with P03 before the full check.
+ - [P21-3.8.0-statements-hold-in-3.9.0] (confirms, user=False, blocks=False, run=False) These present-tense statements name 3.8.0 and also hold for 3.9.0:
+- architecture.md:41: "pytest-xdist 3.8.0 deprecates `--looponfail`"
+- decision 22 (open-items.md:408) and its trial at :465: a chdir worker refuses an argument "not relative to an rsync root"; rsync is deprecated
+     EVIDENCE: Read in source:
+- v3.9.0 src/xdist/plugin.py:402-403 (--looponfail deprecation) and :409-411 (rsync deprecation).
+- v3.9.0 src/xdist/workermanage.py:282 ("not relative to an rsync root").
+     CHANGE: None needed. Optionally add "(3.9.0 as well)".
+ - [P22-review-document-stays] (confirms, user=False, blocks=False, run=False) The 2026-12-01 review (review.md:3) is a dated snapshot and stays as written, together with its §9 per-stage records:
+- §3.3:72 and §3.4:80/83 describe the development version of that day.
+- §3.4:90, "Revisit when the lowest supported version is raised to the next pytest-xdist release", is not triggered: 3.9.0 forwards usage errors, but the lowest stays 3.8.0.
+- §7:129-135 cites lines at 5467a24; these are also 3.9.0's lines for dsession.py, remote.py, scheduler/ and newhooks.py.
+     EVIDENCE: docs/design/pytest-waves-architecture-review.md:3, 72, 80, 83, 90, 129-135, 218-287. Read in git: git diff --stat 5467a24 v3.9.0 -- src/xdist/remote.py src/xdist/dsession.py src/xdist/scheduler/ src/xdist/newhooks.py src/xdist/workermanage.py is empty.
+     CHANGE: None.
+ - [P23-dated-records-stay] (confirms, user=False, blocks=False, run=False) These hits are dated records with the versions they ran with or read, and stay as written. Where a record cites da9a305 (architecture.md:51, 56, 59, 115), it now also covers 3.9.0.
+     EVIDENCE: - architecture.md: 51, 56, 59, 115, 241, 247, 256, 268, 283-300, 302, 312, 316, 317, 321, 325, 328, 337, 345, 354, 390, 395
+- open-items.md: 13, 69, 116-134, 164, 306, 329, 353, 412, 420, 433-436, 441, 453, 461, 465, 467, 471, 474, 479, 487, 498, 500, 503, 513, 514, 525, 532, 608, 615, 625
+- plan.md: 21, 30, 31, 154, 230, 234, 238
+- review.md §9
+     CHANGE: None. Optional at architecture.md:317 (the --no-header observation for da9a305): "(2026-12-12: 3.9.0 is da9a305)".
+ - [P24-readme-changelog-pyproject-ci] (confirms, user=False, blocks=False, run=False) README.md, CHANGELOG.md, pyproject.toml, .github/workflows/tests.yml and CONTRIBUTING.md need no change.
+- README.md:101 "pytest-xdist 3.8+" stays, since the lowest stays 3.8.0.
+- No behavior of pytest-waves that users see changes, so there is no changelog entry (CLAUDE.md:21). The P03 and P20 edits are internal.
+- pyproject.toml does not declare pytest-xdist.
+- tests.yml pins 3.8.0 for the lowest jobs (:39, :44), leaves the latest unpinned (:45-70, which now installs 3.9.0) and installs master for development (:71-80). Its comments at :1-5 and :26-28 stay right.
+- 3.9.0's own requirements fit pytest-waves's range.
+     EVIDENCE: - README.md:101; CHANGELOG.md:3 and :23 (the hits are pytest-waves's own "Unreleased" and 0.1.0); CLAUDE.md:21 and :41.
+- pyproject.toml:14-15.
+- Read in source: v3.9.0 pyproject.toml:34-38 (Python >=3.10, execnet>=2.1, pluggy>=1.2, pytest>=7.0.0). pytest 9.2.0 METADATA in x39/venv requires pluggy>=1.6.
+- ci-48901301112.log: all nine jobs passed.
+     CHANGE: None.
+ - [P25-rules-still-right-and-applied] (confirms, user=False, blocks=False, run=False) The rules that call for this work are still right, and the work applies them:
+- open-items.md:114 "The functional tests are run whenever the version of a dependency is raised."
+- :195 "No upper bounds. The development version of pytest-xdist runs in CI instead..." (it showed #1388 and #1408 before the release)
+- :198 the test environment follows CI's latest job
+- plan.md:168-169 and :215 (the lowest, latest and development jobs)
+- architecture.md:32 (in a parallel run the workers send the error through the channel; version-independent)
+     EVIDENCE: docs/design/pytest-waves-architecture-open-items.md:114, 195, 198; docs/design/pytest-waves-architecture-plan.md:168-169, 215; docs/design/pytest-waves-architecture.md:32; ci-48901301112.log:209/247 (the development job ran 3.9.1.dev1 and passed).
+     CHANGE: None. Optional dated note at open-items.md:198: "(2026-12-12: moved to pytest-xdist 3.9.0; plan §6)".
+ - [P26-group-stop-evidence-trigger] (info, user=False, blocks=False, run=False) Plan §6:195 says to run group_stop_evidence.py "when a release of pytest, pytest-xdist or pytest-dependency could change what the alternatives do". Read in source, 3.9.0's changes do not touch what the cases exercise: usage errors, the session-finish wrapper, loadgroup names, --ramp, --no-header, execmodel and -n auto. The script runs `-n 2` under pytest-waves's scheduler and compares outcomes and skip reasons. So no run is required.
+     EVIDENCE: docs/design/pytest-waves-architecture-plan.md:195; docs/design/group_stop_evidence.py:1-35 and :552; git diff v3.8.0 v3.9.0 -- src/ (dsession.py, remote.py, workermanage.py, plugin.py).
+     CHANGE: None. Optionally run it (about 80 s) after the full check.
+ - [P27-coverage-notes-for-other-lenses] (info, user=False, blocks=False, run=False) Two notes outside the places lens; no document change is proposed.
+- With the latest jobs on 3.9.0, CI runs 3.8.0, the version the channel path exists for, only in the two lowest jobs (Python 3.11, pytest 9.0.0). Before, every latest job ran it.
+- tests/mutation_check.py has no entry that drops the `*_` of add_node_collection. On 3.9.0 such a change would break every parallel run; on 3.8.0 it would pass.
+     EVIDENCE: tests.yml:35-80; ci-48901301112.log:1708 and :1990; src/pytest_waves/scheduler.py:133; grep in tests/mutation_check.py finds no add_node_collection.
+     CHANGE: No change for this lens. Left to the CI and entries lenses.
+RECOMMENDATION: 1. **Before part 1 of the full check**, make one commit with:
+   - the scheduler.py:136-137 docstring (P03), and optionally the plugin.py:216-218 comment (P20). Both are in src/, so they must precede the check (one commit; "over the code of 0.3.0").
+   - the corrections: open-items.md:193 (P01), architecture.md:3, :142 and :146 (P10, P02, P11)
+   - dated notes on open-items.md:135, 136, 138, 163 and 196 (P04-P08)
+   - the open items header and open-items.md:5 (P09)
+   - plan §6:163 and :164 (P12, P13)
+   - the CI record of run 48901301112 in architecture §7 (P14)
+   - the move record in architecture §7 and the plan history (P15), filled in with entries 141, 142 and 188 once they end
+   
+   Then run the three document scripts. `python -m pytest` is not required by the document rules, since the README does not change.
+2. **Ask the user before part 1:**
+   - P16: whether to run entry 117 once against 3.8.0. Recommended, about 13 minutes.
+   - P17: whether all parts must run in one environment with recorded versions. Recommended.
+   - P19: the CLAUDE.md:31 wording. Recommended: name the lowest and the latest release.
+3. **Take t from the 3.9.0 control runs.** If one run takes more than about 6.6 minutes, count the parts again (P18).
+4. **No change** to README.md, CHANGELOG.md, pyproject.toml or tests.yml. Keep all dated records as written, adding only dated notes.

@@ -1,0 +1,144 @@
+==================== a
+SUMMARY: I audited the first paragraph and commit 1 (items 1.1 to 1.6, block lines 1-26) of prompts/stage8-impl-followup5-and-item25.txt against 1ddb044. Everything ran under W=$SP/dr6/commit-1, using src copies made with `git -C $SP/review archive <rev> src`. The review clone was not modified (git status shows 0 lines, HEAD 1ddb044) and /root/workspace was not touched. Runner: `$W/tools/r.sh ENV SRC PROJ T ARGS`, which does `cd PROJ; PYTHONPATH=SRC PYTHONDONTWRITEBYTECODE=1 timeout T PY ARGS`. Logs are in $W/logs.
+
+**What holds.** Every cited line number and quoted phrase is where the block says it is. The only imprecision is test_whole.py 'line 13', which should be 13-14. These were rerun and confirmed:
+- m8: both probe cases fail ('assert 2 == 1') and the existing test passes, on 9.2.0, 9.0.0/3.11 and 26a3e48.
+- i26: false stop with exit 2 in 3 of 3 runs at 1ddb044, and 2 of 2 with 0.2.1.
+- i26e: '7 passed' in 3 of 3 runs (a, b and c run twice, d once).
+- lf2, two real -f loops: RemoteError with exit 1 at 1ddb044, waiting (124) at cbbfcee, on 9.2.0 and 9.0.0.
+- c13: sequential run goes from 2 to 4; parallel gives 4 at both commits.
+- flaky-kw: exit 4 against cbbfcee's '3 passed'. flaky-nokw: exit 2. Same on all three versions.
+- First paragraph: the three doc scripts pass, the 224 scenario runs give 0 differences, and the c12real, c12 and f11s endings are as stated.
+- No item asks for a test of an accepted limit.
+
+**What does not hold.**
+1. 1.2's '--no-waves "2 failed, 2 passed"' is the result of project s26, not i26. i26 gives '1 failed, 3 passed'.
+2. 1.2 says the late worker's tests 'would run'. In fact the late worker does run them; they are only not reported.
+3. 1.2's list of places is incomplete. It misses architecture line 70, plugin.py 466-467, scheduler.py 76, open item 21 line 471 and open item 26 line 562.
+4. 1.2 and 1.6 rewrite the dated §7 record (line 371). The documents' own practice is to leave dated records as written (§7 line 373, plan line 70, and the previous block). 1.4 does leave that record alone, so the block is inconsistent. Commit 1 also never asks for the record of this review.
+5. 1.3 leaves out the condition for the changed -f ending: a class that the failed tests leave out must fail to collect. Without it the sentence reads as if every later -f loop ends with the error.
+6. 1.3 says nothing about the approved sentences of §2 line 37 ('the warning comes once ...'). In -f's later loops they are contradicted: '2 warnings' in one process (lf4, pre-existing).
+7. 1.4's comparison with cbbfcee holds only sequentially. With -n 2 both commits end with exit 4 (5 of 5 runs each). Decision 25's 'Two limits ... one in each direction' and 'removes both limits' also have to change.
+8. 1.2's '(... for a worker)' misstates item 26's first option. I tried that option: it removes the false stop and the double runs.
+9. 1.2 keeps item 26 as decided even though the newly found ending is worse, and the user has not been asked. I recommend adding it to the questions the user is about to answer.
+
+**Nits.**
+- The new mutation entry's name lacks the 'whole-group selection: ' prefix, its placement is ambiguous, and the sibling entry at :670 should be rerun by name.
+- 'Attribute each to its decision' needs the decision named: the older limits have no number.
+- 'The decisions ... are right' in the first paragraph is ambiguous.
+
+ - [F1-nowaves-count] (wrong) WHERE: Block line 11, item 1.2: '(i26: 3 of 3 runs at 1ddb044, the same with 0.2.1; with --no-waves "2 failed, 2 passed", exit code 1)'
+   PROBLEM: In i26, test_a fails and test_b, test_c, test_d pass. With --no-waves it gives '1 failed, 3 passed'. The figure '2 failed, 2 passed' belongs to another project, s26: test_a.py and test_b.py with one failing and one passing test each ($SP/dr5/verify/proj/s26, a copy of $SP/dr5/documents/proj/s26-kw). The block's evidence list (line 5) does not name s26. The worker would record a wrong number for i26.
+   REPLACEMENT: (i26: 3 of 3 runs at 1ddb044, the same with 0.2.1; with --no-waves "1 failed, 3 passed", exit code 1)
+
+ - [F2-late-worker-runs] (wrong) WHERE: Block line 11, item 1.2: 'and the tests that the late worker would run are not reported'
+   PROBLEM: The late worker does run those tests; only their reports are missing. 'would run' reads as if they never ran, and the worker would record it that way.
+   REPLACEMENT: and the tests that the late worker runs are not reported (it ran test_b and test_d in 3 of 3 runs; the summary is "1 failed, 1 passed")
+
+ - [F3-places-missing-in-1.2] (missing) WHERE: Block line 11, item 1.2: 'Correct every place that states the same thing: architecture §4 line 143 and §7 line 371; ... plugin.py lines 482-483 and the docstring of _stop_after_collection_errors (line 667, ...)'
+   PROBLEM: At 1ddb044, more places state the same unconditioned assumption, or item 26's endings, than the block lists. CLAUDE.md requires the full search, and the list reads as if it were complete.
+   REPLACEMENT: After '...(line 667, "End the run before any test runs if collection has errors"),' insert: 'architecture §2 (Scheduler) line 70 ("before it writes any verdict or sends any test", "every failure counted by then is a collection error"); plugin.py lines 466-467 ("which it makes before it hands out any test"); scheduler.py line 76 ("Ends the run if collection has errors, and does nothing otherwise"); open item 21 line 471 ("collect twice", "the scheduler plans again"); open item 26 line 562 ("No known plugin makes a worker collect twice"),'. Then add: 'The dated records that say the same (architecture §7 lines 371-372, plan line 70) stay as written at their date; the record of this review says what they got wrong.'
+
+ - [F4-dated-record] (wrong) WHERE: Block line 11, item 1.2: 'architecture §4 line 143 and §7 line 371'. Block line 23, item 1.6: 'Decision 24 (open item 21 line 409) and architecture §7 line 371 sum up the limits ...'. Block line 15, item 1.4, which does not name §7 line 371.
+   PROBLEM: Architecture §7 line 371 is the dated record of the review of the second follow-up (2026-12-11). The documents keep dated records as written: §7 line 373 and plan line 70 state that 'the record of the first review (above) says again what it said at its date'. This follows the previous block's order to 'leave the dated history entries of the plan and of architecture section 7 as they were written at their dates' (prompts/stage8-impl-followup4.txt, item 4).
+
+1.2 and 1.6 have the worker rewrite that record, while 1.4 leaves its 'with two limits' untouched, so the block is inconsistent either way.
+
+Commit 1 also gives no instruction to write the record of this review (architecture §7, the plan's history, open item 21), which is where these corrections belong. Item 3.3 later refers to 'the record of architecture §7' as if it already existed.
+
+The same applies to open item 26 line 561, the record of what was tried at cbbfcee and 0.2.1. It is true as a record; the new endings should go into a new dated bullet rather than replace it.
+   REPLACEMENT: In 1.2, replace 'architecture §4 line 143 and §7 line 371;' with 'architecture §4 line 143;'.
+
+In 1.6, replace 'Decision 24 (open item 21 line 409) and architecture §7 line 371 sum up' with 'Decision 24 (open item 21 line 409) sums up'.
+
+Add: '1.7 The record of this review: a new entry in architecture §7 and in the plan's history ("The review of the third follow-up of stage 8 (2026-12-11; 1ddb044) ...") and in open item 21, with the missing test and its entry (1.1), the endings of item 26 as run (1.2), the ending under -f (1.3), the third limit (1.4), the README (1.5), and what the record of 2026-12-11 (architecture §7 lines 369-374, plan line 70) got wrong; leave that record as written at its date, as the record of the first review was kept. In open item 26, add the new endings as a dated bullet ("Tried again (2026-12-11; 1ddb044 and 0.2.1) ...") and keep line 561, the record of what was tried at cbbfcee.'
+
+If correcting dated records is intended, say so as an exception and also name §7 line 371 ('with two limits') in 1.4.
+
+ - [F5-first-option] (wrong) WHERE: Block line 11, item 1.2: 'its first option (schedule returns after its first call for a worker) removes all three endings, which item 26 can say'
+   PROBLEM: Item 26's option (open-items.md:564) reads: 'schedule returns after its first call, as LoadScheduling does, so that a later list of a worker starts nothing again'. schedule is not called per worker, so 'for a worker' misstates the option; read that way, it would plan again for every worker's first list.
+
+The claim holds for two of the three endings by a run. The internal error could not be reproduced, so that part rests on reasoning.
+   REPLACEMENT: its first option (schedule returns after its first call, as LoadScheduling does, so that a later list of a worker starts nothing again) removes the second runs and the false stop (tried: i26 "1 failed, 3 passed", exit code 1, as with --no-waves; i26e "4 passed", each test once) and, since nothing is planned again, the internal error; item 26 can say so, with what was tried
+
+ - [F6-item26-decision] (unclear) WHERE: Block line 11, item 1.2: 'The decision of item 26 stays as it is: the limit is accepted and what the scheduler does with a second list is undecided'
+   PROBLEM: The user accepted item 26 on 2026-12-11 knowing only the endings recorded then: '4 passed' for 2 tests, or pytest-xdist's internal error.
+
+The new ending is of a different kind. The run stops with a false 'N errors during collection', exit code 2, and results of tests that ran are not reported. That is exactly the effect open item 10 (line 153) gives as a reason the stop would have to change.
+
+The block keeps the decision without asking the user. The reviewers disagreed on this: code-tests marked R2 needs_user_decision true, while verify said no decision is needed. CLAUDE.md counts a missed condition as wrong, and the user decides. This ending is not among the three decisions the user is about to be asked (1.4, 1.5, 2.2).
+   REPLACEMENT: Add to the user's questions, beside 1.4, 1.5 and 2.2: 'Item 26 has a third ending: when a test has failed before a worker's later list arrives, the run ends with "1 error during collection", exit code 2, and the late worker's results are not reported (also with 0.2.1). Recommended: keep item 26 accepted and undecided, since no known plugin makes a worker end its collection more than once; the alternative is its first option now, which removes all three endings.'
+
+1.2 then reads: 'The decision of item 26 stays as it is (the user's decision of 2026-12-11, confirmed with this ending): ...'
+
+ - [F7-looponfail-condition] (missing) WHERE: Block line 13, item 1.3: 'when a group that allows no partial selection has a failed and a passed test, each later loop of -f collects the failed tests, a partial selection whose check can fail, and then the arguments; "pytest -f" then ends with the UsageError (exit code 1) ...'
+   PROBLEM: As written, every later -f loop with such a group would end with the UsageError. It does so only in the shape of line 468: a class of that module, left out by the failed tests, fails to collect both for the check and in pytest's own collection of the arguments. In lf2, TestC gets a parametrize without its argument after the first loop.
+
+Without that failing class, the check of the failed tests raises the error of a partial selection, -f collects the arguments, the check passes and the tests run, as with cbbfcee (lf4).
+
+Two further inaccuracies:
+- -f collects the arguments only after a UsageError, and it always calls pytest_collection_modifyitems and pytest_collection_finish once more itself.
+- In its first loop, -f does collect the same tests (the arguments) twice, so 'collects the same tests twice' is wrong only for the later loops.
+   REPLACEMENT: and that pytest-xdist's own --looponfail reaches it: in each loop after the first, -f collects the failed tests and, when that collection ends with a UsageError, the arguments, and then calls pytest_collection_modifyitems and pytest_collection_finish itself (xdist/looponfail.py:206-218). When a group that allows no partial selection has a failed and a passed test, the failed tests are a partial selection, so -f collects the arguments as well; where a class of that module that the failed tests leave out also fails to collect (lf2: after the first loop, TestC gets a parametrize whose argument the method lacks), the check of the failed tests ends with decision 4's error, pytest's own collection of the arguments fails as well, and "pytest -f" now ends with the UsageError (exit code 1), where cbbfcee printed pytest's collection error and waited for changes (-f ends the same way for every configuration error that reaches it). So "pytest-xdist's --looponfail collects the same tests twice" (architecture §2 line 40, open item 21 line 469) holds for its first loop only: say what it collects, and that both collections read the same files, so a module's children are the same in both.
+
+ - [F8-approved-warning-sentences] (missing) WHERE: Block line 13, item 1.3. Missing: architecture §2 line 37, 'the warning comes once for each process that collects' and '... is not collected again for the check of a later one, so its warning comes once'
+   PROBLEM: The review of 1ddb044 found that in -f's later loops a class with __init__ warns twice in one process (R1, point 3; verify called it 'optional and pre-existing ... list it rather than change it silently'). The check collects the class in the collection of the failed tests, and pytest's own collection of the arguments collects it again.
+
+Both sentences of line 37 are approved: they have been in the architecture since f439b32. 1.3 rewrites the -f description in the same places but says nothing about them. The worker might change approved sentences silently, or leave them wrong without reporting it, against the user's rule to ask before changing an approved sentence.
+   REPLACEMENT: Add to 1.3: 'Architecture §2 line 37 says that the warning of the collection for the check "comes once for each process that collects" and that a class that an earlier collection reported is not collected again for the check of a later one, "so its warning comes once". In -f's later loops, pytest's own collection of the arguments collects such a class again after the check collected it: "1 failed, 1 passed, 2 warnings" in one process, with cbbfcee and 1ddb044 alike ($SP/dr5/code-tests/proj/lf4). These sentences are approved: do not change them; list them in the report for the user.' Alternatively, put the wording to the user now together with 1.4.
+
+ - [F9-third-limit-scope] (missing) WHERE: Block line 15, item 1.4: '... a whole selection of the later collection ends with decision 4's error, exit code 4, where cbbfcee ran the tests ... Record it beside the other two limits in architecture §2 line 40, in open item 21 (decision 25 and the bullet of the limits, line 469) and in the docstring of tests/test_whole.py.'
+   PROBLEM: (a) The comparison with cbbfcee holds only sequentially. With -n 2, cbbfcee also ends flaky-kw with decision 4's error, because a worker writes the error of its first collection to the channel (the same reason as in 1.3). The records of the other two limits state their -n 2 ending (open-items.md:476).
+
+(b) Decision 25's own text counts and orients the limits: 'Two limits of the copy, one in each direction, are accepted', and its first rejected alternative 'removes both limits'. Both phrases must change. The third limit points in the same direction as the first.
+
+(c) The claim that the copy made anew 'would avoid it' is true (tried). The second rejected alternative avoids it as well; the third keeps it.
+   REPLACEMENT: ...a whole selection of the later collection ends with decision 4's error, exit code 4, where cbbfcee ran the tests ("3 passed"); this is sequential: with -n 2, cbbfcee ended with decision 4's error as well, since a worker writes the error of its earlier collection to the channel (5 of 5 runs each) ($SP/dr5/critic/proj/flaky-kw: a pytest_generate_tests that raises on its first call; without the keyword pytest's own collection fails, exit code 2). It is the price of decision 25's rule; the copy made anew for each collection, which decision 25 rejects, would avoid it (tried: "3 passed"). Record it beside the other two limits in architecture §2 line 40, in open item 21 (decision 25, whose "Two limits of the copy, one in each direction" and "removes both limits" change with it, and the bullet of the limits, line 469) and in the docstring of tests/test_whole.py (lines 27-30).
+
+ - [F10-entry-name-placement] (unclear) WHERE: Block line 9, item 1.1: 'Add the entry "a collector that failed to collect for the check collected again when the check reaches it again" (the text of m8, after the entries of the copy of the collection), and run it by name.'
+   PROBLEM: Every entry in this part of the list is named 'whole-group selection: ...' (tests/mutation_check.py:556-705), including the sibling entry at :670-675 that has the same old text. The given name lacks the prefix.
+
+'after the entries of the copy of the collection' is ambiguous: those entries run from :609 to :685. The mutation lens placed the new entry after :670-675.
+
+The killing test of that sibling entry also changes. The previous round reran an entry by name when its killing test changed.
+   REPLACEMENT: Add the entry "whole-group selection: a collector that failed to collect for the check collected again when the check reaches it again" (the text of m8) right after the entry "whole-group selection: a collector that failed to collect for the check taken as known when the check reaches it again" (tests/mutation_check.py:670-675), and run both by name, since the killing test of the second changes.
+
+ - [F11-attribute-decision] (unclear) WHERE: Block line 24, item 1.6: 'the parenthesis that ends with "decision 24" holds limits of earlier rounds as well; attribute each to its decision.'
+   PROBLEM: The earlier limits belong to no numbered decision. They are the wrapper that raises before its yield and is caught, and the wrapper that re-raises the caller's exception. They were recorded after the review of the implementation (2026-12-10), under the user's unnumbered decision of that day that took the condition out (open-items.md:448 and :450; architecture.md:38). 'attribute each to its decision' leaves the worker to guess or to invent a number.
+   REPLACEMENT: The docstring of tests/test_whole.py (lines 20-27): the parenthesis that ends with "decision 24" also holds the limits recorded after the review of the implementation (the wrapper that raises before its yield and is caught; the wrapper that re-raises the caller's exception after its yield: open item 21, the user's decision of 2026-12-10; architecture §2 line 38); give them that source, and keep "decision 24" for the plugins that call the hooks of a collection themselves, nest a collection, or end the collection again.
+
+ - [F12-line-13] (wrong) WHERE: Block line 25, item 1.6: '"collects twice" where ending a collection twice is enough: tests/test_whole.py lines 13, 1538 and 1565, and scheduler.py line 156.'
+   PROBLEM: test_whole.py:13 reads 'and those of a session that collects more than once: a worker that a plugin'. The 'collect twice' is on line 14. Both phrases misfit the ENDS_AGAIN case. open-items.md:471 and :562 have the same misfit (see F3). The dated record at architecture.md:372 has it too, but stays as written.
+   REPLACEMENT: "collects twice" where ending a collection more than once is enough: tests/test_whole.py lines 13-14 ("a session that collects more than once: a worker that a plugin makes collect twice"), 1538 and 1565, scheduler.py line 156, open item 21 line 471 and open item 26 line 562.
+
+ - [F13-first-paragraph-answer] (unclear) WHERE: Block line 1: 'Your three questions: the decisions numbered 24 and 25 within item 21 are right;'
+   PROBLEM: The worker's question (D8) was whether numbering them 24 and 25 within item 21 confuses them with open item 24. 'the decisions ... are right' reads as a verdict on their content, which this answer does not give.
+   REPLACEMENT: Your three questions: numbering the decisions 24 and 25 within item 21 is right (no document confuses them with open item 24);
+
+ - [F14-optional-467-twin] (missing) WHERE: Block line 26, item 1.6 (optional): 'open item 21 line 467, the record of the failure kept under the node id, holds only when the node id is asked after the copy'
+   PROBLEM: Architecture §7 line 370 states the same thing. It is a dated record and stays as written, but the bullet should name it so that line 467 is not treated as the only place.
+   REPLACEMENT: Optional: open item 21 line 467, the record of the failure kept under the node id, holds only when the node id is asked after the copy; say so if you keep the sentence (architecture §7 line 370 says the same; it is a dated record and stays).
+
+ - [C1-lines-and-quotes] (confirms) WHERE: Block lines 1-26: every cited line and quoted phrase
+   PROBLEM: None. All line numbers and quotes are correct, apart from F12.
+   REPLACEMENT: none
+
+ - [C2-m8-test] (confirms) WHERE: Block line 9, item 1.1
+   PROBLEM: None. m8 survives the existing test and fails both probe cases, as the block says.
+   REPLACEMENT: none
+
+ - [C3-first-paragraph] (confirms) WHERE: Block line 1
+   PROBLEM: None found in what was rerun.
+   REPLACEMENT: none
+
+ - [C4-endings] (confirms) WHERE: Block lines 11-15, items 1.2-1.4: facts other than F1, F2 and F9
+   PROBLEM: None.
+   REPLACEMENT: none
+
+ - [C5-items-1.6-facts] (confirms) WHERE: Block lines 20-23, item 1.6, the first four bullets
+   PROBLEM: None.
+   REPLACEMENT: none
+
+ - [C6-no-limit-tests] (confirms) WHERE: Block lines 9-26, items 1.1-1.6
+   PROBLEM: None. No item asks for a test of an accepted limit.
+   REPLACEMENT: none

@@ -1,0 +1,209 @@
+==================== verify-per-collection
+SUMMARY: Adversarial verification of the "collection-copy" and "note-reset" lenses, run in W=$SP/dr4/verify1 against cbbfcee. The review clone is untouched (`git -C $SP/review status --short` prints nothing; HEAD is cbbfcee).
+
+**Setup**
+- 274 case runs are logged in W/results.jsonl. tests/test_whole.py was run once (against SF2M). The candidate tests in W/ctests/test_cand.py were run against 9 variants.
+- I wrote my own projects (W/proj) and variants (W/var, built by W/tools/mkvar.py and mkvar2.py). The runner is W/tools/run.py: it copies the project to W/runs/<id> and runs `<python> -m pytest -p no:cacheprovider ARGS` or `<python> main_in_except.py ARGS`, with PYTHONPATH set to the variant and PYTHONDONTWRITEBYTECODE=1.
+- Every decisive case gives the same result on pytest 9.2.0/Python 3.15, 9.0.0/3.11 and 26a3e48.
+
+**Confirmed from the lenses**
+- F1/P5: S rejects a whole selection.
+- F2: S silently drops decision 4's error, both with a copy of the looponfail hook and with the real `pytest -f`.
+- F3/s9: S passes a partial selection silently when the collections differ.
+- P's costs: an extra warning per later collection, and exit 4 where pytest gives 2 under `-W error`.
+- Planned cases A and B: A kills only VA, B kills only VB.
+- The note's unlisted wrong endings under cbbfcee (D1, D2, E3, E3b), and SM gives the right ending in each.
+- F1: cbbfcee is right only inside the except clause. F1p and E3c are wrong under every mechanism.
+- "Both" resets (SB) is no better than cbbfcee.
+- F6: a parallel worker that collects twice runs tests twice. Already true in 0.2.1, and independent of the copy and note choices.
+
+**Refuted**
+- The collection-copy lens says P is the only option with neither a silent nor an over-strict result. It is not. When a plugin's pytest_collection_modifyitems runs a nested collection of another file and restores the selection (e3o), P and PM (= VCS) pass a partial selection with exit 0, with or without an except clause. cbbfcee gives 4 there.
+- P, like cbbfcee, also passes f11s with exit 5 and "1 passed": a plugin ends the collection again after decision 4's error.
+- The note-reset lens says VCS "keeps every other ending tried". e3o refutes that as well.
+
+**Not run by either lens: S with a fix for F2**
+The fix remembers a collector that failed to collect for the check and raises decision 4's error again whenever the check asks for it, without collecting it again.
+- It is about 4 lines (variants SF2, SF2M and SFminM).
+- It fixes F2, including the real -f, and f11s.
+- It removes the race in the parallel looponfail-like case: exit 4 in 10 of 10 runs, against 1 of 8 for cbbfcee.
+- It keeps every ending that S pins: tests C and D, and e3o.
+- With the fresh note (SF2M), all 233 tests of tests/test_whole.py pass.
+ * OPTION Copy: S as decided, plus the fix of F2 (S+F; SFminM, or SF2): Keep _Collection for the whole session, as the user decided on 2026-12-10. Add one rule to _Collection.children: a collector that fails when pytest-waves collects it is remembered with its error, and decision 4's error is raised again whenever the check asks for it later in the session, in a later collection or at a later end of the same collection, without collecting it again.
+   docs: Keeps:
+- The user's decision (prompt :12-:13).
+- architecture.md:37: "A collector whose node id has a report is not collected again: its hooks and its warnings would run twice" (c2: 1 warning; -W error: 2).
+- Decision 4 (open-items.md:388) and its rejection of "leaving the class out" (:381).
+- README.md:62.
+- Decision 11.
+
+Wording to correct:
+- :37: add one sentence (decision 4's error comes again for a collector that failed when pytest-waves collected it).
+- :128: "the note".
+
+Stays limited:
+- README.md:43 in P5 (over-strict) and s9 (silent). Both follow from "a report from an earlier collection counts".
+   silent: s9 (V5):
+- cd W/proj/c9-kw && python -m pytest -p no:cacheprovider test_m.py::test_a test_m.py::test_b gives exit 0, "2 passed, 1 skipped", where the second collection has TestC::test_c.
+- It needs a collector skipped in an earlier collection only.
+
+The note's own cases depend on the note mechanism below.
+   strict: P5 (V1):
+- cd W/proj/c1-kw && python -m pytest -p no:cacheprovider test_m.py gives exit 4, naming test_a[first], with the hint "pytest test_m.py".
+- Already decided as a limit.
+
+c13:
+- Exit 4 (decision 4, from the first collection's module) where cbbfcee gives 2 (pytest's collection error).
+- Both end the run, and item 18's priority supports 4.
+   cost: Code: about 4 lines in _Collection (plugin.py:352-403) plus docstring lines (SFminM: a dict of failed collectors, checked first in children(), filled before the raise).
+
+Documents:
+- architecture §2 :37: one sentence.
+- §6: the test.
+- Item 21: a record of F2 with the hook copy, the real -f, f11s and the parallel race (S0 exit 0 in 7 of 8 runs; fixed exit 4 in 10 of 10).
+- s9 recorded beside P5.
+- :128 reworded.
+- The rejected P recorded with e3o and f11s, besides two warnings and exit 4 in place of 2.
+
+Tests:
+- One sequential test with two cases (collects-again, finishes-again; W/ctests/test_cad.py). Both fail on cbbfcee; finishes-again fails on P as well.
+- Tests C and D stay as planned.
+
+Mutation:
+- One entry, "a collector that failed to collect for the check taken as known when the check asks again", killed by both cases. If SF2's form is used, also "the failed collector left in the copy", killed by finishes-again.
+- About 6 minutes each.
+   VERDICT: Recommended. It is the only copy option tried with no silent result outside the documented limits, and the only one that keeps the user's decision. The user decides on the F2 fix itself, since it is a missed condition of :37 found by running (CLAUDE.md). It keeps decision 4's approved meaning.
+ * OPTION Copy: S as in the prepared prompt (cbbfcee unchanged): The copy is kept for the session. P5 is recorded as a limit. Tests C/D and the entry "copy started anew for each collection" are added.
+   docs: Keeps architecture.md:37's session-wide reading.
+
+Breaks:
+- Decision 4 (open-items.md:388; the rejected alternative at :381).
+- README.md:62.
+- :37's "its collection error ends the run as pytest ends it": in F2 and f11s nothing ends the run.
+   silent: - W/proj/c12real-kw: python -m pytest -p no:cacheprovider -f test_m.py::test_a gives "1 passed", then waits for changes.
+- W/proj/c12-kw: test_m.py::test_a gives exit 0.
+- W/proj/f11s-kw: test_m.py::test_a gives exit 5, "1 passed".
+- s9: exit 0.
+- -n 2 with the hook in the workers: exit 0 in 7 of 8 runs.
+   strict: P5, as above.
+   cost: As planned. Without the fix, F2 would also have to be recorded as a limit. That contradicts decision 4 and needs the user's decision.
+   VERDICT: Rejected as written. Its only realistic difference from S+F is F2, which is silent under the real -f of a shipped pytest-xdist feature (deprecated in 3.8.0, xdist/plugin.py:283-290).
+ * OPTION Copy: P (anew at each Session report; the collection-copy lens's recommendation): `if isinstance(collector, pytest.Session): self._collection = _Collection()` before `report = yield` (plugin.py:153).
+   docs: Keeps README.md:43 in P5 and s9, and decision 4 in F2.
+
+Breaks:
+- The user's decision of 2026-12-10.
+- architecture.md:37's session-wide reading: c2 gives 2 warnings, and -W error gives 4 in place of 2.
+- README.md:43 and concept §8.2 in e3o.
+   silent: - e3o: cd W/proj/e3o-kw && python -m pytest -p no:cacheprovider test_g.py::test_a gives exit 0, "1 passed". S0 and S+F give 4. The same in an except clause. PM (= VCS) also 0.
+- f11s: exit 5, "1 passed".
+- -n 2 with the hook in the workers: exit 0 in 3 of 4 runs.
+   strict: None found. c2 under -W error gives 4 where pytest gives 2; that is defensible under item 18, but it reverses :37 as approved.
+   cost: Code: 2 lines.
+
+It reverses an approved decision and :37's reading. C/D are replaced by s1/s12-type tests, and the e3o limit must be recorded.
+   VERDICT: Rejected. It trades two contrived limits (P5, s9) for a contrived silent case (e3o, with no exception anywhere), keeps f11s, adds warnings, and reverses the user's decision.
+ * OPTION Copy: H (hybrid): Earlier collections' reports are kept by node id, and only the current collection's modules are classified.
+   docs: Breaks decision 4 (c12) and README.md:43 (e3o, s9).
+   silent: c12: 0. e3o: 0. c9: 0. f11s: 5.
+   strict: None found.
+   cost: About 12 lines and two or more entries.
+   VERDICT: Rejected (V13).
+ * OPTION Note: fresh at the start of each collection (SM: the reset at plugin.py:209 moved to the Session's report in the trylast wrapper): Add `if isinstance(collector, pytest.Session): self._pending = None` before `report = yield` at plugin.py:153, and remove `self._pending = None` at plugin.py:209.
+   docs: Keeps:
+- Decision 15 (open-items.md:399).
+- open-items.md:445, "where the wrapper was never entered, it noted none", per collection.
+- plugin.py:139-141, the note "in the collection that is under way".
+- Concept §8.2 in D1, D2, E3, E3b and e3o.
+
+Changes the approved mechanism sentence at architecture.md:38 ("The note is reset once it is read, at pytest_collection_finish") and the record at open-items.md:456.
+   silent: - E3c: cd W/proj/nE3c-kw && python main_in_except.py test_g.py::test_a gives 0, as under every mechanism.
+- The recorded limits at open-items.md:447 are unchanged.
+   strict: - F1: cd W/proj/nF1-kw && python main_in_except.py test_g.py::test_a gives 4, where 5 (pytest's ending) is due. cbbfcee gives 5 there.
+- F1p (python -m pytest -p no:cacheprovider test_g.py::test_a) gives 4 under every mechanism.
+   cost: Code: +2/−1 lines, plus docstrings (plugin.py:139-141, :174, :203-205).
+
+Documents: architecture.md:38, the open-items.md:456 record, §6, and F1/F1p and E3c recorded as limits.
+
+Tests: E4 and D2 (D1 optional), sequential through main_in_except.
+
+Entries:
+- "the note made fresh at every collector's report": killed only by E4.
+- "the note reset once read at pytest_collection_finish, not made fresh when a collection starts": killed by D2 and D1.
+- The entry at mutation_check.py:556 rewritten as "the fresh note removed": killed by test_whole.py:1908 (V9).
+
+The planned A/B test and the VA/VB entries are dropped.
+   VERDICT: Best supported by the rules. The user decides, since it changes a sentence approved on 2026-12-10.
+ * OPTION Note: reset once read at finish (cbbfcee), with item 1 of the prepared prompt: Keep plugin.py:209. Add the sequential test with cases A and B and the entries VA and VB.
+   docs: Keeps architecture.md:38 and :456 as worded.
+
+Breaks decision 15, :445 and concept §8.2 in D1x, D2x, E3x, E3b-x and e3o-x. None of these is among the limits at :38 or :447.
+   silent: All in W/proj, through main_in_except.py:
+- nD1-kw `test_g.py`: 0, "1 passed, 1 deselected".
+- e3s-kw, nE3b-kw, e3o-kw `test_g.py::test_a`: 0.
+- E3c: 0.
+   strict: - nD2-kw: python main_in_except.py test_g.py::test_a test_other.py gives 4 where 3 is due.
+- F1p: 4.
+   cost: As planned: one test, two entries (V7). The five shapes plus F1p and E3c must also be recorded as accepted limits. That is new limits, so the user decides.
+   VERDICT: Acceptable if the user keeps the approved mechanism. The planned test and entries are sound, but the limits must be added.
+ * OPTION Note: both resets (fresh at the start and reset once read): SB: SM's line added, plugin.py:209 kept.
+   docs: It reproduces cbbfcee's breaches of the rules.
+   silent: D1x 0, E3x 0, e3o-x 0.
+   strict: None in the cases run (D2x 3, F1x 5).
+   cost: The most code. The reset at finish only causes the wrong endings, so CLAUDE.md would remove it.
+   VERDICT: Rejected (confirms N7).
+ - [V1] (confirms, run=True) F1/P5 is confirmed. Under S (cbbfcee), when a plugin's two collections give a module different children, a whole selection ends with the partial-selection error. The error names a test that only the first collection had, and its hint is the run itself.
+ - [V2] (changes-a-recommendation, run=True) F2 is confirmed, and it is the decisive realistic case. Under S, when the check's collection of a class fails, a later collection of the session takes the failed report as "known, no tests". Decision 4's error is lost and the run passes. This happens with pytest-xdist's real `-f`.
+ - [V3] (changes-a-recommendation, run=True) P, the copy made anew at each Session report, has silent wrong results of its own. This refutes the collection-copy lens's verdict and the note-reset lens's option (a)/VCS.
+- e3o: a plain pytest_collection_modifyitems runs a nested perform_collect of another file. The nested Session report replaces the outer collection's copy, so the outer check finds no module and a partial selection passes, even with no exception anywhere.
+- f11s: P keeps the failed report within one collection.
+ - [V4] (changes-a-recommendation, run=True) The narrow fix within S that the collection-copy lens mentioned but did not run works:
+- A collector that fails when pytest-waves collects it is remembered with its error.
+- children() raises decision 4's error again whenever it is asked for that collector, without collecting it again.
+
+It fixes F2, the real -f, f11s and the race in the parallel looponfail-like case. It keeps S's pinned endings (tests C/D, the c2/c10 warnings) and e3o.
+ - [V5] (corrects-a-detail, run=True) F3/s9 is confirmed. It follows from S's own rule that "a report from an earlier collection counts", so it is a limit of the decision, and it is silent. The prompt's "It never lets a partial selection pass" holds for P5 only, not for S.
+ - [V6] (confirms, run=True) P's costs are confirmed, and they are what the user's decision of 2026-12-10 cites.
+ - [V7] (confirms, run=True) The planned test of item 1 (cases A and B) and its two entries are sound under the current note mechanism. Each case kills exactly one entry. Every other variant ends with pytest's internal error.
+ - [V8] (changes-a-recommendation, run=True) Under the current note mechanism (reset once read, plugin.py:209), five shapes end against decision 15 and concept §8.2, and §2/item 21 do not list them. A fresh note at the start of each collection (SM) gets all five right. Its own wrong ending is F1 inside an except clause; F1p and E3c are wrong under every mechanism. "Both" resets is no better than cbbfcee.
+ - [V9] (info, run=True) The combination S + F2 fix + fresh note passes the whole existing test file. Candidate tests for it each fail against exactly the change they are for, on all three pytest versions.
+ - [V10] (corrects-a-detail, run=True) F6 is confirmed and predates stage 8. architecture.md:143 ("Only a worker that replaces a crashed one sends a later list ... so schedule is called once (verified by running)") and scheduler.py:153 miss a worker that calls pytest_collection_finish more than once. xdist/remote.py:257-262 sends a list on every call. It does not depend on the copy or note choice.
+ - [V11] (corrects-a-detail, run=True) The prepared prompt says that "with -n 2 pytest-xdist rejects such a run without the keyword as well ('collected different tests')". With the waves setting, the rejection comes from pytest-waves's own scheduler, which compares a worker's second list with its first (the F6 path). pytest-xdist's message appears only when pytest-waves leaves the run alone.
+ - [V12] (corrects-a-detail, run=False) open-items.md:128 (item 9) ends "so that what pytest-waves notes for one collection must not reach the next (item 21)". Under the user's session-wide copy, this should say "the note of a whole collection": the copy does reach the next collection by decision. This is a wording fix that keeps the meaning. The prepared prompt does not list it among the places to change.
+ - [V13] (confirms, run=True) The hybrid H is confirmed as the worst option. Both lenses rejected it rightly.
+RECOMMENDATION: **What the documents and CLAUDE.md best support**
+
+1. **The copy: keep S, as the user decided, and fix F2 within it (option S+F).**
+   - Rule: a collector that fails when pytest-waves collects it is remembered. Decision 4's error is raised again whenever the check asks for that collector later in the session, without collecting it again.
+   - About 4 lines in _Collection (variant W/var/SFminM).
+   - One sequential test with two cases (W/ctests/test_cand.py, collects-again and finishes-again). Both fail on cbbfcee.
+   - One mutation entry.
+   - One sentence at architecture.md:37 and a record in item 21.
+   - Record s9 as an accepted limit beside P5. It is silent, and it follows from the user's own rule that "a report from an earlier collection counts". So restrict the prompt's "It never lets a partial selection pass" to P5.
+   - Reword open-items.md:128 to "the note of a whole collection".
+   - Add e3o and f11s to the record of the rejected P.
+   - Correct "pytest-xdist rejects such a run": with waves declared, the rejection comes from pytest-waves's scheduler (V11).
+
+2. **The note: make it fresh when each collection starts (SM), with tests E4 and D2 (D1 optional) and their entries.** The planned A/B test and the VA/VB entries are then dropped. SM gets D1, D2, E3, E3b and e3o right, where cbbfcee is wrong in each and the documents list none of them. It leaves F1/F1p (over-strict, with a hook that raises) and E3c (wrong under every mechanism) to be recorded as limits.
+
+   If the user keeps the approved mechanism instead, item 1 of the prepared prompt is sound as written (V7). D1x, D2x, E3x, E3b-x and e3o-x, plus F1p and E3c, must then be added as accepted limits.
+
+3. **F6 is separate and predates stage 8 (0.2.1 shows it).** Record it now as an undecided open item, as item 25 is, and decide it after stage 8. architecture.md:143 and scheduler.py:153 stay as they are until the user decides.
+
+**What keeps an approved meaning (list it, no new decision needed)**
+- Tests C/D and the entry for S (they pass under S+F and fail under P).
+- The :128 wording.
+- The evidence added to the rejection of P.
+- The V11 correction.
+- With the note kept as approved, the A/B test.
+
+**What the user must decide**
+- (a) The F2 fix. Running found a missed condition of the approved :37, so CLAUDE.md asks the user before the statements change. The fix keeps decision 4 and the S decision.
+- (b) Accepting s9 as a limit of S, or switching to P. P is not free of silent results: e3o and f11s.
+- (c) SM versus the approved reset-once-read with the new limits. SM changes architecture.md:38 and open-items.md:456, approved on 2026-12-10.
+- (d) How to handle F6.
+
+Each of (a) and (c) adds about one or two mutation entries. Recount the entries and the 24 parts in CLAUDE.md, plan §6 and architecture §7.
+
+**Strongest argument against**
+This adds code, two decisions and a review round just before the 34-hour full check. Apart from F2, every difference needs exotic plugin shapes: collections that differ, nested collections, or hooks called by hand inside an except clause. F2's trigger is a deprecated pytest-xdist option. The counter-argument is that F2 is a silent loss of a configuration error that decision 4 exists to prevent, in a real `pytest -f` run, and its fix is 4 lines with one entry. The note change costs the same number of tests and entries as the planned A/B test.

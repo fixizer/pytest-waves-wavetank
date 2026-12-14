@@ -1,0 +1,75 @@
+==================== critic
+SUMMARY: Completeness critic of the review of e2d9689. I worked only under $SP/dr9/critic. The review clone is untouched (clean, HEAD e2d9689), and /, /tmp, /root and /root/workspace hold none of the configuration file names. I put a stray pyproject.toml in my own stray/x for one run and removed it afterwards; I also removed the extracted package tree.
+
+**What nobody checked, which I found: pytest-xdist 3.9.0 was released and nobody moved to it.**
+- PyPI shows the upload at 2026-12-11T10:54Z. That is after the CI run of 20eec5a, which used 3.8.0, and before the worker's runs and this review.
+- CI run 48901301112 on e2d9689 is the first that ran it: its five "latest" jobs show `pytest-xdist 3.9.0`, and all 9 jobs pass 588 tests, Windows included.
+- Every local environment still has 3.8.0: the review venv, the worker's runs, every lens's runs, and the environment in which the 34-to-38-hour full check is planned. The tests-and-guard lens read this run's versions (iniconfig 2.3.1) but did not notice xdist.
+- Plan §6:163 says the test environment uses CI's latest versions "so local runs and the mutation check use them", and "When a new pytest or pytest-xdist is released, move the test environment to it and run the tests (open item 9)". Open item 9:135 says "When the next version is released, check the scheduler interface first".
+- 3.9.0 contains the three changes the documents flagged as version-dependent: group_names passed positionally, worker usage errors forwarded, and the new-style session-finish wrapper.
+- I read the scheduler interface: it is compatible.
+- Entry 117 ("worker ends with the configuration error itself") is the one plan §6:186 says shows differently by version. From the source, on 3.9.0 it ends a parallel configuration error the same way as the unchanged code, so it may survive there.
+- I could not run that: running the downloaded 3.9.0 from PYTHONPATH was refused by the permission system, and I did not work around it.
+
+**Other point (nit):** release-preparation runs can pass with the four guarded cases skipped (exit 0), because nothing tells them to set CI or to check for skips.
+
+**Checked and holding:**
+- CHANGELOG :8 "since 0.1.0": CL1 with v0.1.0 and v0.2.0 gives "1 failed, 3 passed" in both modes, so the failed wave blocked nothing; e2d9689 gives rc=4.
+- The README at e2d9689 renders with readme_renderer 46.0 (the renderer PyPI uses; 19726 chars, no stray backticks).
+- release.yml, pyproject.toml and MANIFEST.in are unchanged since 0.2.1; `graft tests` keeps the sdist complete.
+- CI jobs take 3-4.5 minutes against their 20-minute limit.
+- origin/main 903aef4 is an ancestor of e2d9689, so main can be fast-forwarded.
+- No undecided item is left besides item 26's recorded one.
+- The stage 6 precedent behind FR-6 option B holds (architecture §7:310).
+- The only skip path in the outer suite is tests/test_node_ids.py:111.
+- I confirm the lenses' findings, with V-D1's correction of D1. FR-5 is not a blocker by itself.
+
+**Verdict:** e2d9689's src/ and tests/ need no change for the full check, but it should not start in the current 3.8.0 environment without a step first. Either move the check's environment to 3.9.0 as plan §6 requires, run the version-dependent entries by name there and re-measure the time of a run, or have the user decide explicitly to keep 3.8.0. U1, U2 and the run conditions (K4/K5) still go with the go.
+ - [C1-xdist-390-environment] (error, run=True, user=True, blocks=True) pytest-xdist 3.9.0 was released on 2026-12-11. CI's latest jobs have run it since e2d9689, but every local environment, and so the planned full check, still uses 3.8.0.
+
+Plan §6 requires local runs and the mutation check to use CI's latest versions and to move when a new release appears. Open item 9 requires a check of the scheduler interface on the next release. Neither was done.
+
+3.9.0 contains exactly the changes the documents flag as version-dependent:
+- add_node_collection gets group_names positionally;
+- a worker's usage error is forwarded and ends the run with exit code 4;
+- the worker's pytest_sessionfinish is now a wrapper=True hook.
+
+So entry 117 ('worker ends with the configuration error itself'), which plan §6:186 names as showing differently by version, may get another verdict on 3.9.0.
+
+Records that are outdated now:
+- plan §6:163, 'These are the versions of CI's latest job';
+- open item 9:135, '#1402, unreleased';
+- open item 9:138, 'The development version ... forwards a worker's usage errors';
+- scheduler.py:136-137, 'The development version of pytest-xdist passes another argument'.
+ - [C2-release-runs-pass-with-skips] (nit, run=True, user=False, blocks=False) Since e2d9689, a local `python -m pytest` with a stray configuration file above the temporary directory exits 0 with the four environment-dependent cases skipped. Only CI (where CI is set) fails instead.
+
+The local runs of the release procedure do not set CI and do not require a run without skips:
+- CLAUDE.md 'When releasing', step 3 (python -m pytest and the packaging checks) and step 4 (the check of the release from PyPI);
+- plan §6, 'Packaging checks' (the wheel run and the sdist run).
+
+Before e2d9689 the outer suite had no skip path at all. So the check of 0.3.0 could record a pass without the cases of open item 25.
+RECOMMENDATION: The full check should not start yet. It is fine to run on e2d9689's code (src/ and tests/ need no change), but not in the current 3.8.0 environment.
+
+**Do first (C1).** Follow plan §6 and move the check's environment to pytest-xdist 3.9.0:
+1. In the venv the parts will use, run `python -m pip install -U pytest-xdist` and record `pip list`.
+2. Run `python -m pytest`. Expect 588 passed with none skipped; CI already shows this on 3.9.0, Linux and Windows.
+3. Do open item 9's check of the scheduler interface and record it. From source: 3.9.0 dsession.py:310 passes group_names positionally, and scheduler.py:133 takes `*_`. The forwarding of usage errors (dsession.py:209-215) and the wrapper=True session-finish hook (remote.py:142-153) are now released.
+4. On 3.9.0, with a control run, run by name the entries whose effect depends on the version: at least 117 ("worker ends with the configuration error itself"). Candidates are 118, 188, 140, 141 and 142. Names select by substring, so use distinctive words.
+5. If 117 survives on 3.9.0 while 3.8.0 (CI's lowest jobs) kills it, the user decides between:
+   - a test for a documented behavior that differs on 3.9.0, for example the parallel `-x` clause of README :64, which only sequential tests pin;
+   - keeping it as a version-dependent entry run on 3.8.0, recorded as plan §6:186 did for the development version.
+6. Take the time of a run from the control, and recount the parts with `_bounds` if the longest part would exceed about 90 minutes.
+7. Record the move:
+   - plan §6:163, the versions;
+   - architecture §7, the versions that were run;
+   - open item 9 :135 and :138, released in 3.9.0;
+   - the docstring at scheduler.py:136-137, a comment only, so the syntax trees stay equal.
+
+**Alternative, which needs the user's decision:** keep the full check on 3.8.0, the lowest supported version, and run step 4 on 3.9.0 separately, with a record of why. I recommend moving.
+
+**Then start the full check**, with:
+- the user's U1 (I support option a) and U2 (I support option B; the stage 6 precedent at architecture §7:310 holds);
+- the run conditions of FR-5, K4 and K5 in the go-message;
+- about 38 hours planned, not 34.
+
+**C2 (nit):** fold the CI/no-skip wording into the documents commit for K1-K6. It does not block.

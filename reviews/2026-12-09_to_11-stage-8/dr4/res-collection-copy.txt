@@ -1,0 +1,137 @@
+==================== collection-copy
+SUMMARY: Zero-base review, lens "collection-copy", at cbbfcee. I compared three variants of src/ in $W=$SP/dr4/collection-copy/var:
+- S: cbbfcee unchanged.
+- P: everything in _Collection is replaced when a collection starts (3 lines in plugin.py, at the Session's report).
+- H: the hybrid (about 12 lines).
+
+I wrote the expected endings from the documents before running ($W/expected.txt). Runs:
+- 29 scenario cases: the 8 that were asked, plus s9 (a class that differs between collections), s10 (the same arguments collected twice), s11 (a nested Session) and s12 (looponfail and decision 4).
+- pytest 9.2.0: 162 sequential runs and 108 runs with -n 2.
+- The decisive cases on Python 3.11/pytest 9.0.0 and on pytest 26a3e48: 80 runs.
+- The real `pytest -f`, and tests/test_whole.py against P and H.
+
+Results:
+1. **S is over-strict in s1.** When a plugin's two collections give a module different children, S ends a whole selection with a partial-selection error. The error's hint is `pytest test_m.py`, which is the run itself.
+2. **S and H lose decision 4's error under pytest-xdist's looponfail, including a real `pytest -f test_m.py::test_a`.** looponfail catches the UsageError of the first collection and collects again. The class that failed during the check's collection now has a report under its node id, so it is taken as known with no tests, and the run prints "1 passed".
+3. **P gives the documented ending in every case.** Its costs only appear in sessions that collect more than once:
+   - one more PytestCollectionWarning per later collection;
+   - decision 4's error (exit 4) instead of pytest's ending (exit 2) when pytest's earlier collection of that class failed.
+4. **Same ending for all options:** looponfail's two branches, genitems=False, --keep-duplicates, the note cases (A, B, R2) and pytester getnode end identically for S, P and H.
+5. **No test pins the scope.** tests/test_whole.py passes 233/233 against both P and H.
+6. **Parallel runs are unreliable in every option, and this predates stage 8.** With a worker whose plugin collects twice, -n 2 runs are not deterministic in S, P and H, and also in 0.2.1: tests run twice, or the run ends with an INTERNALERROR. pytest-waves's scheduler runs schedule() again on the worker's second test list, a condition that architecture.md:143 misses.
+
+Recommendation: P.
+ * OPTION P (per collection): Everything that _Collection holds starts anew when a collection starts. Variant $W/var/P adds, in the trylast wrapper of pytest_make_collect_report and before its yield: `if isinstance(collector, pytest.Session): self._collection = _Collection()`. Each collection is judged on its own reports, as the note is.
+   docs: Keeps:
+- README.md:43: s1 whole passes, and a partial selection names only tests of its own collection.
+- README.md:62 and decision 4 (open-items.md:388): s12 ends with decision 4's error.
+- open-items.md:128: "what pytest-waves notes for one collection must not reach the next".
+- architecture.md:34, "The tests of a group come from the collection".
+- architecture.md:38, the same scope as the note.
+- architecture.md:37, "of which the copy of its last report is kept" (within a collection).
+
+Breaks architecture.md:37 as worded, if read session-wide: "A collector whose node id has a report is not collected again: its hooks and its warnings would run twice. That holds for one whose own collection failed as well: its collection error ends the run as pytest ends it." In a later collection P collects again a collector that only an earlier collection reported. This is an approved sentence, so the user decides.
+   silent: None found in the 29 sequential cases, s11, s12, getnode, or on the three pytest versions.
+
+The one shared edge case (F11) also affects S and H: it needs a second pytest_collection_finish of the same collection inside a worker.
+   strict: No passing run fails.
+
+Two endings change, and only in sessions whose plugin collects more than once:
+- s2 with `-W error::pytest.PytestCollectionWarning test_m.py::test_a`: exit 4 with decision 4's error, where pytest alone gives exit 2. The run is lost either way, and pytest's collection error is still printed. Item 18's priority of configuration errors applies.
+- One more PytestCollectionWarning per later collection: s2 gives "1 passed, 2 warnings" against 1; s10 gives "2 passed, 2 warnings" against 0 without the keyword. Decision 11 accepts these.
+   cost: Code: 3 lines, plus docstrings at plugin.py:137-142, :146-152, :352-360 and :381-391.
+
+Documents:
+- architecture.md:37: limit the scope to the same collection, and add one sentence on later collections and their costs.
+- architecture.md:178 (section 6): add the tests.
+- Item 21: record the decision, with S and H rejected and their runs.
+- open-items.md:128 stays as it is.
+- README: no change.
+- CHANGELOG: the unreleased entry for the keyword covers it.
+
+Tests: the two sequential tests of F9 in tests/test_whole.py.
+
+Mutation: one entry, "the copy of the collection kept for the whole session" (that is S), killed by both tests. That adds about 6 minutes; the split stays at 24 parts. Update the count in CLAUDE.md, plan section 6 and architecture section 7.
+
+One more review round before the full check.
+   VERDICT: Recommended. It is the only option with neither a silent wrong result (including the real `pytest -f`) nor an over-strict one. It is also the simplest rule: the copy, like the note, belongs to one collection.
+ * OPTION S (per session, as at cbbfcee): One _Collection for the whole session. modules() returns every Module reported under the node id in any collection, and children() returns [] for a node id that any earlier collection reported.
+   docs: Keeps architecture.md:37 read literally session-wide: s2 gives 1 warning, and exit 2 under -W error.
+
+Breaks:
+- README.md:43 and concept section 8.2 in s1: a whole selection fails, and the hint is the run itself.
+- README.md:62 and decision 4 in s12, under looponfail including the real -f.
+- open-items.md:128.
+- architecture.md:37's "of which the copy of its last report is kept", when read by node id.
+   silent: - s12: `TRAILS= ... test_m.py::test_a` with the looponfail hook, and the real `pytest -f test_m.py::test_a`, give exit 0 and "1 passed". Decision 4's error is lost. The same on 9.0.0, 9.2.0 and 26a3e48.
+- s9: exit 0, "2 passed, 1 skipped", where the collection that made the selection has TestC::test_c.
+   strict: - s1 with `test_m.py`: exit 4, naming test_m.py::test_a[first], with the hint "pytest test_m.py" (the run itself).
+- s1 with `test_m.py::test_b`: names both test_a[first] and test_a[second].
+   cost: Code: none, unless the s12 gap is fixed by remembering, by node id, the collectors that failed during the check's collection (about 5 lines; not run).
+
+Documents:
+- architecture.md:37 must say that reports from earlier collections count.
+- open-items.md:128 must be narrowed to the note.
+- Limits must be recorded for s1, s9 and s12. s12 is user-visible with pytest-xdist's -f, so it needs README.md:43 or :62 as well.
+
+Tests: C and D. Mutation: one entry, "the copy started anew for each collection" (that is P).
+   VERDICT: Rejected. It needs no code, but it is over-strict in s1, silent in s9, and silent in a real plugin flow (s12). The limits it would need contradict README.md:62.
+ * OPTION H (hybrid): Node ids reported in any collection stay reported, so nothing is collected again. Only the current collection's module collectors are classified. A collector that the current collection did not report reuses the children of the last earlier report under its node id. Variant $W/var/H adds about 12 lines: _Collection.start(), a map _earlier, and a branch in children().
+   docs: Keeps:
+- README.md:43 in s1.
+- architecture.md:37 read session-wide (s2: 1 warning; exit 2 under -W error).
+- architecture.md:37's "last report kept".
+
+Breaks:
+- open-items.md:128, since earlier reports reach the next collection by node id.
+- README.md:62 and decision 4 in s12.
+   silent: - s12: exit 0, "1 passed", both with the hook copy and with the real -f.
+- s9: exit 0.
+Both hold on all three pytest versions.
+   strict: None found. The error can name stale ids of a class that only an earlier collection reported (reasoned from the code, not run).
+   cost: Code: about 12 lines, plus docstrings.
+
+Documents: architecture.md:37 must state the hybrid rule, and limits must be recorded for s9 and s12 (README for s12).
+
+Tests: the s1 test, plus C and D. The s12 test fails under H.
+
+Mutation: two or more entries. Without start() (that is S) is killed by the s1 test; without reuse (that is P) is killed by C and D.
+   VERDICT: Rejected. It has more code and a harder rule to state, and it is still silent in s12 and s9.
+ - [F1] (changes-a-recommendation, run=True) S (cbbfcee) fails a whole selection when a plugin's collections give a module different children. The hint it prints is the run itself.
+ - [F2] (changes-a-recommendation, run=True) S and H silently pass a run whose group membership is unknown (decision 4) under pytest-xdist's looponfail. That includes the real `pytest -f`. Decision 4's error is the only configuration error that looponfail's retry loses.
+ - [F3] (info, run=True) S and H also pass silently when an earlier collection's report of a class lacked a test that the current collection would have.
+ - [F4] (confirms, run=True) P's costs are real. They match the earlier review's F3.
+ - [F5] (confirms, run=True) In every other scenario asked, all three options end the same way, and none passes a partial selection silently.
+ - [F6] (corrects-a-detail, run=True) Parallel runs with a worker that collects twice are not deterministic in any option, and the problem predates stage 8. The schedule-once statement in architecture.md:143, marked "verified by running", misses this condition.
+ - [F7] (corrects-a-detail, run=False) At cbbfcee the documents disagree on the scope, and S breaks item 9.
+ - [F8] (confirms, run=True) No test pins the scope of the copy at cbbfcee, so whichever option is chosen needs a test and a mutation entry.
+ - [F9] (info, run=True) I wrote two proposed tests for P and ran them on the three variants and the three pytest versions.
+ - [F10] (info, run=True) A second Session on the same configuration cannot exist, so every multi-collection case is one Session calling perform_collect again. P's reset at the Session's report therefore fires once per collection.
+ - [F11] (info, run=True) All three options share one edge case, so it does not separate them: a second pytest_collection_finish for the same collection classifies again using the recorded failed report.
+RECOMMENDATION: **Adopt P.** Before the full check, put the following in one commit:
+- Code: replace the copy when the Session's report starts (3 lines in the wrapper at plugin.py:144-155), and update the docstrings at plugin.py:137-142, :146-152, :352-360 and :381-391.
+- Tests: add the two sequential tests of F9 to tests/test_whole.py:
+  - s1: the whole module gives "2 passed", and test_b alone gives an error naming only test_a[second].
+  - s12: the looponfail hook ends with decision 4's error.
+- Mutation: add one entry, "the copy of the collection kept for the whole session". Update the count, the time and the parts.
+- Documents:
+  - Limit architecture.md:37 to the collection that ends ("whose node id has a report in the same collection"), and add one sentence for later collections. It should say that hooks and warnings of a collector that only an earlier collection reported come again, and that decision 4's error (exit 4) replaces pytest's exit 2 where pytest's earlier collection of that class failed.
+  - Add the tests to architecture.md:178.
+  - Record the decision in item 21, with S and H rejected and their runs (s1, s9, s12, s2, s10).
+  - open-items.md:128 and the README stay as they are.
+
+**Why P:**
+- It is the only option that never passes a partial selection or an unknown membership silently, and never fails a whole selection.
+- That includes the one real plugin that collects twice: in `pytest -f test_m.py::test_a`, S and H print "1 passed" where decision 4 is due.
+- It makes the copy and the selection come from the same collection, as the note, item 9 (open-items.md:128) and architecture.md:34-35 already have it.
+- The rule is one sentence: everything pytest-waves keeps for a collection starts anew with the next one.
+
+**User decisions:**
+- Changing architecture.md:37 changes an approved sentence, so the user decides it.
+- F6, the parallel double scheduling, is separate. It predates stage 8 (it shows in 0.2.1) and does not depend on the option. The choice is to fix it in the scheduler or to record it as a limit.
+
+**Strongest argument against P:**
+- It reverses the approved session-wide reading of architecture.md:37 and changes two endings: an extra warning per later collection, and exit 4 instead of pytest's exit 2 for a class whose collection by pytest failed in an earlier collection.
+- It adds code and a review round just before the 34-hour check.
+- Apart from s12, it only matters for plugins that collect more than once with different results, and I know of none besides looponfail.
+- A narrower patch to S (remember, by node id, the collectors that failed during the check's collection) would fix s12 alone, with less change to the documents. It keeps S's false error in s1 and the silent pass in s9, and I did not run it.

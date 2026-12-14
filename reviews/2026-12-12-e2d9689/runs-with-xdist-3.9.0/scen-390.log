@@ -1,0 +1,260 @@
+== 01 module group
+  [seq] ok   0 | test_m.py
+  [seq] ok   4 | test_m.py::test_a
+  [seq] ok   4 | -k test_a
+  [seq] ok   0 | test_m.py::test_a test_m.py::test_b test_m.py::TestC
+  [seq] ok   0 | test_other.py
+  [seq] ok   0 | -k test_o
+  [seq] ok   4 | --deselect test_m.py::test_b test_m.py
+  [seq] ok   0 | --waves-plan
+  [seq] ok   4 | --waves-plan -k test_a
+  [seq] ok   4 | --collect-only -k test_a
+  [seq] ok   0 | --no-waves -k test_a
+  [par] ok   0 | test_m.py
+  [par] ok   4 | test_m.py::test_a
+  [par] ok   4 | -k test_a
+  [par] ok   0 | test_m.py::test_a test_m.py::test_b test_m.py::TestC
+  [par] ok   0 | test_other.py
+  [par] ok   0 | -k test_o
+  [par] ok   4 | --deselect test_m.py::test_b test_m.py
+  [par] ok   0 | --no-waves -k test_a
+== 02 class group, keyword on the class
+  [seq] ok   4 | test_m.py::TestF::test_1
+  [seq] ok   0 | test_m.py::TestF
+  [seq] ok   0 | test_m.py::test_f1
+  [seq] ok   0 | (no arguments)
+  [par] ok   4 | test_m.py::TestF::test_1
+  [par] ok   0 | test_m.py::TestF
+  [par] ok   0 | test_m.py::test_f1
+  [par] ok   0 | (no arguments)
+== 03 class group, keyword on its methods; a method that disagrees
+  [seq] ok   4 | test_m.py::TestF::test_1
+  [seq] ok   0 | test_m.py::TestF
+  [seq] ok   4 | test_m.py::TestG::test_2
+  [seq] ok   0 | test_m.py::TestH::test_2
+  [seq] ok   0 | test_m.py::TestH::test_1
+  [par] ok   4 | test_m.py::TestF::test_1
+  [par] ok   0 | test_m.py::TestF
+  [par] ok   4 | test_m.py::TestG::test_2
+  [par] ok   0 | test_m.py::TestH::test_2
+  [par] ok   0 | test_m.py::TestH::test_1
+== 04 by=class in the pytestmark
+  [seq] ok   4 | test_m.py::TestA::test_1
+  [seq] ok   0 | -W error::pytest.PytestCollectionWarning test_m.py::TestA
+  [seq] ok   4 | test_m.py::test_f1
+  [seq] ok   0 | test_m.py::test_f1 test_m.py::test_f2
+  [par] ok   4 | test_m.py::TestA::test_1
+  [par] ok   0 | -W error::pytest.PytestCollectionWarning test_m.py::TestA
+  [par] ok   4 | test_m.py::test_f1
+  [par] ok   0 | test_m.py::test_f1 test_m.py::test_f2
+== 05 --lf
+  [seq] ok   4 | --lf
+  [seq] ok   4 | --lf test_m.py
+  [seq] ok   4 | --lf .
+  [par] ok   4 | --lf
+  [par] ok   4 | --lf test_m.py
+  [par] ok   4 | --lf .
+== 06 --sw
+  [seq] ok   4 | --sw
+  [par] ok   4 | --sw
+== 07 doctests of the module are members
+  [seq] ok   0 | --doctest-modules test_m.py
+  [seq] ok   4 | --doctest-modules test_m.py::test_1
+  [seq] ok   4 | --doctest-modules test_m.py::test_1 test_m.py::test_2
+  [seq] ok   0 | test_m.py::test_1 test_m.py::test_2
+  [par] ok   0 | --doctest-modules test_m.py
+  [par] ok   4 | --doctest-modules test_m.py::test_1
+  [par] ok   4 | --doctest-modules test_m.py::test_1 test_m.py::test_2
+  [par] ok   0 | test_m.py::test_1 test_m.py::test_2
+== 08 the check of a plugin's pytest.File is no member
+  [seq] ok   0 | -k not check
+  [seq] ok   0 | -k check
+  [seq] ok   0 | (no arguments)
+  [par] ok   0 | -k not check
+  [par] ok   0 | -k check
+  [par] ok   0 | (no arguments)
+== 09 the keyword on a file group, from a hook
+  [seq] ok   4 | (no arguments) {'VALUE': 'True'}
+  [seq] ok   4 | (no arguments) {'VALUE': 'False'}
+  [par] ok   4 | (no arguments) {'VALUE': 'True'}
+  [par] ok   4 | (no arguments) {'VALUE': 'False'}
+== 10 forms and places, True
+  [seq] ok   4 | test_name.py
+  [seq] ok   4 | test_function.py
+  [seq] ok   4 | test_alone.py
+  [seq] ok   4 | test_method.py
+  [seq] ok   4 | test_nested.py
+  [par] ok   4 | test_name.py
+  [par] ok   4 | test_function.py
+  [par] ok   4 | test_alone.py
+  [par] ok   4 | test_method.py
+  [par] ok   4 | test_nested.py
+== 10 forms and places, False
+  [seq] ok   4 | test_name.py
+  [seq] ok   4 | test_function.py
+  [seq] ok   4 | test_alone.py
+  [seq] ok   4 | test_method.py
+  [seq] ok   4 | test_nested.py
+  [par] ok   4 | test_name.py
+  [par] ok   4 | test_function.py
+  [par] ok   4 | test_alone.py
+  [par] ok   4 | test_method.py
+  [par] ok   4 | test_nested.py
+== 11 values and accepted places
+  [seq] ok   4 | test_yes.py
+  [seq] ok   4 | test_one.py
+  [seq] ok   0 | test_nested.py
+  [seq] ok   4 | test_nested.py::TestOuter::TestInner::test_1
+  [seq] ok   4 | test_cls.py
+  [seq] ok   4 | test_cls.py::test_top
+  [seq] ok   4 | test_fn.py::test_1
+  [seq] ok   4 | test_fn.py
+  [par] ok   4 | test_yes.py
+  [par] ok   4 | test_one.py
+  [par] ok   0 | test_nested.py
+  [par] ok   4 | test_nested.py::TestOuter::TestInner::test_1
+  [par] ok   4 | test_cls.py
+  [par] ok   4 | test_cls.py::test_top
+  [par] ok   4 | test_fn.py::test_1
+  [par] ok   4 | test_fn.py
+== 12 a step overrides the pytestmark without the keyword (decision 2)
+  [seq] ok   4 | test_m.py
+  [seq] ok   4 | test_m.py::test_2
+  [seq] ok   4 | -k test_2
+  [par] ok   4 | test_m.py
+  [par] ok   4 | test_m.py::test_2
+  [par] ok   4 | -k test_2
+== 13 a written False asks for nothing (decision 14)
+  [seq] ok   0 | -W error::pytest.PytestCollectionWarning test_m.py::test_a
+  [seq] ok   0 | -k test_a
+  [par] ok   0 | -W error::pytest.PytestCollectionWarning test_m.py::test_a
+  [par] ok   0 | -k test_a
+== 14 a class group that asks does not have its module checked (decision 14)
+  [seq] ok   0 | -W error::pytest.PytestCollectionWarning test_m.py::test_x
+  [seq] ok   0 | -k test_x
+  [par] ok   0 | -W error::pytest.PytestCollectionWarning test_m.py::test_x
+  [par] ok   0 | -k test_x
+== 15 the trigger does not look at the wave (decision 14)
+  [seq] ok   4 | -k test_a test_m.py
+  [seq] ok   0 | -k test_a test_n.py
+  [par] ok   4 | -k test_a test_m.py
+  [par] ok   0 | -k test_a test_n.py
+== 16 stop_on_failure of tests that are not selected (decision 13, recommended D)
+  [seq] ok   0 | -k test_a test_m.py
+  [seq] ok   4 | test_m.py
+  [seq] ok   4 | -k test_a test_fn.py
+  [seq] ok   4 | -k test_a test_val.py
+  [seq] ok   0 | -k test_a test_plain.py
+  [par] ok   0 | -k test_a test_m.py
+  [par] ok   4 | test_m.py
+  [par] ok   4 | -k test_a test_fn.py
+  [par] ok   4 | -k test_a test_val.py
+  [par] ok   0 | -k test_a test_plain.py
+== 17 a class collected for the check: warning, failure (decisions 4 and 11)
+  [seq] ok   0 | test_m.py::test_a
+  [seq] ok   4 | -W error::pytest.PytestCollectionWarning test_m.py::test_a
+  [seq] ok   0 | test_m.py
+  [seq] ok   0 | --keep-duplicates test_m.py::test_a test_m.py
+  [seq] ok   4 | test_p.py::test_a
+  [par] ok   0 | test_m.py::test_a
+  [par] ok   4 | -W error::pytest.PytestCollectionWarning test_m.py::test_a
+  [par] ok   0 | test_m.py
+  [par] ok   0 | --keep-duplicates test_m.py::test_a test_m.py
+  [par] ok   4 | test_p.py::test_a
+== 18 a class whose collection is skipped is no error
+  [seq] ok   0 | test_sk.py
+  [seq] ok   0 | test_sk.py::test_a
+  [par] ok   0 | test_sk.py
+  [par] ok   0 | test_sk.py::test_a
+== 19 a class that pytest collected is not collected again
+  [seq] ok   4 | test_m.py::TestA::test_1
+  [par] ok   4 | test_m.py::TestA::test_1
+== 20 nested classes are members
+  [seq] ok   4 | test_m.py::TestC::test_c test_m.py::TestC::TestInner
+  [seq] ok   4 | test_m.py::TestC::test_c test_m.py::TestOuter
+  [seq] ok   0 | test_m.py::TestC test_m.py::TestOuter
+  [par] ok   4 | test_m.py::TestC::test_c test_m.py::TestC::TestInner
+  [par] ok   4 | test_m.py::TestC::test_c test_m.py::TestOuter
+  [par] ok   0 | test_m.py::TestC test_m.py::TestOuter
+== 21 unittest and parametrized tests are members
+  [seq] ok   4 | test_u.py::test_a
+  [seq] ok   0 | test_u.py
+  [seq] ok   4 | test_p.py::test_p[1]
+  [seq] ok   0 | -k test_p
+  [par] ok   4 | test_u.py::test_a
+  [par] ok   0 | test_u.py
+  [par] ok   4 | test_p.py::test_p[1]
+  [par] ok   0 | -k test_p
+== 22 the group is its wave, its kind and its key
+  [seq] ok   0 | -k test_a or test_b
+  [seq] ok   4 | -k test_a or test_x or test_y
+  [seq] ok   0 | -k test_named
+  [par] ok   0 | -k test_a or test_b
+  [par] ok   4 | -k test_a or test_x or test_y
+  [par] ok   0 | -k test_named
+== 23 a collection that pytest stops (decision 15)
+  [seq] ok   2 | -x test_bad.py test_g.py::test_a
+  [seq] ok   2 | -x test_g.py::test_a test_bad.py
+  [seq] ok   2 | --collect-only -x test_bad.py test_g.py::test_a
+  [seq] ok   4 | test_bad.py test_g.py::test_a
+  [par] ok   2 | -x test_bad.py test_g.py::test_a
+  [par] ok   2 | -x test_g.py::test_a test_bad.py
+  [par] ok   4 | test_bad.py test_g.py::test_a
+== 24 -x stops in the middle of the module (decision 15)
+  [seq] ok   1 | -x -W error::pytest.PytestCollectionWarning test_g.py
+  [par] ok   2 | -x -W error::pytest.PytestCollectionWarning test_g.py
+== 25 Ctrl-C during collection (decision 15)
+  [seq] ok   2 | test_g.py
+  [par] ok   2 | test_g.py
+== 26 hooks around pytest_collection_modifyitems (decision 15)
+  [seq] ok   3 | -p raise_after test_g.py::test_a
+  [seq] ok   4 | -p swallow -p raiser test_g.py::test_a
+  [seq] ok   4 | main_in_except.py test_g.py::test_a
+== 27 another configuration error keeps its priority in a stopped collection
+  [seq] ok   4 | -x -W error::pytest.PytestCollectionWarning test_g.py
+== 28 a plugin's collector inside the module (recommended B)
+  [seq] ok   0 | test_d.py
+  [seq] ok   4 | test_d.py::test_top
+  [seq] ok   4 | -k it_works test_d.py
+  [seq] ok   4 | test_d2.py
+  [seq] ok   4 | -k it_works test_d2.py
+  [seq] ok   4 | test_d3.py
+  [par] ok   0 | test_d.py
+  [par] ok   4 | test_d.py::test_top
+  [par] ok   4 | -k it_works test_d.py
+  [par] ok   4 | test_d2.py
+  [par] ok   4 | -k it_works test_d2.py
+  [par] ok   4 | test_d3.py
+== 29 a test that a hook adds after collection (recommended C: a limit)
+  [seq] ok   0 | -k not test_added_by_hook
+  [seq] ok   4 | -k test_added_by_hook
+  [seq] ok   0 | (no arguments)
+  [par] ok   0 | -k not test_added_by_hook
+  [par] ok   4 | -k test_added_by_hook
+  [par] ok   0 | (no arguments)
+== 30 both keywords (recommended E)
+  [seq] ok   1 | test_m.py
+  [seq] ok   0 | --waves-plan
+  [seq] ok   4 | test_m.py::test_2
+  [par] ok   1 | test_m.py
+  [par] ok   4 | test_m.py::test_2
+== 31 markers that a hook adds (decision 12: a limit)
+  [seq] ok   4 | test_m.py::test_a
+  [seq] ok   4 | -k test_a
+  [seq] ok   0 | test_m.py
+  [par] ok   4 | test_m.py::test_a
+  [par] ok   4 | -k test_a
+  [par] ok   0 | test_m.py
+== 32 a partial selection that one worker alone finds
+  [seq] ok   0 | -k test_a
+  [par] ok   4 | -k test_a
+== 33 a class and its base class both have a marker (recommended A: pytest decides)
+  [seq] ok   0 | test_m.py::TestStrict::test_s1
+  [seq] ok   4 | test_m.py::TestLoose::test_l1
+  [seq] ok   0 | --waves-plan test_w.py
+  [seq] ok   4 | test_t.py::test_top
+  [par] ok   0 | test_m.py::TestStrict::test_s1
+  [par] ok   4 | test_m.py::TestLoose::test_l1
+  [par] ok   4 | test_t.py::test_top
+
+224 runs, 0 differ from what the rules give

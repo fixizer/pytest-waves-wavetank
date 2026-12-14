@@ -1,0 +1,92 @@
+2026-12-13T01:37:03Z state before
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: CI, PYTEST_ADDOPTS, PYTEST_XDIST_AUTO_NUM_WORKERS, PYTHONDONTWRITEBYTECODE, PYTHONHASHSEED, PYTHONPATH, PYTHONWARNINGS, TEMP, TMP, TMPDIR
+    niceness: -10; cores: 4,5,6,7
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  51% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none
+2026-12-13T01:37:03Z command: $SP/x39/venv/bin/python $SP/r696/P/repo/tests/mutation_check.py
+2026-12-13T01:37:16Z ok        control (no change): 28 tests passed
+2026-12-13T01:37:17Z this run: 12 s, 2 samples at most 12 s apart, load at most 2.52, waited for a processor 0.0 s, memory available at least 8327 MB, out-of-memory kills 0, temporary directory at least 3914 MB free, configuration files: none
+2026-12-13T01:37:18Z sample: load 2.18, waited for a processor 2152.5 s, memory available 8234 MB, out-of-memory kills 0, temporary directory 3914 MB free, configuration files: none
+2026-12-13T01:37:26Z killed    blocked tests not skipped: tests failed: 16
+2026-12-13T01:37:26Z             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-13T01:37:26Z             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-13T01:37:26Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-13T01:37:26Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]
+2026-12-13T01:37:26Z             ...
+2026-12-13T01:37:26Z this run: 11 s, 3 samples at most 8 s apart, load at most 2.28, waited for a processor 0.0 s, memory available at least 8234 MB, out-of-memory kills 0, temporary directory at least 3913 MB free, configuration files: none
+2026-12-13T01:37:26Z STALE     fake stale one: the text stands 0 times in plugin.py
+2026-12-13T01:37:26Z this run: 0 s, 2 samples at most 0 s apart, load at most 2.24, waited for a processor 0.0 s, memory available at least 8323 MB, out-of-memory kills 0, temporary directory at least 3913 MB free, configuration files: none
+2026-12-13T01:37:26Z STALE     fake stale two: the text stands 0 times in plugin.py
+2026-12-13T01:37:27Z this run: 0 s, 2 samples at most 0 s apart, load at most 2.24, waited for a processor 0.0 s, memory available at least 8323 MB, out-of-memory kills 0, temporary directory at least 3913 MB free, configuration files: none
+2026-12-13T01:37:33Z sample: load 2.28, waited for a processor 2152.5 s, memory available 8234 MB, out-of-memory kills 0, temporary directory 3913 MB free, configuration files: none
+2026-12-13T01:37:38Z killed    reports not counted: tests failed: 8
+2026-12-13T01:37:38Z             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-13T01:37:38Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-13T01:37:38Z             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[setup-error-sequential]
+2026-12-13T01:37:38Z             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[teardown-passed, error-sequential]
+2026-12-13T01:37:38Z             ...
+2026-12-13T01:37:39Z this run: 12 s, 3 samples at most 7 s apart, load at most 2.28, waited for a processor 0.0 s, memory available at least 8234 MB, out-of-memory kills 0, temporary directory at least 3912 MB free, configuration files: none
+2026-12-13T01:37:48Z sample: load 1.98, waited for a processor 2152.6 s, memory available 8228 MB, out-of-memory kills 0, temporary directory 3912 MB free, configuration files: none
+2026-12-13T01:38:03Z sample: load 1.69, waited for a processor 2152.6 s, memory available 8225 MB, out-of-memory kills 0, temporary directory 3912 MB free, configuration files: none
+2026-12-13T01:38:10Z killed    worker parks on the most distant wave, not the nearest: tests failed: 1
+2026-12-13T01:38:10Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]
+2026-12-13T01:38:10Z this run: 31 s, 4 samples at most 15 s apart, load at most 2.26, waited for a processor 0.0 s, memory available at least 8225 MB, out-of-memory kills 0, temporary directory at least 3912 MB free, configuration files: none
+2026-12-13T01:38:10Z BROKEN    fake broken import: pytest ended with exit code 3 and no test result
+2026-12-13T01:38:10Z this run: 0 s, 2 samples at most 0 s apart, load at most 1.72, waited for a processor 0.0 s, memory available at least 8329 MB, out-of-memory kills 0, temporary directory at least 3912 MB free, configuration files: none
+2026-12-13T01:38:10Z Error while loading plugin "pytest11".
+2026-12-13T01:38:10Z /tmp/tmps5sol2zr/5/pytest_waves/plugin.py:40: in <module>
+2026-12-13T01:38:10Z     import module_that_is_not_there_xyz
+2026-12-13T01:38:10Z E   ModuleNotFoundError: No module named 'module_that_is_not_there_xyz'
+2026-12-13T01:38:10Z 
+2026-12-13T01:38:10Z 3 killed, 0 SURVIVED, 2 STALE, 1 BROKEN
+2026-12-13T01:38:10Z exit code: 1
+2026-12-13T01:38:10Z state after
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: CI, PYTEST_ADDOPTS, PYTEST_XDIST_AUTO_NUM_WORKERS, PYTHONDONTWRITEBYTECODE, PYTHONHASHSEED, PYTHONPATH, PYTHONWARNINGS, TEMP, TMP, TMPDIR
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  51% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none

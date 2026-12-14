@@ -1,0 +1,58 @@
+==================== critic
+SUMMARY: Completeness critic for 09e8457, c5803b1 and 20eec5a. I worked only under SP/dr7/critic (SP=$SP), where proj/ holds mono2, mono3 and stopx, envdep/ the stray-config setup, out/ every output and the CI logs, and tools/run.sh the runner. The review clone was not changed (git status clean, HEAD 20eec5a).
+
+I checked six things the lenses did not:
+1. **CHANGELOG as a 0.2.1 user reads it:** one sentence is now false (CR-1), one example is narrower than the rule it illustrates (CR-2), and the symptoms it claims were confirmed on 0.2.1 (CR-5).
+2. **Monorepo with a configuration file in each service:** it ends with the error too, and the README's wording implies it does not (CR-2).
+3. **"A stop crossed modules" on 0.2.1:** true (CR-5).
+4. **README's list of configuration errors against every raise site:** complete (CR-6).
+5. **Windows CI and the release path:** 9/9 jobs, 582 passed in each, Windows 172 to 225 s against a 20-minute limit (CR-7).
+6. **Environment dependence of the new tests:** 4 of the 33 cases fail if any directory above the temp directory holds a pytest configuration file, a pyproject.toml or a setup.py. In the full check that would make every later entry of a part a false kill (CR-3).
+
+From the lenses, I found nothing missed among the block's items. The code of item 25 has no defect. I agree with verify: the full check should start only after one more commit. That commit should also take in CR-1, CR-2 and CR-4 (wording), and the full check needs the CR-3 pre-flight. Nothing I found needs a code change.
+ - [CR-1] (record, run=True, user=False) CHANGELOG.md:7, the no_partial_selection entry, ends: "Without the keyword, none of this applies: nothing more is collected or classified than with 0.2.x, and no new configuration error comes up." In 0.3.0 this is false.
+- The next entry, CHANGELOG.md:8, adds a configuration error that comes up without the keyword: two files with one node id.
+- The sentence was added in fc220a3 (stage 8). This round's search for every place stating the same thing missed it.
+- No other document states it: git grep finds the phrase only in CHANGELOG.md:7.
+
+Proposed fix, which keeps the approved meaning: "..., and none of these configuration errors comes up."
+ - [CR-2] (record, run=True, user=True) README.md:63 and CHANGELOG.md:8 give the monorepo cause as "`pytest svc_a svc_b` in a repository whose only configuration file is in `svc_a`". That is narrower than pytest's rule, which open-items.md:574 states correctly: there is no configuration file, pyproject.toml or setup.py in the common directory of the arguments or above it, so pytest takes the first argument's.
+
+With a configuration file in each service, a common monorepo shape:
+- the root directory is still svc_a;
+- svc_b's configuration is ignored;
+- the run ends with the error.
+A reader with a configuration file in svc_b would conclude that their layout is not affected. The README sentences are the worker's wording; the CHANGELOG clause came from the block. architecture.md:387, a dated record of what was tried, can stay.
+
+Proposed wording for README.md:63 and CHANGELOG.md:8: "or `pytest svc_a svc_b` with no configuration file above both, where pytest takes that of `svc_a`". The test name at tests/test_node_ids.py:125 is accurate for its own layout.
+ - [CR-3] (info, run=True, user=False) Four of the 33 new cases depend on the environment: test_two_services_whose_only_configuration_file_is_in_the_first_are_a_configuration_error (tests/test_node_ids.py:125) and test_file_that_lf_skips_counts (:224), each in both modes. Their runs rely on pytest finding no pytest.ini, .pytest.ini, pytest.toml, .pytest.toml, pyproject.toml, tox.ini, setup.cfg or setup.py in any directory above the temporary directory. Only then does pytest fall back to the configuration of the first argument.
+
+The full check puts its temporary files under the shared /tmp: tempfile.TemporaryDirectory() at tests/mutation_check.py:2449, and TMPDIR=<that>/tmp at :2525-2534. So if any agent leaves one of those files in /tmp or / during the 34 hours:
+- at the start of a part, the control fails and the part stops;
+- in mid-part, every later entry is "killed" by these 4 cases, which would hide survivors and make the result worthless.
+
+No older test I tried depends on this: they write the ini into pytester.path or pass -c.
+ - [CR-4] (nit, run=False, user=True) The README's rule for which files count is narrower than decision 1. README.md:62 says "every file that pytest collected counts, also one whose tests are all deselected". Decision 1 (open-items.md:584) also counts:
+- a file that fails to collect;
+- one that pytest.importorskip skips;
+- one that --lf skips with an empty report.
+README.md:64 still says "A module skipped during collection (pytest.importorskip) is not an error". So a 0.2.1 user whose collision shows only through a skipped or broken module reads two sentences that suggest no error, and gets exit code 4. These README sentences are the worker's wording.
+
+Proposed for :62: "every file that pytest reported during collection counts, also one whose tests are all deselected and one that fails to collect or is skipped during collection".
+ - [CR-5] (confirms, run=True, user=False) The symptoms that the "Fixed:" entry (CHANGELOG.md:8) claims for 0.2.1 are true as run: "a failed wave did not block the next" and "a stop crossed modules". report.waves is new in this release (documents lens F9).
+ - [CR-6] (confirms, run=False, user=False) README.md:62 lists every configuration error that the code raises, and CHANGELOG.md:7-8 name each one that is new in 0.3.0.
+ - [CR-7] (confirms, run=True, user=False) Windows CI and the release path are sound at 20eec5a: every job ran all 582 tests, none skipped, well within the 20-minute limit.
+RECOMMENDATION: Verdict: do not start the full check on 20eec5a. I agree with verify: one more commit comes first, and I found no defect in the code of item 25. Add these to that commit:
+
+1. **CR-1:** in CHANGELOG.md:7, "and no new configuration error comes up" becomes "and none of these configuration errors comes up". This keeps the approved meaning, so no new decision is needed.
+
+2. **CR-2, for the user:** README.md:63 and CHANGELOG.md:8 replace "in a repository whose only configuration file is in `svc_a`" with "with no configuration file above both, where pytest takes that of `svc_a`". This matches open-items.md:574. Recommended.
+
+3. **CR-4, optional, for the user:** README.md:62 says that files that fail to collect, or are skipped during collection, count as well.
+
+4. **Before the full check (CR-3):**
+   - Check before and after each of the 28 parts that /tmp and / contain none of: pytest.ini, .pytest.ini, pytest.toml, .pytest.toml, pyproject.toml, tox.ini, setup.cfg, setup.py.
+   - Rerun alone any entry whose listed failures are only test_two_services_whose_only_configuration_file_is_in_the_first_are_a_configuration_error and test_file_that_lf_skips_counts. Without this, one stray file left by another agent would make the 34 hours worthless.
+   - Optionally, the two tests can check this condition themselves.
+
+None of this changes src, so no mutation entry is affected. Then run the checks verify lists (the three document scripts, python -m pytest because the README changes, the stale check, the syntax-tree comparison, a recount of the parts), hold a short review, and start the 28 parts. For the release, CI and the release workflow need nothing at 20eec5a.

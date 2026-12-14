@@ -1,0 +1,129 @@
+==================== verify-rest
+SUMMARY: I reran the decisive case of almost every finding in $SP/dr/verify2/. Variants were built from review/src with tools/mk.py, and scenarios were run with tools/r.sh, sequentially and with -n 2 on Python 3.15/pytest 9.2.0. Some cases were also run on 3.11/pytest 9.0.0 and on pytest dev 26a3e48.
+
+**What holds:**
+- **Undecided 1:** the documents' operative words ("gives a group", "a marker that groups tests by the module") and the decided value-1 precedent point to A, not to K as implemented. The findings that rest on this hold: K's irregular boundary, K's misleading decision-4 error, and the README rewording K would need.
+- **Undecided 3:** the order is already partly fixed by the reviewed §6 and by 10 OWN_ERRORS cases. The rationale "the group cannot be known" is false in general.
+- **Whole collection:** once the _modifyitems condition is gone, the entry "note made when the wrapper completes, pending exception compared" is killed by no existing test. Only the combined C1 case kills it (4 vs 0), and five other entries go STALE.
+- **New survivors:** N1, N2, N3, N5, N6, N7, N8 and N9 each change what the user sees in both modes and survive their closest existing tests.
+- **Records:** X16 is a misnamed deletion that test_configuration.py kills, so the review ran 20 changes, not 19. The worker-directory citations miss execnet and pytest. 26 of the 74 kill lists in the worker's mutation logs are cut, so the claim about them is too broad.
+
+**Refuted:** six-findings F5's claim that Y7 does more than the review says. Block line 22 and the report table already say that the module run passes under Y7.
+
+**Partly confirmed:**
+- **P1-2:** the '' node id arises only for a file outside the root directory. The usual other-drive case has a usable root-relative node id.
+- **F4 (six):** the edge wording is not a documented rule. Recording it keeps decision 20's meaning.
+- **A1 vs A2 (U1-4):** the fact is confirmed, but I lean to A2, against the reviewer's A1.
+ - [V-U1-1] (changes-a-recommendation, run=True) CONFIRMED, with a caveat. The documents lean to A: a marker that gives no group asks for nothing. They do not settle it explicitly, which is why the worker recorded it as undecided. The report's recommendation (K, 'as implemented') should change to A.
+
+Why the documents lean to A:
+- Decision 14 says what asks is 'a marker ... that gives a group keyed by the module'.
+- README:62 (unchanged since f439b32) says 'a wave_group marker that groups tests by the module ... has no_partial_selection=True'.
+- Architecture §2:36 sets the precedent for wrong values: 'A value asks only if it is True itself, so 1 or "yes" asks for nothing, and is an error where its test is classified'.
+
+The report's argument for K (a module that relies on that one marker would let a partial selection pass silently) applies equally to by="nowhere", a missing by= and the value 1. Under K those pass silently too.
+ - [V-U1-3] (corrects-a-detail, run=True) CONFIRMED. Under K, a marker asks only when by= is 'module' or 'class' and the keyword is True, whatever else is wrong with it. So by="nowhere" and the keyword alone ask for nothing under K as well, while a name with by="module" or an unknown keyword asks. K's boundary inside 'forms not shown' is irregular.
+ - [V-U1-4] (changes-a-recommendation, run=True) CONFIRMED as fact: for wave_group(by="module", stop_on_failure=1, no_partial_selection=True), K and A1 ask and A2 does not. The documents do not settle this sub-case.
+
+I DISAGREE with the reviewer's lean to A1 and lean to A2:
+- Item 17 (open-items.md:270) defines a wrong stop_on_failure value as 'a marker in a form not shown'.
+- Decision 18 rejected a carve-out for stop_on_failure errors because 'the README's sentence would need an exception inside its exception'.
+- A2 keeps README:62 exact: a marker in any form not shown groups nothing.
+- A1 needs a carve-out ('asks for nothing unless only the stop_on_failure value is wrong').
+- Decision 19 ('Each works as it does alone') is about valid combinations.
+
+This is a judgment call for the user. The strongest argument for A1 is that the author gets the loud error about their own marker.
+ - [V-U1-5] (corrects-a-detail, run=True) CONFIRMED. Under K, a module whose only 'ask' is a malformed marker ends a partial run with an error about something else:
+- With -W error, it gives decision 4's error naming an unselected class 'to find the tests of a group that allows no partial selection', when no valid such group exists.
+- With an undeclared wave on another unselected test, it gives that test's error.
+
+A1 and A2 pass both runs. This supports V-U1-1 rather than standing alone.
+ - [V-U1-7] (corrects-a-detail, run=True) CONFIRMED, and pre-existing. README clause (ii), 'the closest marker of one of the class's own tests has it', is looser than decision 14, architecture §2 (ii) and the code, which all require that the marker give the test its group by class. Read literally, the README would check the class in U_S13 and U_S13b and end the run with test_x's error. The code gives 0 under K, A1 and A2. The sentence was approved at f439b32, so ask the user before changing it.
+ - [V-P1-2] (corrects-a-detail, run=True) PARTLY CONFIRMED.
+- A file outside the root directory, given itself, gets the node id path '' (group '', left-out '::test_b'). There the rejected alternative 'the path in the node id relative to the root directory' is useless.
+- In the usual Windows case, though (`cd C:\work; pytest D:\proj\tests\test_m.py`), the root directory is found from the argument on D:. The node id is then root-relative and the item's description is accurate.
+- So the alternative's description is incomplete, not wrong, and the recommendation (keep the absolute path) does not change.
+ - [V-P1-3] (corrects-a-detail, run=True) CONFIRMED as fact. The hint is not quoted: for 'sub dir/test_s.py' it reads 'pytest sub dir/test_s.py', and pasted into a shell it fails. Architecture §2's 'as the user would type it' does not decide quoting. Quoting would be behavior with no basis in the documents, so the user decides whether to quote or to record this as a limit.
+ - [V-P1-5] (info, run=True) CONFIRMED, with low weight. With pytest-xdist's deprecated rsync/chdir workers, the hint is relative to the worker's chdir copy. The feature is removed in xdist 4.0, so record it as a limit or ignore it.
+ - [V-P2-1] (corrects-a-detail, run=True) CONFIRMED. The rationale 'an unselected test with a wrong marker has an unknown group, so a partial selection cannot be judged first' (report item 4) is false in general:
+- A wrong keyword value or a wrong place leaves the group known: _group succeeds, then _stops or _whole raises.
+- Even when one test's group is unknown, another known left-out member can settle the partial selection.
+ - [V-P2-2+P2-3+A-F4] (corrects-a-detail, run=False) CONFIRMED. The block's decision 23 ('the order is not promised') conflicts with the documents and tests. §6 already orders two things at f439b32:
+- The disagreement comes before a partial selection (line 173, 'a method whose marker overrides the class's without the keyword, selected alone, is the error of decision 2'; line 176, the keyword only on a left-out function 'gives the error of decision 2').
+- In a checked module, an unselected test 'gives the error of its own markers' (line 176). OWN_ERRORS asserts this in divided groups whose bad test has a known group: 'the keyword on a method' (module), 'a value of 1' and 'stop_on_failure with a value of 1' (module and class), 10 cases across both modes.
+
+The block's own sentence 'What the tests pin already stays' lists exactly these two orders. So they should be stated as rules, and only the rest left unpromised. The report's item 4 says 'not promised' without exception and should match.
+ - [V-P2-5] (info, run=True) CONFIRMED, pre-existing and low weight. When workers find different configuration errors, the controller reports the error of the first worker whose collection-finished event it handles, so the outcome depends on timing. The error is raised in pytest_xdist_node_collection_finished, before sched.add_node_collection. This is not stage-8-specific (item 11). At most add one sentence to decision 23.
+ - [V-F4six] (changes-a-recommendation, run=False) CONFIRMED that the documents do not state the edge forms. Decision 20, architecture §2:39 and §6:174 say only 'up to five ... with the number of the others', and X13 and X14 still keep that. The report's table and block item 2 overstate this as a documented rule.
+
+Recommendation: record the two forms (nothing after five names when exactly five are left out; 'and 1 other') in item 21's 'Implemented in stage 8' record, and add a boundary test with literal strings. This keeps decision 20's meaning, so under the user's 2026-12-08 instruction it can be listed as a correction rather than asked. The alternative is to leave the wording unpinned and drop X13/X14.
+ - [V-F5six] (info, run=True) REFUTED as a correction. The block (line 22) already says that under Y7 'the plan said "(no partial selection)" and the run of the module passed', and the report table says 불일치(4) → 통과(0). The runs match: no change to the block is needed beyond the test it already asks for.
+ - [V-N1] (changes-a-recommendation, run=True) CONFIRMED. If (ii) reads the tests of nested classes, a class without the keyword is checked because its nested class asks, and the undeclared wave of an unselected method of that class ends the run. This breaks README:62 ('one of the class's own tests') and architecture §2:36 ('directly in that class'). A test is needed.
+ - [V-N2+N3] (changes-a-recommendation, run=True) CONFIRMED. For a nested class group run from a subdirectory:
+- The implementation's hint is 'pytest test_s.py::TestOuter::TestInner'.
+- N2 gives 'test_s.py::TestInner', which pytest cannot find.
+- N3 gives 'sub/test_s.py::TestOuter::TestInner', relative to the root directory.
+
+Both break architecture §2:39. One test (a nested class group, run from sub) kills both.
+ - [V-N5+N6] (corrects-a-detail, run=True) CONFIRMED, low weight. N5 and N6 change the order of the named left-out tests away from collection order, which item 21's implementation record states ('in the order of the collection'). Either add the reviewer's one test, or drop that phrase from the record. N4 (sorted) was already killed by existing tests.
+ - [V-N7] (changes-a-recommendation, run=True) CONFIRMED. If the children of a collector's first report are kept, a partial selection passes when one Module object is collected twice (`test_m.py test_m.py::test_a` with --keep-duplicates). The existing test uses the other argument order, which makes two Module objects. This breaks architecture §2:37 ('a module can be collected twice, with new children each time') and the README's 'whatever selects them'.
+ - [V-N8] (changes-a-recommendation, run=True) CONFIRMED. If only pytest's own Module and DoctestModule count as module collectors, another plugin's pytest.Module (as pytest-doctestplus has) is dropped, and its disagreement is missed. This breaks architecture §2:34 ('or the module collector of another plugin ...').
+
+The §2:32 exemption ('what concerns the plugins themselves') does not cover it: this is pytest-waves's own handling, and it can be tested with a stand-in such as test_files.py:458's CodeModule.
+ - [V-N9] (corrects-a-detail, run=True) CONFIRMED, low weight. If only Module and Class children are searched inside a module, a plain pytest.Collector that a plugin makes inside the module is dropped. This breaks decision 16 ('every collector that appears in a report') and architecture §2:37. The describe stand-in is a pytest.Module, so it does not kill N9.
+ - [V-A-F1] (changes-a-recommendation, run=True) CONFIRMED. Once _whole no longer reads self._modifyitems, the entry 'the note made when the wrapper completes, the pending exception compared' still applies but is killed by no existing test. Only the combined case kills it: pytest.main() in an except clause, plus a tryfirst wrapper that catches a failing implementation, plus a partial selection.
+
+These five entries go STALE and must be rewritten:
+- 'checked whatever ended it'
+- 'told by session.shouldfail alone'
+- 'told by the exception pending at its end alone'
+- 'the exception pending ... not compared'
+- 'note made when the wrapper completes, the pending exception not compared'
+
+S2 confirms the decision itself: fc220a3 rc=0, no condition rc=4, both modes. The remaining limit (S2 inside an except clause) gives rc=0 both with and without the condition, so option (a) loses nothing.
+ - [V-A-F2] (corrects-a-detail, run=True) CONFIRMED. The review ran 20 changes (16 in extra1 and 4 in extra2), not 19.
+- The narrow logs show 8 killed and 12 survived.
+- X16, named as a move, deletes the stop_on_failure disagreement check; test_configuration.py kills it. Y43 is the real move.
+- queue.sh drops X16 without a note, while the block sends the worker to logs that list it as SURVIVED.
+ - [V-A-F3] (corrects-a-detail, run=False) CONFIRMED by reading, but moot if undecided 1 goes to A. Under K, README:62 ('a wave_group marker that groups tests by the module') and decision 14 ('gives a group keyed by the module') do not cover a malformed marker and would need rewording. Under A (A2 most exactly), they stay accurate as written.
+ - [V-A-F5] (corrects-a-detail, run=False) CONFIRMED. The block's cited xdist lines show only that a popen spec gets no chdir and keeps its arguments. The worker's cwd comes from execnet's Popen without cwd, run when the controller makes the gateways in pytest_sessionstart, and from pytest's Path.cwd(). So the claim holds for -n popen workers without chdir, as long as the controller's cwd is still the run's directory then (see V-P1-5 for chdir workers).
+ - [V-A-F6] (corrects-a-detail, run=True) CONFIRMED. The worker's mutation logs show 74 killed entries, and 26 of their kill lists are cut ('...'). So 'each entry killed by the tests of its rule' (report line 10, block line 1) says more than the logs show.
+ - [V-A-F12] (corrects-a-detail, run=False) CONFIRMED (wording). Report line 42 '미결 2번의 대안(X8)' is ambiguous: in item 21, Undecided 2 is the path on another drive, while X8 is Undecided 1 (the report's decision item 2).
+RECOMMENDATION: Corrected recommendations:
+
+1. **Whole collection (report item 1):** keep (a), taking the condition out. S2 gives rc 0 at fc220a3 and rc 4 without the condition, in both modes; the remaining limit already passes at fc220a3.
+   - Add to the block the combined test (pytest.main() in an except clause, a catching tryfirst wrapper around a failing implementation, and a partial selection, ending with exit code 4). It is the only killer of the entry "note made when the wrapper completes, the pending exception compared".
+   - Have the worker rewrite the five entries that go STALE.
+   - Add an entry that puts the condition back; the S2 test kills it.
+
+2. **Undecided 1:** recommend A (a marker that gives no group asks for nothing and is an error where its test is classified), not K.
+   - Then put the sub-question to the user: A2 (any form not shown, a wrong stop_on_failure value included, asks for nothing) or A1 (only the grouping and the keyword are read).
+   - I lean to A2. It follows item 17's definition and decision 18's refusal of "an exception inside its exception", and it keeps README:62 exact.
+   - The reviewer leans to A1, citing decision 19, and A1 gives the author the loud error.
+   - Either way: a test for S1/S4 (and S2 for the sub-case), entries for the new conditions, and an update to the `_asks` docstring, architecture §2 and §6.
+   - Separately, and whatever is decided: README clause (ii) is looser than decision 14. It is an approved sentence, so ask the user before changing it.
+
+3. **Undecided 2:** keep the absolute path.
+   - Optionally note in the rejected alternative that a file outside the root directory has a node id relative to an initial path.
+   - Ask the user whether to quote the hint, or record the unquoted hint (a path with a space) as a limit.
+   - Record or ignore the deprecated rsync/chdir case.
+   - Change the reason for having no test: the mutation check runs on Linux or macOS, where relpath never fails.
+
+4. **Undecided 3:** keep the current order, and state two parts of it as rules, since §6 (f439b32) and the OWN_ERRORS tests already pin them:
+   - the errors of the classified tests' own markers come before a partial selection;
+   - the disagreement on no_partial_selection comes before a partial selection.
+
+   Only the rest is unpromised. Replace the rationale "the group cannot be known": that is true only for errors of the wave or of the group's form, and even then only when no other known member of the group is left out. Fix report item 4 to match.
+
+5. **Rules without tests:** keep the five tests for X5, X6/Y44, X7, Y7 and Y33. The block's Y7 description is already right.
+   - For X13/X14, the documents do not state the wording. Record the two edge forms in item 21's implementation record and test them with literal strings, listing this as a correction. Or leave them unpinned.
+   - Add tests and entries for N1, N2 with N3, N7 and N8 (a stand-in module collector), and the lower-weight N5 with N6 and N9. Add their cases to §6.
+
+6. **Records:**
+   - The count is 20 changes. X16 is a misnamed deletion that test_configuration.py kills; tell the worker not to use it.
+   - Cite execnet gateway_io.py:34, xdist dsession.py:83-90 and pytest config/__init__.py:395 for the worker's directory, limited to -n workers.
+   - Reword the mutation-log claim: the logs show at most four killers per entry, and 26 of 74 lists are cut.
+   - Change '미결 2번' to '미결 1번(결정 항목 2)'.
+   - Send the block only after the user answers.
+
+Strongest argument against the main change (A over K): K needs no code. It fails loudly in every partial run of a module whose author wrote no_partial_selection=True with by= and a typo elsewhere. Under A, `pytest test_m.py::test_a` passes until someone selects the malformed test. The answer: the user already accepted that trade-off for no_partial_selection=1 (decision 14). K is also silent for by="nowhere" and for a missing by=, and it produces a misleading decision-4 error under -W error. Once decided, K would need its own pinning test anyway.

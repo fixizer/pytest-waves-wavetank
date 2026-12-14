@@ -1,0 +1,56 @@
+2026-12-13T22:34:09Z state before
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  51% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none
+2026-12-13T22:34:09Z command: $SP/x39/venv/bin/python $SP/r696/P/repo/tests/mutation_check.py
+2026-12-13T22:37:12Z state before
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  51% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none
+2026-12-13T22:37:12Z command: $SP/x39/venv/bin/python $SP/r696/P/repo/tests/mutation_check.py

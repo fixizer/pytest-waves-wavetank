@@ -1,0 +1,174 @@
+==================== b
+SUMMARY: I audited the Evidence paragraph (line 5) and items 2.1 to 3.3 of prompts/stage8-impl-followup5-and-item25.txt. I read the pytest source of 9.0.0, 9.2.0 and 26a3e48 and the clone at 1ddb044, and reran every claim in my own copies under SP/dr6/item-25. The review clone stayed clean, and I wrote nothing in dr4 or dr5.
+
+Definitions used below:
+- SP=$SP
+- W=$SP/dr6/item-25. It holds the layouts in lay/, the stand-in plugins in plug/, the prototype variants in var/, the logs in out/ and parts_calc.py.
+- PY=$SP/review/.venv/bin/python
+- B2=$SP/dr4/duplicate-node-ids/b2-src
+
+**What holds:**
+- **Node id rule.** pytest's "closest argument at or above the file" rule is right in all three versions.
+- **Monorepo.** It reproduces at 1ddb044 and with 0.2.1, sequentially and with -n 2: "1 failed, 1 passed", rootdir svc_a.
+- **The hint on the monorepo.** `--rootdir=. -c svc_a/pytest.ini` fixes it on 9.2.0 (both modes), on 9.0.0/3.11 and on 26a3e48. `--rootdir=.` alone loses the configuration (exit 4).
+- **Layouts.** L1, L1b, L3, L4, L4d, L5, L6, L9 and W1 to W3 reproduce at 1ddb044, and the prototype ends each with the error.
+- **Candidate tests.** 8 of 12 fail at 1ddb044. All 12 pass with b2-src, and also with b2.diff applied to 1ddb044 (patch rc 0).
+- **Item 3.3 numbers.** These match dr5/mutation and _bounds: entry 175, 824 s against 188 s, and 96 against 90 minutes for 313 or 314 entries.
+
+**Problems (13):**
+1. **Evidence paths.** W1 to W3 do not exist as named: they are L7/w1 to w3. The layouts have no scripts, and the run commands are only in dr4/result.json.
+2. **Item 2.1, the node id rule.** It misses one condition: without --keep-duplicates, pytest drops an argument that a directory argument above it covers, so such a file does not get "". The rule also does not say which arguments count (the arguments themselves, the testpaths entries, the --pyargs modules), and the list of layouts leaves out L6, where one file is inside the root directory and one outside.
+3. **Item 2.2, what "reported" means.** It is undefined. The prototype counts a file that --lf skips, a module skipped by importorskip, a module that fails to collect, and a file from an earlier collection of the session. Each of these now ends with the error, where 1ddb044 ran correctly or ended with pytest's own collection error.
+4. **Items 3.1 and 3.2, files of other kinds.** The rule that files of every kind count has no test and no mutation entry. The change "only pytest.Module compared" survives all 12 runs. The rule that a run left alone is not affected also has no entry.
+5. **Item 2.2, CHANGELOG placement.** The CHANGELOG entry is placed in commit 2, which is documents only. CLAUDE.md, open item 14 and the practice of stages 7 and 8 and item 23 put it with the code.
+6. **Item 2.2, CHANGELOG content.** "Such runs merged tests and groups" is false for the accepted-cost runs. L1b, for example, merges nothing and ran correctly.
+7. **Item 2.2, the hint.** "-c where the configuration file is not in it" is ambiguous. For the testpaths layout, --rootdir gives "no tests ran" (exit 5). Moving the configuration file above both files fixes that layout.
+8. **Item 2.2, "Rejected, with what was tried".** Options (c) and (d) were never prototyped, so the open item must not say they were tried.
+9. **Item 2.2, a limit not recorded.** The evidence listed a leftover that the block does not mention. Tests that a hook adds without a file under two directories outside the root directory still merge with the file check. I ran it. Comparing directories as well would be very over-strict.
+10. **Item 2.2, collections that are not whole and collection errors.** The block leaves this behavior to the worker. The prototype checks every collection, using the files reported up to a -x stop, and replaces pytest's exit 2 with exit 4.
+11. **Item 2.2, places that state the same thing.** The list misses some:
+    - README line 62, "Only the selected tests count".
+    - Decision 23's "the rest of the order is not promised" (architecture §2:39, open items:408).
+    - "six configuration errors" (architecture §6:165, tests/test_configuration.py:3).
+12. **Item 2.2, version reasoning.** It cites a CLAUDE.md rule that CLAUDE.md does not state. The conclusion, 0.3.0, holds anyway.
+13. **Item 3.3, the part sizes.** "26 parts stays at about 90" holds only for 313 or 314 entries. With 319 entries after commit 3, 26 parts put entry 175 in a part of 13 entries again, about 96 minutes; 27 parts are needed. Also, CLAUDE.md records the time of a full run, not the parts.
+
+Items 3, 7, 9 and 10 need the user's decision together with 2.2.
+
+ - [I25-01] (wrong) WHERE: Evidence paragraph (block line 5): "the layouts $SP/dr4/duplicate-node-ids/L1 to L9, L1b and W1 to W3"
+   PROBLEM: There are no directories W1, W2 or W3. The W layouts are $SP/dr4/duplicate-node-ids/L7/w1, w2 and w3, and they must be run from L7 with -c ci/pytest.ini. No layout has a README or a run script; the commands are only in $SP/dr4/result.json (key B, then c, findings DN1 and DN3). Without the command, L1b reproduces nothing: pytest then finds no configuration file.
+   REPLACEMENT: the layouts $SP/dr4/duplicate-node-ids/L1 to L6, L8, L9, L1b and L4d, and W1 to W3 in $SP/dr4/duplicate-node-ids/L7/w1 to w3. They have no script; their commands are in $SP/dr4/result.json (B, c, findings DN1 and DN3):
+- L1 and L1b: `cd L1/proj; pytest -c pytest.ini ../o1/test_x.py ../o2/test_y.py`
+- L2: `cd L2; pytest svc_a svc_b`
+- L3: `cd L3/proj; PYTHONPATH=../site pytest -c pytest.ini --pyargs pkg_a.tests pkg_b.tests`
+- L4 and L4d: `cd L4; pytest -c ci/pytest.ini tests/test_a.py tests/test_b.py`
+- L8: the same as L4 with its four files and -n 2
+- L5: `cd L5; pytest --rootdir=unit unit integration`
+- L6: `cd L6/proj; pytest tests ../other`
+- L9: `cd L9/ci; pytest`
+- W1: `cd L7; pytest -c ci/pytest.ini w1/test_a.py w1/test_b.py`
+- W2: the same command with `-k test_a w2/test_a.py w2/test_b.py`
+- W3: the same command with `w3/test_a.py::test_1 w3/test_b.py`
+
+ - [I25-02] (wrong) WHERE: 2.1: "pytest makes a node id relative to the root directory, and for a file outside it relative to the closest argument of the run at or above the file, "" for a file given itself as an argument (_pytest/nodes.py, _check_initialpaths_for_relpath, ...)", and the list of layouts after it
+   PROBLEM: "Closest" is right, because path.parents runs nearest first. But the rule misses a condition, and CLAUDE.md counts a missed condition as wrong. This rule will go into the §4 row and decision 22.
+- The arguments that count are pytest's collection arguments after normalization (Session._initialpaths). Without --keep-duplicates, pytest drops an argument that another argument contains. So a file given itself together with a directory above it gets a node id relative to that directory, not "".
+- The arguments are the paths of the command-line arguments, of the testpaths entries (in a run without arguments from the root directory), or of the --pyargs modules.
+- The list of layouts omits L6: a file inside the root directory can share a node id with a file outside it.
+- For the §4 row's Public? column: pytest's documentation promises unique node ids rooted at the rootdir, which this behavior breaks.
+   REPLACEMENT: pytest makes a node id relative to the root directory, and for a file outside it relative to the closest of the run's collection arguments at or above the file, "" for a file that is such an argument itself (_pytest/nodes.py, _check_initialpaths_for_relpath: 9.0.0:547-557, 9.2.0:568-578, 26a3e48:633-643, called at :603, :626 and :691).
+
+The collection arguments are the paths of the arguments, of testpaths in a run without arguments from the root directory, or of the --pyargs modules. Without --keep-duplicates, pytest drops an argument that another one contains (main.py 9.0.0:824-834, 9.2.0 and 26a3e48:839-849); so with `../o1 ../o1/test_x.py`, test_x.py gets "test_x.py", not "". pytest's documentation says the opposite: "each test is assigned a unique nodeid which is rooted at the rootdir" (doc/en/reference/customize.rst:165-167 in 9.0.0).
+
+So tests of two files can share a node id, and pytest does not warn:
+- two files outside the root directory;
+- a file outside the root directory and one inside it (`pytest tests ../other` from the root directory, L6);
+- ...
+
+ - [I25-03] (missing) WHERE: 2.2, first bullet: "two pytest.File collectors that reported have the same node id and different paths ... and so does a file whose tests are all deselected"; and "The accepted cost: ... (L1b)"
+   PROBLEM: "Reported" is not defined, so the worker has to guess. The prototype counts every collector that passes the trylast wrapper of pytest_make_collect_report (plugin.py:145-156), in the copy that is kept for the session (decision 25). So these files count:
+- (a) a file that --lf skips with LFPluginCollSkipfiles' empty report (cacheprovider.py 9.2.0:312-321);
+- (b) a module skipped during collection (pytest.importorskip);
+- (c) a module that fails to collect;
+- (d) a file reported in an earlier collection of the session.
+
+Cases (a), (b) and (d) end with the error where 1ddb044 runs correctly. In case (c), the error replaces pytest's exit code 2. So does a module beside another plugin's file that shares its node id (res-duplicate-node-ids:78). The accepted cost names only L1b. This is part of the user's decision in 2.2, so it must be stated before approval.
+   REPLACEMENT: In the first bullet, after "and so does a file whose tests are all deselected":
+
+"A file counts once pytest has made its collection report in the session, whatever the report:
+- one that failed to collect (this error then ends the run, exit code 4, in place of pytest's 2);
+- one skipped during collection (pytest.importorskip);
+- one that --lf skips with an empty report ("skipped N files");
+- one collected in an earlier collection of the session (the copy of item 21, decision 25).
+A file that pytest does not collect (--ignore, collect_ignore) does not count."
+
+The accepted cost becomes:
+
+"The accepted cost: a collision that merges nothing, which runs right today, now ends with the error:
+- two files outside the root directory, in other waves, whose tests have other names (L1b);
+- a module and another plugin's file with one node id;
+- a run in which one of the two files has no test: its tests are deselected, --lf skips it, pytest.importorskip skips it, or a plugin collects it in another collection of the session."
+
+Alternative for the user: count only files whose report has children in the collection that ends. This gives fewer such errors, but the error then depends on --lf's cache, on import errors and on the selection, and it needs more code. I recommend the first.
+
+ - [I25-04] (missing) WHERE: 3.1 (the list of tests) and 3.2: "Mutation entries for each rule that the code keeps: the check taken out; ...; the path not compared (one file given twice taken as two)"
+   PROBLEM: Two rules that the code keeps have no test or no entry.
+- "Files of every kind count (modules, doctest files, the files of other plugins)" (2.2) has neither. All cases in 3.1 use .py modules, and pytest's doctest files are Module subclasses (doctest.py 9.2.0:426, 506), so comparing pytest.Module in place of pytest.File survives every listed case. Two non-module files with one node id do merge.
+- "A run that pytest-waves leaves alone is not affected" has no entry, although the left-alone case would kill one.
+   REPLACEMENT: In 3.1, after "... a run left alone is no error)", add:
+"; two files of another plugin's pytest.File (the DataFile stand-in of tests/test_files.py) outside the root directory, with one node id and tests that merge without the check"
+
+In 3.2, add to the entries:
+"; only module collectors compared (pytest.Module in place of pytest.File); the check made in a run that pytest-waves leaves alone"
+
+ - [I25-05] (wrong) WHERE: 2.2, fourth bullet (under Commit 2, "(documents only)"): "the CHANGELOG's unreleased section gets a "Fixed:" entry: such runs merged tests and groups since 0.1.0 and now end with the error"
+   PROBLEM: The bullet puts the CHANGELOG entry into the documents-only commit, so it goes in before any behavior changes.
+- CLAUDE.md ("When implementing") and open item 14 tie the entry to the commit that changes what users see, which is commit 3.
+- Every earlier round put the README in the documents commit and the CHANGELOG with the code.
+- The supervisor's own stage-8 documents blocks said "no changelog entry".
+   REPLACEMENT: In 2.2, replace "the CHANGELOG's unreleased section gets a "Fixed:" entry: ..." with:
+"in commit 3, with the code (CLAUDE.md, When implementing; open item 14), the CHANGELOG's unreleased section gets a "Fixed:" entry: ..."
+
+In 3.2, add: "The CHANGELOG's "Fixed:" entry of 2.2 goes into this commit."
+
+Optionally, in the heading of Commit 2, add: "(documents only, no changelog entry)".
+
+ - [I25-06] (wrong) WHERE: 2.2, fourth bullet: ""Fixed:" entry: such runs merged tests and groups since 0.1.0 and now end with the error"
+   PROBLEM: The sentence is false for the accepted cost. In L1b, in a module beside another plugin's file, and in the cases of I25-03, nothing merged and the run was right. Those users will now see a new error, so the CHANGELOG must say so rather than claim every such run merged.
+   REPLACEMENT: the CHANGELOG's unreleased section gets a "Fixed:" entry: in a run where pytest gives two files one node id (files outside the root directory, as with -c, --rootdir, --pyargs or testpaths, or `pytest svc_a svc_b` in a repository whose configuration file is in svc_a), pytest-waves could merge their tests and groups since 0.1.0 (a failed wave did not block the next, a stop crossed modules, report.waves gave the other file's wave). Such a run now ends with a configuration error, also where nothing merged, and the error says how to choose a root directory above both files.
+
+ - [I25-07] (wrong) WHERE: 2.2, third bullet: "says to choose a root directory above both: --rootdir, and -c where the configuration file is not in it (in the monorepo, --rootdir alone loses svc_a's configuration)"
+   PROBLEM: (a) "Not in it" is ambiguous. In the monorepo, svc_a/pytest.ini is inside the new root directory (in svc_a), yet -c is needed. The exact rule: with --rootdir and no -c, pytest looks for the configuration file only in the arguments' common directory and above it.
+
+(b) For testpaths, one of 2.1's layouts (L9), the hint fails. pytest reads testpaths only in a run from the root directory and resolves them from there, so --rootdir from the same directory collects nothing. A configuration file in a directory above both files fixes it.
+
+(c) The monorepo claim holds.
+   REPLACEMENT: and says to choose a root directory above both: a configuration file in such a directory, or --rootdir with it together with -c naming the configuration file wherever that file is not in the arguments' common directory or above it. With --rootdir, pytest looks for a configuration file only there (findpaths.py 9.2.0:464-475); in the monorepo, --rootdir alone loses svc_a's configuration. A run that takes its tests from testpaths needs the configuration file in that directory, since pytest reads testpaths only in a run from the root directory (config/__init__.py 9.2.0:1587). Tried: in L9, `--rootdir=..` ends with "no tests ran", exit code 5; with the configuration file moved above both, the run is right.
+
+ - [I25-08] (wrong) WHERE: 2.2, "Rejected, with what was tried: ...; keys of their own inside pytest-waves (path and node id; some 150 to 250 lines ...); an error only where tests or groups actually merge (...)"
+   PROBLEM: Only the first rejected alternative was run. Option (c), keys of its own, and option (d), an error only where tests merge, were never prototyped: the 150 to 250 lines are an estimate from counting node id uses. An open item written from this text would record runs that do not exist.
+   REPLACEMENT: - Rejected: a limit stated in the README alone (tried on the layouts at cbbfcee and with 0.2.1: every symptom stays); keys of their own inside pytest-waves (path and node id; not tried, estimated from the uses of node ids in classify.py, plugin.py, scheduler.py and channel.py at some 150 to 250 lines through the classification, the channel, the scheduler and report.waves; and the README gives the node id of the module or the class as the key of a group, which would no longer identify it); an error only where tests or groups actually merge (not tried: it looks at markers, waves and the selection, so it comes and goes when a test is renamed or moves to another wave).
+
+ - [I25-09] (missing) WHERE: 2.2 (no bullet): the decisions say nothing about tests that a hook adds without a file (item 23)
+   PROBLEM: The file check misses one case. Two tests that a hook adds without a file, under two directories outside the root directory, share a node id and merge, because only files are compared.
+- Both directory collectors have node id "" (as does the Session), so comparing directories would end every run with two directory arguments outside the root directory.
+- The evidence listed this case as left over and not run. I ran it.
+- It is a limit that the user must accept, or the check must cover it. Either way it belongs with the 2.2 decisions the user is about to approve.
+   REPLACEMENT: Add to 2.2:
+"- A limit, recorded without a test: tests that a hook adds without a file under two directory collectors with one node id (two directory arguments outside the root directory, each with the node id "") still merge, since only files are compared (tried with a hook that adds a test under each directory: the test of the first directory, in wave first, ran in wave second, and nothing was blocked). Rejected: comparing directory collectors as well, which would end every run with two directory arguments outside the root directory."
+
+Alternative for the user: also compare the node ids of the tests that no file holds, together with the path of their parent (a few lines). I recommend recording the limit.
+
+ - [I25-10] (unclear) WHERE: 2.2, second bullet: "Say how it stands to a collection that is not whole (decision 15 of item 21) and to collection errors (item 18), as the other configuration errors do."
+   PROBLEM: The bullet tells the worker to say how the error relates, but does not give the behavior, so it is a guess. The prototype makes the check on every collection, whole or not, from the files reported before a stop. A colliding file that failed to collect makes the error replace pytest's exit code 2. The decision should state this, so that the worker does not have to choose.
+   REPLACEMENT: - The check is made on every collection, whole or not, from the files that reported until then (decision 15 holds back only a partial selection). Like every configuration error, it ends the run in place of pytest's ending for collection errors (item 18). Tried with the prototype: with -x and a collection error in the second of the two files, the run ends with this error, exit code 4; with the error in the first file, the second file never reports and pytest's ending stays.
+
+ - [I25-11] (missing) WHERE: 2.2, fourth and last bullets: "The README's list of configuration errors (line 62) gains the error" and "Architecture: §1 and §2 (the list and the count of the configuration errors), ..."
+   PROBLEM: The list of places leaves out some statements that the decisions change. CLAUDE.md requires a search of every place anyway, but the block names places and misses these.
+- README line 62 continues: "Only the selected tests count, except where ...". After this change a file whose tests are all deselected counts.
+- Decision 23's "The rest of the order is not promised" (open item 21, line 408; architecture §2 line 39). The new error comes before the errors of the markers, a third order rule.
+- "Six configuration errors" in architecture §6 line 165 and tests/test_configuration.py:3, which depend on where the new tests go.
+   REPLACEMENT: In the fourth bullet: "The README's list of configuration errors (line 62) gains the error, and its sentence "Only the selected tests count, except where ..." names this error as an exception: every file that pytest collected counts, also one whose tests are all deselected."
+
+In the last bullet, add: "Decision 23 of item 21 (open items line 408) and architecture §2 line 39, which say that the rest of the order of configuration errors is not promised, name this error's order as a rule as well. Architecture §6 line 165 and tests/test_configuration.py:3 ("the six configuration errors") follow if the new tests go there."
+
+ - [I25-12] (unclear) WHERE: 2.2, fourth bullet: "It goes into 0.3.0 with stage 8; under CLAUDE.md a new configuration error changes the rules of the public interface, which 0.3.0 does anyway."
+   PROBLEM: CLAUDE.md does not say this. CLAUDE.md ("When releasing") defines the public interface as the README's settings, markers, options and report attributes, and a configuration error about node ids is none of these. The conclusion, 0.3.0, holds for another reason: the unreleased section already changes the public interface. The "Fixed:" framing matches 0.2.0's precedent.
+   REPLACEMENT: It goes into 0.3.0 with stage 8. The unreleased section already changes the public interface (report.waves, no_partial_selection), so the next release raises the middle number in any case (CLAUDE.md, When releasing). The fix is a "Fixed:" entry there, as item 18's was in 0.2.0.
+
+ - [I25-13] (unclear) WHERE: 3.3: "so its part with 25 parts of 313 or 314 entries takes about 96 minutes; with 26 parts it stays at about 90 ... record them in CLAUDE.md, plan §6 and the record of architecture §7"
+   PROBLEM: The figures are right for 313 or 314 entries.
+- Commit 3 makes about 319 entries (313, plus m8, plus 5). Then 26 parts put entry "run taken for one that ends as soon as one worker is shutting down" into a part of 13 entries again, about 96 minutes; 27 parts give about 90 at 6.1 minutes a run, and the new tests make every run longer.
+- The phrase "its part with 25 parts of 313 or 314 entries" is hard to read.
+- CLAUDE.md records the time of a full run, not the parts.
+   REPLACEMENT: ... take about 824 s in place of about 188 s. So with 313 or 314 entries in 25 parts, the part that holds it has 13 entries and takes about 96 minutes; in 26 parts it has 12 and takes about 90 ($SP/dr5/mutation). That holds for 313 or 314 entries only. With the five entries of this commit (319), 26 parts put it in a part of 13 entries again (part 15/26, entries 172-184, about 96 minutes), and 27 parts give about 90, at 6.1 minutes a run; the new tests make a run longer. Choose the number of parts from the count and the measured time. Record the time of one run of the script in CLAUDE.md, and the parts in plan §6 and the record of architecture §7.
+
+ - [I25-14] (confirms) WHERE: 2.1, 2.2, 3.1 to 3.3: the claims that hold
+   PROBLEM: Nothing is wrong here; this records what was checked.
+- The core of the node id rule holds: "closest", and "" for a file that is an argument itself, in the three versions.
+- The monorepo claim holds.
+- The symptoms and layouts reproduce.
+- The prototype and the candidate tests behave as the block says.
+- The numbers of 3.3 match the evidence.
+- One phrase is loose: "a repository without a configuration file at its top". A pyproject.toml without a pytest table, or a setup.py, at the top also makes the top the root directory.
+   REPLACEMENT: In 2.1, replace "in a repository without a configuration file at its top" with "in a repository with no pytest configuration file, pyproject.toml or setup.py at the common directory of the arguments or above it (pytest then takes the first argument's own configuration file and its directory: _pytest/config/findpaths.py 9.2.0:464-475, 9.0.0:313-324)". Otherwise keep the text.

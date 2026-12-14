@@ -1,0 +1,204 @@
+==================== b
+SUMMARY: Audit of item 3 of $SP/prompts/item25-followup.txt (records-wording) at 20eec5a.
+
+Abbreviations used below:
+- SP=$SP
+- W=$SP/dr8/records-wording
+- H=$SP/review/.venv/bin/python (3.15.2, pytest 9.2.0, 20eec5a)
+- O=$SP/dr/venv311/bin/python (3.11.15, pytest 9.0.0, 20eec5a)
+- V=$OTHER_SP/venv-pypi/bin/python (0.2.1)
+- "09e8457" means H with PYTHONPATH=$SP/dr7/item-25-documents/src-09e8457/src.
+
+Every run was `cd <project> && <python> -m pytest -p no:cacheprovider -rA <args>` through $W/tools/run.sh, with rc saved right after the command and the output in $W/out/<label>.txt. The projects are in $W/proj (mono2 and mono3 are copies of the critic's projects; L1b and i26d are copies from dr7). The review clone was only read.
+
+What holds:
+- Every line number and quotation of item 3 matches the files at 20eec5a: CHANGELOG 7 and 8; README 62, 63 and 64; open items 313, 574, 584 and 603-607; test_node_ids.py 29-30; architecture 16, 20, 31, 41, 92, 115 and 145; concept 263; scheduler.py 160-162; plugin.py 23, 489 and 687.
+- These corrections hold when run:
+  - The monorepo with a configuration file in each service (mono2, mono3) ends with the error (rc 4) on 9.2.0 and 9.0.0, in both modes. 0.2.1 runs "1 failed, 1 passed", with wave second run after wave first failed.
+  - A file that fails to import counts under the shared node id: rc 4 with pytest's mismatch printed, where 0.2.1 and --no-waves end with rc 2.
+  - A file that importorskip skips counts: rc 4, where 0.2.1 and 09e8457 end with rc 0.
+  - The monorepo with --doctest-modules collides (conftest.py, __init__.py, app/models.py).
+  - "before any marker is classified" is exact: classify.py:97 reads the selected tests' markers through _has_marker, before the check at :109-113, and nothing is classified before :120.
+  - The fourth ending of item 26 is real: add_node_collection gives "workers gw0 and gw0 collected different tests", rc 4, at 20eec5a and with 0.2.1.
+
+What needs a change before relay:
+- Wrong:
+  - The doctest bullet: the collision is by shared path, not file name, and "0.2.1 ran right" holds only with importlib or packages.
+  - The review's text for decision 1's last sentence is still unconditional.
+- Missing:
+  - N2's actual error at scheduler.py:160-162 (the stop ends the run), and no mapping of the three fixes to the seven places.
+  - No text for README 64. Places not named: concept §5.4 line 185 (also lacks §7.1) and decision 4 at line 587, which quotes the README sentence being changed.
+  - Open item 26 line 617 ("removes all three endings").
+  - Half of F3 at line 115.
+- Unclear:
+  - 1ddb044 against the record's 09e8457 (their syntax trees are equal).
+  - Where to record the new halves.
+  - Which places get "classified", and item 1's wrong cross-reference "(4. below)".
+  - No texts for the two introductions or for line 41.
+  - User decisions 1, 4 and 6 are rewritten where the block itself uses dated notes elsewhere (2.1, line 409).
+
+Exact replacement texts are in each finding. Outside item 3, for the author of 2.5: concept §8.2 line 322 says the same as README 64 ("unless another configuration error ends it").
+
+ - [R1] (wrong) WHERE: Item 3, bullet 5: "every .py file of both services is a DoctestModule, so any file name the two share collides (conftest.py, __init__.py, app/models.py), where 0.2.1 ran right; ... Name it in decision 6 and in architecture §2 line 31's accepted cost."
+   PROBLEM: (a) It is not a shared file name that collides but a shared path below the two service directories. A file outside the root directory gets its node id relative to its argument, so svc_a/app/models.py beside svc_b/lib/models.py gives no error.
+(b) "where 0.2.1 ran right" misses a condition: it holds only with --import-mode=importlib or with packages. In the default import mode without packages, the doctest modules already failed with pytest's "import file mismatch" under 0.2.1 (exit code 2), and 20eec5a ends with the error (exit code 4). A missed condition counts as wrong.
+(c) Minor: pytest leaves out __main__.py and a setup.py that imports setuptools or distutils.
+(d) "Name it in decision 6" rewrites a decision the user approved. The block itself asks for a dated note at item 21 line 411, and decision 23 got one at open-items.md:409 ("(2026-12-11: a third order is a rule, by item 25: ...)").
+   REPLACEMENT: - The monorepo with --doctest-modules: pytest collects every .py file of both services, except __main__.py and a setup.py, as a doctest module. So any path that the two share below their directories (conftest.py, __init__.py, app/models.py; a file of the same name in another subdirectory does not collide) gives two files with one node id, also where neither holds a doctest. With --import-mode=importlib or with packages, 0.2.1 ran such runs right. In the default import mode without packages, pytest's "import file mismatch" already ended them (exit code 2), and now the error does (exit code 4). This is within decision 6's accepted cost, and likely its most common trigger.
+
+Record it as a dated note after decision 6 (open item 25 line 589): "(2026-12-11, after the review of its implementation: its likeliest case is `pytest --doctest-modules svc_a svc_b` with `--import-mode=importlib` or with packages, where pytest collects every `.py` file of both services, but `__main__.py` and a `setup.py`, as a doctest module, so a path that the two share below their directories, such as `conftest.py`, `__init__.py` or `app/models.py`, gives two files with one node id though neither holds a doctest; 0.2.1 ran such runs right.)"
+
+In architecture §2 line 31, after "which runs right without the check, ends with the error as well", add: ", as `pytest --doctest-modules svc_a svc_b` does with `--import-mode=importlib` or with packages, where a path that the two services share below their directories, such as `conftest.py`, gives two doctest modules with one node id (open item 25, decision 6)".
+
+ - [R2] (wrong) WHERE: Item 3, bullet 9: "Wording: concept §7.1 (line 263) and open item 25 line 584 as the review gives them"
+   PROBLEM: "as the review gives them" refers to documents F6 and F7 in $SP/dr7/res-docs25.txt but does not name them.
+
+F7's text for line 584, "two modules whose tests have other names would still form one group", is as unconditional as the sentence it replaces, which F7 itself faults. In other waves the two modules are two groups, and nothing is taken for one: that is decision 6's accepted cost.
+
+architecture.md:31 has the same unconditional sentence and is not named: "Files are compared, not tests: two modules whose tests have other names would form one group all the same".
+
+Line 584 is decision 1, approved by the user. A dated note keeps its words, as decision 23 has at line 409.
+
+F6's concept text is right: it keeps the rule's last clause.
+   REPLACEMENT: Concept §7.1 line 263 (documents F6): "pytest-waves tells tests and groups apart by the node ids that pytest gives them. pytest can give two files the same node id, as it does for some files outside its root directory. The tests of such files cannot be run in waves, so in a run that pytest-waves takes part in (§4, §8.3), two files with the same node id are a configuration error, reported during collection."
+
+Decision 1 (open item 25 line 584): add a dated note after it: "(2026-12-11, after the review of its implementation: without the check, two modules whose tests have other names are taken for one where they are in one wave; in other waves nothing is taken for one, the accepted cost of decision 6.)" If the user prefers a rewrite, its last sentence becomes: "The check compares files, not tests: without it, two modules whose tests have other names would still be taken for one where they are in one wave."
+
+Architecture §2 line 31: "Files are compared, not tests: two modules whose tests have other names would form one group all the same where they are in one wave."
+
+ - [R3] (missing) WHERE: Item 3, bullet 9: "the docstrings at scheduler.py lines 160-162, plugin.py lines 23, 489 and 687 and architecture lines 20 and 92, and open item 18 line 313: item 26's condition where it is missing, "can come after" for "comes after", and "after tests have been sent" for "after tests have run""
+   PROBLEM: The three fixes are not mapped to the seven places.
+
+scheduler.py:160-162 needs none of the three: it already says "after tests have been sent". Its error is commit-1 N2 in $SP/dr7/result.json. It chains "The stop then takes a test that has failed for a collection error, and the tests are planned and sent again", but the stop raises session.Interrupted before _plan. So the tests are planned and sent again only when no test has failed. The block's summary drops this.
+
+Open item 10 line 154 also says "after tests have run", but of a worker that replaces a crashed one, where it is right; it must stay.
+   REPLACEMENT: 1. scheduler.py:160-162. Replace "and this is then called again, after tests have been sent.  The stop then takes a test that has failed for a collection error, and the tests are planned and sent again." with "and this is then called again, after tests have been sent.  If a test has failed by then, the stop takes it for a collection error and ends the run; if none has, the tests are planned and sent again."
+2. plugin.py:23. Replace "In a parallel run, the scheduler stops it before it hands out any test." with "In a parallel run, the scheduler stops it before it hands out any test, while no worker sends its test list again (open item 26)."
+3. plugin.py:489. Replace "its later call comes after tests have been sent" with "its later call can come after tests have been sent".
+4. plugin.py:686-688. Replace "the scheduler calls this after tests have run, and a test that has failed is taken for a collection error" with "the scheduler calls this again after tests have been sent, and a test that has failed by then is taken for a collection error".
+5. Architecture line 20. Replace "Stops a run with collection errors before it hands out any test | Controller | Concept §5.4, §6.2, §6.3; open items 1 and 18 |" with "Stops a run with collection errors before it hands out any test, while no worker sends its test list again | Controller | Concept §5.4, §6.2, §6.3; open items 1, 18 and 26 |".
+6. Architecture line 92. Replace "its later event comes after tests have been sent" with "its later event can come after tests have been sent".
+7. Open item 18 line 313. Replace "schedule then runs after tests have run, and the stop takes a failed test for a collection error." with "schedule then runs again after tests have been sent, and the stop takes a test that has failed by then for a collection error and ends the run."
+
+Open item 10 line 154 stays as it is.
+
+ - [R4] (missing) WHERE: Item 3, bullet 4: "Say "every file that pytest reported during collection counts, ...", and make line 64 consistent."
+   PROBLEM: No text is given for line 64.
+
+Three places that state the same thing are not named:
+- concept.md:185 (§5.4): "A test module that skips itself during collection is not an error."
+- The same paragraph: "A configuration error (§4, §5.6, §8.2) ... end the run with their own error instead". The list lacks §7.1, although the error of §7.1 ends a run that has a collection error in place of pytest's ending.
+- Open item 25 decision 4 (line 587) quotes the README sentence being changed: "its sentence on which tests count names it as an exception: every file that pytest collected counts, also one whose tests are all deselected".
+
+Optional places with the same words: architecture.md:172 ("a module that skips itself during collection is not an error") and tests/test_collection_errors.py:10.
+
+Next to line 64's importorskip, "skipped during collection" does not tell a user of --lf that a file --lf skips counts, although decision 1 names that case.
+   REPLACEMENT: README line 62, last sentence: "For two files with the same node id, every file that pytest reported during collection counts, also one whose tests are all deselected and one that fails to collect or is skipped during collection, as by `pytest.importorskip` or `--lf`." (The words "as by ..." are a suggestion.)
+
+README line 64, last sentence: "A module skipped during collection (`pytest.importorskip`) is not a collection error."
+
+Concept §5.4 line 185: "A configuration error (§4, §5.6, §7.1, §8.2) and, under pytest-xdist, ..." and "A test module that skips itself during collection is not a collection error." These are sentences of the approved concept, so list them for the user.
+
+Open item 25, a dated note after decision 4 (line 587): "(2026-12-11, after the review of its implementation: the README's sentence says, as decision 1 gives, that every file that pytest reported during collection counts, also one whose tests are all deselected and one that fails to collect or is skipped during collection.)"
+
+Optional: architecture.md:172 "a module that skips itself during collection is not a collection error", and tests/test_collection_errors.py:10 "is no collection error".
+
+ - [R5] (missing) WHERE: Item 3, bullet 9: "architecture §4 line 145 says "Three endings", but item 26 records a fourth, from add_node_collection."
+   PROBLEM: The claim holds: the fourth ending is real, also with 0.2.1. But the block gives no text.
+
+It also does not name open item 26 line 617, "The first option removes all three endings", which this correction makes misleading. The first option changes schedule only, so the ending from add_node_collection stays (commit-1 N4).
+   REPLACEMENT: Architecture §4 line 145: "Three endings were run (open item 26; also with 0.2.1):" becomes "Four endings were run (open item 26; also with 0.2.1):". After "... and the tests that the late worker runs are not reported", add: "; or, when the later list differs from the first, add_node_collection ends the run with "workers gw0 and gw0 collected different tests", exit code 4". In the same paragraph, "and until the review of the third, the same day, that every selected test runs twice" becomes "and until the review of the third, the same day, that every selected test runs twice, and until the review of open item 25, the same day, that three endings were run".
+
+Open item 26 line 617, after "gave "2 passed" in 50 of 50 runs.", add: "(2026-12-11, after the review of item 25: these are the three endings of schedule; the fourth, from add_node_collection (above), stays with this option, which leaves add_node_collection as it is: workers that collect twice, with a parameter id that changes in the second collection, end the run with "workers gw0 and gw0 collected different tests", exit code 4, with the code of 20eec5a, with this option and with 0.2.1.)"
+
+ - [R6] (missing) WHERE: Item 3, bullet 8: "Architecture §2 line 16, the Classification row, ... ; architecture §2 line 31 gives only the configuration-file reason for the remedy: add the testpaths reason; the §4 row at line 115: name Config.rootpath, which the error reads."
+   PROBLEM: All three claims hold at 20eec5a, but no text is given.
+
+The instruction for line 115 drops half of documents F3. Row 115 is the row of `Config.invocation_params.dir`, which the error of item 25 also uses (`_from_run`, for both files and the root directory). And the block does not say where `Config.rootpath` goes, although each row names one integration point.
+   REPLACEMENT: Line 16: "| Classification | Determines the wave and the group of each selected test, and of the tests that are not selected where a group of a selected test's kind asks for no partial selection (open item 21, decisions 13 and 14), and which groups stop at their first failure. Finds configuration errors, among them two files with one node id and a partial selection of a group that allows none, and identifies the runs that pytest-waves leaves alone | Sequential run, workers | Concept §4, §5.6, §7.1, §8.2; open items 11, 17, 21 and 25 |"
+
+Line 31, the end of the hint: "..., since with `--rootdir` alone pytest looks for a configuration file only in the common directory of the arguments and above it, and pytest reads `testpaths` only in a run from the root directory, so a run that takes its arguments from `testpaths` is made from the new root directory (open item 25, decision 3)."
+
+Line 115, second cell: "The directory of the run, from which the error of a partial selection gives the path of the group (open item 21, decisions 20 and 22), and the error of two files with one node id gives both files and the root directory (open item 25)". Add a new row after it: "| `Config.rootpath` | The root directory, which the error of two files with one node id names, from the directory of the run (open item 25) | Public | By running (the tests of open item 25, in both modes) |".
+
+Optional, §5 line 156: "| `classify.py` | Classification, including the check of files with one node id and of whole-group selection |".
+
+ - [R7] (unclear) WHERE: Item 3, bullet 6: "give both halves, the error with the check and the right run at 1ddb044, for each case, and add L1b"
+   PROBLEM: (a) The record names the code before the check as 09e8457 (line 602: "the code of 09e8457, 0.2.1 from PyPI, and a trial of the check on the code of 09e8457"), and the review's F8 halves were run at 09e8457. Naming 1ddb044 brings a third commit into the record. The two have the same syntax trees, so use 09e8457.
+(b) "L1b" is a label of the review; the record needs the layout in words.
+(c) Lines 602-605 are a dated record of runs with a trial. The new halves with the check are runs of 20eec5a, so they belong in a dated bullet of their own, or each must name its code.
+(d) The importorskip half without the check is in no evidence of the review.
+   REPLACEMENT: - Decision 6's runs: record them in a dated bullet after open item 25 line 608, "Tried again after the review of the implementation (2026-12-11; ...; the code of 20eec5a and of 09e8457, whose src has the syntax tree of 1ddb044, and 0.2.1 from PyPI)", with both halves of each case, in both modes:
+  - two files given outside the root directory, in waves first and second, whose tests have other names: exit code 4, where 09e8457 ran "1 failed, 1 skipped" with wave second blocked;
+  - the same with `-k` deselecting the second file's test: exit code 4, where 09e8457 gave "1 failed, 1 deselected";
+  - a module and a stand-in for another plugin's file: exit code 4, where 09e8457 gave "1 failed, 1 passed, 1 skipped";
+  - a file that `pytest.importorskip` skips, beside a module: exit code 4, where 09e8457 ran the other file's test, "1 passed, 1 skipped".
+  `--lf` and a plugin that collects in two collections already have both halves at line 605.
+
+ - [R8] (unclear) WHERE: Item 3, bullet 9: ""before any marker is read" becomes "before any marker is classified" in the documents"; and item 1, last bullet: "if you change it to "classified" (4. below)"
+   PROBLEM: The new wording is exact (see R12), but:
+- the block names no place;
+- it misses the variant "before it reads a marker";
+- it leaves the code comment to the worker, with a wrong cross-reference: "4. below" should be "3. below";
+- it does not say which places are dated records that stay.
+
+Entry 318 is killed by the order test (test_node_ids.py:358), which item 1 parametrizes. So 318 runs by name in any case, and changing the comment costs nothing more.
+   REPLACEMENT: - "Before any marker is read" and "before it reads a marker" become "before any marker is classified" where they describe the code as it is:
+  - architecture.md:30: "one that comes before any marker is classified";
+  - architecture.md:31: "The error comes before any marker is classified";
+  - architecture.md:411: "classification, which compares the files that reported before any marker is classified (open item 25)";
+  - tests/test_node_ids.py:9 and :370;
+  - the comment at classify.py:109: "# Before any marker is classified: the markers of two files with one node id would be read as those of one." In the same commit, change the old texts of entry 318 (tests/mutation_check.py:2369) and of N2, and run 318 by name.
+- The dated records stay as written: plan.md:72 and :73, architecture.md:389 and open item 25 line 597. The record of this review says that they wrote "read" for "classified".
+- In item 1, "(4. below)" becomes "(3. below)".
+
+ - [R9] (unclear) WHERE: Item 3, bullet 9: "the two introductions"
+   PROBLEM: The block does not name the two introductions or give their text.
+
+The review's text (documents F11) says "three behaviors that the user has yet to decide", which is no longer true after 2.3.
+
+The introductions must also cover this review and the decisions 2.1 to 2.5, not only the implementation of item 25.
+   REPLACEMENT: Open items line 3, after "(item 25, with notes in items 21 and 26)", add: "; its implementation the same day added to item 9 what its tests exercised, and to item 25 three behaviors that the decisions did not give. After its review, the same day, the user decided them and what the review raised: one file given twice through a symbolic link ends with the error (item 25), and the limits of decision 25 that pytest-xdist's `--looponfail` reaches stay accepted (item 21); what the review found was recorded in items 18, 21, 25 and 26". List the items that the commit actually changes.
+
+Architecture line 3, after "implemented the same day (open item 25; §7)", add: "; after its review the same day, what a file given twice through a symbolic link and pytest-xdist's `--looponfail` reach (open items 21 and 25; §7)". Its last sentence ends: "those that the stage 8 tests exercised (2026-12-10) and those that the tests of open item 25 exercised (2026-12-11)."
+
+ - [R10] (unclear) WHERE: Item 3, bullet 9: "architecture §2 line 41 sums up decision 24's limits without the shape with no exception handled"
+   PROBLEM: The claim holds: the summary says that where no exception is handled each run ends as the rules give, but the same paragraph ends with a case that has no exception handled and ends with exit code 4. The block gives no text.
+
+Decision 24 at open-items.md:410 already has the right summary.
+   REPLACEMENT: Architecture §2 line 41: "The way a whole collection is told (above; decision 24) has further limits in plugins that call the hooks of a collection themselves, or nest a collection, while an exception is handled, and in one that ends the collection again after it caught the error of a wrapper, with no exception handled (the last case below); where none is handled, the other runs end as the rules give."
+
+ - [R11] (missing) WHERE: Item 3, bullets 3 and 5 (CHANGELOG.md line 8, read by a user of 0.2.1 upgrading to 0.3.0)
+   PROBLEM: The block calls --doctest-modules in a monorepo "likely its most common trigger", and it ran right with 0.2.1 (with importlib or packages). Yet the README and the CHANGELOG will not name it.
+
+A 0.2.1 user who gets the error for svc_a/conftest.py would not link it to "also where nothing was taken for one". The error message itself does name both files and the remedy, so this is optional and for the user to decide.
+   REPLACEMENT: Optional, for the user. In CHANGELOG.md line 8, "Such a run now ends with a configuration error, also where nothing was taken for one, and the error says how to choose a root directory above both files." becomes "Such a run now ends with a configuration error, also where nothing was taken for one, as with `--doctest-modules` where each service has a `conftest.py`, and the error says how to choose a root directory above both files."
+
+ - [R12] (confirms) WHERE: Item 3 as a whole: every line number and quotation; "(classify.py reads markers before the check, through _has_marker, to tell a run left alone)"; "item 26 records a fourth, from add_node_collection"
+   PROBLEM: None. The line numbers and quotations match the files at 20eec5a, and both claims that the task asked about hold:
+- "before any marker is classified" is exact for classify.py;
+- the fourth ending at add_node_collection is real.
+   REPLACEMENT: No change.
+
+ - [R13] (confirms) WHERE: Item 3, bullets 1 and 2: "CHANGELOG.md line 7, the entry of the keyword, ends "and no new configuration error comes up"" and "CHANGELOG.md line 8: drop "report.waves gave the other file's wave""
+   PROBLEM: Both corrections are right. One detail of wording: the quoted words end a sentence, not the entry. Line 7 ends "The README says what the keyword does not cover."
+
+"no new configuration error" appears only at CHANGELOG.md:7. As a user-facing symptom, the report.waves one appears only at CHANGELOG.md:8. Open item 25 line 577 and architecture.md:387 are records of the run on 09e8457 and stay.
+   REPLACEMENT: - CHANGELOG.md line 7, in the sentence "Without the keyword, none of this applies: nothing more is collected or classified than with 0.2.x, and no new configuration error comes up.", say "and none of these configuration errors comes up".
+- CHANGELOG.md line 8: "a failed wave did not block the next, a stop crossed modules, and `report.waves` gave the other file's wave." becomes "a failed wave did not block the next and a stop crossed modules."
+
+ - [R14] (confirms) WHERE: Item 3, bullet 3: "with a configuration file in each service, pytest still takes svc_a's, ignores svc_b's, and the run ends with the error ... Say "pytest svc_a svc_b with no configuration file above both, where pytest takes that of svc_a""
+   PROBLEM: The correction is true when run, and the new phrase holds. A tox.ini or setup.cfg above both without a pytest section still collides. A pyproject.toml or setup.py above both does not collide, but there pytest does not take svc_a's configuration, so "where pytest takes that of svc_a" correctly excludes those cases.
+
+architecture.md:387 states the narrow form, but in a dated §7 record, which stays. The test name at tests/test_node_ids.py:125 is true for its own layout.
+
+Optional: "takes that of svc_a" could read more clearly.
+   REPLACEMENT: Keep the block's wording for README 63 and CHANGELOG 8: "or `pytest svc_a svc_b` with no configuration file above both, where pytest takes that of `svc_a`". Optional, clearer: "where pytest takes the configuration file of `svc_a`, and `svc_a` as the root directory". Add: "architecture.md:387 (dated) and tests/test_node_ids.py:125 stay."
+
+ - [R15] (confirms) WHERE: Item 3, bullet 7: "Open item 25 line 574 and tests/test_node_ids.py lines 29-30 say that files of one name can share a node id only once they can be imported at all ... Say so at both places."
+   PROBLEM: The correction is true when run.
+
+One detail of the paraphrase: tests/test_node_ids.py:29-30 does not say "share a node id"; it says "pytest's own "import file mismatch" ends the run first". The texts below fix both places.
+   REPLACEMENT: Open item 25 line 574: "Files of one name in two directories can share a node id only once they can be imported at all: with `--import-mode=importlib`, or with the test directories as packages. In the default import mode without packages, pytest's own "import file mismatch" ends the run first, exit code 2." becomes "The tests of files of one name in two directories can be taken for one only once both can be imported: with `--import-mode=importlib`, or with the test directories as packages. In the default import mode without packages, the second fails to collect with pytest's own "import file mismatch", under the node id that it shares with the first: without the check, pytest's collection error ended the run, exit code 2; with it, that file counts and the configuration error ends the run, exit code 4 (below)."
+
+tests/test_node_ids.py:29-30: "#: With it, files of one name in two directories can be imported at all: without it, and without packages, the second fails" / "#: to collect with pytest's own "import file mismatch" under the shared node id, which counts as well, and the run has a" / "#: collection error besides."

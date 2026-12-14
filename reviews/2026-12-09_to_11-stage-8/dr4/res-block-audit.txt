@@ -1,0 +1,72 @@
+==================== block-audit
+SUMMARY: Audit of the follow-up block $SP/prompts/stage8-impl-followup3.txt against cbbfcee. Every check below was run by me (W=$SP/dr4/block-audit); the review clone was not touched and is still clean.
+
+What holds:
+- All line and source citations are right.
+- Item 1 holds exactly. Cases A and B end with exit 3 on cbbfcee, with and without the keyword. Each of the two reset changes turns exactly one of them into exit 4, on pytest 9.0.0 (Python 3.11), 9.2.0 and 26a3e48. "The note reset after the classification" survives all 233 tests of tests/test_whole.py.
+- Cases C and D hold: "1 passed, 1 warning" and exit 2. With a copy made anew for each collection, in either form, they give "2 warnings" and exit 4 with decision 4's error.
+- P5, outside5 and every chdir-worker statement hold, and so does the rename at mutation_check.py:623.
+
+The block cannot be relayed as it is:
+1. Item 2's limit is wrong in one direction. "It never lets a partial selection pass" is false. A class that the later collection leaves out takes its tests from an earlier report. When those tests differ, a partial selection passes with cbbfcee (exit 0, in both modes). Option (c), "not tried", I have now tried: it removes P5, keeps C and D, and passes all 233 tests of test_whole.py, but it lets the same partial selection pass.
+2. "pytest-xdist rejects such a run" is wrong. The rejection in P5n with -n 2 is pytest-waves' own scheduler.
+3. A pre-existing bug (0.2.1 as well) contradicts architecture line 143, which is marked "verified by running". A plugin that makes each worker collect twice makes each worker send two test lists. The scheduler then plans again, and each selected test runs twice ("4 passed" for 2 tests; once, an internal error on 0.2.1).
+4. With 312 entries, the 24 parts are all 13 entries, not "12 or 13".
+5. Several corrections that keep the meaning: the history tense list, §6, the mode of C and D, the M9 guard reference, item 3's description of node ids, and every place that states the same thing.
+6. Items 2 and 3 are labelled "the user's decision of 2026-12-10". The memory record says the user was asked, not that the user decided. It is now 2026-12-11 KST, and the documents use KST dates.
+ * OPTION (a) Copy kept for the session; every collection's module collectors classified (cbbfcee; the block's choice): _Collection is created once (plugin.py:138). A collector whose node id has a report from any collection of the session is not collected again. classify reads every module collector of the file reported in the session (classify.py:282-285).
+   docs: It keeps §2 line 37 ("A collector whose node id has a report is not collected again: its hooks and its warnings would run twice"; "its collection error ends the run as pytest ends it (open item 18)") for a session that collects twice. Concept §8.2 ("may be selected only whole") fails in BA-1's case. The block's "It never lets a partial selection pass" is false.
+   silent: $W/p6/K, `pytest -p no:cacheprovider test_m.py::test_a test_m.py::test_b`: rc=0, "2 passed", sequentially; with -n 2, rc=0 and "4 passed" (BA-3). In the later collection the group is {test_a, test_b, TestC::test_c}.
+   strict: $W/p5/P5, `pytest -p no:cacheprovider`: rc=4, "...leaves out test_m.py::test_a[first]", a test that this run does not have. The same project without the keyword passes.
+   cost: No code. Documents: §2 line 37, the limit in line 40, item 21 decision 24, the test_whole.py docstring. Tests C and D (sequential). One entry, making 312.
+   VERDICT: Recommended, with the limit recorded in both directions. It is consistent with the accepted limits of decisions 12 and 17, and nothing changes before the full check.
+ * OPTION (b) Copy made anew for each collection: A new _Collection at the Session's pytest_collectstart ($W/var/m3b), so the check reads only the current collection, and collects for the check what that collection left uncollected.
+   docs: Membership is always right. It breaks §2 line 37 for a class that an earlier collection of the session collected: its hooks and warnings run twice, and its collection error turns into decision 4's error.
+   silent: None found: K gives rc=4 with the right test named, in both modes; P5 gives rc=0.
+   strict: $W/cd/F3, `pytest -p no:cacheprovider -W error::pytest.PytestCollectionWarning test_m.py::test_a`: rc=4 with decision 4's error, where pytest and the run without the keyword give rc=2. Without -W: "1 passed, 2 warnings" in place of 1.
+   cost: About 4 lines of code. §2 line 37 reworded, an approved sentence, so the user decides. Tests for P5 (passes) and K (error) in place of C and D, entries, and another review before the 34-hour check.
+   VERDICT: The only option without wrong membership. Reconsider it only if the user finds a silent pass worse than a doubled warning and another error code.
+ * OPTION (c) Copy kept for the session; only the current collection's module collectors classified: As (a), but _Collection keeps an index of the collectors reported since the Session's pytest_collectstart, and modules() reads that index ($W/var/m4c, about 10 lines).
+   docs: It keeps §2 line 37 as (a) does. P5 is right. The partial selection of BA-1 still passes.
+   silent: $W/p6/K, same command: rc=0, "2 passed", as with (a).
+   strict: None found: P5 rc=0 ("2 passed"); C "1 passed, 1 warning"; D rc=2.
+   cost: About 10 lines of code. A test for P5's pass and an entry, plus documents and a review. Already tried: test_extra.py A-D pass, and tests/test_whole.py 233 passed, rc=0, 226 s.
+   VERDICT: Strictly better than (a) on the cases tried, but it is new code before the full check, for a case that needs a plugin collecting twice. Record it as tried and rejected for now, rather than "not tried".
+ - [BA-1] (changes-a-recommendation, run=True) Item 2's accepted limit is described in one direction only. "It never lets a partial selection pass" is false: the session-wide copy can also pass a partial selection, and the block's untried option (c) does not fix that.
+ - [BA-2] (corrects-a-detail, run=True) "With -n 2 pytest-xdist rejects such a run without the keyword as well ('collected different tests')" gives the wrong source: in a run that pytest-waves takes part in, its own scheduler rejects it.
+ - [BA-3] (changes-a-recommendation, run=True) New, pre-existing bug, and a missed condition in a statement marked "verified by running" (architecture line 143: "Only a worker that replaces a crashed one sends a later list ... so schedule is called once"). A plugin that makes each worker collect twice runs every selected test twice under pytest-waves' scheduler. The block says nothing of it, while it makes parallel claims about such sessions.
+ - [BA-4] (corrects-a-detail, run=True) The numbers are wrong for 312 entries: the 24 parts are all 13 entries, not "12 or 13".
+ - [BA-5] (corrects-a-detail, run=False) The History bullet is incomplete. It fixes plan 67 and 68 and architecture 356, but other superseded figures stay in the present tense, and two more become superseded by this very commit.
+ - [BA-6] (corrects-a-detail, run=True) The line-172 bullet puts a rule of pytest-waves ("that a report from an earlier collection of the session counts") into the parentheses of assumptions about pytest. The block also never asks for cases A to D to be listed in the body of §6, which CLAUDE.md's "first write the stage's tests from section 6" requires.
+ - [BA-7] (corrects-a-detail, run=True) The block does not say in which mode cases C and D run. tests/test_whole.py runs a whole collection in both modes, so a worker following that file's rule would write them for both.
+ - [BA-8] (corrects-a-detail, run=True) M9 bullet: the point holds, but "as tests/test_parallel.py does" is wrong, and "does not reach the workers' path" is loose.
+ - [BA-9] (corrects-a-detail, run=True) Item 3 describes pytest's node ids less generally than pytest makes them. The bug itself and its consequences are confirmed and predate stage 8.
+ - [BA-10] (corrects-a-detail, run=True) Items 2 and 3, and line 1, present the user's decisions as made on 2026-12-10. Both items are decisions for the user, but per the record they were only put to the user, and item 2's premise is now false. Items 1 and 4 are corrections that keep the approved meaning.
+ - [BA-11] (corrects-a-detail, run=False) The block does not list every place that states the same thing.
+ - [BA-12] (confirms, run=True) Item 1 is confirmed: both cases fail exactly against the change named for them, the endings are pytest's own, and no existing test pins either change.
+ - [BA-13] (confirms, run=True) Item 2's facts for C, D, P5 and the entry are confirmed.
+ - [BA-14] (confirms, run=True) Every citation is right, every entry applies once, and the :623 rename is right.
+ - [BA-15] (info, run=True) The chdir-worker statements of item 4 are confirmed. The evidence path is imprecise, and a chdir worker still uses pytest-xdist's rsync feature.
+ - [BA-16] (corrects-a-detail, run=True) The entry "the copy of the collection started anew for each collection" can be written in two forms. Both are killed only by C and D.
+RECOMMENDATION: Do not relay the block as written. Do three things first.
+
+(1) Put item 2 back to the user with the corrected facts, and with BA-3, before any wording of a decision goes to the worker. My recommendation is option (a): keep the copy for the session, pin C and D sequentially with the entry, and record the limit in both directions (BA-1 text). It changes no code before the 34-hour check. Both directions need a plugin that collects twice and gives different children each time. That is the same family as decisions 12 and 17, where hooks that change the collection may let a partial selection pass. Record option (c) as tried, with its results, and option (b) as rejected. The strongest argument against (a): it accepts a silent pass. Only (b) avoids that, and its costs are visible: a doubled warning, and exit 4 in place of 2.
+
+(2) Report BA-3 to the user in CLAUDE.md's form:
+- assumed: architecture line 143;
+- shown by running: $W/p6/E, also on 0.2.1;
+- places: §2 Scheduler line 70, §4 line 92, line 143, scheduler.py's docstring;
+- proposed fix: schedule() returns after its first call, or such a run ends with an error;
+- nothing else relies on it.
+Recommend recording it beside item 25, undecided, only on the user's word.
+
+(3) Apply BA-2 and BA-4 to BA-11 and BA-16 as corrections that keep the meaning. In particular:
+- 24 parts of 13 entries for 312, about 2050 minutes in parts and 1910 minutes for one run of the script;
+- the full history list, including plan 69 and architecture 368;
+- the §6 cases, with the new assumption in place of the rule;
+- C and D sequential;
+- the exact guard, and entry 59 run again by name;
+- item 3's general description of node ids;
+- every place that states the same thing;
+- the date of each user decision written only once it is given (now 2026-12-11 KST).
+Items 1 and 4 need no decision.

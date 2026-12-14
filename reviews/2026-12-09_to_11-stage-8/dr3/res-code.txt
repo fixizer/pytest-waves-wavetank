@@ -1,0 +1,45 @@
+==================== code
+SUMMARY: Lens "code-tests" on cbbfcee. I used copies of src under $SP/dr3/code-tests and left the review clone untouched (git status is clean). Nothing found here has to be fixed before the full mutation check.
+
+(1) The fix is right. Resetting the note at plugin.py:209, right after _whole reads it, gives the endings §2 states on every path that calls pytest_collection_finish:
+- Session.perform_collect's finally block.
+- pytest-xdist looponfail's explicit second calls of the two hooks, tried with a conftest that copies them and with the real `pytest -f`.
+- pytester getnode, where session.items is empty and the note is None afterwards.
+
+The plugin-collects-twice projects end as decisions 6 and 15 say, in both modes; R2 and C11q are among them. The recorded limit "C8 in a second collection" gives 0 sequentially and 4 with -n 2, and 4/4 once the reset is removed, as the worker reported.
+
+No other state of _Run carries over and breaks a rule, with one exception: _Collection. It keeps every collector of every collection in the session, and classify.py:282 takes the union of all of them. If a plugin collects twice and the two collections have different children, a whole selection ends with the error, which names a test that only the first collection had. This is contrived, but nothing in the documents says how it should behave, so it needs the user's decision (CT-2).
+
+(2) The 23 new cases, and the three changed tests, each fail against the change they were written for, and they pass on cbbfcee. Against the 46b05d6 source only R2 fails (1 failed, 22 passed). The changed tests were needed: the M1 and M11 entries, and the entry that takes the class from the first test left out, all pass against the 46b05d6 versions of the tests. That last entry also passes the new colons test when assert_error compares by containment.
+
+The new rule in assert_error makes no caller weaker. The only parts that start with "ERROR: " come from left_out() and disagree(), and both return whole lines.
+
+The COLLECTSTART helper works in all three settings: run directly, with an inner -n 2, and when the outer test suite runs under -n 2. The 46b05d6 helper fails the four sequential cases when the outer suite runs under -n 2.
+
+No new test asserts an accepted limit. The new tests pass on Python 3.11 with pytest 9.0.0 and on pytest dev 26a3e48 (65 passed each), and on 3.15 with pytest 9.2.0.
+
+One nit: in the parallel case of the M9 test, the conftest also runs in the xdist controller. The controller collects, and its own error ends the run, so that case never exercises the path where a worker sends the error through the channel.
+
+Evidence is under $SP/dr3/code-tests: tools/, proj/*/out-*.txt, logs/batch.out, logs/m1..m13.log and logs/new-{315,311,dev}.log.
+ - [CT-1] (confirms, run=True, user=False, blocks=False) Resetting the note at plugin.py:209, right after _whole reads it, is correct on every path that calls pytest_collection_finish, and the plugin-collects-twice projects end as decisions 6 and 15 say.
+ - [CT-2] (record, run=True, user=True, blocks=False) _Collection is not reset between collections. When a plugin collects twice and the second collection's children differ from the first, a whole selection of the second collection ends with the partial-selection error. The error names a test that only the first collection had, and its hint (`pytest test_m.py`) is the run that failed.
+ - [CT-3] (nit, run=True, user=False, blocks=False) In the parallel case of test_plugin_that_collects_while_it_handles_an_exception_leaves_a_whole_collection (tests/test_whole.py:1944), the run is ended by the xdist controller's own collection and error, not by the workers' channel path.
+ - [CT-4] (confirms, run=True, user=False, blocks=False) Each of the 23 new cases, and the three changed tests, fails against the change it was written for and passes on cbbfcee. The test changes were necessary.
+ - [CT-5] (confirms, run=True, user=False, blocks=False) The new rule in assert_error (tests/test_whole.py:74-84), which compares a part that starts with 'ERROR: ' as the whole error line, makes no caller weaker.
+ - [CT-6] (confirms, run=True, user=False, blocks=False) The process name that COLLECTSTART takes from workerinput is right sequentially, with an inner -n 2, and when the test suite itself runs under -n 2. The old helper based on PYTEST_XDIST_WORKER fails in the last case.
+ - [CT-7] (confirms, run=True, user=False, blocks=False) No new or changed test asserts an accepted limit.
+ - [CT-8] (confirms, run=True, user=False, blocks=False) The new and changed tests pass on all three pytest versions.
+ - [CT-9] (confirms, run=True, user=False, blocks=False) No other _Run state that carries over between collections breaks a rule. The only carry-over found is _Collection (CT-2).
+ - [CT-10] (info, run=True, user=False, blocks=False) Under pytest-xdist's --looponfail, the partial-selection error of a rerun of the failed tests is swallowed. looponfail catches the UsageError and collects everything, so the whole module runs instead of the error being shown. This holds since fc220a3 and is unrelated to the reset.
+RECOMMENDATION: Nothing in this lens stands in the way of the full mutation check. The fix in cbbfcee is right, and the 13 new entries, plus the three tests the review asked to extend, are each killed by the test written for them (CT-1, CT-4).
+
+Decide before the 24 parts start, because the full check must run on one commit:
+
+- CT-2, for the user. _Collection collects across all collections of a session, so when a plugin collects twice and the second collection's children differ, a whole selection is reported as partial.
+  - Option (a), recommended: record it as an accepted limit, without a test. Put it in open item 21 and architecture §2, beside the recorded case of parametrization that is not deterministic. It needs both a plugin that collects twice and collections whose children differ, and with -n 2 pytest-xdist already rejects such a run without the keyword.
+  - Option (b): reset _Collection at the start of each collection, in a tryfirst pytest_collectstart for the Session; not at the end of pytest_collection_finish, which would break looponfail's explicit second finish. A trial copy (var/resetcoll) fixes P5 and keeps P1, P3, P4 and 13 related tests passing. It would need a test, a mutation entry, a change to the §2 wording and a re-review, all before the full check.
+- CT-3 (nit, optional): limit the M9 conftest to processes that collect tests (workerinput present, or dist "no"), so that its parallel case reaches the workers' channel path. The guarded version still ends with 4 and still kills its entry. If done, do it in the same commit as any CT-2 change, before the full check.
+
+CT-10 (looponfail swallows the error) needs no action, or at most a sentence in item 21 if the user wants the deprecated --looponfail mentioned.
+
+Evidence and scripts are in $SP/dr3/code-tests (tools/, proj/, logs/, var/, mut/).

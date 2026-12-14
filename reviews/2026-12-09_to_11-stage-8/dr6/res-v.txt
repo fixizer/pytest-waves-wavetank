@@ -1,0 +1,341 @@
+==================== v
+SUMMARY: I verified both audits of prompts/stage8-impl-followup5-and-item25.txt (49 lines). Every finding of severity wrong, missing or unclear holds: 14 from commit-1 and 13 from item-25. Four need their own text corrected:
+- F3: the place 'open item 26 line 562' belongs in F12's bullet.
+- F4: only architecture §7 and the plan's history stay as written. Open items are corrected in place with a dated note, as 1ddb044 itself did at open item 21 line 464.
+- F5: item 26's first option was run on all three endings. It also removes the internal error, which I reproduced (0 of 20 runs against 3 of 20 at 1ddb044).
+- F7: -f's first loop collects the arguments twice only after a UsageError, so 'holds for its first loop only' is wrong.
+
+I found two more problems:
+- N1: the monorepo merges only with --import-mode=importlib or packages. A truly plain 'pytest svc_a svc_b' ends with pytest's own 'import file mismatch' (exit 2), including in $SP/dr4/sup-mono.
+- N2: 2.1's 'No document says that pytest-waves takes the node id as the identity of a test and of a group' is overstated; architecture §2 line 37 and README line 82 say it.
+
+I25-14's refinement is applied through N1.
+
+**Where I worked.** All runs are under V=$SP/dr6/verify (SP=$SP):
+- Copies made with git archive: head = 1ddb044, cbb = cbbfcee, v021 = tag v0.2.1 (diff -r equal to $SP/dr5/verify/v021/src).
+- Runner: `$V/tools/r.sh <92|90|dev> <src> <proj> <timeout> <args>`, which does `cd proj; PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 timeout ...`.
+- `$V/tools/lf.sh` runs the real `pytest -f` over two loops. `$V/tools/s10loop.sh` repeats -n 2 runs.
+- Logs are in $V/logs.
+
+The review clone was not changed: git status 0 lines, HEAD 1ddb044. /root/workspace was not touched.
+
+**Edits to make, in block order** (the exact text is in the finding named):
+1. Line 1: F13.
+2. Line 5 (Evidence): I25-01, with N1's sup-mono command.
+3. 1.1, last sentence: F10.
+4. 1.2: replace the whole item with F1's text, which takes in F1 to F6 and F3/F4's places.
+5. 1.3: replace the whole item with F7's text, which ends with F8's sentence.
+6. 1.4: replace the whole item with F9's text.
+7. 1.6:
+   - the 'Decision 24' bullet: F4;
+   - the docstring bullet: F11;
+   - the 'collects twice' bullet: F12;
+   - the optional bullet: F14.
+8. New 1.7 after 1.6: F4.
+9. 2.1:
+   - first sentences: I25-02;
+   - the monorepo sentence: N1 (with I25-14);
+   - the last sentence: N2.
+10. 2.2:
+    - first bullet: I25-03 (what counts as reported);
+    - second bullet: I25-10;
+    - third bullet: I25-07;
+    - fourth bullet: I25-11 (README part), I25-05 with I25-06 (changelog, moved to commit 3), I25-12;
+    - fifth bullet: I25-03 (the accepted cost);
+    - sixth bullet: I25-08;
+    - a new bullet after it: I25-09;
+    - last bullet: I25-11.
+11. 3.1: I25-04 and N1.
+12. 3.2: I25-04 and I25-05.
+13. 3.3: I25-13.
+
+**Ask the user before relaying.** The block states each answer as decided, so do not relay it until the user has answered:
+1. The three named decisions, in the corrected form:
+   - **1.4 (F9):** the third limit is sequential only. Decision 25's 'Two limits of the copy, one in each direction' and 'removes both limits' become three limits.
+   - **1.5.**
+   - **2.2:** the definition of 'reported' and the wider accepted cost (I25-03), the hint (I25-07), the limit for tests that a hook adds without a file (I25-09), and the behavior on collections that are not whole and on collection errors (I25-10). Each has its alternative and a recommendation, and the concept sentence is part of it.
+2. **Item 26's third ending (F6).** When a test has failed before a worker's later list arrives, the run stops falsely with '1 error during collection', exit code 2, and the late worker's results are not reported; 0.2.1 does the same. Recommended: keep item 26 accepted and undecided. Its first option removes all three endings (tried).
+3. **Architecture §2 line 37 (F8).** It has said since f439b32 that 'the warning comes once for each process that collects', but in pytest -f's later loops it comes twice in one process (cbbfcee did the same). Recommended: add -f's case to the sentence, recorded without a test.
+
+If the user declines any of these, the block's text for it changes. If the user does not decide on (3), the worker must leave the sentence and list it in the report.
+
+ - [F13] (unclear) WHERE: Block line 1: 'Your three questions: the decisions numbered 24 and 25 within item 21 are right;'
+   PROBLEM: HOLDS (minor). The worker's question (e)(1) was whether numbering the decisions 24 and 25 inside item 21 gets confused with open item 24. As written, the answer reads as a verdict on what the decisions say.
+   REPLACEMENT: Your three questions: numbering the decisions 24 and 25 within item 21 is right (no document confuses them with open item 24);
+
+ - [I25-01] (wrong) WHERE: Block line 5 (Evidence): 'the layouts $SP/dr4/duplicate-node-ids/L1 to L9, L1b and W1 to W3, the monorepo $SP/dr4/sup-mono,'
+   PROBLEM: HOLDS.
+- There are no directories W1, W2 or W3: they are L7/w1, L7/w2 and L7/w3.
+- L7 is not a layout of its own.
+- No layout has a script. The commands are only in $SP/dr4/result.json (B.c findings DN1 and DN3).
+- Without its command, L1b reproduces nothing: it needs -c pytest.ini from proj.
+- The sup-mono run that the block cites needs --import-mode=importlib (see N1).
+   REPLACEMENT: the layouts $SP/dr4/duplicate-node-ids/L1 to L6, L8, L9, L1b, L2p, L2n and L4d, and W1 to W3 in $SP/dr4/duplicate-node-ids/L7/w1 to w3. None has a script; the commands are in $SP/dr4/result.json (B, c, findings DN1 and DN3):
+- L1 and L1b (each from its own proj): `cd L1/proj; pytest -c pytest.ini ../o1/test_x.py ../o2/test_y.py`
+- L2, L2p and L2n: `pytest svc_a svc_b` from the layout
+- L3: `cd L3/proj; PYTHONPATH=../site pytest -c pytest.ini --pyargs pkg_a.tests pkg_b.tests`
+- L4 and L4d: `cd L4; pytest -c ci/pytest.ini tests/test_a.py tests/test_b.py`; L8 the same with its four files and -n 2
+- L5: `cd L5; pytest --rootdir=unit unit integration`
+- L6: `cd L6/proj; pytest tests ../other`
+- L9: `cd L9/ci; pytest`
+- W1: `cd L7; pytest -c ci/pytest.ini w1/test_a.py w1/test_b.py`; W2 the same with `-k test_a w2/test_a.py w2/test_b.py`; W3 with `w3/test_a.py::test_1 w3/test_b.py`
+Also: the monorepo $SP/dr4/sup-mono, run as `pytest --import-mode=importlib svc_a svc_b` (without the option, pytest's own "import file mismatch", exit code 2); and the layouts and stand-in plugins of the audit of this block, $SP/dr6/item-25/lay (LF, CE, KF, HD, L9fix) and $SP/dr6/item-25/plug,
+
+ - [F10] (unclear) WHERE: Block line 9, item 1.1: 'Add the entry "a collector that failed to collect for the check collected again when the check reaches it again" (the text of m8, after the entries of the copy of the collection), and run it by name.'
+   PROBLEM: HOLDS.
+- Every entry in this part of the list is named 'whole-group selection: ...', and the new name lacks the prefix.
+- 'after the entries of the copy of the collection' is ambiguous: those entries run from mutation_check.py:609 to :685.
+- m8 has the same old text as the entry at :670-675. 1.1 changes the test that kills that entry, so that entry must be run by name as well, as the last rounds did for entries whose killing test changed.
+   REPLACEMENT: Add the entry "whole-group selection: a collector that failed to collect for the check collected again when the check reaches it again" (the change m8) right after the entry "whole-group selection: a collector that failed to collect for the check taken as known when the check reaches it again" (tests/mutation_check.py:670-675), which has the same old text. Run both by name, since the test that kills the second changes as well.
+
+ - [F1] (wrong) WHERE: Block line 11, item 1.2: 'with --no-waves "2 failed, 2 passed", exit code 1'. The replacement below is the full new text of 1.2, taking in F1 to F6.
+   PROBLEM: HOLDS.
+- i26 (test_a fails; test_b, test_c and test_d pass) gives '1 failed, 3 passed' with --no-waves.
+- '2 failed, 2 passed' belongs to project s26 of the documents lens. It came into the block from res-documents.txt:16 and res-verify.txt:14.
+   REPLACEMENT: 1.2 Open item 26: the endings of a worker that sends its list more than once, as run. The record says that every selected test runs twice; that is not so in general, and it misses an ending. A worker that only ends its collection twice sends a second list as well (i26e: with four tests by function, three ran twice and one once, "7 passed"). When a test has failed before a worker's later list arrives, the scheduler's second schedule runs the stop of open item 18 and takes that failure for a collection error: "pytest-waves runs no test: a test that failed to collect has no known wave", "Interrupted: 1 error during collection", exit code 2. The tests that the late worker runs are not reported (i26: gw1 ran test_b and test_d after its sleep, and the summary reads "1 failed, 1 passed"; 3 of 3 runs at 1ddb044, the same with 0.2.1; with --no-waves "1 failed, 3 passed", exit code 1).
+
+Correct every place that states the same thing, each with the condition of item 26 (search the repository; these are the places found):
+- architecture §4 line 143;
+- architecture §2 (Scheduler) line 70 ("before it writes any verdict or sends any test", "every failure counted by then is a collection error");
+- architecture §3 step 3 (line 91, "The collected tests have not reached the scheduler yet, so no test has run");
+- open items 10 (line 153), 18 (line 312) and 21 (line 471, "and the scheduler plans again");
+- open item 26: the endings as run, in a dated bullet after line 561, which stays as the record of what was tried at cbbfcee;
+- scheduler.py lines 76 ("Ends the run if collection has errors, and does nothing otherwise") and 154-158;
+- plugin.py lines 466-467 ("which it makes before it hands out any test"), 482-483, and the docstring of _stop_after_collection_errors (line 667, "End the run before any test runs if collection has errors").
+The dated records that say the same, architecture §7 lines 371-372 and plan line 70, stay as written at their date (1.7).
+
+The decision of item 26 stays as it is (the user's decision of 2026-12-11[, confirmed with this ending on <date>]): the limit is accepted, and what the scheduler does with a second list is undecided. Its first option (open item 26 line 564: schedule returns after its first call, as LoadScheduling does, so that a later list of a worker starts nothing again) removes all three endings. Item 26 can say so, with what was tried ($SP/dr6/commit-1/opt1/src: 1ddb044 with schedule returning at once on every call after its first):
+- i26: "1 failed, 3 passed", exit code 1, as with --no-waves;
+- i26e: "4 passed", each test once;
+- the project of the internal error ($SP/dr4/collection-copy/flaky/s10-nokw-4, -n 2): "2 passed" in 20 of 20 runs, where 1ddb044 gave "4 passed" in 17 and the internal error in 3.
+
+ - [F2] (wrong) WHERE: Block line 11, item 1.2: 'and the tests that the late worker would run are not reported'
+   PROBLEM: HOLDS. The late worker does run those tests; only their reports are missing. 'would run' would be recorded as if they never ran. The fix is part of F1's text of 1.2.
+   REPLACEMENT: and the tests that the late worker runs are not reported (i26: gw1 ran test_b and test_d after its sleep, and the summary reads "1 failed, 1 passed"; 3 of 3 runs at 1ddb044, the same with 0.2.1; with --no-waves "1 failed, 3 passed", exit code 1)
+
+ - [F3] (missing) WHERE: Block line 11, item 1.2: 'Correct every place that states the same thing: architecture §4 line 143 and §7 line 371; ... plugin.py lines 482-483 and the docstring of _stop_after_collection_errors (line 667 ...)'
+   PROBLEM: HOLDS, with one change: 'open item 26 line 562' is about the wording 'collect twice', so it goes into F12's bullet. The list misses four living places that state the same unconditioned assumption. CLAUDE.md requires the full search, and a list in the request does not replace it. The fix is part of F1's text of 1.2.
+   REPLACEMENT: Correct every place that states the same thing, each with the condition of item 26 (search the repository; these are the places found):
+- architecture §4 line 143;
+- architecture §2 (Scheduler) line 70 ("before it writes any verdict or sends any test", "every failure counted by then is a collection error");
+- architecture §3 step 3 (line 91, ...);
+- open items 10 (line 153), 18 (line 312) and 21 (line 471, "and the scheduler plans again");
+- open item 26 (...);
+- scheduler.py lines 76 ("Ends the run if collection has errors, and does nothing otherwise") and 154-158;
+- plugin.py lines 466-467 ("which it makes before it hands out any test"), 482-483 and the docstring of _stop_after_collection_errors (line 667, ...).
+(This is part of F1's full text.)
+
+ - [F4] (wrong) WHERE: Block line 11, item 1.2: 'architecture §4 line 143 and §7 line 371'. Block line 23, item 1.6: 'Decision 24 (open item 21 line 409) and architecture §7 line 371 sum up ...'. Commit 1 has no record item.
+   PROBLEM: HOLDS, narrowed.
+- **Architecture §7 and the plan's history keep dated records as written.** The previous block asked for that, and the documents say so. 1.2 and 1.6 have the worker rewrite the dated record at §7 line 371, while 1.4 leaves its 'with two limits' alone.
+- **Open items are a different matter.** Their dated records are corrected in place with a dated note: 1ddb044 itself added 'That is what this trial used, not what a chdir worker needs ... (tried on 2026-12-11, below)' to open item 21's record of 2026-12-10 (line 464). So open item 26's lines 560-561 may stay, with a new dated bullet; nothing forbids a note there.
+- **No record instruction.** Commit 1 never asks for the record of this review. That record is where the corrections of the 2026-12-11 record belong.
+   REPLACEMENT: In 1.2: use F1's text, which names architecture §4 line 143 without §7 line 371 and puts open item 26's endings in a dated bullet.
+
+In 1.6, replace the bullet with: "- Decision 24 (open item 21 line 409) sums up the limits as \"while an exception is handled\", which leaves out the seventh, a plugin that ends the collection again with no exception handled (architecture §7 line 371 says the same; it is a dated record and stays)."
+
+Add after 1.6: "1.7 The record of this review: an entry in architecture §7 and in the plan's history (\"The review of the third follow-up of stage 8 (2026-12-11; 1ddb044)\"), and a bullet in open item 21. It covers the missing test and its entry (1.1), the endings of item 26 as run (1.2), the ending under -f (1.3), the third limit (1.4), the README (1.5), and what the records of 2026-12-11 in architecture §7 (lines 369-374) and in the plan (line 70) missed. Leave those records as written at their date, as the record of the first review was kept (architecture §7 line 373)."
+
+ - [F5] (wrong) WHERE: Block line 11, item 1.2: 'its first option (schedule returns after its first call for a worker) removes all three endings, which item 26 can say'
+   PROBLEM: HOLDS, now with all three endings run.
+- schedule is not called once per worker. Item 26's option is: 'schedule returns after its first call, as LoadScheduling does, so that a later list of a worker starts nothing again'. 'for a worker' misstates it.
+- The auditor could not reproduce the internal error because it used another project (s3-kw-1, '6 passed'). Item 26's own project is s10-nokw-4. On s10-nokw-4 the error occurs at 1ddb044, and the option removes it.
+The fix is part of F1's text of 1.2.
+   REPLACEMENT: Its first option (open item 26 line 564: schedule returns after its first call, as LoadScheduling does, so that a later list of a worker starts nothing again) removes all three endings. Item 26 can say so, with what was tried ($SP/dr6/commit-1/opt1/src: 1ddb044 with schedule returning at once on every call after its first):
+- i26: "1 failed, 3 passed", exit code 1, as with --no-waves;
+- i26e: "4 passed", each test once;
+- the project of the internal error ($SP/dr4/collection-copy/flaky/s10-nokw-4, -n 2): "2 passed" in 20 of 20 runs, where 1ddb044 gave "4 passed" in 17 and the internal error in 3.
+(This is part of F1's full text.)
+
+ - [F6] (unclear) WHERE: Block line 11, item 1.2: 'The decision of item 26 stays as it is: the limit is accepted and what the scheduler does with a second list is undecided'
+   PROBLEM: HOLDS as a question for the user. The block is not wrong to keep the decision, but it presents the user's acceptance as covering an ending the user has not seen.
+- The user accepted item 26 on 2026-12-11 on the evidence of two endings: double runs ('4 passed'), and pytest-xdist's internal error.
+- The third ending is of another kind. A run without collection errors ends with '1 error during collection' and 'pytest-waves runs no test: a test that failed to collect has no known wave', exit code 2, and the results of tests that ran are not reported. That is the effect that open item 10 line 153 gives as a reason the stop would have to change.
+- The reviewers of 1ddb044 disagreed: code R2 needs_user_decision true, verify false.
+- The user is about to be asked anyway, and the memory rule is to ask for a change of meaning. So put it to the user as a confirmation, with a recommendation. That makes the block's sentence a decision rather than an assumption.
+   REPLACEMENT: Question for the user, beside 1.4, 1.5 and 2.2:
+"Item 26 has a third ending. When a test has failed before a worker's later list arrives, the run ends with '1 error during collection', exit code 2, and the results of the late worker are not reported; 0.2.1 does the same. Its first option (schedule returns after its first call) removes all three endings (tried). Recommended: keep item 26 accepted and undecided, since no known plugin makes a worker end its collection more than once. The alternative is to take the first option now, with a test and an entry in this round."
+
+The block's sentence then reads: "The decision of item 26 stays as it is (the user's decision of 2026-12-11, confirmed with this ending on <date>): ..."
+
+ - [F7] (missing) WHERE: Block line 13, item 1.3: 'when a group that allows no partial selection has a failed and a passed test, each later loop of -f collects the failed tests, a partial selection whose check can fail, and then the arguments; "pytest -f" then ends with the UsageError (exit code 1) ...' and 'So "pytest-xdist's --looponfail collects the same tests twice" ... is not what it does'. The replacement is the full new text of 1.3.
+   PROBLEM: HOLDS, with one correction to the auditor's text.
+- **The ending needs a condition.** -f ends with the UsageError only where a class that the failed tests leave out also fails to collect, the shape of line 468. Without such a class, the partial selection's error makes -f collect the arguments, the check passes, and the tests run, as at cbbfcee.
+- **The first loop.** The auditor's 'holds for its first loop only' is not right. The first loop collects the arguments once and then calls the hooks again (an extra end). It collects the arguments twice only when that first collection raises a UsageError.
+   REPLACEMENT: 1.3 The ending that the fix of decision 25 changes (open item 21, line 468). Say that it changes in a sequential run only (with -n 2 a worker writes the error to the channel and the plugin's except clause never runs there; cbbfcee already ended with exit code 4), and that pytest-xdist's own --looponfail reaches it from its second loop on.
+
+-f's pytest_collection collects the failed tests of the previous loop (the arguments when there are none, as in the first loop). It collects the arguments only when that collection ends with a UsageError, and then calls pytest_collection_modifyitems and pytest_collection_finish itself (xdist/looponfail.py:206-218). When a group that allows no partial selection has a failed and a passed test, the failed tests are a partial selection, so a later loop collects the arguments as well.
+
+Where a class of that module that the failed tests leave out also fails to collect (lf2: after the first loop, TestC gets a parametrize whose argument the method lacks):
+- the check of the failed tests ends with decision 4's error;
+- pytest's own collection of the arguments fails as well;
+- "pytest -f" now ends with the UsageError (exit code 1), where cbbfcee printed pytest's collection error and waited for changes.
+Without such a class, the arguments run, as with cbbfcee (lf4: "1 failed, 1 passed, 2 warnings" in the second loop). -f ends this way for every configuration error that its collection of the arguments raises.
+
+So "pytest-xdist's --looponfail collects the same tests twice" (architecture §2 line 40, open item 21 line 469) holds only for a first loop whose collection ends with a UsageError. Say what it collects, and that its two collections read the same files, so a module has the same children in both. And architecture §2 line 37 ("its collection error ends the run as pytest ends it (open item 18)") gets decision 25's exception.
+
+[F8's sentence follows here.]
+
+ - [F8] (missing) WHERE: Block line 13, item 1.3: missing. Architecture §2 line 37: 'the warning comes once for each process that collects' (and 'so its warning comes once')
+   PROBLEM: HOLDS.
+- In -f's later loops, the check of the failed tests collects a class with __init__, and pytest's own collection of the arguments collects it again: '2 warnings' in one process. cbbfcee does the same.
+- 'the warning comes once for each process that collects' has been in the architecture since f439b32, the approved documents of stage 8. The memory rule is to ask before changing an approved sentence.
+- 'so its warning comes once', added in 1ddb044, holds in the order it describes (pytest's own collection first, the check later) but not in -f's order.
+- 1.3 rewrites -f's description in these places and says nothing about these sentences, so the worker might change them silently or leave them unreported.
+   REPLACEMENT: Append to 1.3: "In the same flow, the approved sentence of architecture §2 line 37, 'the warning comes once for each process that collects', does not hold. In -f's later loops the check of the failed tests collects a class with __init__, and pytest's own collection of the arguments collects it again: '1 failed, 1 passed, 2 warnings' in one process, with cbbfcee and 1ddb044 alike ($SP/dr5/code-tests/proj/lf4). 'so its warning comes once' holds in the order it describes, pytest's own collection first. [The user's decision of <date>: <add -f's case to the sentence, recorded without a test | leave it>.] [Without a decision: do not change the sentence; list it in the report for the user.]"
+
+Question for the user: "Add -f's later loops to that sentence as a case recorded without a test (recommended: a correction that keeps its meaning for every other run), or leave the sentence and record the case in open item 21 only?"
+
+ - [F9] (missing) WHERE: Block line 15, item 1.4 (the whole item)
+   PROBLEM: HOLDS.
+- **(a) Sequential only.** The comparison with cbbfcee holds only sequentially. With -n 2, cbbfcee also ends flaky-kw with decision 4's error, because a worker writes the error of its first collection to the channel. The records of the other two limits give their -n 2 ending (open item 21 line 476).
+- **(b) Decision 25's own count changes.** Decision 25 (open-items.md:410) says 'Two limits of the copy, one in each direction' and that its first rejected alternative 'removes both limits'. With a third limit (the same direction as the first), both phrases change. The dated §7 line 371 ('with two limits') stays (F4).
+- **(c) The rejected alternatives.** The copy made anew avoids the third limit, and so does the second rejected alternative; the third keeps it.
+This is decision 1.4, so the user approves the corrected text.
+   REPLACEMENT: 1.4 A third limit of decision 25 (the user's decision of 2026-12-11: accepted, recorded without a test and without a change of the code).
+
+The fix keeps a collector that failed for the check failed for the session. So where a class failed to collect for the check in an earlier collection only, and a later collection collects it without error, a whole selection of the later collection ends with decision 4's error, exit code 4, where cbbfcee ran the tests, "3 passed". The case is $SP/dr5/critic/proj/flaky-kw: a pytest_generate_tests that raises on its first call; without the keyword, pytest's own collection fails, exit code 2.
+
+That is sequential: with -n 2, cbbfcee ended with decision 4's error as well, since a worker writes the error of its first collection to the channel. The limit points the same way as the first: a whole selection taken for an error.
+
+It is the price of decision 25's rule. Of the alternatives that decision 25 rejects, the copy made anew for each collection and the module collectors of the current collection only would avoid it (tried: "3 passed" each); the copy with only the module collectors of the last collection that reported the file keeps it.
+
+Record it beside the other two limits:
+- in architecture §2 line 40;
+- in open item 21: decision 25, whose "Two limits of the copy, one in each direction" and "removes both limits" change with it, and the bullet of the limits, line 469;
+- in the docstring of tests/test_whole.py (lines 27-30).
+The dated record at architecture §7 line 371 ("with two limits") stays.
+
+ - [F11] (unclear) WHERE: Block line 24, item 1.6: 'the parenthesis that ends with "decision 24" holds limits of earlier rounds as well; attribute each to its decision.'
+   PROBLEM: HOLDS. Two of the limits come from the review of the implementation (2026-12-10) and belong to no numbered decision: the wrapper that raises before its yield and is caught, and the wrapper that re-raises the caller's exception after its yield. Their source is open item 21 and the user's unnumbered decision of 2026-12-10. 'attribute each to its decision' leaves the worker to guess or invent a number.
+   REPLACEMENT: - The docstring of tests/test_whole.py (lines 20-27): the parenthesis that ends with "decision 24" also holds the limits recorded after the review of the implementation (a wrapper that raises before its yield and is caught; a wrapper that re-raises the caller's exception after its yield). Their source is open item 21 and the user's decision of 2026-12-10 (open item 21 lines 448-450; architecture §2 line 38), not a numbered decision: give them that source, and keep "decision 24" for the plugins that call the hooks of a collection themselves, nest a collection, or end the collection again. Line 26 names a limit as "one that ends the collection again after it caught the error of a hook": the limit is about the error of a wrapper of pytest_collection_modifyitems raised after its yield.
+
+ - [F12] (missing) WHERE: Block line 25, item 1.6: '"collects twice" where ending a collection twice is enough: tests/test_whole.py lines 13, 1538 and 1565, and scheduler.py line 156.'
+   PROBLEM: HOLDS (minor).
+- The phrase is on test_whole.py lines 13-14: line 13 has 'a session that collects more than once: a worker that a plugin', and line 14 has 'makes collect twice sends its test list twice'.
+- Two living places have the same misfit: open item 21 line 471 ('a worker that a plugin makes collect twice sends its test list twice') and open item 26 line 562 ('No known plugin makes a worker collect twice'). The condition is ending a collection more than once (i26e).
+   REPLACEMENT: - "collect twice" where ending a collection more than once is enough: tests/test_whole.py lines 13-14 ("a session that collects more than once: a worker that a plugin makes collect twice"), 1538 and 1565, scheduler.py line 156, open item 21 line 471, and open item 26 line 562 ("No known plugin makes a worker collect twice").
+
+ - [F14] (missing) WHERE: Block line 26, item 1.6 (optional): 'open item 21 line 467, the record of the failure kept under the node id, holds only when the node id is asked after the copy'
+   PROBLEM: HOLDS (minor). Architecture §7 line 370 says the same. It is a dated record and stays (F4), but naming it keeps line 467 from being taken for the only place.
+   REPLACEMENT: - Optional: open item 21 line 467, the record of the failure kept under the node id, holds only when the node id is asked after the copy; say so if you keep the sentence (architecture §7 line 370 says the same; it is a dated record and stays).
+
+ - [I25-02] (wrong) WHERE: Block line 30, item 2.1: 'pytest makes a node id relative to the root directory, and for a file outside it relative to the closest argument of the run at or above the file, "" for a file given itself as an argument (_pytest/nodes.py, _check_initialpaths_for_relpath, in pytest 9.0.0, 9.2.0 and 26a3e48). So tests of two files can share a node id, and pytest does not warn: files given as arguments outside the root directory;'
+   PROBLEM: HOLDS.
+- **Which arguments count.** The arguments that count are pytest's collection arguments after normalization. Without --keep-duplicates, pytest drops an argument that another one contains, so a file given together with a directory above it gets a node id relative to that directory, not "". The rule goes into the §4 row and decision 22, so the condition matters.
+- **L6 is missing from the list.** A file inside the root directory and one outside it can share a node id.
+- **pytest's documentation.** It promises unique node ids rooted at the root directory, which the §4 row's 'Public?' column can cite.
+   REPLACEMENT: 2.1 The finding. pytest makes a node id relative to the root directory. For a file outside it, the node id is relative to the closest of the run's collection arguments at or above the file, and "" for a file that is such an argument itself (_pytest/nodes.py, _check_initialpaths_for_relpath: 9.0.0:547-557, 9.2.0:568-578, 26a3e48:633-643).
+
+The collection arguments are the paths of the arguments, of testpaths in a run without arguments from the root directory, or of the --pyargs modules. Without --keep-duplicates, pytest drops an argument that another one contains (_pytest/main.py 9.0.0:824-834, 9.2.0 and 26a3e48:839-849): with `../o1 ../o1/test_x.py`, test_x.py gets "test_x.py", not "".
+
+So tests of two files can share a node id, and pytest does not warn, though its documentation says that each test has a unique node id rooted at the root directory (doc/en/reference/customize.rst in 9.0.0). This happens with:
+- files given as arguments outside the root directory;
+- a file inside the root directory and one outside it (`pytest tests ../other` from the root directory: L6);
+[the list continues as in the block, with N1's text for the monorepo]
+
+ - [N1] (wrong) WHERE: Block line 30, item 2.1: 'and a plain "pytest svc_a svc_b" in a repository without a configuration file at its top, where pytest takes svc_a's own as the root directory (tried: ... "1 failed, 1 passed" ...; the same with 0.2.1; $SP/dr4/sup-mono)'. Also 3.1's monorepo case. This takes in I25-14.
+   PROBLEM: NEW, wrong.
+- **The import mode.** Files with one node id in the monorepo have the same relative path, so the same basename. In pytest's default import mode without packages, pytest itself ends the run with 'import file mismatch', exit code 2, before pytest-waves can merge anything. The tried run on sup-mono used --import-mode=importlib; L2 sets the option in svc_a/pytest.ini, and L2p uses packages. A truly plain 'pytest svc_a svc_b' on sup-mono gives exit code 2. The test of 3.1 needs the option too.
+- **'without a configuration file at its top' (I25-14).** This is too loose. A pyproject.toml without a pytest table, or a setup.py, at the common directory of the arguments or above it also makes that directory the root directory.
+   REPLACEMENT: and a plain "pytest svc_a svc_b" in a repository with no pytest configuration file, pyproject.toml or setup.py in the common directory of the arguments or above it. There pytest takes svc_a's own configuration file and its directory as the root directory (_pytest/config/findpaths.py 9.2.0:464-475, 9.0.0:313-324). Such files can share a node id only once files of one name in two directories can be imported at all: with --import-mode=importlib (L2 sets it in svc_a/pytest.ini) or with the test directories as packages (L2p). In the default import mode without packages, pytest's own "import file mismatch" ends the run first, exit code 2 (L2n, and $SP/dr4/sup-mono without the option). Tried: svc_a/tests/test_api.py in wave first fails and svc_b/tests/test_api.py in wave second runs, "1 failed, 1 passed", where wave second is blocked; the same with 0.2.1, sequentially and with -n 2 ($SP/dr4/sup-mono with --import-mode=importlib).
+
+In 3.1: the monorepo ("pytest svc_a svc_b" with svc_a's pytest.ini, which sets --import-mode=importlib, as in L2).
+
+ - [N2] (wrong) WHERE: Block line 30, item 2.1, last sentence: 'No document says that pytest-waves takes the node id as the identity of a test and of a group, nor what follows when two files share one: a missed condition (architecture §4).'
+   PROBLEM: NEW, wrong (overstated). Documents do say that node ids identify tests and groups, and the block's own 2.2 says so ('the README gives the node id of the module or the class as the key of a group'). Decision 22 states pytest's rule for files outside the root directory. What no document says is that two files can then have one node id, and what follows; architecture §4 has no row for it.
+   REPLACEMENT: The documents know the tests of a group by their node ids (architecture §2, Whole-group selection), give the node id of a module or a class as the key of its group in report.waves (README), and state pytest's rule for a file outside the root directory (decision 22 of item 21; architecture §6). But none says that two files can then have one node id, nor what follows, and architecture §4 has no row for the node id: a missed condition.
+
+ - [I25-03] (missing) WHERE: Block line 33, item 2.2, first bullet: 'two pytest.File collectors that reported have the same node id and different paths ... and so does a file whose tests are all deselected'. Block line 37, the accepted cost: '(... L1b), now ends with the error.'
+   PROBLEM: HOLDS, and it is part of the user's decision 2.2.
+- 'Reported' is not defined. The prototype counts every collector that passes the trylast wrapper of pytest_make_collect_report into the copy kept for the session (plugin.py:145-156).
+- So these count: a file that --lf skips with an empty report, a module skipped by importorskip, a module that fails to collect, and a file of an earlier collection of the session.
+- Each of these now ends with the error. 1ddb044 ran right in the first, second and fourth case, and in the third it ended with pytest's own exit code 2.
+- The accepted cost names only L1b. The user must approve the real scope.
+   REPLACEMENT: In the first bullet, after "and so does a file whose tests are all deselected;" insert:
+"a file counts once pytest has made a collection report for it in the session, whatever the report: one that failed to collect (this error then ends the run, exit code 4, where pytest ends it with exit code 2), one skipped during collection (pytest.importorskip), one that --lf skips with an empty report (\"skipped N files\"), and one reported in an earlier collection of the session (the copy that decision 25 of item 21 keeps). A file for which pytest makes no collection report does not count;"
+
+Replace the accepted cost with:
+"- The accepted cost: a collision that merges nothing, which runs right today, now ends with the error. That covers two files outside the root directory, in other waves, whose tests have other names (L1b); a module and another plugin's file with one node id; and a run in which one of the two files runs no test, because its tests are all deselected, --lf skips it, pytest.importorskip skips it, or a plugin collects it in another collection of the session. Tried with the prototype: exit code 4 in each, where 1ddb044 ran right."
+
+Alternative for the user: count only files whose report has children in the collection that ends. That gives fewer such errors, but the error then depends on --lf's cache, on import errors and on the selection, and it needs more code. Recommended: count every file that reported.
+
+ - [I25-10] (unclear) WHERE: Block line 34, item 2.2, second bullet: 'Say how it stands to a collection that is not whole (decision 15 of item 21) and to collection errors (item 18), as the other configuration errors do.'
+   PROBLEM: HOLDS. 'as the other configuration errors do' implies the behavior but does not state it. Since 2.2 is the user's decision, the behavior should be written out. The prototype checks every collection, whole or not, from the files that reported until then, and the error replaces pytest's ending for collection errors.
+   REPLACEMENT: It is checked on every collection, whole or not, from the files that reported until the collection ended (decision 15 of item 21 holds back only the check of a partial selection). Like the other configuration errors, it ends the run in place of pytest's ending for collection errors (item 18). Tried with the prototype: with -x and a collection error in the second of the two files, the run ends with this error, exit code 4, where 1ddb044 ends with exit code 2. With the error in the first file, the second never reports, and pytest's ending (exit code 1) stays.
+
+ - [I25-07] (wrong) WHERE: Block line 35, item 2.2, third bullet: 'says to choose a root directory above both: --rootdir, and -c where the configuration file is not in it (in the monorepo, --rootdir alone loses svc_a's configuration)'
+   PROBLEM: HOLDS.
+- 'not in it' is ambiguous. In the monorepo, svc_a/pytest.ini lies inside the new root directory, yet -c is needed. The reason: with --rootdir, pytest looks for a configuration file only in the common directory of the arguments and above it.
+- For testpaths (L9), --rootdir fails. pytest reads testpaths only in a run from the root directory, so `--rootdir=..` from ci collects nothing. A configuration file above both files fixes it.
+   REPLACEMENT: and says to choose a root directory above both files: a configuration file in a directory above both, or --rootdir together with -c naming the configuration file.
+- With --rootdir, pytest looks for a configuration file only in the common directory of the arguments and above it (findpaths.py 9.2.0:464-475). So in the monorepo, --rootdir alone loses svc_a's configuration (an undeclared wave, exit code 4), and `--rootdir=. -c svc_a/pytest.ini svc_a svc_b` runs right ("1 failed, 1 skipped").
+- pytest reads testpaths only in a run from the root directory (config/__init__.py 9.2.0:1587). So in L9, `--rootdir=..` from ci collects nothing ("no tests ran", exit code 5), while the configuration file moved above both with its testpaths runs right ($SP/dr6/item-25/lay/L9fix: "1 failed, 1 passed, 2 skipped").
+
+ - [I25-11] (missing) WHERE: Block line 36, item 2.2, fourth bullet: 'The README's list of configuration errors (line 62) gains the error'. Block line 39, last bullet: 'Architecture: §1 and §2 (the list and the count of the configuration errors), ...'
+   PROBLEM: HOLDS. The decisions change statements that the block does not name:
+- README line 62: 'Only the selected tests count, except where ...'. Under this error, a file whose tests are all deselected counts.
+- Decision 23's 'The rest of the order is not promised' (open item 21 line 408; architecture §2 line 39). The new error comes before the markers are classified, and a test (W1) pins that: a third order rule.
+- 'the six configuration errors' (architecture §6 line 165; tests/test_configuration.py line 3), if the new tests go there.
+   REPLACEMENT: In the fourth bullet, replace the README sentence with:
+"The README's list of configuration errors (line 62) gains the error, and its sentence \"Only the selected tests count, except where ...\" names this error as an exception: every file that pytest collected counts, also one whose tests are all deselected."
+
+Append to the last bullet:
+"Decision 23 of item 21 (open item 21 line 408) and architecture §2 line 39, which say that the rest of the order of configuration errors is not promised, name this error's place before the markers as a rule as well. Architecture §6 line 165 and tests/test_configuration.py line 3 (\"the six configuration errors\") follow if the new tests go there."
+
+ - [I25-05] (wrong) WHERE: Block line 36, item 2.2, fourth bullet, under Commit 2 '(documents only)': 'the CHANGELOG's unreleased section gets a "Fixed:" entry'
+   PROBLEM: HOLDS. This puts the changelog entry into the documents-only commit, before any behavior changes.
+- CLAUDE.md ('When implementing') and open item 14 tie the entry to the commit that changes what users see, which is commit 3.
+- Every earlier round put the README in the documents commit and the CHANGELOG with the code.
+- The stage-8 documents blocks said 'no changelog entry'.
+   REPLACEMENT: In 2.2, the changelog clause becomes "In commit 3, with the code (CLAUDE.md, When implementing; open item 14), the CHANGELOG's unreleased section gets a \"Fixed:\" entry: ..." (the text of I25-06).
+
+In 3.2, add: "The CHANGELOG's \"Fixed:\" entry of 2.2 goes into this commit."
+
+The heading becomes: Commit 2, "Record open item 25: files with one node id" (documents only, no changelog entry).
+
+ - [I25-06] (wrong) WHERE: Block line 36, item 2.2, fourth bullet: '"Fixed:" entry: such runs merged tests and groups since 0.1.0 and now end with the error'
+   PROBLEM: HOLDS. The sentence is false for the accepted cost. In L1b, in a module beside another plugin's file, and in the cases of I25-03, nothing merged and the run was right. Those users will now see a new error, so the entry must say so.
+   REPLACEMENT: the CHANGELOG's unreleased section gets a "Fixed:" entry. Where pytest gives two files one node id (files outside the root directory, as with -c, --rootdir, --pyargs or testpaths, or `pytest svc_a svc_b` in a repository whose only configuration file is in svc_a), pytest-waves could merge their tests and groups since 0.1.0: a failed wave did not block the next, a stop crossed modules, and report.waves gave the other file's wave. Such a run now ends with a configuration error, also where nothing merged, and the error says how to choose a root directory above both files.
+
+ - [I25-12] (unclear) WHERE: Block line 36, item 2.2, fourth bullet: 'It goes into 0.3.0 with stage 8; under CLAUDE.md a new configuration error changes the rules of the public interface, which 0.3.0 does anyway.'
+   PROBLEM: HOLDS. CLAUDE.md does not say this. It defines the public interface as the README's settings, markers, options and report attributes, and a configuration error about node ids is none of these. The claim came from $SP/dr4/res-duplicate-node-ids.txt:125. The conclusion, 0.3.0, holds for another reason: the unreleased section already changes the public interface.
+   REPLACEMENT: It goes into 0.3.0 with stage 8. The unreleased section already changes the public interface (report.waves, no_partial_selection), so the next release raises the middle number in any case (CLAUDE.md, When releasing), and the fix is a "Fixed:" entry there, as item 18's was in 0.2.0.
+
+ - [I25-08] (wrong) WHERE: Block line 38, item 2.2: 'Rejected, with what was tried: a limit stated in the README alone (...); keys of their own inside pytest-waves (...); an error only where tests or groups actually merge (...)'
+   PROBLEM: HOLDS. Only the first rejected alternative was run. Options (c) and (d) were not prototyped: the 150-250 lines are an estimate from counting the uses of node ids. An open item written from this text would record runs that do not exist.
+   REPLACEMENT: - Rejected:
+  - a limit stated in the README alone (tried on the layouts, at cbbfcee and with 0.2.1: every symptom stays);
+  - keys of their own inside pytest-waves (path and node id; not tried). Estimated from the uses of node ids in classify.py, plugin.py, scheduler.py and channel.py at some 150 to 250 lines through the classification, the channel, the scheduler and report.waves. And the README gives the node id of the module or the class as the key of a group, which would no longer identify it;
+  - an error only where tests or groups actually merge (not tried). It looks at markers, waves and the selection, so it comes and goes when a test is renamed or moves to another wave.
+
+ - [I25-09] (missing) WHERE: Block line 32-39, item 2.2: no bullet covers tests that a hook adds without a file (item 23)
+   PROBLEM: HOLDS, and it belongs with the 2.2 approval.
+- Two tests that a hook adds without a file, under two directory collectors outside the root directory, share the node id '::check' and still merge, because only files are compared. The prototype does not change that.
+- Comparing directories as well would end every run with two directory arguments outside the root directory, since each has the node id "".
+- The evidence listed this case as left over and not run.
+   REPLACEMENT: Add to 2.2: "- A limit, recorded without a test: tests that a hook adds without a file, under two directory collectors with one node id (two directory arguments outside the root directory, each \"\"), still merge, since only files are compared. Tried with a hook that adds a test under each directory: the test of the first directory, in wave first, ran in wave second, and nothing was blocked; the same with the prototype. Rejected: comparing directory collectors as well, which would end every run with two directory arguments outside the root directory."
+
+Alternative for the user: also compare the node ids of the tests that no file holds, with the path of their parent (a few lines). Recommended: record the limit.
+
+ - [I25-04] (missing) WHERE: Block line 43, item 3.1 (the list of tests), and line 45, item 3.2: 'Mutation entries for each rule that the code keeps: the check taken out; ...; the path not compared (one file given twice taken as two)'
+   PROBLEM: HOLDS. Two rules that the code keeps have no test or no entry.
+- **Files of every kind count (2.2).** Every case in 3.1 uses .py modules, so comparing pytest.Module in place of pytest.File passes all six candidate cases in both modes. Yet two plugin files with one node id do merge.
+- **A run that pytest-waves leaves alone is not affected.** It has no entry, although the existing case kills the change.
+   REPLACEMENT: In 3.1, after "... a run left alone is no error)" add: "; two files of another plugin's pytest.File (the DataFile stand-in of tests/test_files.py) outside the root directory with one node id, whose tests merge without the check ($SP/dr6/item-25/lay/KF with plug/yamlplug.py: \"2 passed\" at 1ddb044, the error with the prototype)".
+
+In 3.2, after "the path not compared (one file given twice taken as two)" add: "; only module collectors compared (pytest.Module in place of pytest.File, which passes the six cases of test_duplicates.py); the check made in a run that pytest-waves leaves alone".
+
+ - [I25-13] (unclear) WHERE: Block line 47, item 3.3: 'so its part with 25 parts of 313 or 314 entries takes about 96 minutes; with 26 parts it stays at about 90 ($SP/dr5/mutation). Choose the parts from measured times, and record them in CLAUDE.md, plan §6 and the record of architecture §7.'
+   PROBLEM: HOLDS.
+- The figures are right for 313 or 314 entries. After commit 3 there are about 319 entries (313, m8 and five more), or 321 with I25-04's two.
+- At that count, 26 parts put the slow entry in a part of 13 entries again, about 96 minutes; 27 parts are needed.
+- CLAUDE.md records the time of a full run, not the parts.
+   REPLACEMENT: ... take about 824 s in place of about 188 s, so the part that holds it takes about 10.6 minutes more ($SP/dr5/mutation).
+- With 313 or 314 entries, 25 parts put it in a part of 13 entries (about 96 minutes), and 26 parts in one of 12 (about 90).
+- With the 319 or more entries after this commit (313, m8 and the new ones), 26 parts put it in a part of 13 again (about 96 minutes), and 27 parts in one of 12 (about 90), at 6.1 minutes a run (tests/mutation_check.py:2416-2418).
+Choose the number of parts from the count and the measured time of a run, and check the part that holds that entry. Record the time of a full run in CLAUDE.md, and the count, the parts and the longest part in plan §6 and the record of architecture §7.
+
+ - [CONFIRMS] (confirms) WHERE: Facts the auditors confirmed (C1-C6, I25-14) and the block's other claims that I reran
+   PROBLEM: None. These hold as the block or the auditors state them.
+   REPLACEMENT: none

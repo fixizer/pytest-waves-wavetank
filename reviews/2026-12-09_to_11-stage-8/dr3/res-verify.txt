@@ -1,0 +1,74 @@
+==================== verify
+SUMMARY: I checked six of the reviewers' findings (CT-2, F1, F2, F3, D1, D2) by running them under $SP/dr3/verify (V below). The review clone was not touched. I made copies of the cbbfcee src: base, a2, a7, a8 (the mutation reviewer's ad-hoc changes) and resetcoll (CT-2's option (b)). Each one was confirmed to import from its own directory.
+
+**Verdicts**
+- **F1: confirmed.** The decisive case gives:
+  - cbbfcee: exit 3, the same as the run without the keyword.
+  - a2: exit 4, with the partial-selection error.
+  - The results are the same on 3.15/pytest 9.2.0, 3.11/9.0.0 and 3.15 with pytest 26a3e48.
+  - a2 survives all of tests/test_whole.py (233 passed, rc=0).
+- **F2: confirmed, but I reject its "needs the user's decision" flag.**
+  - a8 also survives all of tests/test_whole.py (233 passed, rc=0); the reviewer had run only 21 tests.
+  - F1's case does not kill a8, and F2's case does not kill a2, so two cases are needed.
+- **CT-2 and F3: both behaviors are confirmed, and they are one decision.**
+  - The copy of the collection that lasts for the whole session (cbbfcee) keeps the endings of the run without the keyword in F3's case.
+  - But it fails a whole selection in CT-2's case (P5) in a sequential run.
+  - Resetting the copy at each collection (resetcoll, and a7) fixes P5 but changes F3's endings.
+- **D1: confirmed.** A chdir worker without `--rsyncdir` and without a path argument reaches the limit: exit 4, the hint `pytest test_m.py` where `tests/test_m.py` is needed, and no DeprecationWarning. The ini variable `rsyncdirs` serves in place of `--rsyncdir` for an absolute argument.
+- **D2: confirmed.** architecture.md:39 was edited in this round but still says "rsync or chdir workers", while open item 21 (:406) and test_whole.py:22 say "a chdir worker".
+- **Nits:**
+  - CT-3, N2, N3, N4 and N5 are accepted as nits.
+  - N1 is a nit at most: the statement is marked "tried" where it stands, which the block allowed.
+  - F4's name is ambiguous rather than wrong.
+
+**Can the full check start on cbbfcee as it is?** No. F1 and F2 need a test and two entries in tests/, and the CT-2/F3 decision may change src/ or tests/. Plan §6 (plan.md:182-183) requires every part of one split to pass "on the same commit" before main.
+ - [V-F1] (missing-test, run=True, user=False, blocks=True) F1 CONFIRMED (missing-test). The note is not pinned to be reset after a collection that was not whole. Mutation a2 resets it only when the check is made, and it survives the whole of tests/test_whole.py. In the decisive case, a2 turns pytest's internal error (exit 3) into the partial-selection error (exit 4). The behavior is in the documents and the code at cbbfcee is right, so CLAUDE.md requires a test and an entry.
+ - [V-F2] (missing-test, run=True, user=False, blocks=True) F2 CONFIRMED (missing-test), but the needs_user_decision flag is REJECTED. Mutation a8 resets the note only after classify(). When classify raises pytest-waves' UsageError, the note is never reset, which breaks the same sentence as F1. The code at cbbfcee gets this case right, so this is not a limit that could be recorded instead: CLAUDE.md's rule (add a test) applies. F1's case does not kill a8, and F2's case does not kill a2, so the test needs both cases.
+ - [V-CT2] (record, run=True, user=True, blocks=True) CT-2 CONFIRMED. The copy of the collection lasts for the session, and classify takes the union of the module collectors of every collection (classify.py:282-285). So when a plugin collects twice and the children differ, a sequential whole selection ends with exit 4, and the error names a test that only the first collection had. Without the keyword the run passes. With -n 2, pytest-xdist rejects the run without the keyword as well. This round did not change this behavior. The decision must come before the full check, because one of its options changes src/.
+ - [V-F3] (missing-test, run=True, user=True, blocks=True) F3 CONFIRMED, and it cannot be decided apart from CT-2.
+
+In F3's case the session-wide copy keeps the endings of the run without the keyword: one warning, and pytest's exit 2 under -W error. Mutation a7, and CT-2's option (b) (resetcoll), collect the class again. They give two warnings, and under -W error decision 4's error (exit 4) in place of pytest's exit 2.
+
+So CT-2 (b) is exactly F3's option (ii), and it trades README:43 for line 37. The reviewers' two recommendations, CT-2 (a) and F3 (i), are consistent with each other. Under them, a7 breaks line 37, and a test and an entry are due.
+ - [V-D1] (error, run=True, user=False, blocks=False) D1 CONFIRMED (error). open-items.md:406 says a chdir worker "needs `--rsyncdir`". It does not: without --rsyncdir and without a path argument, a chdir worker reaches the limit, and no deprecated option is used. The closing sentence of :406 also leaves out that the ini variable `rsyncdirs` serves for an absolute argument. Line :461 is true for the runs it records (all with arguments) but lacks the run without an argument. The correction keeps the approved meaning, because the limit itself stays.
+ - [V-D2] (error, run=False, user=False, blocks=False) D2 CONFIRMED (error). The places that state the path limit no longer agree:
+- architecture.md:39 ("pytest-xdist's rsync or chdir workers"). This round edited this line, as git diff shows.
+- open-items.md:406 ("a chdir worker of pytest-xdist").
+- tests/test_whole.py:22 ("a chdir worker of pytest-xdist").
+
+A popen worker rsyncs only with chdir. Any other rsync worker is on another machine, which README.md:73 says is not supported. The correction keeps the meaning.
+ - [V-F4] (nit, run=False, user=False, blocks=False) F4 (nit) is partly rejected. The change lets the CollectError or Skipped of collect() propagate out of the check, and the run ends with exit 3. "a failure or a skip let through" can be read as exactly that, so the name is ambiguous rather than wrong. A clearer name is optional ('..., its failure or skip raised out of the check'). Renaming does not move the --part split.
+ - [V-CT3] (nit, run=False, user=False, blocks=False) CT-3 (nit) accepted. The M9 conftest also runs in the xdist controller, so the parallel case does not reach the path where a worker sends the error through the channel. Guarding the conftest (workerinput present, or dist 'no') is optional, and if done it belongs in the same commit.
+ - [V-N] (nit, run=False, user=False, blocks=False) The documents nits are wording that keeps the meaning, and none blocks the full check:
+- N1 is not an error: the -n 2 warning count is marked "tried in scratch runs; a test counts the warning sequentially only" where it stands, and the block allowed "Mark them so, or add them to the list". Adding it to the header is optional.
+- N2 confirmed: none of the five assumptions of open-items.md:128 is in architecture.md:172.
+- N3 confirmed: open-items.md:448 states the shouldstop fact twice.
+- N4 accepted: the word order makes bestrelpath seem to write '/'.
+- N5 is optional: either leave the history lines alone or undo the change of tense at arch.md:362.
+ - [V-C] (confirms, run=True, user=False, blocks=False) I do not contest the 'confirms' findings (CT-1, CT-4 to CT-9, F5 to F8, C1 to C5) or the 'info' findings (CT-10, F9). Nothing I ran contradicts them: the reset at plugin.py:209 gives exit 3 where pytest ends a not-whole collection, in my F1 and F2 base runs on three pytest versions. Once the list grows, the split stays at 24 parts: 311 or 312 entries give parts of 12 or 13, at most (13+1) x 6.1 = 85.4 minutes each.
+RECOMMENDATION: The full mutation check should not start on cbbfcee. Before the 24 parts start, the worker should make one commit, because the full check must pass on the commit that goes to main (plan.md:182-183).
+
+**A. Corrections that keep the approved meaning (no decision needed)**
+1. F1 and F2: add one sequential test beside R2 (tests/test_whole.py:1908), using main_in_except and a plugin that collects twice, with two cases. Each case expects exit 3 and no partial-selection error.
+   - (a) The first collection is not whole: a tryfirst wrapper of modifyitems raises after its yield, and the plugin catches it.
+   - (b) The first collection ends with pytest-waves' configuration error (an undeclared wave), and the plugin catches it.
+   - In both, the second collection is ended by the caller's re-raised exception.
+   - Add the entries 'the note reset only where the collection is whole' (a2) and 'the note reset after classification, not once it is read' (a8).
+   - Reproductions: V/proj/F1 and V/proj/F2 (V=$SP/dr3/verify), and $SP/dr3/mutation/extra/test_extra.py.
+2. D1: open-items.md:406. Drop "which needs `--rsyncdir`" and say that the trial used --rsyncdir with an absolute argument. Say that pytest-xdist refuses a relative argument always, and an absolute one unless `--rsyncdir` or the ini variable `rsyncdirs` names a directory above it (both deprecated, xdist/plugin.py:291-296). Add the run without --rsyncdir and without a path argument (exit 4, `pytest test_m.py` where `tests/test_m.py` is needed), here and at :461.
+3. D2: architecture.md:39 becomes "a chdir worker of pytest-xdist (`--tx` with `chdir`)".
+4. Bring the entry count up to date in CLAUDE.md:25, plan.md:167 and :183, and the §7 record: 311 entries, or 312 with F3. The minutes and runs follow (about 1900 minutes; 335 or 336 runs, about 2045 minutes). It stays 24 parts of 12 or 13 entries, at most about 85 minutes each.
+5. Optional, in the same commit: CT-3 (limit the M9 conftest to processes that collect), the F4 rename, and N1 to N5.
+
+**B. For the user, before the full check (one decision covers CT-2 and F3)**
+- Option (a)+(i), recommended:
+  - Record CT-2 as an accepted limit without a test, in open item 21 and architecture §2. A plugin that collects twice, with children that differ between the collections, makes a sequential whole selection end with the error. With -n 2, pytest-xdist already rejects such a run without the keyword. The failure is over-strict and never lets a partial selection pass.
+  - State in §2 (line 37) and item 21 that a report from an earlier collection of the session counts, as the code and its docstring already do.
+  - Add tests C and D: `test_m.py::test_a` gives "1 passed, 1 warning", and under `-W error::pytest.PytestCollectionWarning` exit 2. Add the entry 'the copy of the collection started anew for each collection' (a7).
+- Option (b): reset the copy at the start of each collection (tryfirst pytest_collectstart for the Session).
+  - It fixes P5, but F3's run then gives two warnings, and decision 4's exit 4 in place of pytest's exit 2, against line 37's "its collection error ends the run as pytest ends it".
+  - It needs a rewording of §2, tests, an entry and a re-review.
+- Option (c), not tried: keep "not collected again" for the session, but take only the current collection's module collectors, reusing the earlier report's children by node id. It is more code and would need another review round.
+
+**C. After the commit**
+Run the new entries by name, the three document scripts, and the new test on 3.11/9.0.0 and on pytest 26a3e48. Then start `--part 1/24` to `--part 24/24` on that commit.

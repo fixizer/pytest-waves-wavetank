@@ -1,0 +1,164 @@
+==================== verify-cr1-block
+SUMMARY: I checked the two lenses ('duplicate-node-ids' and 'block-audit') against cbbfcee. For each of the 17 findings marked changes-a-recommendation or corrects-a-detail, I reran the deciding case in my own projects under V=$SP/dr4/verify2, using my own copies of the variants (V/var/m3a, m3b, m4c, w0, b2). I also read the cited source in pytest 9.0.0, 9.2.0 and 26a3e48, in pytest-xdist 3.8.0 and da9a305, and in the clone, which is still clean (git status is empty).
+
+**What holds.** Every factual claim of both lenses held on rerun.
+- **Duplicate node ids.** They occur in L1, L2, L4, L5, L6 and L9. L2 is a plain `pytest svc_a svc_b` and needs no option. pytest 9.0.0 and 26a3e48 behave the same, and so do 0.2.1 and `-n 2`. The symptoms are confirmed:
+  - a failed wave does not block the next one, and the wave order is inverted when the arguments are reversed;
+  - a stop crosses modules;
+  - all modules run on one worker;
+  - stage 8's W1 and W2 end with exit 4 for valid runs, and W3 exits 0 for a partial selection.
+- **The block.**
+  - K: the session-wide copy lets a partial selection pass (exit 0).
+  - The rejection with -n 2 comes from pytest-waves' own scheduler, not from pytest-xdist.
+  - A worker that collects twice runs every test twice ("4 passed" for 2 tests, also on 0.2.1).
+  - 312 entries make 24 parts of exactly 13.
+  - The M9 conftest needs the guard.
+
+**Corrections to the lenses.**
+- DN1: a node id is relative to the closest initial path above the file, not "the first".
+- DN9/T1: the claim that the commit is "not reviewed again before the check" is wrong. Block line 3 says the full check starts after the review of the next commit.
+- BA-1: K is not in "the same family as decisions 12 and 17". In K, pytest-waves sees the class and chooses not to collect it.
+- BA-3: its list of places misses open item 18:311 and scheduler.py:35, and its "line 92" is in §3, not §4.
+- BA-5: only plan 69 and architecture 368 have to be added. The older "now takes" lines are anchored by "now".
+- BA-7: its -n 2 counts come from a guarded conftest. test_extra.py's unguarded TWICE gives 3 and 6 warnings.
+
+**New finding.** Item 2's copy made anew at the start of each collection (m3b) passes all 233 tests of tests/test_whole.py. Its doubled warning is decision 11's documented cost of the keyword. So the recommendation on item 2 changes to that option.
+
+**Recommendation.** Duplicate node ids: option (b), with the check made on the node ids of files, not tests. Timing: T2, which is the block's own schedule, with 0.3.0 held until item 25 is closed. The block must not be passed to the worker as written.
+ * OPTION T1: fold (b) into the next commit, before the full check: The user decides (b) now. The follow-up commit takes in its documents, tests, code and entries, and the full check runs after the review of that commit.
+   docs: It keeps 'documents first' and plan:183 ('after the review of the stage and before the branch reaches main'). It needs the user's decision on a new error in README:62 and architecture §2:30 before any document is written (CLAUDE.md: 'If the implementation needs such behavior, the user decides').
+   silent: None for the layouts I built. With prototype b2, L1, L2 (both modes), L4, W1 and W3 each end with rc=4.
+   strict: L1b becomes an error (the lens's run; I did not rerun it).
+   cost: About 32 lines, 12 test runs and 3-4 entries, which makes 315-316 entries and 25 parts of 12-13 (at most 85.4 min each). The review that gates the check grows, and the check waits for the user's decisions on (b)'s open design points.
+   VERDICT: Not recommended. The lens's stated risk is wrong, since the commit is reviewed before the check (block line 3), but T1 puts an undecided public rule into the commit that gates the check.
+ * OPTION T1': item 25 as its own commit and review on the stage branch, before the full check: Order: the follow-up commit and its review; then item 25's documents, the user's decisions, implementation and review, as a separate commit; then one full check over both; then main.
+   docs: Consistent with CLAUDE.md (documents first, the user decides) and plan:183. One full check covers the code of 0.3.0.
+   silent: None after its commit. main never carries W3.
+   strict: L1b, as with (b).
+   cost: The 34-hour check waits for a whole round. Parts as under T1.
+   VERDICT: The alternative, if the user wants one full check over all of 0.3.0's code.
+ * OPTION T2: record item 25 now; its own round after stage 8 reaches main, before 0.3.0 (the block's schedule): Record it now, once the user agrees, with the corrected facts. The full check runs on the next commit after its review. Item 25's documents are written and decided while the check runs. Its code, tests and entries (by name) follow, then review. 0.3.0 waits for it.
+   docs: This is CLAUDE.md's procedure for a missed condition: work that does not rely on it may be committed, and the wrong statements wait for the user. It follows the precedent of open item 23 (entries by name, architecture:339 and :348).
+   silent: main, though no release, carries W3 (exit 0), L1 ('1 failed, 3 passed') and L4 ('1 failed, 3 skipped') until the round lands; 0.2.1 already has L1 and L4.
+   strict: main also carries W1 and W2 (rc=4) until then. L1b afterwards.
+   cost: One more round of documents, tests, code and review, and 3-4 entries by name, about 30 minutes. No second full check is needed in substance, since no test of the suite collides (N2).
+   VERDICT: Recommended, with 0.3.0 held until item 25 is closed.
+ * OPTION T3: after 0.3.0: Release 0.3.0 with the problem and fix it later.
+   docs: 0.3.0 would ship a silent failure of concept §8.2 (W3) on top of the lost wave blocking. Adding a configuration error later changes README:62, which means 0.4.0 or a disputed patch release.
+   silent: W3, L1 and L4 ship in 0.3.0.
+   strict: W1, W2 and L4d ship in 0.3.0.
+   cost: Nothing now; a later version step.
+   VERDICT: Reject.
+ * OPTION Item 2 (a): copy kept for the session (cbbfcee; the block's choice): _Collection is made once (plugin.py:138). A collector whose node id has a report from any collection of the session is not collected again, and every module collector of the session is classified.
+   docs: It keeps the approved §2:37 ('not collected again') for a session that collects more than once. It breaks concept §8.2 in K, and the block's 'It never lets a partial selection pass' is false.
+   silent: K: `pytest -p no:cacheprovider -q test_m.py::test_a test_m.py::test_b`, rc=0 '2 passed', and '4 passed' with -n 2. pytest-waves sees the class in the later module report and declines to collect it, unlike decisions 12 and 17, where the hooks are out of its sight.
+   strict: P5: rc=4, naming test_m.py::test_a[first], a test that this run does not have.
+   cost: No code. A two-way limit in §2:40 and open item 21; tests C and D, sequential; one entry.
+   VERDICT: Acceptable only with the limit stated in both directions. No longer my recommendation.
+ * OPTION Item 2 (b): copy made anew at the start of each collection (Session's pytest_collectstart; m3b): The check reads only the collection whose tests run, and collects for the check what that collection left uncollected.
+   docs: It keeps concept §8.2 in both directions. Its warnings are the cost that decision 11 gives the keyword (§2:37: 'What this collection costs is part of the keyword'). D's exit 4 follows README:63, where a configuration error ends the run with its own error. §2:37's 'has a report' must say 'in the same collection': a change to an approved sentence, so the user decides.
+   silent: None found: K gives rc=4 in both modes, and P5 gives rc=0 sequentially.
+   strict: None found. C gives '1 passed, 2 warnings'. D (-W error::pytest.PytestCollectionWarning) gives rc=4 with decision 4's error, where pytest alone gives 2.
+   cost: About 4 lines. It passed all 233 tests of tests/test_whole.py (rc=0, 161 s). Tests: K in both modes, P5 sequentially. Entry: 'the copy kept for the session'. It is reviewed with the next commit, before the full check.
+   VERDICT: Recommended (N1).
+ * OPTION Item 2 (c): copy kept for the session; only the current collection's module collectors classified (m4c): An index of the collectors reported since the Session's pytest_collectstart, read by modules().
+   docs: It keeps §2:37 as (a) does, and fixes P5.
+   silent: K: rc=0 '2 passed', and '4 passed' with -n 2, as with (a).
+   strict: None found: P5 rc=0; C '1 passed, 1 warning'; D rc=2.
+   cost: About 10 lines, a test for P5, an entry and the documents.
+   VERDICT: Record it as tried and rejected: it keeps the silent pass.
+ - [V-DN1] (confirms, run=True) DN1 is confirmed: pytest gives tests of different files one node id, without any warning. I reran six of the seven layouts (L1, L2, L4, L5, L6, L9; L3 with --pyargs was not rerun). L2 needs no option at all. One detail to correct: the path part of the node id is relative to the closest initial path at or above the file, not the 'first' one.
+ - [V-DN2] (confirms, run=True) DN2 is confirmed. Tests and groups merge, which breaks README:7, :54 and :59. Wave blocking is lost, the wave order can be inverted, a stop crosses modules, and every module goes to one worker. 0.2.1 behaves the same, and v0.1.0 already keyed by node id.
+ - [V-DN3] (confirms, run=True) DN3 is confirmed. In these layouts, stage 8's check gives a false disagreement (W1), a false partial selection (W2) and a silent pass of a partial selection (W3), on all three pytest versions and in both modes.
+ - [V-DN4] (confirms, run=True) DN4 is confirmed: the check must compare the node ids of the files. In W1, W2 and L4 no test node id is shared, so a check on tests sees nothing while the module groups still merge.
+ - [V-DN6] (confirms, run=True) DN6's point on the hint is confirmed: --rootdir alone loses the configuration in the monorepo layout, so the hint must also name -c. The minimal prototype b2 catches every layout I built, and leaves one file given twice and the directory run alone.
+ - [V-DN8] (confirms, run=False) DN8 is confirmed. No document states that node ids identify tests and groups, and none mentions node ids that collide. This is a missed condition.
+ - [V-DN9] (corrects-a-detail, run=True) DN9 and the lens's T1 option: the parts arithmetic is right, but the main risk the lens gives for T1 is wrong. The block says the full check starts after the review of the next commit, so a commit that takes in (b) is reviewed before the 34-hour check. The real cost of T1 is that the check waits for decisions on a new public rule.
+ - [V-BA1] (confirms, run=True) BA-1 is confirmed. The block's 'It never lets a partial selection pass' is false: with the session-wide copy, K passes a partial selection in both modes. One correction: this limit is not 'the same family as decisions 12 and 17'. There a hook changes markers or tests where pytest-waves cannot see it. Here pytest-waves sees the class in the later module report and chooses not to collect it (plugin.py:394-395).
+ - [N1] (changes-a-recommendation, run=True) New: for item 2, the copy made anew at the start of each collection (option b, m3b, 4 lines) passes all 233 tests of tests/test_whole.py. It is the only option that gets the group's tests right in both directions. Its warning cost is the one decision 11 already accepts for the keyword, and the commit that would carry it is reviewed before the full check anyway. So the recommendation on item 2 changes from the session-wide copy to the copy made anew, the user deciding.
+ - [V-BA2] (confirms, run=True) BA-2 is confirmed: in a run that pytest-waves takes part in, its own scheduler rejects P5n, not pytest-xdist.
+ - [V-BA3] (corrects-a-detail, run=True) BA-3 is confirmed, and it predates stage 8: a worker that collects twice sends two test lists, and every selected test runs twice. Its list of places is incomplete: add open item 18:311 and scheduler.py:33-36. Its 'line 92' is §3 (execution flow, step 4), not §4.
+ - [V-BA4] (confirms, run=True) BA-4 is confirmed: with 312 entries the 24 parts all hold 13 entries.
+ - [V-BA5] (corrects-a-detail, run=False) BA-5 is confirmed only in part. Plan 69 and architecture 368 must be added, since this commit supersedes them; 368 says 'after the review of this commit and before main'. Plan 25, 43, 49, 57, 60 and 62 say 'now takes' inside dated entries. That 'now' anchors them to their date, so they are not wrong.
+ - [V-BA6] (corrects-a-detail, run=False) BA-6 is confirmed. The parentheses of §6:172 list only assumptions about pytest, pluggy and pytest-xdist, so the rule 'a report from an earlier collection of the session counts' does not belong there. Cases A and B belong with §6:180's cases run by a script, and C and D with §6:178. The text to change in §6:180 is 'Three more by a script', which becomes five with A and B; BA-6 quoted the result, 'Five more'.
+ - [V-BA7] (corrects-a-detail, run=True) BA-7 is confirmed: C and D must run sequentially. Its -n 2 counts need a qualifier, though. They come from a guarded conftest; test_extra.py's TWICE has no guard, so the controller collects as well and the counts are 3 and 6.
+ - [V-BA8] (corrects-a-detail, run=True) BA-8 is confirmed. Without the guard, the parallel case of the M9 test is decided by the controller's own collection, never the workers'. tests/test_parallel.py tells a worker by workerinput alone and has no check of dist 'no'.
+ - [V-BA9] (corrects-a-detail, run=True) BA-9 is confirmed: item 3 must state pytest's rule generally. The node id is relative to the closest argument at or above the file, and is "" for a file given as an argument itself. Directory arguments collide as well.
+ - [V-BA10] (corrects-a-detail, run=False) BA-10 is confirmed. The user has not yet decided items 2 and 3; they were put to the user, with the block written for the recommended options. The user's current request asks for a review of those recommendations. Any decision now carries the date 2026-12-11 (KST).
+ - [V-BA11] (corrects-a-detail, run=False) BA-11 is confirmed: the block misses places that state the same thing.
+ - [V-BA16] (corrects-a-detail, run=True) BA-16 is confirmed: the entry has two forms, and both change C and D. Form 2, a new copy at the Session's pytest_collectstart, should be named. It also covers a collection whose classification raised.
+ - [N2] (info, run=True) New: T2 (the block's schedule) does not need a second 34-hour check in substance. The check of (b) fires only when two files share a node id, and no test in the suite has such a layout. So the full check of stage 8 stays valid for the old entries, and the entries of item 25 can run by name, as open item 23's did.
+RECOMMENDATION: **1. Duplicate node ids (open item 25)**
+
+**Option: (b), checked on files.** The user decides.
+- In every run that pytest-waves takes part in (--collect-only and --waves-plan included), two pytest.File collectors that reported with one node id and different paths are a configuration error.
+- The error is raised before the markers are classified. It names both files from the directory of the run, the node id and the root directory. Its hint is to choose a root directory above both, with --rootdir and, where the configuration file is elsewhere, -c.
+- Record (a), (c) and (d) as rejected, with their results.
+- Record the over-strict cost (L1b), and that files whose tests are all deselected count; without that, W2 stays broken.
+- The basis would be a concept sentence the user approves (nearest today: concept §7.1:256-258), plus README:62 and architecture §1:10 and §2:30.
+
+**Timing: T2, which is the schedule the block already gives.**
+1. Record item 25 now, once the user agrees, with the corrected facts.
+2. Run the full check on the next commit after its review.
+3. After stage 8 reaches main, one round before 0.3.0 for item 25, and for BA-3 if the user agrees: documents, the user's decisions, tests, code, its 3-4 entries by name, then review.
+4. Do not release 0.3.0 while item 25 is open.
+
+Why not T1, folding it into the follow-up commit:
+- That commit gates the 34-hour check and is reviewed before it (block line 3), so the lens's stated risk of an unreviewed check is wrong.
+- But (b) is a new public rule with open design points: deselected files; a module and a non-Python file that share ""; items added by hooks; the hint; and its place before the agreement checks (W1). It would make the gating review wider.
+- Under T2, item 25's documents can be written and decided while the check runs, and the check stays valid (N2).
+
+If the user wants one full check over 0.3.0's code, the alternative is T1': item 25 as its own commit and review on the stage branch, before the check, with 25 parts. Reject T3.
+
+Strongest argument against T2: main carries W3, a silent partial selection of stage 8's own rule, between the merge and item 25's round, and the final code of 0.3.0 gets its new entries only by name.
+
+**2. What the block must change.** Do not relay it as written.
+
+**(a) Dates.** Line 1, item 2 and item 3 must not say 'the user's decision of 2026-12-10'. Each decision gets its real date (KST, now 2026-12-11) once the user gives it (BA-10).
+
+**(b) Item 1.** Keep it. Also list A and B in architecture §6:180, where 'Three more by a script' becomes five (BA-6).
+
+**(c) Item 2.** Put it back to the user with:
+- P5: a whole selection ends with exit 4, naming test_a[first].
+- K: a partial selection passes with exit 0, in both modes, on pytest 9.0.0, 9.2.0 and 26a3e48.
+- The two mechanisms: classify.py:282-285 with plugin.py:379, and plugin.py:394-395.
+- The three options with their run results:
+
+| Option | P5 | K | C | D | test_whole |
+| --- | --- | --- | --- | --- | --- |
+| Session copy (cbbfcee) | exit 4 | exit 0 | 1 warning | exit 2 | – |
+| Copy anew at the Session's pytest_collectstart | exit 0 | exit 4 | 2 warnings | exit 4 | 233 passed |
+| Session copy, current module collectors (tried) | exit 0 | exit 0 | 1 warning | exit 2 | – |
+
+The third option was tried, so it is not 'not tried'. My recommendation is now the copy anew (N1). Its tests would be K in both modes and P5 sequentially; its entry would be 'the copy kept for the session'. Its cost (C's second warning, D's exit 4) is recorded, not asserted.
+
+If the user keeps the session copy:
+- replace 'It never lets a partial selection pass' with the limit in both directions;
+- drop the claim that it is in the same family as decisions 12 and 17;
+- C and D run sequentially, with the reason (BA-7);
+- name entry form 2 (BA-16).
+
+Either way:
+- Replace 'pytest-xdist rejects' with pytest-waves' scheduler: 'workers gw0 and gw0 collected different tests', exit 4. pytest-xdist alone gives exit 1 (BA-2).
+- Places to change: §2:37 and the limit in §2:40, open item 21, test_whole.py:1-23, plugin.py:352-360 and :381-391 (BA-11).
+- §6:172 gets the assumption that each collection of a session makes new collector objects below the session, not the rule; the cases go into §6:178 (BA-6).
+
+**(d) Item 3.**
+- State pytest's rule generally: relative to the closest argument at or above the file, and \"\" for a file given as an argument itself (BA-9).
+- List the layouts, including a plain `pytest svc_a svc_b` (DN1).
+- List the symptoms since 0.1.0, 0.2.1 included, and stage 8's W1 to W3 (DN2, DN3).
+- Describe (b) on files, not tests, with the -c hint and the L1b cost (DN4, DN6), and add (d).
+- Add pytest's own --lf, summary-line and JUnit problems (DN5).
+- Keep 'before 0.3.0' and 'the README does not change in this commit'.
+
+**(e) Item 4.**
+- History: add plan 69 and architecture 368. Use the past tense where no 'now' or 'then' anchors a figure: plan 67-69 and architecture 356 and 368 (BA-5).
+- The M9 guard: write it out (return None where dist is not 'no' and the process has no workerinput), drop 'as tests/test_parallel.py does', and run entry 59 by name again (BA-8).
+- Numbers: 312 entries in 24 parts of 13, at most about 85 minutes each; 336 runs, about 2050 minutes; one run of the script is 313 runs, about 1910 minutes (BA-4).
+- Decision 22: 'does not need --rsyncdir' must not read as 'uses no rsync'. A chdir worker still rsyncs pytest and _pytest into its directory (xdist/workermanage.py:124-157).
+
+**(f) New, for the user first (BA-3).** A worker that collects twice runs every test twice: '4 passed' for 2 tests, at cbbfcee and on 0.2.1.
+- Report it in CLAUDE.md's form.
+- Leave these statements unchanged until the user decides: architecture §2:70, §3:92 and §4:143, open item 18:311, and scheduler.py:33-36 and :153.
+- Proposed fix: schedule() hands out the tests once, as LoadScheduling does (load.py:251-255), or such a run ends with an error.
+- Record it beside item 25 only once the user agrees.

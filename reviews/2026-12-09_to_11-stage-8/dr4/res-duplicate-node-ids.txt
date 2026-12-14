@@ -1,0 +1,166 @@
+==================== duplicate-node-ids
+SUMMARY: Lens "duplicate-node-ids", zero-base review of cbbfcee. Every fact below was run unless it is marked "from source". Work dir: W=$SP/dr4/duplicate-node-ids (SP=$SP). Run logs are in $W/out. The review clone stayed clean.
+
+**Where pytest gives two files the same node id.** A file outside the root directory gets a node id relative to an argument of the run, and a file given itself gets "". This happens in 7 layouts, on pytest 9.0.0 (Python 3.11), 9.2.0 and 26a3e48:
+- `-c` with an ini file whose directory is not above the tests;
+- a monorepo run as `pytest svc_a svc_b` with no config file at the common ancestor: the root directory becomes the first argument's config directory, and no option is needed;
+- `testpaths` that point outside the root directory;
+- `--pyargs`;
+- `--rootdir` below the tests;
+- one directory inside the root directory and one outside it.
+
+Neither pytest nor pytest-xdist warns.
+
+**What goes wrong.** 0.2.1 and cbbfcee, sequential and `-n 2`, show the same symptoms (report.waves only at cbbfcee):
+- A failed wave does not block the next one, and the wave order can be inverted.
+- report.waves gives the other file's wave.
+- A group stop crosses modules.
+- A run can end with a false `stop_on_failure` disagreement.
+- All merged modules run on one worker.
+
+Stage 8 adds three symptoms:
+- a false `no_partial_selection` disagreement;
+- a false partial-selection error;
+- a partial selection that passes silently (exit 0).
+
+pytest's own `--lf`, its summary lines and JUnit XML are also wrong or ambiguous in these layouts.
+
+**Correction to the earlier option (b).** A check on test node ids, the CR1 wording, misses the merges at the module level (L4, W1, W2). The check has to compare the node ids of the files.
+
+**Prototype of (b).** About 30 lines: two `pytest.File` collectors with one node id and different paths end the run with a configuration error.
+- It catches every layout tried, in both modes, on all three pytest versions.
+- It leaves `--keep-duplicates`, doctests, parametrized ids, hook items, ruff-like files and runs left alone untouched.
+- tests/test_whole.py passes against it, and so do the related test files.
+- It is over-strict for L1b: a collision that merges nothing, which runs correctly today, now ends with the error.
+
+**Recommendation.** (b), taken into the next commit before the 34-hour check (T1) if the user decides now. Otherwise record it as undecided and give it its own round before 0.3.0 (T2). Not after 0.3.0 (T3).
+ * OPTION (a) accepted limit in the README: Say in the README, and record in an open item, that pytest-waves tells tests and groups apart by node id. pytest gives files outside its root directory node ids relative to an argument ("" for a file given itself), so with -c, --rootdir, --pyargs, testpaths or a monorepo whose config is found in an argument, such files can share a node id and their tests and groups merge. No code change.
+   docs: The text of every sentence stays, but these no longer hold in such layouts unless each gets a qualifier:
+- README:7 "a wave starts only after every test of the previous wave has finished"
+- README:54 "A failed wave blocks every later wave"
+- README:59 "Without wave_group, tests are grouped by module"
+- README:43 and concept §8.2:318 "A selection that includes some of its tests but not all of them is then a configuration error"
+- concept §4.3:138 "A group is identified by its wave, its kind and its key"
+   silent: Every symptom stays:
+- L1: exit 1, "1 failed, 3 passed"; the blocked wave runs.
+- L1 with the arguments reversed: the wave order is inverted.
+- L4: "1 failed, 3 skipped"; the stop crosses modules.
+- L8: all modules on gw0.
+- W3: exit 0; the partial selection passes.
+- report.waves gives wave "second" for wave("first") tests.
+
+L2 is a plain `pytest svc_a svc_b`, so users cannot tell they are affected without knowing pytest's rootdir rules.
+   strict: Remain:
+- L4d: exit 4, a false stop_on_failure disagreement (also on 0.2.1).
+- W1: exit 4, a false no_partial_selection disagreement.
+- W2: exit 4, a false partial selection that points to `pytest w2/test_b.py`.
+   cost: One or two README sentences, an open item, a CHANGELOG line. No code, tests or entries.
+   VERDICT: Insufficient alone. Acceptable only as the interim record (CLAUDE.md: record undecided behavior with its alternatives) until (b) lands.
+ * OPTION (b) configuration error for files with one node id: In a run that pytest-waves takes part in (--collect-only and --waves-plan included), two pytest.File collectors that report with the same node id and different paths end the run during collection with a configuration error. The files can be modules, doctest files or files of other plugins, also files whose tests are all deselected. The error names both files relative to the run's directory, the node id and the root directory, and says how to choose a root directory above both: --rootdir, plus -c when the configuration file is elsewhere. It goes before the classification of markers. The minimal prototype is $W/b2-src.
+   docs: **Kept, by refusing the runs where they cannot hold:**
+- README:7, :9, :43, :54 and :59;
+- concept §4.3:138, §5.2:156 and §8.2:318;
+- architecture §2:37: one file given twice has one path, so E1 gives exit 0 and test_whole's three --keep-duplicates tests pass.
+
+**Changed:**
+- README:62, the list of configuration errors;
+- architecture §1:10 and §2:30 ("six configuration errors");
+- a new architecture §4 row for node ids as identity;
+- a new open item;
+- a concept sentence giving the basis (none exists; the nearest is §7.1:256 "pytest-waves keeps pytest's test identification"). This is the user's decision.
+   silent: None among L1-L9 and W1-W3, both modes, on 9.2.0, 9.0.0/3.11 and 26a3e48.
+
+Left over (from source, not run):
+- two tests that a hook adds without a file, under two directories outside the root directory, with one node id;
+- the crash item for --keep-duplicates copies of one test (scheduler.py:220-221, :237).
+   strict: - L1b ($W/L1b; two files outside the root directory, different waves, different test names) runs correctly at cbbfcee (exit 1, "1 failed, 1 skipped"), and with (b) it gives exit 4.
+- A colliding file whose tests are all deselected counts.
+- The minimal form also rejects a module and a non-Python file outside the root directory that share "".
+- In L2, `--rootdir=.` alone loses the config (exit 4), so the hint must name -c.
+   cost: **Documents:** a concept sentence, an item in README:62, architecture §1, §2, §4, §6 and §7, a new open item listing (a), (c) and (d) as rejected with L1b as the accepted cost, and a CHANGELOG "Fixed:" entry.
+
+**Code:** about 32 lines.
+
+**Tests:** 6 cases × 2 modes. 8 of 12 fail on cbbfcee and all pass on the prototype.
+
+**Entries:** 3-4 — check removed; node id alone; only files with a selected test; the check after the agreement checks.
+
+tests/test_whole.py and the related test files are unchanged: 233, 78 and 267 passed.
+   VERDICT: Recommended, in the minimal form. Check files, not tests.
+ * OPTION (c) unique internal keys: Identify tests by their item in-process and by index across the channel. Identify groups by kind, key and file path, `_Collection` by path and node id, and the scheduler's started tests by node id and location path, with the crash item by index. Runs in these layouts then behave as with unique node ids.
+   docs: The behavior sentences hold. What breaks:
+- README:82 "The key is the node id of the module or the class" no longer identifies a group: two groups share a key. That needs a README limit or a new key, which is a public name (CLAUDE.md: stop and ask).
+- Architecture §2:37 and the "verified by running" statements of Scheduler (§2:60-75), Channel (§2:76-80) and Report attribute must be rewritten and verified again.
+   silent: None in pytest-waves's rules if complete. pytest's own --lf still reruns the wrong test (L2 reversed, exit 0), the summary lines and JUnit XML stay ambiguous, and xdist's crash report gives only the node id.
+   strict: None.
+   cost: - 54 uses of nodeid: classify.py 22, plugin.py 24, scheduler.py 7, channel.py 1; most identity uses change.
+- The channel format changes from a dict by node id to a list by index.
+- Roughly 150-250 lines, about 10 test cases, 10-20 entries, and heavy rework of the architecture.
+- Not prototyped.
+   VERDICT: Disproportionate for 0.3.0. It keeps alive a layout that pytest itself handles badly. Reconsider only if users ask for these layouts.
+ * OPTION (d) error only where a merge or an overwrite happens: An error only for:
+- two selected tests of different files with one node id;
+- two selected tests of different files in one module, class, function or file group;
+- module collectors of different files under a key that the whole-group check reads.
+   docs: The same rules as (b), but the error depends on markers, waves and the selection. Decision 14 deliberately chose a trigger that does not look at the wave.
+   silent: None, if all three places are checked.
+   strict: L1b passes. In exchange, errors appear or disappear when a test is renamed or a module moves to another wave.
+   cost: More code than (b): checks in the classification loop before the agreement checks, and in `_not_selected`. More tests and entries.
+   VERDICT: Viable but less predictable. Prefer (b).
+ * OPTION T1: in the next commit, before the 34-hour full check: The user decides now. The next commit takes in (b): documents, then tests, then code and entries. The full check runs on it.
+   docs: Fits CLAUDE.md "documents first" and "the user decides", and plan:183 (the full check runs once on the stage's branch, after the review). W3 breaks concept §8.2:318 in a layout that stage 8's documents already consider (decision 22; test_whole.py:699-708). Under CLAUDE.md "A missed condition counts as wrong", it belongs to the stage.
+   silent: None after the commit.
+   strict: L1b-like runs end with the error from 0.3.0 on.
+   cost: - The user's decision now.
+- About 32 lines, 12 test runs and 3-4 entries. Parts of the check may grow from 24 to 25 to stay within about 90 minutes.
+- No second full check, unless review rework of (b) follows the run. That is the main risk, since the commit is not reviewed again before the check.
+   VERDICT: Recommended if the user can decide before the next commit.
+ * OPTION T2: open item now, own round before 0.3.0: Record it now as undecided, with the alternatives, in the open items list, per CLAUDE.md. Fix it in its own round after stage 8 reaches main and before 0.3.0.
+   docs: This is the CLAUDE.md procedure for undecided behavior. Stage 8's commit and its full check stay as planned. main carries W1-W3 for a while; main is not a release.
+   silent: main keeps the symptoms of DN2 and DN3 until the round lands, as 0.1.0-0.2.1 have them.
+   strict: Same as (b), afterwards.
+   cost: One more documents-tests-code-review round, with entries run by name. A second 34-hour check is needed only if the user wants every commit that reaches main fully checked; plan:167 ties the full run to implementation stages.
+   VERDICT: Acceptable fallback.
+ * OPTION T3: after 0.3.0: Ship 0.3.0 as it is and fix the problem later.
+   docs: 0.3.0 would ship stage 8 with a known silent failure of concept §8.2:318 (W3), on top of the wave-blocking failure. Under CLAUDE.md, a new configuration error changes the README:62 rules, so the fix needs 0.4.0, or a patch release that turns running suites into errors.
+   silent: W3 (exit 0), L1 and L4 ship in 0.3.0.
+   strict: W1, W2 and L4d ship in 0.3.0.
+   cost: Nothing now. A later 0.4.0 or a disputed 0.3.1. Users of no_partial_selection rely on a broken check in the meantime.
+   VERDICT: Reject.
+ - [DN1] (changes-a-recommendation, run=True) pytest gives tests of different files the same node id in seven layouts, on pytest 9.0.0, 9.2.0 and 26a3e48. pytest does not warn about any of them.
+ - [DN2] (changes-a-recommendation, run=True) pytest-waves 0.2.1 and cbbfcee key tests and module/class groups by node id, so tests and groups of the colliding files merge. The run breaks the README's wave, group and parallel rules, with or without -n 2. The code has worked this way since v0.1.0.
+ - [DN3] (changes-a-recommendation, run=True) Stage 8's whole-group check fails in these layouts in three ways: a false disagreement, a false partial-selection error, and a silent pass of a partial selection.
+ - [DN4] (corrects-a-detail, run=True) The earlier framing of option (b), "tests of different files (different item.path) share a node id", is not enough. Merges at the module level need no shared test node id, so the check must compare the node ids of the File collectors.
+ - [DN5] (confirms, run=True) pytest and pytest-xdist by themselves also handle these duplicates badly: no warning, ambiguous output, and a --lf that reruns the wrong test.
+ - [DN6] (info, run=True) The prototype of option (b) catches every layout tried without changing any existing test. Its costs: one over-strict case, and a hint that needs to mention -c.
+ - [DN7] (info, run=True) There are proposed tests and mutation entries for (b). Two of the five checks in the full prototype have no test, so the minimal form drops them.
+ - [DN8] (corrects-a-detail, run=False) The documents never state that pytest-waves treats node ids as the identity of tests and groups, and they say nothing about colliding node ids. This is a missed condition: no document draws the consequence.
+ - [DN9] (info, run=False) Timing: under CLAUDE.md, a new configuration error changes the rules of the public interface. Folding it into 0.3.0 costs no extra version step; after 0.3.0 it means 0.4.0, or a patch release that turns running suites into errors.
+RECOMMENDATION: **What to do: option (b), minimal form, with timing T1 if the user decides before the next commit, otherwise T2. Not T3.**
+
+**The check.** In every run that pytest-waves takes part in (including --collect-only and --waves-plan), compare every `pytest.File` collector that reported. The same node id with a different path is a configuration error. It is raised before markers are classified. The error message:
+- names both files relative to the run's directory, the node id and the root directory;
+- says to choose a root directory above both, with --rootdir, plus -c when the configuration file is elsewhere (`--rootdir` alone loses the config in the monorepo layout);
+- keeps --keep-duplicates of one file allowed.
+
+The check must compare file node ids, not test node ids. A test-only check leaves L4, W1 and W2 broken.
+
+**Documents, before any code:**
+- one concept sentence giving the basis (user decision);
+- one item in the README:62 list;
+- architecture §1:10, §2:30, a new §4 row for node ids as identity (the missed condition), §6 and §7;
+- a new open item recording (a), (c) and (d) as rejected and L1b as the accepted over-strict cost;
+- a CHANGELOG \"Fixed:\" entry.
+
+**Tests and entries:**
+- the 6 cases of $W/ptests/test_duplicates.py in both modes, plus a W1-shaped case for the order of errors;
+- 3-4 entries: check removed; node id alone; only files with a selected test; the check after the agreement checks.
+
+**Why.**
+- These layouts silently break the core rules of the README and concept: blocking, wave order, per-module groups, parallelism. They have done so since 0.1.0, and one trigger is a plain `pytest svc_a svc_b` in a monorepo.
+- Stage 8's new rule both passes a partial selection silently (W3) and rejects valid runs (W1, W2) there.
+- The prototype is about 32 lines, catches every layout tried on 9.0.0, 9.2.0 and 26a3e48, and leaves 233 + 78 existing tests passing.
+- In 0.3.0 the new error costs no extra version step. After 0.3.0 it costs 0.4.0.
+- T1 lets the one 34-hour check cover it.
+
+**Strongest argument against.** (b) is new public behavior with no basis in the concept, decided under the time pressure of the 34-hour check. It turns runs that are correct today into errors (L1b goes from exit 1 to exit 4, and colliding files whose tests are all deselected count too). This for a limit that has existed since 0.1.0 and that no user has reported. Putting it into the commit that the full check validates, without its own review, risks a second 34-hour run if review reworks it. T2 avoids that at the cost of one more round, with entries run by name.

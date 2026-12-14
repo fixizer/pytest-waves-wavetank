@@ -1,0 +1,90 @@
+Review of the open item 23 round on file-groups (52fc72e documents, 013597d implementation), 2026-12-09, with the user's decisions of the same day; checked again from zero the same day (the corrections of that check are in this text). In every case tried, the code does what A1-A7 say. What follows is one limit with other plugins, tests that the list lacks, one decided change to an error message, and record fixes.
+
+Work on file-groups, as fixizer, without a trailer. Follow CLAUDE.md:
+- the tests first;
+- then the documents ("When changing the documents": search every place first, then run the three scripts);
+- python -m pytest;
+- the mutation entries for what changed.
+Commit, push and report. Main stays at 23cc2c5.
+
+Evidence is in $SP/:
+- logs/mutation-stage.log, logs/mutation-extra.log, logs/mutation-extra-zb.log;
+- zb/plugins/ (the plugin runs), zb/proposed-tests/ (worked tests for section 2: test_files.diff, test_parallel.diff, logs/mut-summary-new.log);
+- prompts/item23-surviving-mutations.json, which holds the exact old and new texts of the changes E1-E9.
+
+1. A limit with other plugins: the tests that they collect from a module with a module collector of their own carry none of the module's markers. Decided by the user on 2026-12-09: keep decision 1 (A1), record the limit, and say it in the README by changing the sentence on doctests (option (ii); the rejected options (i) and (iii) are below, under item 23's decisions).
+
+   Facts, tried by running at 013597d and on 0.2.1 (Python 3.15.2, pytest 9.2.0, pytest-xdist 3.8.0; pytest-doctestplus 1.7.1, pytest-markdown-docs 0.9.2), sequentially and with -n 2:
+   - DocTestModulePlus (pytest_doctestplus/plugin.py:243, a DoctestModule subclass; its collect at :250-267) and MarkdownDocstringCodeModule (pytest_markdown_docs/plugin.py:323, a pytest.Module subclass) import the module with import_path and never read self.obj. pytest's DoctestModule.collect takes `module = self.obj` (_pytest/doctest.py:565 in 9.2.0), which adds the module's marks. So these tests are grouped as modules (A1), with none of the module's markers: they belong to waves_default and count as stop_on_failure=False.
+   - pytest-doctestplus replaces pytest's doctest plugin with --doctest-plus, also together with --doctest-modules, and the ini setting doctest_plus = enabled turns it on without an option.
+   - Explicit consequence: when the module's group in waves_default stops at its first failure (pytestmark = wave_group(by="module", stop_on_failure=True), or by="class" with a test outside a class), `--doctest-plus` and `--markdown-docs` runs end with exit 4: "test_m.py::test_1 and test_m.py::test_m.one are in one group, 'test_m.py' of wave 'main', but only the first has stop_on_failure=True: ..."; with doctest_plus = enabled, every run does. 0.2.1 does the same.
+   - Silent consequences, with no error: with a `wave` marker on the module, these tests run in waves_default, not in the module's wave (with waves = install web, waves_default = web and pytestmark = wave("install"), the doctest is in wave web and is skipped as "wave 'web' is blocked: wave 'install' failed"); with a named group on the module, they stay outside it, its stop does not skip them, and they may run on another worker.
+   - pytest's own doctest plugin (--doctest-modules, --doctest-glob) keeps doctests in the module's wave and group (exit 1 in the first case).
+
+   Places:
+   - README, line 58, "Doctests stay in the group of their module.": change this sentence, without adding a sentence of its own, so that it says two things. First, the doctests of pytest's own doctest plugin (`--doctest-modules`, `--doctest-glob`) stay in the group of their module. Second, the tests that another plugin collects from a module with a collector of its own, such as the doctests of pytest-doctestplus and the docstring tests of pytest-markdown-docs, carry the module's markers only if that plugin gives them. Without them they belong to `waves_default` and are grouped by their module there, apart from the module's tests when its markers give those another wave or a named group, and beside a module that stops on failure in `waves_default` they are a configuration error. Basis: item 17 decision 9 writes down a silent failure, and the README's "every test in this module" (line 28) does not hold for these tests. Word it as a user reads it; the README names no collector classes.
+   - Architecture §2, Classification, where it says that pytest's doctest collectors keep doctests in the group of their module: refer to this limit (item 23).
+   - Item 23, the bullet "Other plugins collect with collectors that subclass pytest.Module ...": add the facts above as tried by running, with the versions, and the workarounds with what each leaves:
+     - a hook that adds the module's markers to those tests, the only one that puts them in the module's wave and group. It must add MarkDecorators, item.add_marker(getattr(pytest.mark, m.name)(*m.args, **m.kwargs)): add_marker raises ValueError on a Mark, and the configuration error that pytest-waves reports at the end of collection then hides it, sequentially and with -n 2;
+     - a named group on the module, or a wave other than waves_default: the error goes away, and the tests stay in waves_default, apart from the module's tests (the silent consequences above).
+   - Item 23, decisions: record the decision of 2026-12-09 and the rejected alternatives:
+     - (b) the kind "module" only for pytest's own Module, DoctestModule and DoctestTextfile: an exact-type check on pytest's internals, and DocTestModulePlus is a DoctestModule, contrary to the text of decision 1;
+     - (c) pytest-waves applying the module's markers to such tests: a new rule.
+     - For the README: (i) only narrowing the sentence to pytest's own doctest plugin, saying nothing of these plugins (rejected: with a wave marker or a named group on the module, these tests silently leave the module's wave or group, which item 17 decision 9 writes down); (iii) a sentence of its own that names these plugins (rejected: the README changes a sentence rather than adds one where that is enough).
+   - Item 5, the bullet "Other plugins": one dated sentence, as for items 17 and 22: since item 23 the README says that the checks of pytest-ruff and pytest-mypy are grouped by their files, and that the doctests of pytest-doctestplus and the docstring tests of pytest-markdown-docs carry the module's markers only if those plugins give them (2026-12-09); compatibility is still not guaranteed.
+   - CHANGELOG: say "no longer ends every run of such a plugin" of the checks of pytest-ruff and pytest-mypy. pytest-markdown-docs collects Markdown files with a pytest.File of its own, so it counts as such a plugin, and its docstring tests still fail this way.
+
+2. Tests that the list lacks. Each change below passed the whole suite (299 passed), run one at a time in the review clone, twice. For each, add the test first, show that it fails with the change, and then add the entry; the texts are in the JSON file. Worked versions of all these tests are in zb/proposed-tests/test_files.diff and test_parallel.diff: they pass at 013597d in both modes (the parallel ones 5 times out of 5) and each fails with its change.
+   - E1 (the key of a file group from item.parent.nodeid) and E2 (from item.nodeid.rsplit("::", 1)[0]):
+     - Rules: concept §4.3, "the tests of one file ... form one group"; A1, "the path part of its node id".
+     - Test, both modes, with a stand-in of its own. Do not change CHECKS or DATA: other tests assert their node ids exactly. The stand-in is a pytest.File that yields a pytest.Collector for each section, with items under it, plus an item whose name contains "::", as pytest-ruff's "ruff::format" does (its real node id is test_m.py::ruff::format). The nested collectors are what fail with E1 (for an item right under the file, the parent's node id is the file's); the "::" item fails with E2.
+     - Assert {"kind": "file", "key": <file>} for every item, one file group in the plan, and ran_together in the parallel run.
+   - E3 (the scheduler's units keyed by Group._replace(kind="")):
+     - Rules: concept §4.3 (the group of a file is not that of the module with the same path); the start rule of the Scheduler in architecture §2; open item 1; the changelog's "may run on another worker".
+     - In test_check_of_a_module_is_in_a_file_group_apart_from_the_module, add `if run.parallel: assert result.worker_of("test_m.py::check") != result.worker_of("test_m.py::test_1")`. There are two groups and two workers, and every worker receives one test before any second one, so it is deterministic.
+   - E4 (the scheduler notes a stop for every group of the same wave and key) and E5 (the crash item is looked up that way):
+     - Rules: concept §5.5 and §5.6; item 17 decision 7.
+     - Test, parallel-only, in tests/test_parallel.py, with run("-n", "1"). No test module imports another, so write the stand-in inline: a pytest.File for each test module with one item "check" whose runtest calls os._exit(1), and a pytest_collection_modifyitems that sorts the checks last. The module stops at test_1.
+     - Assert: result.outcomes == {"test_m.py::test_1": "failed", "test_m.py::test_2": "skipped", "test_m.py::check": "failed"}; result.collection_errors == [] (no worker error; result.errors does not see it); result.stdout.fnmatch_lines(["*worker 'gw0' crashed while running 'test_m.py::check'*"]) (a looser pattern also matches the line of a worker that went down); and the crash report's attribute, result.attributes[("test_m.py::check", "???")] == {"wave": "main", "group": {"kind": "file", "key": "test_m.py"}, "skip": None}.
+   - E6 (the plan without "(stop on failure)" for a file group):
+     - Rule: item 23, "with (stop on failure) after them as for any group".
+     - In test_file_group_stops_at_its_first_failure, assert run("--waves-plan").plan == {"main": [("file group test_data.data (stop on failure)", ["test_data.data::first", "test_data.data::second", "test_data.data::third"])]}.
+   - E7 (.removeprefix(".") on the key):
+     - Rules: the README, "the path in the test's node id"; A1.
+     - In the test of the items a hook adds, also add a StatusItem under the root directory (next(item.parent.parent for item in items if item.path.name == "test_m.py")): ".::status" goes in the file group ".".
+   - E8 (the kind decided by the type of the test, a Function or pytest's doctest item):
+     - Rule: architecture §2, "The collector above the test decides".
+     - Test, both modes, with a conftest pytest.Module subclass whose collect yields plain pytest.Items, as a stand-in for MarkdownDocstringCodeModule. Assert {"kind": "module", "key": "test_m.py"}.
+   - E9 (getparent((pytest.Module, pytest.Package))), required:
+     - Rules: README line 58; concept §4.3; architecture §2, "A test that no pytest.Module collected is grouped by its file".
+     - A Package is a Directory, not a Module, but it is above every collector in a directory with __init__.py. With E9, the check of a module in a package joins the module's group, and beside a module that stops on failure the run ends with exit 4 again, as with 0.2.1 ("pkg/test_p.py::test_1 and pkg/test_p.py::check are in one group ..."), sequentially and with -n 2.
+     - Test, both modes: a package pkg/ (pkg/__init__.py, pkg/test_p.py) in the hook test, with a StatusItem under the package, "pkg::status" in the file group "pkg", and pkg/test_p.py::test_1 in its module group; preferably also a check of a module in a package beside a module that stops on failure (exit 1, the check in a file group).
+   - Then:
+     - name the new cases in architecture §6, "File groups", and in the bullet of the parallel tests for E4 and E5;
+     - record the round in §7 and in the plan's history, with the counts and times;
+     - update the run time of a full mutation check if it changes.
+
+3. The configuration error for the tests of a group that disagree on stop_on_failure. Decided by the user on 2026-12-09: it says the kind of a named group and of a file group, as the plan and the reason do.
+   - The new wording: "test_m.py::ruff and test_m.py::mypy are in one file group, 'test_m.py' of wave 'main', but only the first has stop_on_failure=True: ...", and "in one named group, ...". Module, class and function groups read as before.
+   - Implementation: classify.py and plugin.py share one function for the title, for example by moving _title and _TITLES into classify.py (plugin.py already imports from classify.py; classify.py imports nothing from plugin.py).
+   - Why: with a hook that adds stop_on_failure=True to test_m.py::ruff only, a run with --ruff --mypy gives today "test_m.py::ruff and test_m.py::mypy are in one group, 'test_m.py' of wave 'main', ...". That is the same form as the 0.2.1 error that item 23 removed, and it names neither a file group nor the module group. A group named like a module has read as the module's group in the same way since 0.2.0, when stop_on_failure and this error came in.
+   - Tests and records:
+     - a test in both modes, for a file group and for a named group with a module's key;
+     - a mutation entry;
+     - the changelog sentence: "In the plan, in the skip reason of a stop and in the configuration error for the tests of a group that disagree, a file group and a named group say their kind";
+     - item 23: move the undecided bullet to the decisions, dated 2026-12-09, with the rejected alternatives: keeping the message, and a kind word on every group;
+     - architecture §2, Classification, where the tests of a group must agree (and the list of the six configuration errors): the error names the kind of a named group and of a file group, as the plan (§3) and the reason (§2, Group stop) do; §6, with the new test; §7, the record of this round.
+   - The wording stays unpromised: the README lists the configuration errors without their wording, as decision 7 says of the plan and the reason.
+
+4. Record fixes that keep the decided meaning:
+   - tests/test_configuration.py:243: "A group is a wave and a key" -> "A group is its wave, its kind and its key".
+   - CHANGELOG: drop "now" in "which `report.waves` now gives with the kind "file"". report.waves is itself unreleased.
+   - Item 23, the "Implemented" bullet, architecture §7 and the docstring of _title (plugin.py:547-549, or wherever it moves): drop "since their keys tell them apart" / "The keys of the other kinds tell them apart"; "module, class and function groups read as before" is enough. A counterexample, with pytest's default python_files: a module TestA_test.py with a module docstring doctest and pytestmark = wave_group(by="function"), and a class TestA_test with wave_group(by="class"), gives a function group and a class group both keyed TestA_test.py::TestA_test, printed as the same plan line.
+   - Item 23: record that the implementation was tried with the real plugins, in the review's runs at 013597d, sequentially and with -n 2:
+     - pytest-ruff 0.5 and pytest-mypy 1.1.0 end with exit 1, not 4, beside the stopping module, with their checks in file groups. The module's stop does not skip the checks, also when they run after it.
+     - All plugins' checks of one path share one file group, test_m.py::ruff::format included, and pytest-mypy's status item is in the file group of the first file it collects (conftest.py::mypy-status in conftest.py).
+     - nbval 0.11.0: the cells of a notebook form one file group and ran in order on one worker with -n 2.
+   - The introduction of the open items list: item 9 also refers to item 23, and a dated sentence for what this follow-up decides and adds (2026-12-09).
+   - Optional: concept §4.3, line 138, "the given name or the file" -> "the given name or the file, or, for a test that no file holds, the path that its node id names"; architecture §4, the row of the collector above a test: "the kind of a group keyed by the module or the file" in place of "by default" (A3 reaches it too).
+
+5. Your questions: Q2 (the wording "named group" and "file group"), Q3 (the empty key printed as it is) and Q4 (the key ".", which A1 already decides) are confirmed, with no change. Q1 is decided in 3.

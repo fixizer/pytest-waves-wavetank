@@ -1,0 +1,85 @@
+Review of the documents at 696098a (commits 32206b2 = A, 696098a = B). Read only; nothing run. Line numbers are those of the files at 696098a in $SP/x39/repo. "plan", "arch", "items" = docs/design/pytest-waves-architecture-plan.md, -architecture.md, -architecture-open-items.md. Besides the repository I read (only read) the worker's records in /root/pytest-waves-check/records, the installed sources of pytest-xdist 3.9.0 / 3.8.0 and pytest 9.2.0 under /root/pytest-waves-check/env-evidence and env-xdist-3.8.0, and x39/ci-48901301112.log. My scratch files are under r696/docs/ (wdiff.py, ctx.py, entries.py, old/, new/).
+
+No false figure and no decision recorded against section 2 was found. What is wrong or missing:
+
+## A. Missing, or an instruction not carried out
+
+1. [missing] Decision 2.9, fourth point, is carried out but recorded nowhere. CLAUDE.md:31 now says "against the source of the lowest supported release, of the latest release and of the development version of pytest-xdist". plan:199 records the first three points of 2.9 only; plan:75 does not name it. The replaced sentence ("against the source of the release and of the development version of pytest-xdist") has no hit left in the repository, so it is not readable as what held until 2026-12-12 (block 6, step 4). Proposed: one sentence in plan:199 with the date, the new wording and "until 2026-12-12 it said ...".
+
+2. [missing] Plan §6 has no second environment. plan:195 ("runs again by name, alone, with pytest-xdist 3.9.0 and with 3.8.0") and plan:199 need one; items:140 says "A second environment keeps pytest-xdist 3.8.0 ... (the plan document, §6)"; plan:205 describes one environment only. Evidence that it matters: in the worker's records (A-380.txt, A-times-390.txt) both environments have "pytest-waves 0.2.1 /root/workspace/pytest-waves", an editable install of the working tree, not of a clone, where plan:205 wants "`pip install -e . pytest-xdist` from the clone". Proposed: in 205, a second environment from the same clone with pytest-xdist==3.8.0 and otherwise the same versions, no other plugin, its runs through the command of a part with records of their own.
+
+3. [missing] Gaps in the procedure, plan:205 to 212:
+   - 205: no command and no place for the clone and the environment, and not which Python runs the command (the script uses sys.executable for the check and for pip list). .gitignore ignores only `.venv/` inside a checkout, so an environment under another name, or a RECORD inside the clone, makes `git status --porcelain --untracked-files=all` not empty. Nothing says what to do when `pip list` does not show the versions of CI's latest job (a release between CI and the start).
+   - What is done when a state or a sample shows a file of the eight names. The procedure of 2026-12-11 said "If not, remove the file" (old line 191); the new text has no such step (plan:201 has "or remove the file" only for a run of the tests), and plan:208's summary of the old procedure leaves it out. Nor what is done when the state before a part shows NOT EMPTY, another commit, or processes or directories left: the script goes on (tests/mutation_part.py:222, 249-254).
+   - A part's record when the part runs again. The script appends (mutation_part.py:131, `open(record, "a")`); plan:206 says "one file for each part". Nothing is said for a part run again after a failed control, or for runs by name (plan:209 "its own record" implies one), and plan:212's "each once" has no rule for which run counts.
+   - plan:199 with arch:420: it is not said whether the 3.8.0 runs of entries 117 and 119 on 32206b2 ("ran by name with their control run, as the user decided on 2026-12-12 for such entries") are the runs of decision 2.9 or are made again in the check. plan:192 ties a passed check to "the versions of the check" only.
+
+## B. Presented as decided, or beyond the decisions
+
+4. [imprecise; needs the user] The second ending of open item 27 stands inside the zero-base review's finding and under the user's decision. items:640: "The finding (the zero-base review of 2026-12-12 ...). ... Where no worker waits, it ends with pytest-xdist's internal error, "Unexpectedly no active workers available", exit code 3." items:646: "Decision (by the user, 2026-12-12): it is handled as item 26 was. It is an accepted limit for 0.3.0"; the same in arch:74 and arch:417, and in scheduler.py:207-210. Block 1.3 (e) and decision 2.2 know only "the run that hangs"; the worker's report gives the second ending as its own find of 2026-12-13. Precedent: for the later endings of item 26 the user confirmed (items:634). Proposed: mark the ending in 640 as found in the runs of 2026-12-13, and ask the user whether the limit stays accepted with it.
+
+5. [imprecise] Review procedure under "the user's decision(s)". plan:204 "How the full check runs (the user's decisions of 2026-12-12)" heads 211 ("While the check runs, nothing else heavy runs on the machine: other sessions run single tests or files at most, ..."), which the block gives as "The review proposes to word that as", and 207 and 212, which are section 8, not section 2. plan:197 (control line, STALE, entry 114) stands inside the decision of 2.3, before its "Rejected:". arch:424: "the procedure of the plan document (§6), which the user decided on 2026-12-12". Only plan:209 marks its thresholds as the review's proposal. Proposed: mark 211 (and 197, 212) as the review's procedure of 2026-12-12.
+
+6. [imprecise] items:458: "(2026-12-12: ... the kept difference of item 11, which the README names; the sentence of the concept stays.)" Section 2 has no decision on the concept's sentence; the basis is the decision of 2026-12-10 in the same line. Proposed: "stays, as decided on 2026-12-10", or drop the clause.
+
+7. [nit, to confirm] arch:143: a rule sentence changed beyond the block. "so the scheduler accepts it as an optional argument from the start" became "accepts further arguments from the start". It fits `*_: object` (scheduler.py:133); the block asked only for "From 3.9.0 on".
+
+## C. Imprecise statements
+
+8. src/pytest_waves/scheduler.py:204-205: "a worker that ends its session by itself, as pytest.exit() in one of its hooks does, exits normally as well". Without a return code the exit status is the interrupt's (pytest 9.2.0, _pytest/main.py:341-344), which pytest-xdist handles as a worker that went down (xdist/dsession.py:216-219 in 3.9.0). arch:74 and items:643 say "with a return code". Proposed: "as pytest.exit() with a return code ... does". It is a docstring, so the syntax trees stay, but it is in src/ and would have to go in before the check starts.
+
+9. tests/mutation_check.py:28-29: "An entry that is not killed, and the entries of a part that was cut off, run again by name." Decision 2.3 and plan:196: only its entries without a line; read as written it is the rejected alternative. Proposed: "the entries without a line of a part that was cut off".
+
+10. arch:74: "a usage error of one worker went unnoticed with 3.8.0, and 3.9.0 ends the run with it". items:645 also records that the run did not end in 4 of 6 runs of the zero-base review, and block 6.3 says that with 3.9.0 it "no longer does it". Proposed: "went unnoticed or, in the zero-base review's project, left the run without an end".
+
+11. plan:207: "A part that was killed leaves its directory in `/tmp`". A part cut off by a signal that the command catches leaves it as well: mutation_part.py:256-260 ends the check with SIGTERM then SIGKILL, and `with tempfile.TemporaryDirectory()` (tests/mutation_check.py:2512) is not unwound. Three meanings of one term: plan:205, 207, 208 "the check's temporary directory" (its own, made and removed by each run of the script, yet 205 says "until the last part has ended"); plan:207 "directories of a check in the temporary directory" (the system's); CLAUDE.md:19 "the temporary directory" (pytest's). Proposed: "a part that was cut off"; "the temporary directory of the system (`/tmp`)".
+
+12. plan:197: "the four cases above then run with `-rs`": they are introduced at plan:200, below. plan:201: "That holds for the packaging checks (below)": they are at plan:176-180, above.
+
+13. plan:188: "Since the user's decision of 2026-12-12, the check runs with the latest pytest-xdist". The check has used the versions of CI's latest job since 2026-12-03 (plan:164, items:202); new on 2026-12-12 is the run with 3.8.0, and "the latest" does not hold after a release during the check (plan:199).
+
+14. items:168: "the review document (§3.4) says that the path ... can be removed once ..., and that it stays while that is 3.8.0 (item 13)". §3.4 (review:90) has the first; the second is in §9 (review:278).
+
+## D. Step 1 (same statement elsewhere) and nits
+
+15. plan:86 (layout) names `mutation_check.py` as the script in tests/; the new tests/mutation_part.py is not named there.
+16. plan:75: "(...; open items 3, 9, 10, 11, 13, 18 and 27)" leaves out 21 and 25, which items:3 and arch:405 list; "The other decisions:" reads as complete and leaves out 2.5, 2.7 and 2.11.
+17. arch:39 (unchanged): "The other configuration errors keep their priority (open item 18)." has no pointer to the parallel exception that README:64, arch:93 and items:458 state. It is older than the round, but items:458 got its note and this place did not.
+18. CLAUDE.md:25 and plan:174: "A full run takes about 1970 minutes" is the time with the command of a part at the higher priority on the fast cores (plan:188 says so); plain `python tests/mutation_check.py` is slower (block 1.3 g: 370 s against 353 s; your baseline.log: 371 s).
+19. Time zones. The records are in UTC (A-times-390.txt 2026-12-12T22:12:47Z to 23:05:26Z; A-380.txt to 23:24Z); the documents date these runs 2026-12-13 (local). plan:212 will take "the start and the end" of each part from the records, so say there that they are UTC.
+20. items:5: "On 2026-12-13 ... its source was compared with what had been read". Block 1.1 has this comparison as the review's of 2026-12-12; right only if the worker repeated it (not in the report).
+21. arch:3 and items:3: "the review of that round" has no clear antecedent; plan:75 and arch:405 name e2d9689.
+22. plan:212: "the names of the lines that count are the names of the list, each once": entries 117 and 119 also get a line with 3.8.0. "every control line gives the number of tests of the suite" assumes one commit, where plan:193 lets a check span two.
+23. tests/mutation_part.py:56: "After each line of the check, the script says what the samples of that run showed": after the line of the control and of each entry, as its line 14 says.
+24. plan:210: "since only two of those entries have a known time under today's suite" is the block's sentence; in the worker's run only entry 177 of scheduler.py was timed with the 592 tests.
+
+## Checked and found right
+
+- README:64's parenthesis is byte-identical to decision 2.1, stands once and reads correctly in its sentence; the README has no other change and no internal detail; README:76 unchanged (2.5).
+- Decisions 2.1 to 2.8, 2.10, 2.11 and 2.9 (first three points) are recorded with the date 2026-12-12 and their rejected alternatives: items:166, 646, 204, 138, 135; plan:191-198, 199, 204-210, 208, 75, 201, 190. The option "not decided" is at items:204; the two undecided points with their alternatives at items:168 and items:646-647. Replaced rules stay readable (items:166; plan:189 and 191; arch:143; plan:165 and 188), except finding 1 and "remove the file" in finding 3.
+- No dated record of an earlier day was changed in place beyond K1 to K6 (arch:31, 41, 71, 147, 403; items:165, 597; plan:74, 200, 202); the other changes are insertions with dates. Notes dated 2026-12-12 that hold runs of 2026-12-13 follow the precedent of items:165.
+- The block's items 4.5, 4.6, 5, 6.1 to 6.6, 7 and 8 are carried out at every place named. Architecture line 86 (now 87) is the sequential run and needs no note.
+- Figures, recomputed from A-times-390.txt (351, 346, 350, 370, 368, 367 s; entry 177: 1006 s): mean 358.7 s, 6.0 min; 647 s = 10.8 min more; part 16/29 82.6 min; a 12-entry part 77.8; part 15/29 71.8 + 2 = 73.8; 355 runs 2134.9 min; 327 runs 1967.4 min; 27 parts longest 88.6. No "DOES NOT COUNT" in the record, load at most 3.90. With 3.8.0 both entries were killed by 137 tests (A-380.txt). 34+76+13+2+4+6 = 135.
+- The list, parsed with ast: 326 entries, all names distinct, each text standing exactly once in its module at 696098a; 117, 118, 119, 163, 177, 319, 325, 326 are the entries named; part 16/29 = 169 to 179, part 15/29 = 158 to 168; scheduler.py entries in parts 10 and 13 to 17; only entry 114's name is part of another's (115). The script selects by any word (mutation_check.py:2499), so several names run in one run.
+- The syntax trees of src/ at 696098a equal those of e2d9689 with docstrings left out (only scheduler.py's text differs); B changes nothing in src/ or tests/.
+- The script against the plan: variables taken out, niceness and cores, refusal of a record below the temporary directory, what the states and the samples hold, the thresholds (500 MB, 1024 MB, load 16, 60 s), the signal handling and `--state`. No sentence of plan:205-212 says something the scripts do not do, apart from finding 11.
+- The CI table at arch:409-413 against the log of run 48901301112: all nine jobs, 588 passed each, execnet 2.1.2 and pluggy 1.7.0. tests.yml has ten jobs; the new one blocks. "ten" at plan:170, 182 and arch:422; the remaining "nine" are dated records.
+- Source citations against the installed releases: dsession.py:209-215, :310, :315-327; remote.py:142-156 (3.8.0 :141-149), :266-278 (3.8.0 :257-262); protocol.py:24-29 (one line more than 3.8.0); load.py:255-258 (3.8.0 :252-255); the controller uses the same scheduler methods and attributes in both; no "@name" suffix in 3.9.0; 3.9.0 lists Python up to 3.15.
+- Step 1: the remaining hits of "exit code 2" for a stopped parallel run, "588", "325 entries", "28 parts", "2100", "6.4 minutes" and "development version" are dated records or right. "being stopped or has crashed" has its notes at items:151 and arch:254. pytest-dependency: plan:214 and the script's docstring agree. CHANGELOG and pyproject.toml need no change.
+- Quotations (items:151, 166, 322, 597; arch:424) match their sources; no unbalanced backticks, quotes or parentheses in the changed lines; your baseline.log has the three document scripts passing and 592 passed at 696098a.
+
+## Could not check without running (for the reviewer to run)
+
+1. items:643: gw1's `pytest_collection_finish` calls `pytest.exit("x", returncode=0)`, two modules in two waves, `-n 2`: no end within 40 s with 3.9.0 and 3.8.0, with the code of v0.1.0 and with 0.2.1; `--no-waves` exit code 3 with both. The counts for v0.1.0 and 0.2.1 are only in the document.
+2. items:644: the same conftest with one module in each of two waves: "2 passed", "Unexpectedly no active workers available", exit code 3.
+3. The generalization in arch:74, items:640 and scheduler.py:207-210 ("does not end while another worker waits ...; where no worker waits, it ends with the internal error") rests on those two layouts. The source agrees (dsession.py:155-159), but try a third: one wave, gw1 ends holding a group, gw0 without a parked test.
+4. `pytest.exit("x")` without a return code in gw1: expect a worker that went down, not this limit (finding 8).
+5. items:645: `pytest.UsageError` in gw1's `pytest_collection_modifyitems`: exit code 0 with 3.8.0 ("5 passed", "4 passed"), exit code 4 with 3.9.0; and whether the zero-base review's hang comes back.
+6. items:138: `pytest_sessionfinish` raising in the workers: "6 passed, 2/3/4 errors" with `-n 2/3/4` and 3.9.0 (the 3 and 4 are only in the document); the zero-base layout in which a worker that ends early cuts the run short ("4 passed, 3 errors"), which arch:98 does not mention.
+7. items:320: `-n 2 --maxfail=2` with a NameError module and an undeclared wave: exit code 4; with the workers held back 1.5 s exit code 2; and the sentence "A sequential run counts 1 error there, below the limit, and ends with the configuration error", which neither the block nor the report has.
+8. items:322 and arch:88: sequentially `-x` with the failing module last, without `--continue-on-collection-errors`: pytest's own stop, exit code 2, no test ("tried on 2026-12-13" is not in the report).
+9. items:165: the module that fails collected first under `-x`, sequentially: exit code 1 and no configuration error.
+10. arch:419: 454 tests in the six files; with each change 4 fail with 3.9.0 and 135 with 3.8.0 (34/76/13/2/4/6).
+11. plan:201: a base temporary directory inside a checkout: the four cases skipped, and failing with CI set.
+12. items:597 and arch:31 (K1): two services with `--doctest-modules --doctest-ignore-import-errors`: "1 failed, 2 skipped" before the check, exit code 4 with it.
+13. `python -m pytest --collect-only` for the 592, and the three document scripts again after any correction.

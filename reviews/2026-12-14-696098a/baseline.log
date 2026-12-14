@@ -1,0 +1,65 @@
+== start 2026-12-13T00:28:16Z load 0.24 0.21 0.37
+696098a
+0
+check_docs exit 0 | checked 1293 references and 3 quotations: no problems
+verify_interface exit 0 | result: all checks passed
+verify_order_hook exit 0 | result: all checks passed
+== suite 3.9.0 00:28:54
+........................................................................ [ 97%]
+................                                                         [100%]
+592 passed in 370.75s (0:06:10)
+seconds 371
+== entries by name with the command of a part, 3.9.0 00:35:05
+2026-12-13T00:35:06Z state before: commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217; git status empty
+2026-12-13T00:35:06Z command: $SP/x39/venv/bin/python $SP/x39/repo/tests/mutation_check.py worker ends with the configuration error itself worker writes the configuration error into the channel and ends with it as well
+2026-12-13T00:41:13Z ok        control (no change): 592 tests passed
+2026-12-13T00:41:14Z this run: 367 s, 26 samples at most 15 s apart, load at most 2.07, waited for a processor 0.4 s, memory available at least 8197 MB, out-of-memory kills 0, temporary directory at least 3940 MB free, configuration files: none
+2026-12-13T00:47:21Z killed    worker ends with the configuration error itself: tests failed: 4
+2026-12-13T00:47:21Z             tests/test_channel.py::test_configuration_error_of_a_worker_is_in_the_channel_when_its_collection_is_finished
+2026-12-13T00:47:21Z             tests/test_parallel.py::test_collection_errors_that_reach_the_limit_end_the_run_and_no_configuration_error_is_told[-x]
+2026-12-13T00:47:21Z             tests/test_parallel.py::test_collection_errors_that_reach_the_limit_end_the_run_and_no_configuration_error_is_told[--maxfail=1]
+2026-12-13T00:47:21Z             tests/test_parallel.py::test_collection_errors_that_reach_the_limit_end_the_run_and_no_configuration_error_is_told[--maxfail=2]
+2026-12-13T00:47:22Z this run: 368 s, 27 samples at most 15 s apart, load at most 1.97, waited for a processor 0.4 s, memory available at least 8145 MB, out-of-memory kills 0, temporary directory at least 3925 MB free, configuration files: none
+2026-12-13T00:53:24Z killed    worker writes the configuration error into the channel and ends with it as well: tests failed: 4
+2026-12-13T00:53:24Z             tests/test_channel.py::test_configuration_error_of_a_worker_is_in_the_channel_when_its_collection_is_finished
+2026-12-13T00:53:24Z             tests/test_parallel.py::test_collection_errors_that_reach_the_limit_end_the_run_and_no_configuration_error_is_told[-x]
+2026-12-13T00:53:24Z             tests/test_parallel.py::test_collection_errors_that_reach_the_limit_end_the_run_and_no_configuration_error_is_told[--maxfail=1]
+2026-12-13T00:53:24Z             tests/test_parallel.py::test_collection_errors_that_reach_the_limit_end_the_run_and_no_configuration_error_is_told[--maxfail=2]
+2026-12-13T00:53:25Z this run: 363 s, 26 samples at most 15 s apart, load at most 2.23, waited for a processor 0.4 s, memory available at least 8160 MB, out-of-memory kills 0, temporary directory at least 3938 MB free, configuration files: none
+2026-12-13T00:53:25Z 2 killed, 0 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-13T00:53:25Z exit code: 0
+2026-12-13T00:53:25Z state after: commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217; git status empty
+exit 0
+696098a
+0
+== suite 3.8.0 00:53:25
+........................................................................ [ 97%]
+................                                                         [100%]
+592 passed in 367.74s (0:06:07)
+seconds 369
+== entries by name with the command of a part, 3.8.0 00:59:34
+2026-12-13T00:59:34Z state before: commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217; git status empty
+2026-12-13T00:59:34Z command: $SP/review/.venv/bin/python $SP/review/tests/mutation_check.py worker ends with the configuration error itself worker writes the configuration error into the channel and ends with it as well
+2026-12-13T01:05:38Z ok        control (no change): 592 tests passed
+2026-12-13T01:05:39Z this run: 364 s, 26 samples at most 15 s apart, load at most 2.21, waited for a processor 0.3 s, memory available at least 8269 MB, out-of-memory kills 0, temporary directory at least 3961 MB free, configuration files: none
+2026-12-13T01:11:48Z killed    worker ends with the configuration error itself: tests failed: 137
+2026-12-13T01:11:48Z             tests/test_channel.py::test_configuration_error_of_a_worker_is_in_the_channel_when_its_collection_is_finished
+2026-12-13T01:11:48Z             tests/test_channel.py::test_channel_is_gone_when_the_run_has_ended[configuration error]
+2026-12-13T01:11:48Z             tests/test_channel.py::test_channel_is_gone_when_the_run_has_ended[configuration error without a declaration]
+2026-12-13T01:11:48Z             tests/test_channel.py::test_channel_is_still_there_when_the_workers_end
+2026-12-13T01:11:48Z             ...
+2026-12-13T01:11:49Z this run: 370 s, 26 samples at most 15 s apart, load at most 1.90, waited for a processor 0.4 s, memory available at least 8254 MB, out-of-memory kills 0, temporary directory at least 3944 MB free, configuration files: none
+2026-12-13T01:18:00Z killed    worker writes the configuration error into the channel and ends with it as well: tests failed: 137
+2026-12-13T01:18:00Z             tests/test_channel.py::test_configuration_error_of_a_worker_is_in_the_channel_when_its_collection_is_finished
+2026-12-13T01:18:00Z             tests/test_channel.py::test_channel_is_gone_when_the_run_has_ended[configuration error]
+2026-12-13T01:18:00Z             tests/test_channel.py::test_channel_is_gone_when_the_run_has_ended[configuration error without a declaration]
+2026-12-13T01:18:00Z             tests/test_channel.py::test_channel_is_still_there_when_the_workers_end
+2026-12-13T01:18:00Z             ...
+2026-12-13T01:18:01Z this run: 372 s, 27 samples at most 15 s apart, load at most 2.01, waited for a processor 0.4 s, memory available at least 8212 MB, out-of-memory kills 0, temporary directory at least 3927 MB free, configuration files: none
+2026-12-13T01:18:01Z 2 killed, 0 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-13T01:18:01Z exit code: 0
+2026-12-13T01:18:01Z state after: commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217; git status empty
+exit 0
+== end 2026-12-13T01:18:01Z load 1.75 1.57 1.57
+0
+0

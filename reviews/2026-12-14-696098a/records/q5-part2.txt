@@ -1,0 +1,67 @@
+2026-12-13T22:50:44Z state before
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: -10; cores: 4,5,6,7
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  52% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none
+2026-12-13T22:50:44Z command: $SP/x39/venv/bin/python $SP/r696/P/repo/tests/mutation_check.py --part 2/3
+2026-12-13T22:50:44Z part 2/3: entries 3 to 4 of the 7 selected
+2026-12-13T22:50:57Z ok        control (no change): 24 tests passed
+2026-12-13T22:50:58Z this run: 12 s, 2 samples at most 12 s apart, load at most 7.86, waited for a processor 0.0 s, memory available at least 8334 MB, out-of-memory kills 0, temporary directory at least 3900 MB free, configuration files: none
+2026-12-13T22:50:59Z sample: load 6.41, waited for a processor 2460.4 s, memory available 8333 MB, out-of-memory kills 0, temporary directory 3900 MB free, configuration files: none
+2026-12-13T22:51:09Z SURVIVED  tests of a stopped group not skipped: all tests passed
+2026-12-13T22:51:10Z this run: 12 s, 3 samples at most 10 s apart, load at most 6.88, waited for a processor 0.0 s, memory available at least 8333 MB, out-of-memory kills 0, temporary directory at least 3899 MB free, configuration files: none
+2026-12-13T22:51:14Z sample: load 5.43, waited for a processor 2460.4 s, memory available 8327 MB, out-of-memory kills 0, temporary directory 3899 MB free, configuration files: none
+2026-12-13T22:51:21Z SURVIVED  stop of a group checked before the missing verdict and the block: all tests passed
+2026-12-13T22:51:21Z this run: 12 s, 3 samples at most 7 s apart, load at most 5.73, waited for a processor 0.0 s, memory available at least 8327 MB, out-of-memory kills 0, temporary directory at least 3898 MB free, configuration files: none
+2026-12-13T22:51:21Z 0 killed, 2 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-13T22:51:22Z exit code: 1
+2026-12-13T22:51:22Z state after
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  52% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none

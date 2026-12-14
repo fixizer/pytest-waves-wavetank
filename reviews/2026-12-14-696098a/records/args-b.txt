@@ -1,0 +1,71 @@
+2026-12-13T01:39:47Z state before
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: -10; cores: 4,5,6,7
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  51% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none
+2026-12-13T01:39:47Z command: $SP/x39/venv/bin/python $SP/r696/P/repo/tests/mutation_check.py --no-waves ignored blocked tests not skipped
+2026-12-13T01:39:59Z ok        control (no change): 28 tests passed
+2026-12-13T01:40:00Z this run: 13 s, 2 samples at most 13 s apart, load at most 1.25, waited for a processor 0.0 s, memory available at least 8321 MB, out-of-memory kills 0, temporary directory at least 3914 MB free, configuration files: none
+2026-12-13T01:40:02Z sample: load 1.25, waited for a processor 2152.8 s, memory available 8233 MB, out-of-memory kills 0, temporary directory 3914 MB free, configuration files: none
+2026-12-13T01:40:12Z SURVIVED  --no-waves ignored: all tests passed
+2026-12-13T01:40:13Z this run: 13 s, 3 samples at most 10 s apart, load at most 1.28, waited for a processor 0.0 s, memory available at least 8233 MB, out-of-memory kills 0, temporary directory at least 3913 MB free, configuration files: none
+2026-12-13T01:40:17Z sample: load 1.26, waited for a processor 2152.8 s, memory available 8231 MB, out-of-memory kills 0, temporary directory 3913 MB free, configuration files: none
+2026-12-13T01:40:23Z killed    blocked tests not skipped: tests failed: 16
+2026-12-13T01:40:23Z             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-13T01:40:23Z             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-13T01:40:23Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-13T01:40:23Z             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]
+2026-12-13T01:40:23Z             ...
+2026-12-13T01:40:23Z this run: 11 s, 3 samples at most 7 s apart, load at most 1.29, waited for a processor 0.0 s, memory available at least 8231 MB, out-of-memory kills 0, temporary directory at least 3912 MB free, configuration files: none
+2026-12-13T01:40:23Z 1 killed, 1 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-13T01:40:23Z exit code: 1
+2026-12-13T01:40:24Z state after
+    commit: 696098a0a25285e6c320c4faec9904c27e238f7e9ba363b7a509dee9addfb217
+    git status --porcelain --untracked-files=all: NOT EMPTY
+     M tests/mutation_check.py
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.0G  3.9G  51% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check or of its runs: none

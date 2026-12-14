@@ -1,0 +1,192 @@
+== start 2026-12-12T03:57:44Z
+ 12:57:44 up 7 days,  3:41,  1 user,  load average: 1.60, 1.81, 1.81
+execnet           2.1.2
+pluggy            1.7.0
+pytest            9.2.0
+pytest-dependency 0.6.1
+pytest-xdist      3.9.0
+== group_stop_evidence 03:57:47
+
+== C1 recipe, module groups, key as the README describes groups ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_m1.py::test_1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_m1.py::test_2  sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_m1.py::test_3  sequential: skipped: previous test failed (test_m1.py::test_2)              -n 2: same  [gw0 5x]
+  test_m1.py::test_4  sequential: skipped: previous test failed (test_m1.py::test_2)              -n 2: same  [gw0 5x]
+  test_m2.py::test_1  sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_m2.py::test_2  sequential: skipped: previous test failed (test_m2.py::test_1)              -n 2: same  [gw1 5x]
+  test_m3.py::test_1  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_m3.py::test_2  sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_m3.py::test_3  sequential: passed                                                          -n 2: same  [gw1 5x]
+  => -n 2 same (0 of 5 runs differ from the sequential run): as recorded
+
+== C2 recipe, by=class, key as the README describes groups ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_c.py::TestA::test_1   sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_c.py::TestA::test_2   sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_c.py::TestA::test_3   sequential: skipped: previous test failed (test_c.py::TestA::test_2)        -n 2: same  [gw0 5x]
+  test_c.py::TestB::test_1   sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_c.py::TestB::test_2   sequential: skipped: previous test failed (test_c.py::TestB::test_1)        -n 2: same  [gw1 5x]
+  test_c.py::TestC::test_1   sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_c.py::TestC::test_2   sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_c.py::test_free_1     sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_c.py::test_free_2     sequential: skipped: previous test failed (test_c.py::test_free_1)          -n 2: same  [gw1 5x]
+  test_c2.py::TestD::test_1  sequential: passed                                                          -n 2: same  [gw0 4x, gw1 1x]
+  test_c2.py::TestD::test_2  sequential: passed                                                          -n 2: same  [gw0 4x, gw1 1x]
+  => -n 2 same (0 of 5 runs differ from the sequential run): as recorded
+
+== C3 pytest-dependency, module groups ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_d1.py::test_1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_d1.py::test_2  sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_d1.py::test_3  sequential: skipped: test_3 depends on test_2                               -n 2: same  [gw0 5x]
+  test_d1.py::test_4  sequential: skipped: test_4 depends on test_3                               -n 2: same  [gw0 5x]
+  test_d2.py::test_1  sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_d2.py::test_2  sequential: skipped: test_2 depends on test_1                               -n 2: same  [gw1 5x]
+  test_d3.py::test_1  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_d3.py::test_2  sequential: passed                                                          -n 2: same  [gw1 5x]
+  => -n 2 same (0 of 5 runs differ from the sequential run): as recorded
+
+== C4 pytest-dependency, by=class, scope=class ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_dc.py::TestA::test_1  sequential: passed                                                          -n 2: same  [gw0 4x, gw1 1x]
+  test_dc.py::TestA::test_2  sequential: failed                                                          -n 2: same  [gw0 4x, gw1 1x]
+  test_dc.py::TestA::test_3  sequential: skipped: test_3 depends on test_2                               -n 2: same  [gw0 4x, gw1 1x]
+  test_dc.py::TestB::test_1  sequential: failed                                                          -n 2: same  [gw0 1x, gw1 4x]
+  test_dc.py::TestB::test_2  sequential: skipped: test_2 depends on test_1                               -n 2: same  [gw0 1x, gw1 4x]
+  test_dc.py::TestC::test_1  sequential: passed                                                          -n 2: same  [gw0 1x, gw1 4x]
+  test_dc.py::TestC::test_2  sequential: passed                                                          -n 2: same  [gw0 1x, gw1 4x]
+  => -n 2 same (0 of 5 runs differ from the sequential run): as recorded
+
+== C5a named group across two modules, key: the module ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_n1.py::test_1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_n1.py::test_2  sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_n2.py::test_3  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_n2.py::test_4  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_n3.py::test_5  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_n3.py::test_6  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_y.py::test_y1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_y.py::test_y2  sequential: passed                                                          -n 2: same  [gw0 5x]
+  => -n 2 same (0 of 5 runs differ from the sequential run): as recorded
+
+== C5b named group across two modules, key: the name only ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_n1.py::test_1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_n1.py::test_2  sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_n2.py::test_3  sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: same  [gw0 5x]
+  test_n2.py::test_4  sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: same  [gw0 5x]
+  test_n3.py::test_5  sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: 5x passed  [gw1 5x]
+  test_n3.py::test_6  sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: 5x passed  [gw1 5x]
+  test_y.py::test_y1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_y.py::test_y2  sequential: passed                                                          -n 2: same  [gw0 5x]
+  => -n 2 differs (5 of 5 runs differ from the sequential run): as recorded
+
+== C5c named group across two modules, key: the wave and the name ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_n1.py::test_1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_n1.py::test_2  sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_n2.py::test_3  sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: same  [gw0 5x]
+  test_n2.py::test_4  sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: same  [gw0 5x]
+  test_n3.py::test_5  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_n3.py::test_6  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_y.py::test_y1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_y.py::test_y2  sequential: passed                                                          -n 2: same  [gw0 5x]
+  => -n 2 same (0 of 5 runs differ from the sequential run): as recorded
+
+== C6 pytest-dependency, named group across two modules, scope=session ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_n1.py::test_1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_n1.py::test_2  sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_n2.py::test_3  sequential: skipped: test_3 depends on test_n1.py::test_2                   -n 2: same  [gw0 5x]
+  test_n2.py::test_4  sequential: skipped: test_4 depends on test_n2.py::test_3                   -n 2: same  [gw0 5x]
+  test_x.py::test_x1  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_x.py::test_x2  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_y.py::test_y1  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_y.py::test_y2  sequential: passed                                                          -n 2: same  [gw1 5x]
+  => -n 2 same (0 of 5 runs differ from the sequential run): as recorded
+
+== C7a key: the wave and the group, combined, wave b runs ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_c.py::TestA::test_1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_c.py::TestA::test_2  sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_c.py::TestA::test_3  sequential: skipped: previous test failed (test_c.py::TestA::test_2)        -n 2: same  [gw0 5x]
+  test_c.py::TestB::test_1  sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_c.py::TestB::test_2  sequential: skipped: previous test failed (test_c.py::TestB::test_1)        -n 2: same  [gw1 5x]
+  test_c.py::TestC::test_1  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_c.py::TestC::test_2  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_c.py::test_free_1    sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_c.py::test_free_2    sequential: skipped: previous test failed (test_c.py::test_free_1)          -n 2: same  [gw1 5x]
+  test_m1.py::test_1        sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_m1.py::test_2        sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_m1.py::test_3        sequential: skipped: previous test failed (test_m1.py::test_2)              -n 2: same  [gw0 5x]
+  test_m1.py::test_4        sequential: skipped: previous test failed (test_m1.py::test_2)              -n 2: same  [gw0 5x]
+  test_m2.py::test_1        sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_m2.py::test_2        sequential: skipped: previous test failed (test_m2.py::test_1)              -n 2: same  [gw1 5x]
+  test_m3.py::test_1        sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_m3.py::test_2        sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_m3.py::test_3        sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_n1.py::test_1        sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_n1.py::test_2        sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_n2.py::test_3        sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: same  [gw0 5x]
+  test_n2.py::test_4        sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: same  [gw0 5x]
+  test_bm.py::test_1        sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_bm.py::test_2        sequential: skipped: previous test failed (test_bm.py::test_1)              -n 2: same  [gw1 5x]
+  test_n3.py::test_5        sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_n3.py::test_6        sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_y.py::test_y1        sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_y.py::test_y2        sequential: passed                                                          -n 2: same  [gw0 5x]
+  => -n 2 same (0 of 5 runs differ from the sequential run): as recorded
+
+== C7b key: the wave and the group, combined, wave b blocked ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_c.py::TestA::test_1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_c.py::TestA::test_2  sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_c.py::TestA::test_3  sequential: skipped: previous test failed (test_c.py::TestA::test_2)        -n 2: same  [gw0 5x]
+  test_c.py::TestB::test_1  sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_c.py::TestB::test_2  sequential: skipped: previous test failed (test_c.py::TestB::test_1)        -n 2: same  [gw1 5x]
+  test_c.py::TestC::test_1  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_c.py::TestC::test_2  sequential: passed                                                          -n 2: same  [gw1 5x]
+  test_c.py::test_free_1    sequential: failed                                                          -n 2: same  [gw1 5x]
+  test_c.py::test_free_2    sequential: skipped: previous test failed (test_c.py::test_free_1)          -n 2: same  [gw1 5x]
+  test_m1.py::test_1        sequential: passed                                                          -n 2: same  [gw0 2x, gw1 3x]
+  test_m1.py::test_2        sequential: failed                                                          -n 2: same  [gw0 2x, gw1 3x]
+  test_m1.py::test_3        sequential: skipped: previous test failed (test_m1.py::test_2)              -n 2: same  [gw0 2x, gw1 3x]
+  test_m1.py::test_4        sequential: skipped: previous test failed (test_m1.py::test_2)              -n 2: same  [gw0 2x, gw1 3x]
+  test_m2.py::test_1        sequential: failed                                                          -n 2: same  [gw0 3x, gw1 2x]
+  test_m2.py::test_2        sequential: skipped: previous test failed (test_m2.py::test_1)              -n 2: same  [gw0 3x, gw1 2x]
+  test_m3.py::test_1        sequential: passed                                                          -n 2: same  [gw0 3x, gw1 2x]
+  test_m3.py::test_2        sequential: failed                                                          -n 2: same  [gw0 3x, gw1 2x]
+  test_m3.py::test_3        sequential: passed                                                          -n 2: same  [gw0 3x, gw1 2x]
+  test_n1.py::test_1        sequential: passed                                                          -n 2: same  [gw0 2x, gw1 3x]
+  test_n1.py::test_2        sequential: failed                                                          -n 2: same  [gw0 2x, gw1 3x]
+  test_n2.py::test_3        sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: same  [gw0 2x, gw1 3x]
+  test_n2.py::test_4        sequential: skipped: previous test failed (test_n1.py::test_2)              -n 2: same  [gw0 2x, gw1 3x]
+  test_bm.py::test_1        sequential: skipped: wave 'b' is blocked: wave 'a' failed                   -n 2: same  [gw0 3x, gw1 2x]
+  test_bm.py::test_2        sequential: skipped: wave 'b' is blocked: wave 'a' failed                   -n 2: same  [gw0 3x, gw1 2x]
+  test_n3.py::test_5        sequential: skipped: wave 'b' is blocked: wave 'a' failed                   -n 2: same  [gw0 2x, gw1 3x]
+  test_n3.py::test_6        sequential: skipped: wave 'b' is blocked: wave 'a' failed                   -n 2: same  [gw0 2x, gw1 3x]
+  test_y.py::test_y1        sequential: skipped: wave 'b' is blocked: wave 'a' failed                   -n 2: same  [gw0 4x, gw1 1x]
+  test_y.py::test_y2        sequential: skipped: wave 'b' is blocked: wave 'a' failed                   -n 2: same  [gw0 4x, gw1 1x]
+  => -n 2 same (0 of 5 runs differ from the sequential run): as recorded
+
+== S1 recipe's key (the class) with by=function ==
+exit codes: sequential 1; -n 2: [1, 1, 1, 1, 1]
+  test_s.py::TestA::test_1  sequential: failed                                                          -n 2: same  [gw0 5x]
+  test_s.py::TestA::test_2  sequential: skipped: previous test failed (test_s.py::TestA::test_1)        -n 2: 5x passed  [gw1 5x]
+  test_s.py::TestA::test_3  sequential: skipped: previous test failed (test_s.py::TestA::test_1)        -n 2: same  [gw0 5x]
+  => -n 2 differs (5 of 5 runs differ from the sequential run): as recorded
+
+== S2 pytest-dependency across two module groups, the dependency passes ==
+exit codes: sequential 0; -n 2: [0, 0, 0, 0, 0]
+  test_p1.py::test_1  sequential: passed                                                          -n 2: same  [gw0 5x]
+  test_p2.py::test_2  sequential: passed                                                          -n 2: 5x skipped: test_2 depends on test_p1.py::test_1  [gw1 5x]
+  => -n 2 differs (5 of 5 runs differ from the sequential run): as recorded
+
+cases not as recorded: none
+exit 0 seconds 87
+== scenarios 03:59:14
+exit 2 seconds 0
+$SP/x39/venv/bin/python: can't open file '/scenarios.py': [Errno 2] No such file or directory
+== end 2026-12-12T03:59:14Z
+ 12:59:14 up 7 days,  3:43,  1 user,  load average: 1.48, 1.73, 1.79
