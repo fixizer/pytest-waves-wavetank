@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Generator of synthetic records of tests/mutation_part.py, for the differential test of the review of 2884f2d.
+"""Generator of synthetic records of tests/mutation_part.py in form 3 (ea6c291), for the review of ea6c291.
 
 The text of a state, of a sample and of a "this run" line is built with the format strings of
-tests/mutation_part.py; the pip list, the df lines and the layout are taken from a real record of the
-implementer's trials (records/a-byname.txt), so each record is a changed copy of a real one.
+tests/mutation_part.py at ea6c291 (the header with its form, the mark "| " in front of every line of the check, the
+keys of a state with "hidden from git status", "variables taken out of the environment" in every state of a part,
+"not read: ..." for a command that failed, the suffix of the temporary directory, "the check ended otherwise", the
+line of a failure of the script, and the mark " <<the line was cut here>>" at the end of a line that was cut); the
+pip list and the df lines are taken from a real record of the implementer's trials of ea6c291
+(records/a-byname.txt).
 
     from gen import *          # used by cases.py, which writes the cases below cases/
 
@@ -23,10 +27,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE / "repo"
 CASES = HERE / "cases"
-REAL = Path("/root/pytest-waves-check/trials/8dcacd4/records/a-byname.txt")
+REAL = Path("/root/pytest-waves-check/trials/r3/ea6c291/records/a-byname.txt")
 
 HEAD = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
-OTHER_COMMIT = "696098a0" + "1" * 56
+OTHER_COMMIT = "2884f2d0" + "1" * 56
+
+FORM_HEADER = "tests/mutation_part.py, form 3, "
+MARK = "| "
+CUT = " <<the line was cut here>>"
+GIVEN = " (given by docs/design/part_trials.py tempdir)"
+TAKEN_OUT = "variables taken out of the environment:"
+SET_HERE = "variables of the list that are set in the environment of this command:"
+HIDDEN = "hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file):"
 
 
 def _names(repo: Path) -> list[str]:
@@ -41,9 +53,9 @@ NAMES = _names(REPO)
 COUNT = len(NAMES)
 TESTS = 592
 PARTS = 29
-T0 = calendar.timegm(time.strptime("2026-12-15T00:00:00Z", "%Y-%m-%dT%H:%M:%SZ"))
+T0 = calendar.timegm(time.strptime("2026-12-16T00:00:00Z", "%Y-%m-%dT%H:%M:%SZ"))
 
-CHECK_DIR = "/root/pytest-waves-check"
+CHECK_DIR = "/root/pytest-waves-check/stage-8"
 ENV = f"{CHECK_DIR}/env/bin/python"
 ENV_380 = f"{CHECK_DIR}/env-xdist-3.8.0/bin/python"
 CHECK = f"{CHECK_DIR}/clone/tests/mutation_check.py"
@@ -54,7 +66,7 @@ def _real_pip() -> list[str]:
     start = lines.index("    python -m pip list:") + 1
     end = next(index for index in range(start, len(lines)) if lines[index].startswith("    variables "))
     pip = [line[4:] for line in lines[start:end]]
-    return [line.replace("/root/workspace/pytest-waves", f"{CHECK_DIR}/clone      ".rstrip()) if line.startswith("pytest-waves ") else line for line in pip]
+    return [line.replace("/root/workspace/pytest-waves", f"{CHECK_DIR}/clone") if line.startswith("pytest-waves ") else line for line in pip]
 
 
 PIP = _real_pip()
@@ -80,7 +92,7 @@ OTHERS = [
     "tests/test_stop.py::test_stop_reaches_the_group[parallel]",
 ]
 
-MARK = {
+MARKS = {
     "file": "a file that pytest would read ({})",
     "space": "less than 500 MB free in the temporary directory",
     "memory": "less than 1024 MB of memory available",
@@ -105,8 +117,19 @@ def bounds(k: int, n: int, count: int = COUNT) -> tuple[int, int]:
     return (k - 1) * count // n + 1, k * count // n
 
 
+def cut_text(text: str, at_text: str, keep: int, mark: bool = True, occurrence: int = 0) -> str:
+    """The text up to ``keep`` characters into the ``occurrence``-th ``at_text``, as a record that filled there
+    leaves it; with ``mark`` the next run's mark and the end of the line follow."""
+    index = -1
+    for _ in range(occurrence + 1):
+        index = text.index(at_text, index + 1)
+    head = text[: index + keep]
+    assert not head.endswith("\n"), head[-60:]
+    return head + (CUT + "\n" if mark else "")
+
+
 class Run:
-    """One run of tests/mutation_part.py, written line by line as the script writes it."""
+    """One run of tests/mutation_part.py, written line by line as the script of ea6c291 writes it."""
 
     def __init__(self, record: str, arguments: list[str], start: int, **defaults: object) -> None:
         self.record = record
@@ -114,10 +137,14 @@ class Run:
         self.t = start
         self.out: list[str] = []
         self.defaults: dict = {
-            "commit": HEAD, "status": [], "python": ENV, "version": "3.15.2", "pip": PIP, "unset": [],
-            "nice": -10, "cores": "4,5,6,7", "anyway": False, "temporary": "/tmp", "files": [], "kills": 0,
-            "directories": [], "processes": [], "options": ["--nice", "-10", "--cores", "4-7"],
+            "commit": HEAD, "status": [], "hidden": [], "python": ENV, "version": "3.15.2", "pip": PIP, "unset": [],
+            "nice": -10, "cores": "4,5,6,7", "anyway": False, "temporary": "/tmp", "note": "", "files": [], "kills": 0,
+            "directories": [], "processes": [], "options": ["--nice", "-10", "--cores", "4-7"], "unread": {},
+            "helper": None, "given": None,
         } | defaults
+        if self.defaults["helper"] == "tempdir" and self.defaults["given"]:
+            self.defaults["temporary"] = self.defaults["given"]
+            self.defaults["note"] = GIVEN
         self.entries: list[str] = []  # the verdicts of the lines written
         self.load, self.memory, self.space = 1.5, 8000, 3700
 
@@ -127,40 +154,62 @@ class Run:
         self.out.append(f"{utc(self.t if moment is None else moment)} {text}")
         return self
 
-    def header(self) -> "Run":
-        d = self.defaults
-        command = [d["python"], "tests/mutation_part.py", self.record, *(["--start-anyway"] if d["anyway"] else []), *d["options"], "--", *self.arguments]
-        return self.line("tests/mutation_part.py, a part: " + shlex.join(command))
+    def check(self, text: str, moment: int | None = None) -> "Run":
+        """A line of the check, with its mark."""
+        return self.line(MARK + text, moment)
 
-    def state(self, label: str, part: bool = False, **over: object) -> "Run":
+    def command_line(self) -> list[str]:
+        d = self.defaults
+        options = [*(["--start-anyway"] if d["anyway"] else []), *d["options"]]
+        if d["helper"] == "tempdir":
+            return [d["python"], "docs/design/part_trials.py", "tempdir", d["given"], self.record, *options, "--", *self.arguments]
+        if d["helper"] == "deadlock":
+            return [d["python"], "docs/design/part_trials.py", "deadlock", self.record, *self.arguments]
+        return [d["python"], "tests/mutation_part.py", self.record, *options, "--", *self.arguments]
+
+    def header(self) -> "Run":
+        return self.line(FORM_HEADER + "a part: " + shlex.join(self.command_line()))
+
+    def state(self, label: str, form: str = "after", **over: object) -> "Run":
+        """``form`` is before, after or alone, as the script has it."""
         f = self.defaults | over
+        unread: dict = f["unread"]
+
+        def answer(key: str, value: str) -> str:
+            if key in unread:
+                return f"{key} not read: {unread[key]}"
+            return key + value if not value or value.startswith("\n") else f"{key} {value}"
+
         lines = [
             f"state {label}",
-            f"commit: {f['commit']}",
-            "git status --porcelain --untracked-files=all: " + ("empty" if not f["status"] else "NOT EMPTY\n" + "\n".join(f["status"])),
+            answer("commit:", f["commit"]),
+            answer("git status --porcelain --untracked-files=all:", "empty" if not f["status"] else "NOT EMPTY\n" + "\n".join(f["status"])),
+            answer(HIDDEN, "none" if not f["hidden"] else "\n" + "\n".join(f["hidden"])),
             f"python: {f['python']} {f['version']}",
-            "python -m pip list:\n" + "\n".join(f["pip"]),
-            ("variables taken out of the environment: " if part else "variables of the list that are set in the environment of this command: ")
-            + (", ".join(f["unset"]) or "none"),
+            answer("python -m pip list:", "\n" + "\n".join(f["pip"]) if f["pip"] else ""),
+            f"{TAKEN_OUT if form != 'alone' else SET_HERE} " + (", ".join(f["unset"]) or "none"),
         ]
-        if part:
+        if form == "before":
             lines += [
                 f"niceness: {f['nice']}; cores: {f['cores']}",
                 "started with --start-anyway: " + ("yes: the lines of this part do not count for a full check" if f["anyway"] else "no"),
             ]
+        note = f["note"]
+        if note == "not-tmp":
+            note = " (not /tmp)" if form != "alone" else " (not /tmp: this state did not look where the check works)"
         lines += [
-            f"temporary directory: {f['temporary']}",
+            f"temporary directory: {f['temporary']}{note}",
             "files that pytest would read as its configuration, there and above: " + (", ".join(f["files"]) or "none"),
-            f"df -h {f['temporary']}:\n" + DF,
-            f"out-of-memory kills (oom_kill in /proc/vmstat): {f['kills']}",
+            answer(f"df -h {f['temporary']}:", "\n" + DF),
+            answer("out-of-memory kills (oom_kill in /proc/vmstat):", str(f["kills"])),
             "directories of a check in the temporary directory: " + (", ".join(f["directories"]) or "none"),
-            "processes of a check, of its runs or of tests/mutation_part.py: " + ("\n" + "\n".join(f["processes"]) if f["processes"] else "none"),
+            "processes of a check, of its runs or of tests/mutation_part.py:" + (" none" if not f["processes"] else "\n" + "\n".join(f["processes"])),
         ]
-        return self.line("\n    ".join("\n".join(lines).splitlines()))
+        return self.line("\n    ".join(part for text in lines for part in text.split("\n")))
 
     def before(self, **over: object) -> "Run":
         self.header()
-        return self.state("before", part=True, **over)
+        return self.state("before", "before", **over)
 
     def refuse(self, reasons: str) -> "Run":
         return self.line("start refused, exit code 2: " + reasons)
@@ -180,7 +229,7 @@ class Run:
             f"configuration files: {', '.join(files) or 'none'}"
         )
 
-    def this_run(self, took: int, marks: tuple[str, ...] | list[str] = (), files: tuple[str, ...] | list[str] = ()) -> "Run":
+    def this_run_text(self, took: int, marks: tuple[str, ...] | list[str] = (), files: tuple[str, ...] | list[str] = ()) -> str:
         files = list(files) or ([STRAY] if "file" in marks else [])
         gap = 73.3 if "gap" in marks else 15.1
         load = 17.25 if "load" in marks else self.load
@@ -193,8 +242,11 @@ class Run:
             f"temporary directory at least {space} MB free, configuration files: {', '.join(files) or 'none'}"
         )
         order = ("file", "space", "memory", "oom", "load", "gap", "stall")
-        reasons = [MARK[mark].format(", ".join(files)) for mark in order if mark in marks]
-        return self.line("this run: " + text + ("; DOES NOT COUNT: " + "; ".join(reasons) if reasons else ""))
+        reasons = [MARKS[mark].format(", ".join(files)) for mark in order if mark in marks or (mark == "file" and files)]
+        return text + ("; DOES NOT COUNT: " + "; ".join(reasons) if reasons else "")
+
+    def this_run(self, took: int, marks: tuple[str, ...] | list[str] = (), files: tuple[str, ...] | list[str] = ()) -> "Run":
+        return self.line("this run: " + self.this_run_text(took, marks, files))
 
     # the lines of the check
 
@@ -206,37 +258,34 @@ class Run:
             count = COUNT if not words else sum(1 for name in NAMES if any(word in name for word in words))
             first, last = bounds(k, n, count)
             text = f"part {k}/{n}: entries {first} to {last} of the {count} selected"
-        return self.line(text)
+        return self.check(text)
 
-    def _verdict(self, text: str, took: int, marks, this_run: bool, files, sample_files, extra: list[str], line_files=()) -> None:
+    def _verdict(self, text: str, took: int, sample_files, line_files=()) -> None:
         self.t += took - 15 if took > 15 else 0
         self.sample(sample_files)
         self.t += 15 if took > 15 else took
-        self.line(text)
+        self.check(text)
         self.sample(line_files)
-        for more in extra:
-            self.line(more)
-        if this_run:
-            self.this_run(took, marks, files)
 
     def control(self, number: object = TESTS, failed: bool = False, took: int = 360, marks=(), this_run: bool = True,
-                files=(), sample_files=(), output: list[str] | None = None) -> "Run":
+                files=(), sample_files=(), output: list[str] | None = None, line_files=()) -> "Run":
         text = "FAILED    control (no change): the tests do not pass as they are" if failed else f"ok        control (no change): {number} tests passed"
         if failed and output is None:
             output = [
                 "FAILED tests/test_node_ids.py::test_file_that_lf_skips_counts[parallel] - AssertionError: assert 1 == 0",
                 "1 failed, 591 passed in 351.20s (0:05:51)",
             ]
-        self._verdict(text, took, marks, False, files, sample_files, [])
+        self._verdict(text, took, sample_files, line_files)
         if this_run:  # the script writes it before the next line of the check that is no failing test
             self.this_run(took, marks, files)
         for line in output or []:
-            self.line(line)
+            self.check(line)
         return self
 
     def entry(self, name: object, verdict: str = "killed", failed: int = 7, listed: list[str] | None = None,
               took: int = 360, marks=(), this_run: bool = True, files=(), sample_files=(), output: list[str] | None = None,
-              detail: str | None = None, more: bool | None = None, line_files=(), this_run_text: str | None = None) -> "Run":
+              detail: str | None = None, more: bool | None = None, line_files=(), this_run_text: str | None = None,
+              this_run_first: bool = False) -> "Run":
         if isinstance(name, int):
             name = NAMES[name - 1]
         if detail is None:
@@ -251,9 +300,12 @@ class Run:
             extra = [" " * 12 + test for test in listed]
             if (failed > 4) if more is None else more:
                 extra.append(" " * 12 + "...")
-        self._verdict(f"{verdict:9} {name}: {detail}", took, marks, False, files, sample_files, [], line_files)
+        self._verdict(f"{verdict:9} {name}: {detail}", took, sample_files, line_files)
+        if this_run_first and this_run:  # the "this run" line before the failing tests, as after a signal
+            self.this_run(took, marks, files)
+            this_run = False
         for line in extra:
-            self.line(line)
+            self.check(line)
         if this_run_text is not None:
             self.line("this run: " + this_run_text)
             this_run = False
@@ -261,7 +313,7 @@ class Run:
             if this_run:
                 self.this_run(took, marks, files)
             for line in output if output is not None else ["ERROR: usage: __main__.py [options] [file_or_dir] [file_or_dir] [...]", "__main__.py: error: unrecognized arguments: --no-waves", ""]:
-                self.line(line)
+                self.check(line)
         elif this_run:
             self.this_run(took, marks, files)
         self.entries.append(verdict)
@@ -269,13 +321,16 @@ class Run:
 
     def finish(self, exit_code: int | None = None, state: bool = True, counts: bool = True, **over: object) -> "Run":
         if counts:
-            self.line(", ".join(f"{self.entries.count(verdict)} {verdict}" for verdict in ("killed", "SURVIVED", "STALE", "BROKEN")))
+            self.check(", ".join(f"{self.entries.count(verdict)} {verdict}" for verdict in ("killed", "SURVIVED", "STALE", "BROKEN")))
         if exit_code is None:
             exit_code = 0 if all(verdict == "killed" for verdict in self.entries) else 1
         self.line(f"exit code: {exit_code}")
+        if exit_code not in (0, 1):
+            how = f"by signal {-exit_code}" if exit_code < 0 else f"with exit code {exit_code}"
+            self.line(f"the check ended otherwise, {how}: tests/mutation_part.py exits with 4")
         if state:
             self.t += 1
-            self.state("after", **over)
+            self.state("after", "after", **over)
         return self
 
     def cut(self, number: int = 15, state: bool = True, **over: object) -> "Run":
@@ -283,8 +338,11 @@ class Run:
         self.line(f"cut off by signal {number}")
         if state:
             self.t += 1
-            self.state("after the part was cut off", **({"directories": ["/tmp/tmpq3x9l2ab"]} | over))
+            self.state("after the part was cut off", "after", **({"directories": ["/tmp/tmpq3x9l2ab"]} | over))
         return self
+
+    def failed(self, reason: str = "the record cannot be written: [Errno 28] No space left on device") -> "Run":
+        return self.line(f"tests/mutation_part.py failed: {reason}")
 
     def text(self) -> str:
         return "\n".join(self.out) + "\n"
@@ -297,8 +355,13 @@ class Run:
 def state_alone(record: str, moment: int, label: str = "after the part was cut off", **defaults: object) -> str:
     """A run of the --state form."""
     run = Run(record, [], moment, **defaults)
-    run.line("tests/mutation_part.py, a state alone: " + shlex.join([run.defaults["python"], "tests/mutation_part.py", record, "--state", label]))
-    run.state(label)
+    d = run.defaults
+    if d["helper"] == "tempdir":
+        command = [d["python"], "docs/design/part_trials.py", "tempdir", d["given"], record, "--state", label]
+    else:
+        command = [d["python"], "tests/mutation_part.py", record, "--state", label]
+    run.line(FORM_HEADER + "a state alone: " + shlex.join(command))
+    run.state(label, "alone")
     return run.text()
 
 
@@ -362,7 +425,7 @@ def by_name(record: str, numbers: list[int], start: int, special: dict | None = 
     words = words if words is not None else [NAMES[number - 1] for number in numbers]
     run = started(record, arguments if arguments is not None else words, start, before, **defaults)
     if first is not None:
-        run.line(first)
+        run.check(first)
     if control is not False:
         run.control(**(control or {}))
         if not (control or {}).get("failed"):
@@ -381,6 +444,8 @@ def _end(run: Run, end: str, after: dict | None, finish: dict | None) -> None:
         run.cut(**(after or {}))
     elif end == "cut-no-state":
         run.cut(state=False)
+    elif end == "failed":
+        run.failed()
     elif end not in ("kill", "none"):
         raise ValueError(end)
 
@@ -432,14 +497,16 @@ class Cases:
         return str(self.directory / "_base" / part_name(k))
 
     def case(self, name: str, files: dict[str, str | bytes] | None = None, *, expect: int | None, rule: str,
-             drop: tuple[int, ...] | list[int] = (), replace: dict[int, str] | None = None, base: bool = True,
+             drop: tuple[int, ...] | list[int] = (), replace: dict[int, str | bytes] | None = None, base: bool = True,
              order: str = "base-first", checkout: Path = REPO, tests: int = TESTS, choices: dict | None = None,
-             records: list[str] | None = None) -> None:
+             records: list[str] | None = None, extra: list[str] | None = None, env: dict | None = None) -> None:
         """A case: the 29 parts of the base (without ``drop``, with ``replace``) and the files given.
 
         ``order``: base-first, files-first or reversed.  ``expect`` is the exit code that the rules give, by the
-        reviewer's reading, or None where the rules leave it open.
+        reviewer's reading, or None where the rules leave it open.  ``extra`` replaces the script's usual
+        ``--tests N`` (for the cases of its command line).
         """
+        assert name not in self.made, name
         directory = self.directory / name
         directory.mkdir(parents=True, exist_ok=True)
         own: list[str] = []
@@ -457,7 +524,11 @@ class Cases:
                     continue
                 if replace and k in replace:
                     path = directory / part_name(k)
-                    path.write_text(replace[k])
+                    value = replace[k]
+                    if isinstance(value, bytes):
+                        path.write_bytes(value)
+                    else:
+                        path.write_text(value)
                     parts.append(str(path))
                 else:
                     parts.append(self.base_path(k))
@@ -465,6 +536,6 @@ class Cases:
             records = {"base-first": parts + own, "files-first": own + parts, "reversed": (parts + own)[::-1]}[order]
         (directory / "case.json").write_text(json.dumps({
             "name": name, "checkout": str(checkout), "tests": tests, "records": records, "expect": expect,
-            "rule": rule, "choices": choices or {},
+            "rule": rule, "choices": choices or {}, "extra": extra, "env": env,
         }, indent=1))
         self.made.append(name)

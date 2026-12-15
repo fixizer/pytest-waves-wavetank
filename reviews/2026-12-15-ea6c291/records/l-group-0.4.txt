@@ -1,0 +1,68 @@
+2026-12-15T10:12:23Z tests/mutation_part.py, form 3, a part: $SP/x39/venv/bin/python $SP/rea6/P/repo/tests/mutation_part.py /root/pytest-waves-review-records/rea6/l-group-0.4.txt --start-anyway --
+2026-12-15T10:12:23Z state before
+    commit: a10e29de73c14b58e037924613ca2fac0944f909c3275492b2f9226bec24dd19
+    git status --porcelain --untracked-files=all: NOT EMPTY
+    ?? untracked-file.txt
+    hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: 0; cores: 0,1,2,3,4,5,6,7
+    started with --start-anyway: yes: the lines of this part do not count for a full check
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.5G  3.4G  57% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-15T10:12:23Z started with --start-anyway although: the tree is not clean
+2026-12-15T10:12:23Z command: $SP/x39/venv/bin/python $SP/rea6/P/repo/tests/mutation_check.py
+2026-12-15T10:12:23Z sample: load 1.93, waited for a processor 2812.6 s, memory available 7791 MB, out-of-memory kills 0, temporary directory 3470 MB free, configuration files: none
+2026-12-15T10:12:38Z sample: load 2.09, waited for a processor 2812.6 s, memory available 7773 MB, out-of-memory kills 0, temporary directory 3469 MB free, configuration files: none
+2026-12-15T10:12:53Z sample: load 1.92, waited for a processor 2812.6 s, memory available 7778 MB, out-of-memory kills 0, temporary directory 3469 MB free, configuration files: none
+2026-12-15T10:12:56Z | ok        control (no change): 28 tests passed
+2026-12-15T10:12:56Z sample: load 1.92, waited for a processor 2812.6 s, memory available 7772 MB, out-of-memory kills 0, temporary directory 3469 MB free, configuration files: none
+2026-12-15T10:12:56Z this run: 33 s, 4 samples at most 15.1 s apart, load at most 2.09, waited for a processor 0.0 s, memory available at least 7772 MB, out-of-memory kills 0, temporary directory at least 3469 MB free, configuration files: none
+2026-12-15T10:12:56Z cut off by signal 15
+2026-12-15T10:12:57Z state after the part was cut off
+    commit: a10e29de73c14b58e037924613ca2fac0944f909c3275492b2f9226bec24dd19
+    git status --porcelain --untracked-files=all: NOT EMPTY
+    ?? untracked-file.txt
+    hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.5G  3.4G  57% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: /tmp/tmpxynd65xm
+    processes of a check, of its runs or of tests/mutation_part.py: none

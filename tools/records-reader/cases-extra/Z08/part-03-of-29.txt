@@ -1,0 +1,218 @@
+2026-12-16T02:26:00Z tests/mutation_part.py, form 3, a part: /root/pytest-waves-check/stage-8/env/bin/python tests/mutation_part.py /root/pytest-waves-check/stage-8/records/part-03-of-29.txt --nice -10 --cores 4-7 -- --part 3/29
+2026-12-16T02:26:00Z state before
+    commit: ea6c291ba99f5466c164c1ed893e09c50e9739608e05c27d828f646f350df8da
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file): none
+    python: /root/pytest-waves-check/stage-8/env/bin/python 3.15.2
+    python -m pip list:
+    Package            Version    Editable project location
+    ------------------ ---------- ----------------------------
+    build              1.6.1
+    certifi            2026.11.20
+    cffi               2.1.1
+    charset-normalizer 3.5.3
+    cryptography       51.0.1
+    docutils           0.23.1
+    execnet            2.1.2
+    id                 1.6.1
+    idna               3.21
+    iniconfig          2.3.1
+    jaraco.classes     3.4.0
+    jaraco.context     6.1.2
+    jaraco.functools   4.6.0
+    jeepney            0.9.0
+    keyring            25.7.0
+    markdown-it-py     4.3.0
+    mdurl              0.1.2
+    more-itertools     11.2.1
+    nh3                0.3.8
+    packaging          26.4
+    pip                26.3
+    pluggy             1.7.0
+    pycparser          3.12
+    Pygments           2.21.0
+    pyproject_hooks    1.3.3
+    pytest             9.2.0
+    pytest-waves       0.2.1      /root/pytest-waves-check/stage-8/clone
+    pytest-xdist       3.9.0
+    readme_renderer    46.0
+    requests           2.34.2
+    requests-toolbelt  1.0.0
+    rfc3986            2.0.0
+    rich               15.0.0
+    SecretStorage      3.5.0
+    twine              7.0.0
+    urllib3            2.8.0
+    variables taken out of the environment: none
+    niceness: -10; cores: 4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.2G  3.7G  54% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-16T02:26:01Z command: /root/pytest-waves-check/stage-8/env/bin/python /root/pytest-waves-check/stage-8/clone/tests/mutation_check.py --part 3/29
+2026-12-16T02:26:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:26:01Z | <frozen importlib._bootstrap>:241: DeprecationWarning: a warning that the check printed first
+2026-12-16T02:26:01Z | part 3/28: entries 24 to 35 of the 326 selected
+2026-12-16T02:31:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:32:01Z | ok        control (no change): 592 tests passed
+2026-12-16T02:32:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:32:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T02:37:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:38:01Z | killed    test released by the shutdown command left out after other runtest hooks (runtest_protocol without tryfirst): tests failed: 7
+2026-12-16T02:38:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:38:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T02:38:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T02:38:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T02:38:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T02:38:01Z |             ...
+2026-12-16T02:38:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T02:43:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:44:01Z | killed    tests sorted by wave only, groups not kept together: tests failed: 7
+2026-12-16T02:44:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:44:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T02:44:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T02:44:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T02:44:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T02:44:01Z |             ...
+2026-12-16T02:44:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T02:49:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:50:01Z | killed    group stands where its last test stood: tests failed: 7
+2026-12-16T02:50:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:50:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T02:50:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T02:50:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T02:50:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T02:50:01Z |             ...
+2026-12-16T02:50:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T02:55:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:56:01Z | killed    skip of a blocked test not noted, so its setup report carries no skip: tests failed: 7
+2026-12-16T02:56:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T02:56:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T02:56:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T02:56:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T02:56:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T02:56:01Z |             ...
+2026-12-16T02:56:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T03:01:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:02:01Z | killed    cause of a block is the wave of the test, not the wave that caused the block: tests failed: 7
+2026-12-16T03:02:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:02:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T03:02:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T03:02:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T03:02:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T03:02:01Z |             ...
+2026-12-16T03:02:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T03:07:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:08:01Z | killed    block noted as a stop: tests failed: 7
+2026-12-16T03:08:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:08:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T03:08:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T03:08:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T03:08:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T03:08:01Z |             ...
+2026-12-16T03:08:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T03:13:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:14:01Z | killed    skip of a test that the stop of its group skips not noted, so its setup report carries no skip: tests failed: 7
+2026-12-16T03:14:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:14:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T03:14:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T03:14:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T03:14:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T03:14:01Z |             ...
+2026-12-16T03:14:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T03:19:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:20:01Z | killed    stop noted as a block: tests failed: 7
+2026-12-16T03:20:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:20:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T03:20:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T03:20:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T03:20:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T03:20:01Z |             ...
+2026-12-16T03:20:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T03:25:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:26:01Z | killed    cause of a stop names the skipped test, not the first failed test: tests failed: 7
+2026-12-16T03:26:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:26:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T03:26:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T03:26:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T03:26:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T03:26:01Z |             ...
+2026-12-16T03:26:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T03:31:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:32:01Z | killed    cause of a stop without its group: tests failed: 7
+2026-12-16T03:32:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:32:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T03:32:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T03:32:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T03:32:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T03:32:01Z |             ...
+2026-12-16T03:32:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T03:37:46Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:38:01Z | killed    plain wrappers registered before the plugin resume before the attribute is set (makereport wrapper without trylast): tests failed: 7
+2026-12-16T03:38:01Z sample: load 1.50, waited for a processor 2617.2 s, memory available 8000 MB, out-of-memory kills 0, temporary directory 3700 MB free, configuration files: none
+2026-12-16T03:38:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T03:38:01Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T03:38:01Z |             tests/test_order.py::test_waves_run_in_the_order_of_their_names[sequential]
+2026-12-16T03:38:01Z |             tests/test_failure.py::test_skip_and_xfail_do_not_fail_the_wave[pytest.skip("not here")-skipped-parallel]
+2026-12-16T03:38:01Z |             ...
+2026-12-16T03:38:01Z this run: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+2026-12-16T03:38:01Z | 11 killed, 0 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-16T03:38:01Z exit code: 0
+2026-12-16T03:38:02Z state after
+    commit: ea6c291ba99f5466c164c1ed893e09c50e9739608e05c27d828f646f350df8da
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file): none
+    python: /root/pytest-waves-check/stage-8/env/bin/python 3.15.2
+    python -m pip list:
+    Package            Version    Editable project location
+    ------------------ ---------- ----------------------------
+    build              1.6.1
+    certifi            2026.11.20
+    cffi               2.1.1
+    charset-normalizer 3.5.3
+    cryptography       51.0.1
+    docutils           0.23.1
+    execnet            2.1.2
+    id                 1.6.1
+    idna               3.21
+    iniconfig          2.3.1
+    jaraco.classes     3.4.0
+    jaraco.context     6.1.2
+    jaraco.functools   4.6.0
+    jeepney            0.9.0
+    keyring            25.7.0
+    markdown-it-py     4.3.0
+    mdurl              0.1.2
+    more-itertools     11.2.1
+    nh3                0.3.8
+    packaging          26.4
+    pip                26.3
+    pluggy             1.7.0
+    pycparser          3.12
+    Pygments           2.21.0
+    pyproject_hooks    1.3.3
+    pytest             9.2.0
+    pytest-waves       0.2.1      /root/pytest-waves-check/stage-8/clone
+    pytest-xdist       3.9.0
+    readme_renderer    46.0
+    requests           2.34.2
+    requests-toolbelt  1.0.0
+    rfc3986            2.0.0
+    rich               15.0.0
+    SecretStorage      3.5.0
+    twine              7.0.0
+    urllib3            2.8.0
+    variables taken out of the environment: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.2G  3.7G  54% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none

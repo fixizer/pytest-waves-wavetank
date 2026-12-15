@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""The reviewer's own reader of the records of tests/mutation_part.py.
+"""The reviewer's own reader of the records of tests/mutation_part.py, form 3 (review of ea6c291).
 
-Written in phase 1 of the review of 2884f2d from the block (696098a-followup.txt, items 3.3, 3.4, 3.5,
-3.10, 3.11, 4.2, 4.5), from section 6 of the plan at 2884f2d and from the format that tests/mutation_part.py
-writes, WITHOUT tests/mutation_records.py.  It is the second opinion of the differential test.
+Written in phase 1 of the review of ea6c291 from the block (2884f2d-followup.txt, items 1.8, 1.10, 2.1 to 2.13,
+3.4 and 4.1 to 4.7), from section 6 of the plan at ea6c291 and from the format that tests/mutation_part.py of
+ea6c291 writes, WITHOUT tests/mutation_records.py.  It is the second opinion of the differential test.  It is the
+reader of the review of 2884f2d (form 2), brought to form 3 and to the rules of 2026-12-15.
 
     python -B reader.py --repo CHECKOUT --tests N [--json] [--choice KEY=VALUE ...] RECORD ...
 
 CHECKOUT is the checkout whose tests/mutation_check.py holds the list and whose HEAD is the commit of the
-check.  The exit code is 0, 1 or 2 as block item 3.10 has it.
+check.  The exit code is 0, 1 or 2 as plan line 227 has it.
 
 Where the rules left a choice, the choice is in CHOICES below, with the default that this reader takes and
-the other readings, so that a difference from the script can be traced to a reading.
+the other readings, so that a difference from the script can be traced to a reading.  Phase 2 added the choices
+outputs, before_control, survived_samples and this_run_files, and SCRIPT_PROFILE, the readings that the script of
+ea6c291 takes; diff.py --profile script compares with them, so that only what is not yet explained shows.
 """
 from __future__ import annotations
 
@@ -28,57 +31,74 @@ from pathlib import Path
 
 #: Every place where the rules left a choice: the key, the default, the other readings, and what it decides.
 CHOICES = {
-    # Which lines can be "the first line of an entry, by time, that meets" the rule of the five tests.
-    #   own       lines of runs of the checkout's commit with the versions of the check (not listed apart)
-    #   all       lines of every run given (also runs with 3.8.0, of another commit)
-    #   counting  only lines that would count but for this rule
-    "pool": ("own", ("own", "all", "counting")),
-    # "the entries of a part that have no line ... until the entry has a later line that counts":
-    #   later   a line that counts and is later than the start of that part
-    #   any     any line that counts
+    # Which lines can be "the first line of an entry, by time, that meets" the rule of the five tests, and a
+    # second line that meets it (2.12 third bullet: never a line of 3.8.0, another pip list or another commit;
+    # 4.3: never a line of a run with the option; 2.7: nor of a trial):
+    #   own       lines of runs of the commit of the check with its versions, not option, not trial
+    #   counting  only those lines that would count but for this rule
+    "pool": ("own", ("own", "counting")),
+    # "the entries of a run without words that have no line there, until they have a line that counts after that
+    # run started":   later  a line that counts and is later than the start of that run;  any  any line that counts
     "noline": ("later", ("later", "any")),
-    # An empty file: "no" record (exit code 2) or a record with no run ("none").
-    "empty": ("no", ("no", "none")),
-    # Whether a run without words that was started with --start-anyway holds its entries for the check
-    # "the runs without words together hold entries 1 to n".
-    "anyway_holds": ("yes", ("yes", "no")),
-    # Whether a run without words with other versions than the check's holds its entries for that check.
-    "versions_hold": ("yes", ("yes", "no")),
+    # ... "when its control is ok": ok whatever its number (the plan's words), or ok with the number of the suite.
+    "noline_control": ("ok", ("ok", "full")),
+    # An empty file (2.4: holds no run and the script says so): "none" (no run) or "no" (no record, exit 2).
+    "empty": ("none", ("none", "no")),
     # What the state after is compared in for "another Python": the whole line (path and version) or the version.
     "python_after": ("line", ("line", "version")),
-    # A line "killed" with at most five failing tests of which none is listed (cut off before they were written):
-    # "those listed are all among the five" holds for none listed ("meets") or not ("not").
-    "none_listed": ("meets", ("meets", "not")),
-    # Which run is the measure of the versions where the records hold a part: the first run without words
-    # that started a check ("started"), or also one that was refused or started with --start-anyway.
-    "measure": ("started", ("started", "strict")),
-    # An entry with a line SURVIVED or BROKEN is named to run again "until the entry has a later line that
-    # counts": for every such line ("each") or only while its last line of all is such a line ("last").
+    # The measure where no run without words is a candidate (2.12 second bullet, "as now"): the run that started
+    # first among those used in the rules ("rule": not the option, not a trial), or among all that started ("any").
+    "measure_fallback": ("rule", ("rule", "any")),
+    # An entry with a line SURVIVED or BROKEN is named "until the entry has a later line that counts": for each such
+    # line ("each").
     "again_ab": ("each", ("each",)),
-    # The choices below were added in phase 2, after the first comparison: each names a reading that the script
-    # takes and the reader did not.  SCRIPT_PROFILE sets them all, for a comparison in which only what is not
-    # yet explained shows.
-    # A line STALE: counts like any line ("counts") or never counts ("never", the script).
-    "stale": ("counts", ("counts", "never")),
-    # A run started with --start-anyway: its lines do not count but are lines of the check ("own"), or it is
-    # left out like a run that is listed apart ("apart", the script).
-    "anyway": ("own", ("own", "apart")),
-    # Which runs are looked at for a name that the list lacks: every run of the checkout's commit ("commit") or
-    # only those whose lines can count ("eligible", the script).
-    "unknown": ("commit", ("commit", "eligible")),
-    # What a part holds: what its first line says ("first") or what its command says ("command", the script).
-    "holds": ("first", ("first", "command")),
-    # "started from a state as required": read from the state before ("state") or from the option alone ("flag").
-    "required": ("state", ("state", "flag")),
-    # Whether a run by name is searched for entries that its words select and that have no line ("yes", the script).
-    "byname_noline": ("no", ("no", "yes")),
-    # Whether a run of the whole list is a part for "the part that started first" ("yes") or not ("no", the script).
-    "whole_is_part": ("yes", ("yes", "no")),
+    # A line STALE of a run of another commit (listed apart): reports its entry ("reports", plan line 200: only those
+    # of a run with the option and of a trial are only listed) or is only listed ("listed").
+    "stale_other_commit": ("reports", ("reports", "listed")),
+    # An entry whose only lines that count are STALE: the verdict STALE (plan line 200, block 2.1) or no verdict and
+    # reported (plan line 225, "an entry with a line STALE" gets no verdict).  The exit code is 1 either way.
+    "stale_alone": ("verdict", ("verdict", "reported")),
+    # Which runs are looked at for a name that the list lacks, among the runs whose commit cannot be read (no state
+    # before): looked at ("flag", the safe side) or not ("skip").
+    "unknown_no_state": ("flag", ("flag", "skip")),
+    # "the same command" for a run that did not start its check: the arguments of the check ("arguments") or the
+    # whole command line of the script ("line").
+    "same_command": ("arguments", ("arguments", "line")),
+    # Two lines of one entry in the same second (2.12): ordered by the start of their runs, then by the path of the
+    # record and the place in it ("start"), so that the order of the arguments decides nothing.
+    "tie": ("start", ("start", "path")),
+    # A state alone written through docs/design/part_trials.py, which is "the state after of a trial only", after a
+    # run that is no trial: passed over ("skip") or it prevents a later state alone from being taken ("block").
+    "helper_state": ("skip", ("skip", "block")),
+    # Whether a run whose command line names docs/design/part_trials.py is a trial (plan line 222: "which it tells by
+    # the command line of the run as well"): any such line ("any"), only that of its tempdir ("tempdir"), or only a
+    # run whose state names the helper's directory ("no", block 2.7).
+    "trial_by_line": ("any", ("any", "tempdir", "no")),
+    # A "this run" line is whole (plan line 221) with the reasons that the script gives: the reason of a file has to
+    # name the files of the line, in the script's order ("strict"), or only has to have the form ("form").
+    "this_run_files": ("strict", ("strict", "form")),
+    # A file that is an output of the script itself (plan line 228: left out, and said so): told by its first line,
+    # "checkout: ..." or "cannot read: ..." ("first"), or not told ("no": it is no record).
+    "outputs": ("first", ("first", "no")),
+    # A line of an entry before the line of the control (only a changed record holds one): a line that does not count
+    # ("line") or no line ("drop").
+    "before_control": ("line", ("line", "drop")),
+    # A line SURVIVED with its "this run" line: a sample of its run shows a file when the "this run" line or one of the
+    # samples between it and the line before does ("union"), or when its "this run" line does ("this_run"); in a
+    # record that the script wrote the two agree (the line is made from those samples), in a generated one not always.
+    "survived_samples": ("union", ("union", "this_run")),
+    # Whether the commit of a state that is none (cut, incomplete or with an answer that was not read) is read for
+    # "a run of the commit of the check" (it is none, so by the letter it is not read).
+    "none_state_commit": ("unknown", ("unknown", "read")),
+    # "until the entry has run again, whatever that line shows" (the rule of the five tests): a later line of a run
+    # used in the rules of the commit and versions of the check ("own"), or any later line ("any").
+    "ran_again": ("own", ("own", "any")),
 }
 
-SCRIPT_PROFILE = {
-    "stale": "never", "anyway": "apart", "unknown": "eligible", "holds": "command", "required": "flag",
-    "byname_noline": "yes", "whole_is_part": "no", "none_listed": "not", "anyway_holds": "no", "versions_hold": "no",
+#: The readings that the script of ea6c291 was found to take (phase 2), so that only what is not yet explained shows.
+SCRIPT_PROFILE: dict[str, str] = {
+    "stale_alone": "reported", "stale_other_commit": "listed", "trial_by_line": "tempdir", "tie": "path",
+    "this_run_files": "form", "before_control": "drop", "survived_samples": "this_run",
 }
 
 FIVE = frozenset(
@@ -91,10 +111,18 @@ FIVE = frozenset(
     }
 )
 
-STAMP = re.compile(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)(?: (.*))?", re.S)
-HEADER = re.compile(r"tests/mutation_part\.py, (a part|a state alone): (.*)", re.S)
+CUT = " <<the line was cut here>>"
+MARK = "| "
+GIVEN = " (given by docs/design/part_trials.py tempdir)"
+NOT_TMP = " (not /tmp)"
+NOT_TMP_ALONE = " (not /tmp: this state did not look where the check works)"
+UNREAD = "not read: "
+
+STAMP = re.compile(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) (.*)", re.S)
+HEADER = re.compile(r"tests/mutation_part\.py, form 3, (a part|a state alone): (.*)", re.S)
+OLDER = re.compile(r"tests/mutation_part\.py, (?:a part|a state alone|form (?!3,)\d+, )")
 FIRST = re.compile(r"part (\d+)/(\d+): entries (\d+) to (\d+) of the (\d+) selected")
-CONTROL_OK = re.compile(r"ok        control \(no change\): (\S+) tests passed")
+CONTROL_OK = re.compile(r"ok        control \(no change\): (\d+|\?) tests passed")
 CONTROL_FAILED = "FAILED    control (no change): the tests do not pass as they are"
 ENTRY = (
     ("killed", re.compile(r"killed    (.+): tests failed: (\d+)", re.S)),
@@ -103,15 +131,54 @@ ENTRY = (
     ("BROKEN", re.compile(r"BROKEN    (.+): pytest ended with exit code (-?\d+) and no test result", re.S)),
 )
 COUNTS = re.compile(r"(\d+) killed, (\d+) SURVIVED, (\d+) STALE, (\d+) BROKEN")
-VERDICT_WORDS = ("ok", "FAILED", "killed", "SURVIVED", "STALE", "BROKEN")
-VARIABLES = (
-    "variables taken out of the environment: ",
-    "variables of the list that are set in the environment of this command: ",
+SAMPLE = re.compile(
+    r"sample: load \d+\.\d\d, waited for a processor (?:not known|\d+\.\d s), memory available \d+ MB, "
+    r"out-of-memory kills \d+, temporary directory \d+ MB free, configuration files: (none|/.*)"
 )
+THIS_RUN = re.compile(
+    r"this run: \d+ s, \d+ samples at most \d+\.\d s apart, load at most \d+\.\d\d, "
+    r"waited for a processor (?:not known|-?\d+\.\d s), memory available at least \d+ MB, out-of-memory kills -?\d+, "
+    r"temporary directory at least \d+ MB free, configuration files: (none|/.*?)(?:; DOES NOT COUNT: (.+))?"
+)
+FILE_REASON = "a file that pytest would read ({})"
+REASONS = (
+    "less than 500 MB free in the temporary directory",
+    "less than 1024 MB of memory available",
+    "an out-of-memory kill",
+    "a load of 16 or more",
+    "two samples more than 60 s apart",
+    "its first sample came less than 1 s after the first sample that followed a gap of more than 60 s: the script stood still",
+)
+REFUSED = "start refused, exit code 2: "
+ALTHOUGH = "started with --start-anyway although: "
+CUT_OFF = re.compile(r"cut off by signal (\d+)")
+EXIT = re.compile(r"exit code: (-?\d+)")
+OTHERWISE = re.compile(r"the check ended otherwise, (?:by signal \d+|with exit code -?\d+): tests/mutation_part\.py exits with 4")
+FAILED = "tests/mutation_part.py failed: "
+
+K_COMMIT = "commit:"
+K_STATUS = "git status --porcelain --untracked-files=all:"
+K_HIDDEN = "hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file):"
+K_PYTHON = "python:"
+K_PIP = "python -m pip list:"
+K_TAKEN = "variables taken out of the environment:"
+K_SET = "variables of the list that are set in the environment of this command:"
+K_NICE = "niceness:"
+K_OPTION = "started with --start-anyway:"
+K_DIRECTORY = "temporary directory:"
+K_FILES = "files that pytest would read as its configuration, there and above:"
+K_DF = "df -h "
+K_KILLS = "out-of-memory kills (oom_kill in /proc/vmstat):"
+K_DIRECTORIES = "directories of a check in the temporary directory:"
+K_PROCESSES = "processes of a check, of its runs or of tests/mutation_part.py:"
 
 
 class Unreadable(Exception):
     """The reader cannot do its work: exit code 2."""
+
+
+class OutputOfTheScript(Exception):
+    """A file that is an output of tests/mutation_records.py: left out, and said so."""
 
 
 def seconds(stamp: str) -> int:
@@ -125,83 +192,147 @@ def seconds(stamp: str) -> int:
 class State:
     label: str
     time: int
+    kind: str  # before, after, alone
     complete: bool = False
+    cut: bool = False
+    unread: list[str] = field(default_factory=list)
     commit: str = ""
-    status: list[str] = field(default_factory=list)  # empty when the tree is clean
-    python: str = ""  # the whole line: path and version
+    status: list[str] = field(default_factory=list)  # the lines of git status
+    hidden: list[str] = field(default_factory=list)
+    python: str = ""
     pip: list[str] = field(default_factory=list)
     anyway: bool | None = None
+    directory: str = ""
+    note: str = ""  # "", given, not-tmp
     files: list[str] = field(default_factory=list)
     directories: list[str] = field(default_factory=list)
     processes: list[str] = field(default_factory=list)
     missing: str = ""
 
     @property
+    def ok(self) -> bool:
+        """Whether it is a state (2.7): every line of its kind, no answer that was not read, not cut."""
+        return self.complete and not self.unread and not self.cut
+
+    @property
     def version(self) -> str:
         return self.python.split()[-1] if self.python.split() else ""
 
+    @property
+    def clean(self) -> bool:
+        return not self.status and not self.hidden
 
-def parse_state(label: str, moment: int, rest: list[str]) -> State:
+    def hindrances(self, trial: bool) -> list[str]:
+        """The reasons of the refusal that it shows."""
+        found = []
+        if not self.clean:
+            found.append("the tree is not clean")
+        if self.files:
+            found.append("a file of the eight names")
+        if self.directories:
+            found.append("a directory of a check")
+        if self.processes:
+            found.append("a process of a check")
+        if self.directory != "/tmp" and not (trial and self.note == "given"):
+            found.append(f"the temporary directory is {self.directory}")
+        if self.unread:
+            found.append("a command of the state was not read")
+        return found
+
+
+def parse_state(label: str, moment: int, rest: list[str], kind: str, cut: bool) -> State:
     """The state from the lines that continue the line ``state LABEL`` (their four spaces taken off)."""
-    state = State(label, moment)
+    state = State(label, moment, kind, cut=cut)
     lines = list(rest)
 
-    def take(prefix: str) -> str | None:
-        if lines and lines[0].startswith(prefix):
-            return lines.pop(0)[len(prefix) :]
-        return None
+    def take(key: str) -> str:
+        """The rest of the next line, which has to begin with ``key``: "" or " value"."""
+        if not lines or not lines[0].startswith(key):
+            raise KeyError(key)
+        value = lines.pop(0)[len(key):]
+        if value and not value.startswith(" "):
+            raise KeyError(key + " (glued)")
+        if value.startswith(" " + UNREAD):
+            state.unread.append(key)
+        return value[1:] if value else ""
 
-    def until(*prefixes: str) -> list[str]:
+    def until(*keys: str) -> list[str]:
         block = []
-        while lines and not lines[0].startswith(prefixes):
+        while lines and not lines[0].startswith(keys):
             block.append(lines.pop(0))
         return block
 
-    def need(value: str | None, what: str) -> str:
-        if value is None:
-            raise KeyError(what)
-        return value
-
     try:
-        state.commit = need(take("commit: "), "commit")
-        status = need(take("git status --porcelain --untracked-files=all: "), "git status")
+        state.commit = take(K_COMMIT)
+        status = take(K_STATUS)
         if status == "empty":
             state.status = []
         elif status == "NOT EMPTY":
-            state.status = until("python: ") or ["(NOT EMPTY, and no line follows)"]
-        else:
+            state.status = until(K_HIDDEN)
+            if not state.status:
+                raise KeyError("git status: NOT EMPTY and no line")
+        elif K_STATUS not in state.unread:
             raise KeyError("git status: neither empty nor NOT EMPTY")
-        state.python = need(take("python: "), "python")
-        need(take("python -m pip list:"), "pip list")
-        state.pip = until(*VARIABLES)
-        if take(VARIABLES[0]) is None:
-            need(take(VARIABLES[1]), "variables")
-        take("niceness: ")
-        anyway = take("started with --start-anyway: ")
-        if anyway is not None:
-            if anyway == "no":
+        hidden = take(K_HIDDEN)
+        if hidden == "":
+            state.hidden = until(K_PYTHON)
+            if not state.hidden:
+                raise KeyError("hidden: no line")
+        elif hidden != "none" and K_HIDDEN not in state.unread:
+            raise KeyError("hidden: neither none nor a list")
+        state.python = take(K_PYTHON)
+        if len(state.python.split()) < 2:
+            raise KeyError("python: no path and version")
+        pip = take(K_PIP)
+        if pip == "":
+            state.pip = until(K_TAKEN, K_SET)
+        elif K_PIP not in state.unread:
+            raise KeyError("pip list: a value on its line")
+        wording = K_SET if kind == "alone" else K_TAKEN
+        take(wording)
+        if kind == "before":
+            if not re.fullmatch(r"-?\d+; cores: [\d,]+", take(K_NICE)):
+                raise KeyError("niceness")
+            option = take(K_OPTION)
+            if option == "no":
                 state.anyway = False
-            elif anyway.startswith("yes"):
+            elif option == "yes: the lines of this part do not count for a full check":
                 state.anyway = True
             else:
                 raise KeyError("started with --start-anyway: neither yes nor no")
-        need(take("temporary directory: "), "temporary directory")
-        files = need(take("files that pytest would read as its configuration, there and above: "), "files")
+        directory = take(K_DIRECTORY)
+        for note, suffix in (("given", GIVEN), ("not-tmp", NOT_TMP_ALONE if kind == "alone" else NOT_TMP)):
+            if directory.endswith(suffix):
+                state.note, directory = note, directory[: -len(suffix)]
+                break
+        state.directory = directory
+        if not directory.startswith("/"):
+            raise KeyError("temporary directory")
+        if (directory == "/tmp") != (state.note in ("", "given")) and state.note != "given":
+            raise KeyError("temporary directory: the note does not fit")
+        files = take(K_FILES)
         state.files = [] if files == "none" else files.split(", ")
-        need(take("df -h "), "df")
-        until("out-of-memory kills (oom_kill in /proc/vmstat): ")
-        need(take("out-of-memory kills (oom_kill in /proc/vmstat): "), "out-of-memory kills")
-        directories = need(take("directories of a check in the temporary directory: "), "directories")
+        df = take(K_DF + directory + ":")
+        if df == "":
+            until(K_KILLS)
+        elif (K_DF + directory + ":") not in state.unread:
+            raise KeyError("df: a value on its line")
+        kills = take(K_KILLS)
+        if K_KILLS not in state.unread and not kills.isdigit():
+            raise KeyError("out-of-memory kills")
+        directories = take(K_DIRECTORIES)
         state.directories = [] if directories == "none" else directories.split(", ")
-        processes = need(take("processes of a check, of its runs or of tests/mutation_part.py: "), "processes")
+        processes = take(K_PROCESSES)
         if processes == "none":
-            state.processes = []
             if lines:
                 raise KeyError("lines after the processes 'none'")
-        else:
-            state.processes = [processes, *lines] if processes else list(lines)
+        elif processes == "":
+            state.processes = list(lines)
+            lines.clear()
             if not state.processes:
                 raise KeyError("processes: neither none nor a list")
+        else:
+            raise KeyError("processes: a value on its line")
         state.complete = True
     except KeyError as error:
         state.missing = str(error.args[0])
@@ -222,6 +353,8 @@ class Line:
     more: bool = False
     this_run: str | None = None
     samples_files: list[str] = field(default_factory=list)  # the files that the samples of its run show
+    sample_from: int = 0
+    sample_to: int | None = None
     position: int = 0
     run: "Run | None" = None
     reasons: list[str] = field(default_factory=list)  # why it does not count
@@ -246,44 +379,162 @@ class Run:
     index: int  # in its record, from 0
     stamp: str
     start: int
-    form: str  # "a part" or "a state alone"
+    form: str  # "a part", "a state alone", or "" for a run whose command line was cut
     command_line: str
+    raw: list[str] = field(default_factory=list)  # the lines of the run, for "the same run given twice"
+    raw_cut_last: bool = False
+    argv: list[str] = field(default_factory=list)
+    helper: str = ""  # tempdir, deadlock or ""
+    anyway_option: bool = False
     arguments: list[str] | None = None  # of the check, None for a state alone
     label: str | None = None  # of a state alone
     before: State | None = None
     after: State | None = None
     after_from: str = ""  # "", "own" or "--state"
+    states_after: list[State] = field(default_factory=list)
     refused: str | None = None
     although: str | None = None
     command: str | None = None
+    command_cut: bool = False
+    command_bad: bool = False
+    early_cut: int | None = None
+    failed: str | None = None
     first: tuple[int, int, int, int, int] | None = None
     first_text: str | None = None
     control: Line | None = None
     lines: list[Line] = field(default_factory=list)
     cut_off: int | None = None
     exit_code: int | None = None
+    otherwise: bool = False
     counts_line: str | None = None
-    other: list[str] = field(default_factory=list)  # lines of the check that are none of the above
+    cut_lines: int = 0
+    samples: list[tuple[int, list[str]]] = field(default_factory=list)
     anomalies: list[str] = field(default_factory=list)
     gives_state_to: "Run | None" = None
+    no_state_ever: bool = False
+    blocked_by: "Run | None" = None
     # filled in by the judgement
     kind: str = ""
+    trial: bool = False
+    anyway: bool = False
     words: list[str] = field(default_factory=list)
     part: tuple[int, int] | None = None
     part_refused: bool = False
     holds: tuple[int, int] | None = None  # entries, from 1, both included
-    versions: str = ""  # check, 3.8.0, other
+    versions: str = ""  # check, 3.8.0, other, unknown
+    commit: str | None = None
     own: bool = False
     void: list[str] = field(default_factory=list)  # why no line of it counts
     last: int = 0
 
     @property
     def is_check(self) -> bool:
-        """Whether the run started a check."""
-        return self.form == "a part" and self.refused is None and self.command is not None
+        """Whether the run started its check: a part whose command line was written whole and can be split."""
+        return self.form == "a part" and self.refused is None and self.command is not None and not self.command_bad
+
+    @property
+    def in_rules(self) -> bool:
+        return self.is_check and not self.anyway and not self.trial
 
     def where(self) -> str:
         return f"{Path(self.record).name}#{self.index + 1} ({self.stamp})"
+
+
+@dataclass
+class Item:
+    number: int
+    stamp: str
+    text: str
+    continued: list[str] = field(default_factory=list)
+    cut: bool = False  # the line was cut
+    cut_state: bool = False  # a state whose last line was cut
+    raw: list[str] = field(default_factory=list)
+
+
+def _items(path: str, data: bytes) -> list[Item]:
+    ends = data.endswith(b"\n")
+    pieces = data.split(b"\n")
+    if ends:
+        pieces = pieces[:-1]
+    items: list[Item] = []
+    state_open = False  # the last item is a state that may continue
+    for number, raw in enumerate(pieces, 1):
+        last_piece = number == len(pieces)
+        cut = raw.endswith(CUT.encode()) or (last_piece and not ends)
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            if not cut:
+                raise Unreadable(f"{path}, line {number}: not UTF-8: {error}") from error
+            text = raw.decode("utf-8", "replace")
+        if cut:
+            content = text[: -len(CUT)] if text.endswith(CUT) else text
+            if state_open and content.startswith(" "):
+                # a line of the state that was cut (also inside its indentation): the state is none
+                items[-1].cut_state = True
+                items[-1].raw.append(text)
+            else:
+                items.append(Item(number, "", content, cut=True, raw=[text]))
+            state_open = False
+            continue
+        if text.startswith("    ") and state_open:
+            items[-1].continued.append(text[4:])
+            items[-1].raw.append(text)
+            continue
+        found = STAMP.fullmatch(text)
+        if found is None:
+            raise Unreadable(f"{path}, line {number}: a line in no form of the record: {text[:80]!r}")
+        seconds(found[1])
+        item = Item(number, found[1], found[2], raw=[text])
+        items.append(item)
+        state_open = found[2].startswith("state ")
+    return items
+
+
+def _form_of(item: Item) -> str:
+    """The form of a line of the script or of the check, or raise: a line in no form makes the file no record."""
+    text = item.text
+    if text.startswith(MARK):
+        return "check"
+    if HEADER.fullmatch(text):
+        return "header"
+    if text.startswith("state "):
+        return "state"
+    for form, test in (
+        ("refused", lambda t: t.startswith(REFUSED) and len(t) > len(REFUSED)),
+        ("although", lambda t: t.startswith(ALTHOUGH) and len(t) > len(ALTHOUGH)),
+        ("command", lambda t: t.startswith("command: ")),
+        ("sample", lambda t: SAMPLE.fullmatch(t) is not None),
+        ("this run", _whole_this_run),
+        ("cut off", lambda t: CUT_OFF.fullmatch(t) is not None),
+        ("exit", lambda t: EXIT.fullmatch(t) is not None),
+        ("otherwise", lambda t: OTHERWISE.fullmatch(t) is not None),
+        ("failed", lambda t: t.startswith(FAILED)),
+    ):
+        if test(text):
+            return form
+    raise Unreadable(f"line {item.number}: a line in no form that the script writes: {text[:100]!r}")
+
+
+STRICT_FILES = [True]
+DROP_BEFORE_CONTROL = [False]
+
+
+def _whole_this_run(text: str) -> bool:
+    found = THIS_RUN.fullmatch(text)
+    if found is None:
+        return False
+    files = found[1]
+    reasons = found[2].split("; ") if found[2] else []
+    if not STRICT_FILES[0]:
+        reasons = [reason for reason in reasons if not re.fullmatch(r"a file that pytest would read \(.+\)", reason)]
+        files = "none"
+    expected_first = [FILE_REASON.format(files)] if files != "none" else []
+    if reasons[: len(expected_first)] != expected_first:
+        return False
+    rest = reasons[len(expected_first):]
+    positions = [REASONS.index(reason) if reason in REASONS else -1 for reason in rest]
+    return -1 not in positions and positions == sorted(set(positions))
 
 
 def read_record(path: str, choices: dict[str, str]) -> list[Run]:
@@ -291,43 +542,100 @@ def read_record(path: str, choices: dict[str, str]) -> list[Run]:
         data = Path(path).read_bytes()
     except OSError as error:
         raise Unreadable(f"{path}: {error}") from error
-    try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError as error:
-        raise Unreadable(f"{path}: not UTF-8: {error}") from error
-    if not text:
+    if not data:
         if choices["empty"] == "none":
             return []
         raise Unreadable(f"{path}: empty, so no record")
-    if not text.endswith("\n"):
-        raise Unreadable(f"{path}: the last line has no end, so it was cut")
-    items: list[tuple[int, str, str, list[str]]] = []
-    for number, raw in enumerate(text[:-1].split("\n"), 1):
-        found = STAMP.fullmatch(raw)
-        if found is not None:
-            items.append((number, found[1], found[2] or "", []))
-        elif raw.startswith("    ") and items and items[-1][2].startswith("state "):
-            items[-1][3].append(raw[4:])
-        else:
-            raise Unreadable(f"{path}, line {number}: neither a line with its time nor a line of a state")
+    if choices["outputs"] == "first":
+        head = data.split(b"\n", 1)[0]
+        if re.match(rb"checkout: [0-9a-f]{7,64}, the commit of the check; ", head) or head.startswith(b"cannot read: "):
+            raise OutputOfTheScript(path)
+    items = _items(path, data)
+    first = next((item for item in items if not item.cut), None)
+    if first is None:
+        return []
+    if OLDER.match(first.text) or first.text.startswith("state before") or first.text.startswith("tests/mutation_part.py"):
+        if not HEADER.fullmatch(first.text):
+            raise Unreadable(f"{path}: a record of an older tests/mutation_part.py")
     runs: list[Run] = []
-    bodies: list[list[tuple[int, str, str, list[str]]]] = []
+    bodies: list[list[Item]] = []
     for item in items:
-        found = HEADER.fullmatch(item[2])
-        if found is not None:
-            runs.append(Run(path, len(runs), item[1], seconds(item[1]), found[1], found[2]))
+        if item.cut:
+            if runs:
+                bodies[-1].append(item)
+                runs[-1].raw.append(item.raw[0])
+            continue
+        form = _form_of(item)
+        if form == "header":
+            found = HEADER.fullmatch(item.text)
+            assert found is not None
+            run = Run(path, len(runs), item.stamp, seconds(item.stamp), found[1], found[2])
+            run.raw.extend(item.raw)
+            runs.append(run)
             bodies.append([])
-        elif not runs:
-            raise Unreadable(f"{path}, line {item[0]}: the record does not begin with the command line of the script")
-        else:
-            bodies[-1].append(item)
+            continue
+        if not runs:
+            raise Unreadable(f"{path}, line {item.number}: the record does not begin with the command line of the script")
+        item.form = form  # type: ignore[attr-defined]
+        bodies[-1].append(item)
+        runs[-1].raw.extend(item.raw)
+    if items and items[-1].cut and not data.endswith(b"\n") and runs:
+        runs[-1].raw_cut_last = True
     for run, body in zip(runs, bodies):
+        _read_header(run)
         _read_run(run, body)
     return runs
 
 
+def _parse_part_arguments(rest: list[str]) -> tuple[bool, list[str] | None, str | None]:
+    """As tests/mutation_part.py reads its arguments after RECORD: (anyway, arguments of the check, label)."""
+    if rest[:1] == ["--state"]:
+        if len(rest) != 2:
+            raise ValueError("--state takes one label")
+        return False, None, rest[1]
+    if "--" not in rest:
+        raise ValueError("no --")
+    options, check = rest[: rest.index("--")], rest[rest.index("--") + 1 :]
+    anyway = False
+    while options:
+        option = options.pop(0)
+        if option == "--start-anyway":
+            anyway = True
+            continue
+        if option not in ("--nice", "--cores") or not options:
+            raise ValueError(f"not understood: {option}")
+        options.pop(0)
+    return anyway, check, None
+
+
+def _read_header(run: Run) -> None:
+    try:
+        argv = shlex.split(run.command_line)
+    except ValueError as error:
+        raise Unreadable(f"{run.where()}: the command line of the script cannot be split: {error}") from error
+    run.argv = argv
+    try:
+        if len(argv) >= 3 and argv[1].endswith("mutation_part.py"):
+            if argv[2].startswith("-"):
+                raise ValueError("no record")
+            anyway, check, label = _parse_part_arguments(argv[3:])
+        elif len(argv) >= 5 and argv[1].endswith("part_trials.py") and argv[2] == "tempdir":
+            run.helper = "tempdir"
+            anyway, check, label = _parse_part_arguments(argv[5:])
+        elif len(argv) >= 4 and argv[1].endswith("part_trials.py") and argv[2] == "deadlock":
+            run.helper = "deadlock"
+            anyway, check, label = False, argv[4:], None
+        else:
+            raise ValueError("neither the script nor its helper")
+    except ValueError as error:
+        raise Unreadable(f"{run.where()}: no command line of the script: {error}") from error
+    if (label is None) != (run.form == "a part"):
+        raise Unreadable(f"{run.where()}: the command line does not fit {run.form!r}")
+    run.anyway_option, run.arguments, run.label = anyway, check, label
+
+
 def _check_arguments(arguments: list[str]) -> tuple[tuple[int, int] | None, list[str], bool]:
-    """As tests/mutation_check.py reads them: the part, the words, and whether it refuses the --part."""
+    """As tests/mutation_check.py reads them: the part, the words, and whether it refuses a --part."""
     part, words, refused = None, [], False
     rest = iter(arguments)
     for argument in rest:
@@ -343,147 +651,140 @@ def _check_arguments(arguments: list[str]) -> tuple[tuple[int, int] | None, list
     return part, words, refused
 
 
-def _read_run(run: Run, body: list[tuple[int, str, str, list[str]]]) -> None:
-    try:
-        argv = shlex.split(run.command_line)
-    except ValueError as error:
-        raise Unreadable(f"{run.where()}: the command line cannot be split: {error}") from error
-    if len(argv) < 3:
-        raise Unreadable(f"{run.where()}: the command line names no record")
-    rest = argv[3:]
-    if run.form == "a state alone":
-        if rest[:1] != ["--state"] or len(rest) != 2:
-            raise Unreadable(f"{run.where()}: a state alone without --state LABEL")
-        run.label = rest[1]
-    else:
-        if "--" not in rest:
-            raise Unreadable(f"{run.where()}: a part without -- in its command line")
-        run.arguments = rest[rest.index("--") + 1 :]
-    position = 0
-    if body and body[0][2].startswith("state ") and body[0][3]:
-        number, stamp, text, continued = body[0]
-        run.before = parse_state(text[6:], seconds(stamp), continued)
-        position = 1
-    if run.form == "a state alone":
-        if run.before is None:
-            run.anomalies.append("a state alone without its state")
-        elif run.before.label != run.label and "\n" not in (run.label or ""):
-            run.anomalies.append(f"the state is labelled {run.before.label!r}, the command says {run.label!r}")
-        if body[position:]:
-            run.anomalies.append(f"{len(body) - position} lines after the state of a state alone")
-        return
-    if run.before is not None and run.before.label != "before":
-        run.anomalies.append(f"the first state of a part is labelled {run.before.label!r}")
-    last: Line | None = None  # the line of the control or of an entry that the next lines belong to
+def _read_run(run: Run, body: list[Item]) -> None:
+    kind_of_state = "alone" if run.form == "a state alone" else "before"
+    last: Line | None = None  # the line of the control or of an entry that the next "this run" line belongs to
     listing = False  # the failing tests of the line "killed" may follow
-    output = False  # what follows is the output of pytest
-    pending_files: list[str] = []  # the files of the samples since the sample at the line before
-    carried: list[str] = []
-    for number, stamp, text, continued in body[position:]:
-        run.last = seconds(stamp)
-        if text.startswith("state ") and continued:
-            if run.after is not None:
-                run.anomalies.append("more than one state after")
-            run.after = parse_state(text[6:], seconds(stamp), continued)
-            run.after_from = "own"
-            if run.after.label not in ("after", "after the part was cut off"):
-                run.anomalies.append(f"a state labelled {run.after.label!r} inside a part")
+    for item in body:
+        if item.cut:
+            run.cut_lines += 1
+            if re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ command: ", item.text):
+                run.command_cut = True
             continue
-        if continued:
-            raise Unreadable(f"{run.record}, line {number}: lines of a state after a line that begins no state")
-        if text.startswith("start refused, exit code 2: "):
-            run.refused = text[len("start refused, exit code 2: ") :]
+        form = item.form  # type: ignore[attr-defined]
+        moment = seconds(item.stamp)
+        run.last = moment
+        if form == "state":
+            label = item.text[6:]
+            if run.form == "a state alone":
+                if run.before is not None:
+                    run.anomalies.append("a second state in a state alone")
+                run.before = parse_state(label, moment, item.continued, "alone", item.cut_state)
+                if run.before.label != run.label:
+                    run.anomalies.append(f"the state is labelled {run.before.label!r}, the command says {run.label!r}")
+            elif run.before is None and run.command is None and not run.lines and kind_of_state == "before":
+                run.before = parse_state(label, moment, item.continued, "before", item.cut_state)
+                if label != "before":
+                    run.anomalies.append(f"the first state of a part is labelled {label!r}")
+            else:
+                state = parse_state(label, moment, item.continued, "after", item.cut_state)
+                run.states_after.append(state)
+                if run.after is not None:
+                    run.anomalies.append("more than one state after")
+                else:
+                    run.after, run.after_from = state, "own"
             continue
-        if text.startswith("started with --start-anyway although: "):
-            run.although = text[len("started with --start-anyway although: ") :]
-            continue
-        if text.startswith("command: "):
-            if run.command is not None:
+        if item.continued:
+            raise Unreadable(f"{run.record}, line {item.number}: lines of a state after a line that begins no state")
+        text = item.text
+        if form == "refused":
+            run.refused = text[len(REFUSED):]
+        elif form == "although":
+            run.although = text[len(ALTHOUGH):]
+        elif form == "command":
+            if run.command is not None or run.command_cut:
                 run.anomalies.append("more than one command")
+                continue
+            if run.form != "a part":
+                run.anomalies.append("a command in a state alone")
+                continue
             run.command = text[9:]
-            continue
-        if text.startswith("sample: "):
-            shown = text.rsplit("configuration files: ", 1)[-1] if "configuration files: " in text else "?"
+            try:
+                given = shlex.split(run.command)
+            except ValueError:
+                run.command_bad = True
+                continue
+            if given[2:] != (run.arguments or []) and run.helper != "deadlock":
+                run.anomalies.append("the command of the check has other arguments than the script got")
+        elif form == "sample":
+            shown = SAMPLE.fullmatch(text)[1]  # type: ignore[index]
             files = [] if shown == "none" else shown.split(", ")
-            pending_files += files
-            if last is not None and last.this_run is None and not last.samples_files_closed:  # type: ignore[attr-defined]
-                # The first sample after a line is the one taken at it: it ends the run of that line and
-                # begins the next.
-                last.samples_files += files
-                last.samples_files_closed = True  # type: ignore[attr-defined]
-                carried = list(files)
-                pending_files = list(files)
-            continue
-        if text.startswith("this run: "):
+            run.samples.append((moment, files))
+            if last is not None and last.sample_to is None:
+                last.sample_to = len(run.samples) - 1
+        elif form == "this run":
             if last is None or last.this_run is not None:
-                run.anomalies.append(f"line {number}: a 'this run' line that belongs to no line")
+                run.anomalies.append(f"line {item.number}: a 'this run' line that belongs to no line")
             else:
                 last.this_run = text[10:]
-            continue
-        found = re.fullmatch(r"cut off by signal (\d+)", text)
-        if found is not None:
-            run.cut_off = int(found[1])
-            continue
-        found = re.fullmatch(r"exit code: (-?\d+)", text)
-        if found is not None and (run.exit_code is None):
-            run.exit_code = int(found[1])
-            continue
-        if run.command is None:
-            run.anomalies.append(f"line {number}: a line before the command: {text[:60]!r}")
-            continue
-        # A line of the check.
-        if listing and text.startswith(" " * 12) and last is not None:
-            if text.strip() == "...":
-                last.more = True
+        elif form == "cut off":
+            number = int(CUT_OFF.fullmatch(text)[1])  # type: ignore[index]
+            if run.command is None and not run.command_cut:
+                run.early_cut = number
             else:
-                last.listed.append(text[12:])
-            continue
-        listing = False
-        if output:
-            run.other.append(text)
-            continue
-        found = FIRST.fullmatch(text)
-        if found is not None and run.control is None and run.first is None:
-            run.first = tuple(int(group) for group in found.groups())  # type: ignore[assignment]
-            run.first_text = text
-            continue
-        found = CONTROL_OK.fullmatch(text)
-        if found is not None or text == CONTROL_FAILED:
-            if run.control is not None:
-                run.anomalies.append(f"line {number}: a second line of the control")
+                run.cut_off = number
+        elif form == "exit":
+            if run.exit_code is not None:
+                run.anomalies.append("a second exit code")
+            else:
+                run.exit_code = int(EXIT.fullmatch(text)[1])  # type: ignore[index]
+        elif form == "otherwise":
+            run.otherwise = True
+        elif form == "failed":
+            run.failed = text[len(FAILED):]
+        elif form == "check":
+            if run.command is None or run.command_bad:
+                run.anomalies.append(f"line {item.number}: a line of the check in a run that did not start its check")
                 continue
-            last = Line(seconds(stamp), stamp, "ok" if found else "FAILED", "", text, found[1] if found else "", run=run)
-            last.samples_files = list(pending_files)
-            last.samples_files_closed = False  # type: ignore[attr-defined]
-            pending_files = []
-            run.control = last
-            output = found is None  # after a control that failed, the check prints pytest's output and ends
-            continue
-        for verdict, pattern in ENTRY:
-            found = pattern.fullmatch(text)
+            check = text[len(MARK):]
+            if listing and check.startswith(" " * 12) and last is not None:
+                if check == " " * 12 + "...":
+                    last.more = True
+                else:
+                    last.listed.append(check[12:])
+                continue
+            listing = False
+            found = FIRST.fullmatch(check)
             if found is not None:
-                break
-        if found is not None:
-            if run.control is None:
-                run.anomalies.append(f"line {number}: a line of an entry before the control")
-            last = Line(
-                seconds(stamp), stamp, verdict, found[1], text, found[2] if verdict == "killed" else "",
-                position=len(run.lines), run=run,
-            )
-            last.samples_files = list(pending_files)
-            last.samples_files_closed = False  # type: ignore[attr-defined]
-            pending_files = []
-            run.lines.append(last)
-            listing = verdict == "killed"
-            continue
-        if COUNTS.fullmatch(text) and run.counts_line is None:
-            run.counts_line = text
-            continue
-        after_broken = bool(run.lines) and run.lines[-1].verdict == "BROKEN"
-        if text[:9].strip() in VERDICT_WORDS and text[9:10] == " " and not after_broken:
-            raise Unreadable(f"{run.record}, line {number}: a line of a verdict that cannot be read: {text[:80]!r}")
-        run.other.append(text)
-    del carried
+                if run.first is None and run.control is None:
+                    run.first = tuple(int(group) for group in found.groups())  # type: ignore[assignment]
+                    run.first_text = check
+                continue
+            found = CONTROL_OK.fullmatch(check)
+            if found is not None or check == CONTROL_FAILED:
+                if run.control is not None:
+                    run.anomalies.append(f"line {item.number}: a second line of the control")
+                    continue
+                last = Line(moment, item.stamp, "ok" if found else "FAILED", "", check, found[1] if found else "", run=run)
+                last.sample_from = 0  # the sample at the start
+                run.control = last
+                continue
+            for verdict, pattern in ENTRY:
+                found = pattern.fullmatch(check)
+                if found is not None:
+                    break
+            if found is not None:
+                if run.control is None:
+                    run.anomalies.append(f"line {item.number}: a line of an entry before the control")
+                    if DROP_BEFORE_CONTROL[0]:
+                        continue
+                previous_to = last.sample_to if last is not None and last.sample_to is not None else max(0, len(run.samples) - 1)
+                last = Line(
+                    moment, item.stamp, verdict, found[1], check, found[2] if verdict == "killed" else "",
+                    position=len(run.lines), run=run,
+                )
+                last.sample_from = previous_to
+                run.lines.append(last)
+                listing = verdict == "killed"
+                continue
+            if COUNTS.fullmatch(check):
+                if run.counts_line is None:
+                    run.counts_line = check
+                continue
+            # all else is output, read as nothing
+    for line in ([run.control] if run.control else []) + run.lines:
+        to = line.sample_to if line.sample_to is not None else len(run.samples) - 1
+        line.samples_files = sorted({file for _moment, files in run.samples[line.sample_from : to + 1] for file in files})
 
 
 @dataclass
@@ -494,7 +795,6 @@ class Result:
     names: list[str] = field(default_factory=list)
     runs: list[Run] = field(default_factory=list)
     measure: Run | None = None
-    no_part: bool = False
     verdicts: dict[str, str | None] = field(default_factory=dict)
     lines: dict[str, list[Line]] = field(default_factory=dict)
     reported: dict[str, str] = field(default_factory=dict)
@@ -506,10 +806,32 @@ class Result:
     unknown: list[str] = field(default_factory=list)
     apart_commit: list[Run] = field(default_factory=list)
     apart_380: list[Run] = field(default_factory=list)
+    apart_rule: list[Run] = field(default_factory=list)
+    empty: list[str] = field(default_factory=list)
     anomalies: list[str] = field(default_factory=list)
 
 
+def git(repo: Path, *arguments: str) -> str:
+    try:
+        done = subprocess.run(["git", "--no-optional-locks", *arguments], cwd=repo, capture_output=True, text=True)
+    except OSError as error:
+        raise Unreadable(f"git cannot be run: {error}") from error
+    if done.returncode != 0:
+        raise Unreadable(f"git {' '.join(arguments)}: {done.stderr.strip()}")
+    return done.stdout
+
+
 def load_list(repo: Path) -> tuple[list[str], str]:
+    head = git(repo, "rev-parse", "HEAD").strip()
+    status = git(repo, "status", "--porcelain", "--untracked-files=all")
+    if status.strip():
+        raise Unreadable(f"the tree of the checkout is not clean: {status.splitlines()[0]}")
+    listed = git(repo, "ls-files", "-v", "-z")
+    marked = [entry for entry in listed.split("\0") if entry and (entry[:1].islower() or entry[:1] == "S")]
+    every = set(git(repo, "ls-files", "-z", "--others", "--ignored", "--exclude-standard").split("\0"))
+    usual = set(git(repo, "ls-files", "-z", "--others", "--ignored", "--exclude-per-directory=.gitignore").split("\0"))
+    if marked or (every - usual - {""}):
+        raise Unreadable("the tree of the checkout is not clean: a file is hidden from git status")
     spec = importlib.util.spec_from_file_location("mutation_check_of_the_checkout", repo / "tests" / "mutation_check.py")
     if spec is None or spec.loader is None:
         raise Unreadable(f"no tests/mutation_check.py in {repo}")
@@ -519,25 +841,22 @@ def load_list(repo: Path) -> tuple[list[str], str]:
         spec.loader.exec_module(module)
     except Exception as error:  # noqa: BLE001
         raise Unreadable(f"the list cannot be read: {error}") from error
-    done = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True)
-    if done.returncode != 0:
-        raise Unreadable(f"the commit of the checkout cannot be read: {done.stderr.strip()}")
-    return [mutation.name for mutation in module.MUTATIONS], done.stdout.strip()
+    return [mutation.name for mutation in module.MUTATIONS], head
 
 
 def pip_rows(pip: list[str]) -> list[tuple[str, ...]]:
     return [tuple(line.split()) for line in pip]
 
 
-def versions_of(run: Run, measure: Run) -> str:
-    """check, 3.8.0 or other: the Python and the pip list of the state before against those of the measure."""
-    if run.before is None or measure.before is None or not run.before.complete or not measure.before.complete:
+def versions_of(state: State | None, measure: State | None) -> str:
+    """check, 3.8.0 or other: the version of Python and the pip list of a state before against the measure's."""
+    if state is None or measure is None or not state.ok or not measure.ok:
+        return "unknown"
+    if state.version != measure.version:
         return "other"
-    if run.before.version != measure.before.version:
-        return "other"
-    if run.before.pip == measure.before.pip:
+    if state.pip == measure.pip:
         return "check"
-    mine, theirs = pip_rows(run.before.pip), pip_rows(measure.before.pip)
+    mine, theirs = pip_rows(state.pip), pip_rows(measure.pip)
     if len(mine) != len(theirs):
         return "other"
     different = [(a, b) for a, b in zip(mine, theirs) if a != b]
@@ -556,54 +875,97 @@ def judge(records: list[str], repo: Path, tests: int, choices: dict[str, str] | 
     try:
         result.names, result.head = load_list(repo)
         runs: list[Run] = []
+        STRICT_FILES[0] = choices["this_run_files"] == "strict"
+        DROP_BEFORE_CONTROL[0] = choices["before_control"] == "drop"
         for record in records:
-            runs += read_record(record, choices)
+            try:
+                found = read_record(record, choices)
+            except OutputOfTheScript:
+                result.anomalies.append(f"{record}: an output of the script, left out")
+                continue
+            if not found:
+                result.empty.append(record)
+            runs += found
         _judge(result, runs, tests, choices)
     except Unreadable as error:
         result.exit_code, result.error = 2, str(error)
     return result
 
 
+def _same(one: Run, other: Run) -> bool:
+    """The lines of one are those of the other or their beginning."""
+    short, long = (one, other) if len(one.raw) <= len(other.raw) else (other, one)
+    whole = short.raw[:-1] if short.raw_cut_last else short.raw
+    if long.raw[: len(whole)] != whole:
+        return False
+    if short.raw_cut_last:
+        if len(long.raw) <= len(whole):
+            return False
+        return long.raw[len(whole)].startswith(short.raw[-1])
+    return True
+
+
 def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str]) -> None:
     names = result.names
     count = len(names)
     number_of = {name: index + 1 for index, name in enumerate(names)}
-    # The same run given twice.
-    seen: dict[tuple[str, str], Run] = {}
+    # The same run given twice: a run that started its check, with the same start and command line.
+    seen: dict[tuple[str, str], list[Run]] = {}
     for run in runs:
-        key = (run.stamp, run.command_line)
-        if key in seen:
-            raise Unreadable(f"the same run is given twice: {seen[key].where()} and {run.where()}")
-        seen[key] = run
-    # A state alone gives the run before it, in its record, the state after that it lacks.
+        if not run.is_check:
+            continue
+        for other in seen.get((run.stamp, run.command_line), []):
+            if _same(run, other):
+                raise Unreadable(f"the same run is given twice: {other.where()} and {run.where()}")
+        seen.setdefault((run.stamp, run.command_line), []).append(run)
+    # Trials and runs with the option, told by the command line as well (plan line 222).
+    for run in runs:
+        states = [run.before, *run.states_after]
+        by_line = choices["trial_by_line"] == "any" and bool(run.helper) or choices["trial_by_line"] == "tempdir" and run.helper == "tempdir"
+        run.trial = by_line or any(
+            state is not None and state.note == "given" for state in states
+        )
+        run.anyway = run.form == "a part" and (run.anyway_option or bool(run.before is not None and run.before.ok and run.before.anyway))
+    # The state after: the first state alone after the run, in its record, that is a state.
     by_record: dict[str, list[Run]] = {}
     for run in runs:
         by_record.setdefault(run.record, []).append(run)
     for group in by_record.values():
-        for earlier, later in zip(group, group[1:]):
-            if (
-                later.form == "a state alone" and later.before is not None
-                and earlier.form == "a part" and earlier.refused is None and earlier.after is None
-                and earlier.before is not None
-            ):
-                earlier.after, earlier.after_from, later.gives_state_to = later.before, "--state", earlier
-    runs = sorted(runs, key=lambda run: run.start)  # stable: runs of one second stay in the order given
+        for index, run in enumerate(group):
+            if not run.is_check or (run.after is not None and run.after.ok):
+                continue
+            for later in group[index + 1 :]:
+                if later.is_check:
+                    run.no_state_ever = True
+                    run.blocked_by = later  # type: ignore[attr-defined]
+                    break
+                if later.form != "a state alone" or later.before is None or not later.before.ok or later.gives_state_to is not None:
+                    continue
+                if later.trial and not run.trial:
+                    if choices["helper_state"] == "skip":
+                        continue
+                    run.no_state_ever = True
+                    break
+                run.after, run.after_from, later.gives_state_to = later.before, "--state", run
+                break
+    runs = sorted(runs, key=lambda run: (run.start, run.record, run.index))
     result.runs = runs
+    sequence = {id(run): index for index, run in enumerate(runs)}
     # What each run is.
     for run in runs:
         result.anomalies += [f"{run.where()}: {text}" for text in run.anomalies]
+        state = run.before
+        if state is not None and (state.ok or choices["none_state_commit"] == "read"):
+            run.commit = state.commit
+        run.own = run.commit == result.head
         if run.form == "a state alone":
-            run.kind = "a state alone"
+            run.kind = "a state alone" + (" (through the helper)" if run.trial else "")
+            continue
+        if run.form != "a part":
+            run.kind = "a run whose command line was cut"
             continue
         assert run.arguments is not None
         run.part, run.words, run.part_refused = _check_arguments(run.arguments)
-        if run.command is not None:
-            try:
-                given = shlex.split(run.command)[2:]
-            except ValueError as error:
-                raise Unreadable(f"{run.where()}: the command cannot be split: {error}") from error
-            if given != run.arguments:
-                result.anomalies.append(f"{run.where()}: the command of the check has other arguments than the script got")
         what = (
             "a run by name" if run.words
             else f"a part {run.part[0]}/{run.part[1]} of the whole list" if run.part
@@ -611,59 +973,60 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
         )
         if run.refused is not None:
             run.kind = f"a start that was refused ({what})"
-        elif run.before is not None and run.before.anyway:
+        elif not run.is_check:
+            run.kind = f"a run that did not start its check ({what})"
+        elif run.trial:
+            run.kind = f"a trial ({what})"
+        elif run.anyway:
             run.kind = f"a start with --start-anyway ({what})"
         else:
             run.kind = what
-        run.own = run.before is not None and run.before.commit == result.head
     checks = [run for run in runs if run.is_check]
-    # The measure of the versions: the part that started first.
-    parts = [run for run in checks if not run.words and (run.part is not None or run.part_refused or choices["whole_is_part"] == "yes")]
-    if choices["measure"] == "strict":
-        parts = [run for run in parts if run.before is not None and not run.before.anyway]
-    result.no_part = not parts
-    candidates = parts or checks
+    # The measure of the versions: the run without words that started first, of the commit of the check, not with the
+    # option and no trial; where there is none, the run that started first (2.12).
+    candidates = [
+        run for run in checks
+        if run.in_rules and not run.words and not run.part_refused and run.own and run.before is not None and run.before.ok
+    ]
+    if not candidates:
+        candidates = [
+            run for run in checks
+            if run.before is not None and run.before.ok and (run.in_rules or choices["measure_fallback"] == "any")
+        ]
     result.measure = candidates[0] if candidates else None
     for run in checks:
-        run.versions = versions_of(run, result.measure) if result.measure is not None else "other"
+        run.versions = versions_of(run.before, result.measure.before if result.measure else None)
     # What each run holds, and why no line of it counts.
     for run in checks:
         if not run.words and not run.part_refused:
             if run.part is None:
                 run.holds = (1, count)
-            elif choices["holds"] == "command":
+            else:
                 k, n = run.part
-                run.holds = ((k - 1) * count // n + 1, k * count // n)
-                if run.holds[0] > run.holds[1]:
-                    run.holds = None
-            elif run.first is not None:
+                low, high = (k - 1) * count // n + 1, k * count // n
+                run.holds = (low, high) if low <= high else None
+            if run.first is not None and run.part is not None and run.holds is not None:
                 k, n, first, last, selected = run.first
-                expected = ((k - 1) * count // n + 1, k * count // n)
-                if (k, n) != run.part or selected != count or (first, last) != expected:
-                    result.anomalies.append(
-                        f"{run.where()}: its first line, {run.first_text!r}, is not that of part "
-                        f"{run.part[0]}/{run.part[1]} of {count} entries"
-                    )
-                else:
-                    run.holds = (first, last)
+                if (k, n) != run.part or selected != count or (first, last) != run.holds:
+                    if run.in_rules:
+                        result.with_report.append(f"{run.where()}: its first line, {run.first_text!r}, fits another split than its command")
+        if not run.in_rules:
+            run.void.append("used in no rule (" + ("a trial" if run.trial else "started with --start-anyway") + ")")
+            continue
         before, after = run.before, run.after
-        if before is None or not before.complete:
-            run.void.append("no state before that can be read")
+        if before is None or not before.ok:
+            run.void.append("no state before" if before is None else f"a state before that is none ({before.missing or 'not read' if not before.cut else 'cut'})")
         else:
-            if before.anyway:
-                run.void.append("started with --start-anyway")
-            hindrances = [
-                text for text, holds in (
-                    ("the tree was not clean", before.status), ("a file of the eight names", before.files),
-                    ("a directory of a check", before.directories), ("a process of a check", before.processes),
-                ) if holds
-            ]
-            if hindrances and choices["required"] == "state" and not before.anyway:
-                run.void.append("the state before was not as required: " + ", ".join(hindrances))
+            hindrances = before.hindrances(run.trial)
+            if hindrances:
+                run.void.append("the state before shows a reason of the refusal: " + ", ".join(hindrances))
+                result.with_report.append(f"{run.where()}: the state before shows a reason of the refusal and it was not started with the option")
         if run.versions == "3.8.0":
             run.void.append("a run with pytest-xdist 3.8.0: listed apart")
-        elif run.versions != "check":
-            run.void.append("neither the versions of the part that started first nor pytest-xdist 3.8.0 alone")
+        elif run.versions == "other":
+            run.void.append("neither the versions of the measure nor pytest-xdist 3.8.0 alone")
+        elif run.versions == "unknown":
+            run.void.append("its versions cannot be read")
         if not run.own:
             run.void.append("a run of another commit than the checkout's: listed apart")
         if run.control is None:
@@ -672,77 +1035,73 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
             run.void.append("the control failed")
         elif run.control.number != str(tests) and run.own:
             run.void.append(f"the control gives {run.control.number} tests, not {tests}")
-        if after is None:
-            run.void.append("no state after (the --state form writes it)")
-        elif not after.complete:
-            run.void.append(f"a state after that cannot be read ({after.missing})")
-        elif before is not None and before.complete:
+        if run.no_state_ever:
+            run.void.append("no state after can be written for it any more")
+        elif after is None or not after.ok:
+            run.void.append("no state after (the --state form writes it)" if after is None else "a state after that is none")
+        elif before is not None and before.ok:
             differences = [
                 text for text, holds in (
                     ("another commit", after.commit != before.commit),
-                    ("a tree that is not clean", bool(after.status)),
+                    ("a tree that is not clean", not after.clean),
                     (
                         "another Python",
-                        after.python != before.python if choices["python_after"] == "line"
-                        else after.version != before.version,
+                        after.python != before.python if choices["python_after"] == "line" else after.version != before.version,
                     ),
                     ("another pip list", after.pip != before.pip),
                 ) if holds
             ]
             if differences:
                 run.void.append("the state after differs from the state before: " + ", ".join(differences))
-    result.apart_commit = [run for run in checks if not run.own]
-    result.apart_380 = [run for run in checks if run.versions == "3.8.0"]
-    # The lines of each entry.
-    sequence = {id(run): index for index, run in enumerate(runs)}
+    result.apart_commit = [run for run in checks if run.in_rules and not run.own]
+    result.apart_380 = [run for run in checks if run.in_rules and run.versions == "3.8.0"]
+    result.apart_rule = [run for run in checks if not run.in_rules]
 
-    def before_anyway(run: Run) -> bool:
-        return run.before is not None and bool(run.before.anyway)
-
-    def order(line: Line) -> tuple[int, int, int]:
+    def order(line: Line) -> tuple:
         assert line.run is not None
+        if choices["tie"] == "path":
+            return (line.time, line.run.record, line.run.index, line.position)
         return (line.time, sequence[id(line.run)], line.position)
+
+    def is_mine(run: Run) -> bool:
+        return run.in_rules and run.own and run.versions == "check"
 
     every: dict[str, list[Line]] = {}
     for run in checks:
         for line in run.lines:
             every.setdefault(line.name, []).append(line)
-            eligible = run.own and run.versions == "check" and not (before_anyway(run) and choices["anyway"] == "apart")
-            if line.name not in number_of and (eligible if choices["unknown"] == "eligible" else run.own):
-                result.unknown.append(f"{run.where()}: {line.text}")
+            if line.name not in number_of and not run.anyway and not run.trial:
+                if run.own or (run.commit is None and choices["unknown_no_state"] == "flag"):
+                    result.unknown.append(f"{run.where()}: {line.text}")
             if run.holds is not None and line.name in number_of and not run.holds[0] <= number_of[line.name] <= run.holds[1]:
                 result.anomalies.append(f"{run.where()}: a line of entry {number_of[line.name]}, which the run does not hold")
         if len({line.name for line in run.lines}) != len(run.lines):
             result.anomalies.append(f"{run.where()}: an entry has two lines in one run")
+    stale_runs = lambda run: run.in_rules and (run.own or choices["stale_other_commit"] == "reports")  # noqa: E731
     for name in [*names, *(name for name in every if name not in number_of)]:
         lines = sorted(every.get(name, []), key=order)
         for line in lines:
             assert line.run is not None
-            listed_all = all(test in FIVE for test in line.listed)
             line.meets = (
-                line.verdict == "killed" and line.number.isdigit() and int(line.number) <= 5 and listed_all
-                and (bool(line.listed) or choices["none_listed"] == "meets")
+                line.verdict == "killed" and line.number.isdigit() and int(line.number) <= 5
+                and bool(line.listed) and all(test in FIVE for test in line.listed)
             )
             line.reasons = list(line.run.void)
-            file_shown = line.marked_for_file or bool(line.samples_files)
-            if line.verdict == "STALE" and choices["stale"] == "never":
-                line.reasons.append("STALE")
-            if line.verdict == "SURVIVED":
-                if file_shown:
+            if line.verdict == "STALE":
+                pass  # neither a mark nor a missing "this run" line keeps it from counting
+            elif line.verdict == "SURVIVED":
+                shown = line.samples_files if (line.this_run is None or choices["survived_samples"] == "union") else []
+                if line.marked_for_file or shown:
                     line.reasons.append("a sample of its run shows a file of the eight names")
-            elif line.this_run is None:
-                line.reasons.append("no 'this run' line")
-            elif line.marked:
-                line.reasons.append("its run is marked: " + line.this_run.split("; DOES NOT COUNT: ", 1)[1])
-        apart = [
-            line for line in lines
-            if line.run is not None and (
-                not line.run.own or line.run.versions != "check"
-                or (before_anyway(line.run) and choices["anyway"] == "apart")
-            )
-        ]
-        mine = [line for line in lines if line not in apart]
-        pool = {"own": mine, "all": lines, "counting": [line for line in mine if not line.reasons]}[choices["pool"]]
+            else:
+                if line.this_run is None:
+                    line.reasons.append("no 'this run' line")
+                elif line.marked:
+                    line.reasons.append("its run is marked: " + line.this_run.split("; DOES NOT COUNT: ", 1)[1])
+                if line.verdict == "killed" and not line.listed:
+                    line.reasons.append("a line killed that lists no failing test")
+        mine = [line for line in lines if line.run is not None and is_mine(line.run)]
+        pool = mine if choices["pool"] == "own" else [line for line in mine if not line.reasons]
         meeting = [line for line in pool if line.meets]
         for index, line in enumerate(meeting):
             line.reasons.append(
@@ -753,50 +1112,62 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
         if name not in number_of:
             continue
         result.lines[name] = lines
+        stale = [line for line in lines if line.verdict == "STALE" and line.run is not None and stale_runs(line.run)]
         verdicts = sorted({line.verdict for line in counting})
-        second = [line for line in meeting[1:] if line in mine]
-        if second:
+        if len(meeting) > 1:
             result.verdicts[name] = None
             result.reported[name] = "a second line meets the rule of the five tests"
+        elif stale and not (verdicts == ["STALE"] and all(line in counting for line in stale) and choices["stale_alone"] == "verdict"):
+            result.verdicts[name] = None
+            result.reported[name] = "a line STALE" + (": its lines that count differ" if len(verdicts) > 1 else "")
         elif not counting:
             result.verdicts[name] = None
         elif len(verdicts) == 1:
             result.verdicts[name] = verdicts[0]
         else:
             result.verdicts[name] = None
-            result.reported[name] = "its lines that count differ: " + ", ".join(
-                f"{line.verdict} at {line.stamp}" for line in counting
-            )
+            result.reported[name] = "its lines that count differ: " + ", ".join(f"{line.verdict} at {line.stamp}" for line in counting)
+        if len(meeting) > 1 or stale:
+            continue  # no entry with a line STALE, and none reported for a second line that meets the rule, is named
         # To run again by name.
         again: list[str] = []
 
-        def later_counting(moment: tuple[int, int, int]) -> bool:
+        def later_counting(moment: tuple) -> bool:
             return any(order(line) > moment for line in counting)
 
+        counted_ab = [line for line in counting if line.verdict in ("SURVIVED", "BROKEN")]
         for line in mine:
             if line.verdict in ("SURVIVED", "BROKEN") and not later_counting(order(line)):
-                again.append(f"a line {line.verdict} ({line.run.where()})")  # type: ignore[union-attr]
-            own_reasons = [reason for reason in line.reasons if reason.startswith(("no 'this run'", "its run is marked", "a sample of its run"))]
+                if line in counting and any(order(other) < order(line) for other in counted_ab):
+                    pass  # the run again of plan line 197: it names the entry no more (2.10)
+                else:
+                    again.append(f"a line {line.verdict} ({line.run.where()})")  # type: ignore[union-attr]
+            own_reasons = [
+                reason for reason in line.reasons
+                if reason.startswith(("no 'this run'", "its run is marked", "a sample of its run", "a line killed that lists"))
+            ]
             if own_reasons and not later_counting(order(line)):
                 again.append(f"its line does not count: {own_reasons[0]} ({line.run.where()})")  # type: ignore[union-attr]
-        if meeting and meeting[0] in mine:
+        if meeting:
             first = meeting[0]
-            if not any(order(line) > order(first) for line in mine):
+            pool_again = mine if choices["ran_again"] == "own" else lines
+            if not any(order(line) > order(first) for line in pool_again):
                 again.append(f"the rule of the five tests sends its line back ({first.run.where()})")  # type: ignore[union-attr]
         for run in checks:
-            if run in result.apart_commit or run.versions != "check":
+            if not is_mine(run):
                 continue
-            if before_anyway(run) and choices["anyway"] == "apart":
+            if run.no_state_ever:
+                held = (run.holds is not None and run.holds[0] <= number_of[name] <= run.holds[1]) or any(line.name == name for line in run.lines)
+                if held and not any(line.time > run.start or (line.time == run.start and line.run is not run) for line in counting):
+                    again.append(f"its run can get no state after any more ({run.where()})")
                 continue
-            if run.control is None or run.control.verdict == "FAILED":
-                continue  # the part runs again (to be dealt with): its entries are not named one by one
             if run.words:
-                selected = [n for n, each in enumerate(names, 1) if any(word in each for word in run.words)]
-                if run.part is not None:
-                    selected = selected[(run.part[0] - 1) * len(selected) // run.part[1] : run.part[0] * len(selected) // run.part[1]]
-                held = choices["byname_noline"] == "yes" and not run.part_refused and number_of[name] in selected
-            else:
-                held = run.holds is not None and run.holds[0] <= number_of[name] <= run.holds[1]
+                continue
+            if run.control is None or run.control.verdict != "ok":
+                continue  # the part runs again (to be dealt with): its entries are not named one by one
+            if choices["noline_control"] == "full" and run.control.number != str(tests):
+                continue
+            held = run.holds is not None and run.holds[0] <= number_of[name] <= run.holds[1]
             if held and all(line.name != name for line in run.lines):
                 cleared = (
                     any(line.time > run.start or (line.time == run.start and line.run is not run) for line in counting)
@@ -809,11 +1180,7 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
     # Over all records: what the runs without words hold.
     holders: dict[int, list[Run]] = {}
     for run in checks:
-        if run.holds is None or not run.own:
-            continue
-        if run.before is not None and run.before.anyway and choices["anyway_holds"] == "no":
-            continue
-        if run.versions != "check" and choices["versions_hold"] == "no":
+        if run.holds is None or not is_mine(run):
             continue
         for number in range(run.holds[0], run.holds[1] + 1):
             holders.setdefault(number, []).append(run)
@@ -825,68 +1192,93 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
                 pairs.setdefault((sequence[id(one)], sequence[id(other)]), []).append(number)
     for (one, other), numbers in pairs.items():
         result.twice.append(f"{runs[one].where()} and {runs[other].where()} both hold entries {numbers[0]} to {numbers[-1]}")
-    # To be dealt with before the next part starts.
-    for run in checks:
-        where = run.where()
-        if any(line.verdict == "STALE" for line in run.lines):
-            result.with_report.append(f"{where}: a line STALE")
-        differs = next((r for r in run.void if r.startswith(("the state after differs", "a state after that cannot"))), None)
-        if differs is not None and not (
-            # A tree that was not clean before and is the same after does not differ (the run was started with
-            # --start-anyway and counts for nothing in any case).
-            differs == "the state after differs from the state before: a tree that is not clean"
-            and run.before is not None and run.after is not None and run.before.status == run.after.status
-        ):
-            result.with_report.append(f"{where}: {differs}")
-        if run.after is not None and run.after.processes:
-            result.with_report.append(f"{where}: a process of a check in the state after")
-        if run.versions == "other":
-            result.with_report.append(f"{where}: neither the versions of the part that started first nor pytest-xdist 3.8.0 alone")
-        if run.control is not None and (run.control.verdict == "FAILED" or (run.control.number != str(tests) and run.own)):
-            again_later = any(
-                other.start > run.start and other is not run and other.is_check
-                and (other.part, other.words) == (run.part, run.words)
-                for other in checks
-            )
-            if not again_later:
-                result.without_report.append(f"{where}: the control: {run.control.text}")
-        if run.after is None:
-            result.without_report.append(f"{where}: no state after: run the --state form")
-    states = [
-        (run, state, which)
-        for run in runs
-        for state, which in (
-            (run.before if run.gives_state_to is None else None, "before" if run.form == "a part" else "alone"),
-            (run.after, "after"),
-        )
-        if state is not None
-    ]
-    for run, state, which in states:
-        own_directory = (
-            which == "after" and run.form == "a part" and run.before is not None
-            and len(set(state.directories) - set(run.before.directories)) == 1
-            and (run.cut_off is not None or run.exit_code is None)
-        )
-        for kind, things in (("a file of the eight names", state.files), ("a directory of a check", state.directories)):
-            for thing in things:
-                later_clean = any(
-                    other.before is not None and other.before.time > state.time and thing not in getattr(other.before, "files" if kind.startswith("a file") else "directories")
-                    for other in runs if other.form == "a part"
-                )
-                if not later_clean:
-                    note = " (the part's own, to remove)" if own_directory and kind.startswith("a dir") and thing not in run.before.directories else ""  # type: ignore[union-attr]
-                    result.without_report.append(f"{run.where()}: the state {which} shows {kind}: {thing}{note}")
-        if state.status and which == "before":
-            later_clean = any(
-                other.before is not None and other.before.time > state.time and not other.before.status
-                for other in runs if other.form == "a part"
-            )
-            if not later_clean:
-                result.without_report.append(f"{run.where()}: the state before shows a tree that is not clean")
+    _dealt_with(result, runs, checks, tests, choices)
     # The exit code.
     complete = not result.missing
     killed = all(result.verdicts.get(name) == "killed" for name in names)
     result.exit_code = 0 if complete and killed and not result.again and not result.unknown else 1
+
+
+def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, choices: dict[str, str]) -> None:
+    """What is to be dealt with before the next part starts (plan line 223)."""
+    for run in checks:
+        where = run.where()
+        if run.in_rules and any(line.verdict == "STALE" for line in run.lines):
+            result.with_report.append(f"{where}: a line STALE")
+        if not run.in_rules:
+            continue
+        differs = next((r for r in run.void if r.startswith("the state after differs")), None)
+        if differs is not None:
+            result.with_report.append(f"{where}: {differs}")
+        if run.after is not None and run.after.ok and run.after.processes:
+            result.with_report.append(f"{where}: a process of a check in the state after")
+        if run.versions == "other":
+            result.with_report.append(f"{where}: neither the versions of the measure nor pytest-xdist 3.8.0 alone")
+        if run.control is None or run.control.verdict == "FAILED" or (run.control.number != str(tests) and run.own):
+            again_later = any(
+                other.start > run.start and other is not run and other.in_rules and other.versions == run.versions
+                and (other.part, other.words) == (run.part, run.words)
+                for other in checks
+            )
+            if not again_later:
+                result.without_report.append(f"{where}: the control: {run.control.text if run.control else 'missing'}")
+        if run.no_state_ever:
+            result.without_report.append(f"{where}: no state after can be written for it any more")
+        elif run.after is None or not run.after.ok:
+            result.without_report.append(f"{where}: no state after: run the --state form")
+    for run in runs:
+        if run.form == "a state alone" and run.before is not None and run.before.ok and run.before.note == "not-tmp" and not run.trial:
+            result.with_report.append(f"{run.where()}: a state alone whose temporary directory is not /tmp")
+        if run.form == "a part" and not run.is_check and run.refused is None:
+            same = [
+                other for other in runs
+                if other.is_check and other.start >= run.start and (
+                    other.arguments == run.arguments if choices["same_command"] == "arguments" else other.command_line == run.command_line
+                )
+            ]
+            if not same:
+                result.without_report.append(f"{run.where()}: a run that did not start its check")
+    # A run that started its check after the last line of a run and before the --state form wrote its state after.
+    for run in checks:
+        if run.after_from != "--state" or run.after is None:
+            continue
+        between = [other for other in checks if other is not run and run.last < other.start < run.after.time]
+        if between:
+            result.with_report.append(f"{run.where()}: {between[0].where()} started its check before the --state form wrote the state after")
+    # What the states and samples show of the machine.
+    states = []
+    for run in runs:
+        if run.before is not None and run.before.ok and run.gives_state_to is None:
+            states.append((run, run.before, "before" if run.form == "a part" else "alone"))
+        for state in run.states_after:
+            if state.ok:
+                states.append((run, state, "after"))
+        if run.gives_state_to is not None and run.before is not None:
+            states.append((run.gives_state_to, run.before, "after"))
+    later_before = lambda moment: [other.before for other in runs if other.form == "a part" and other.before is not None and other.before.ok and other.before.time > moment]  # noqa: E731
+    for run, state, which in states:
+        own_directory = (
+            which == "after" and run.form == "a part" and run.before is not None and run.before.ok
+            and len(set(state.directories) - set(run.before.directories)) == 1
+            and (run.cut_off is not None or run.exit_code is None)
+        )
+        for kind, things, attribute in (("a file of the eight names", state.files, "files"), ("a directory of a check", state.directories, "directories")):
+            for thing in things:
+                if any(thing not in getattr(other, attribute) for other in later_before(state.time)):
+                    continue
+                result.without_report.append(f"{run.where()}: the state {which} shows {kind}: {thing}")
+        if state.processes and (which in ("before", "alone") or not run.in_rules):
+            if not any(not other.processes for other in later_before(state.time)):
+                result.without_report.append(f"{run.where()}: the state {which} shows a process of a check")
+        if not state.clean and (which == "before" or not run.in_rules):
+            if not any(other.clean for other in later_before(state.time)):
+                result.without_report.append(f"{run.where()}: the state {which} shows a tree that is not clean")
+    for run in checks:
+        shown = sorted({file for moment, files in run.samples for file in files})
+        for file in shown:
+            moments = [moment for moment, files in run.samples if file in files]
+            if not any(file not in other.files for other in later_before(max(moments))):
+                result.without_report.append(f"{run.where()}: a sample shows a file of the eight names: {file}")
 
 
 def show(result: Result, tests: int) -> str:
@@ -897,43 +1289,40 @@ def show(result: Result, tests: int) -> str:
     names = result.names
     number_of = {name: index + 1 for index, name in enumerate(names)}
     say(f"the checkout: {result.head[:12]}, {len(names)} entries, {tests} tests")
-    if result.measure is None:
-        say("no run that started a check")
-    else:
-        say(("no part among the records: " if result.no_part else "") + f"the measure of the versions: {result.measure.where()}")
+    for record in result.empty:
+        say(f"an empty file, which holds no run: {record}")
+    say("the measure of the versions: " + (result.measure.where() if result.measure else "none"))
     for run in result.runs:
         say(f"== {run.where()}: {run.kind}")
         if run.form == "a state alone":
             if run.gives_state_to is not None:
                 say(f"   gives its state to {run.gives_state_to.where()}")
             if run.before is not None:
-                say(f"   commit {run.before.commit[:12]}, {run.before.python}, complete: {run.before.complete}")
+                say(f"   commit {run.before.commit[:12]}, {run.before.python}, a state: {run.before.ok}" + (f" ({run.before.missing})" if run.before.missing else ""))
             continue
         before, after = run.before, run.after
         if before is not None:
-            say(f"   commit {before.commit[:12]} ({'the checkout' if run.own else 'ANOTHER'}), {before.python}, versions: {run.versions or '-'}")
-            wrong = [t for t, h in (("tree not clean", before.status), (f"files {before.files}", before.files), (f"directories {before.directories}", before.directories), (f"processes {len(before.processes)}", before.processes)) if h]
-            if wrong:
-                say("   the state before shows: " + "; ".join(wrong))
+            say(f"   commit {before.commit[:12]} ({'the checkout' if run.own else 'ANOTHER'}), {before.python}, versions: {run.versions or '-'}, a state: {before.ok}")
         if run.refused is not None:
             say(f"   refused: {run.refused}")
             continue
+        if not run.is_check:
+            continue
         say(f"   first line: {run.first_text}; holds: {run.holds}")
-        say(f"   control: {run.control.text if run.control else None}" + (" [MARKED]" if run.control and run.control.marked else ""))
+        say(f"   control: {run.control.text if run.control else None}" + (f"; this run: {run.control.this_run}" if run.control and run.control.this_run else ""))
         end = [f"exit code {run.exit_code}" if run.exit_code is not None else "no exit code"]
         if run.cut_off is not None:
             end.append(f"cut off by signal {run.cut_off}")
-        end.append("no state after" if after is None else f"state after from {run.after_from}")
+        if run.failed is not None:
+            end.append(f"the script failed: {run.failed}")
+        end.append("no state after" if after is None else f"state after from {run.after_from}" + ("" if after.ok else " (none)"))
         say("   ended: " + ", ".join(end))
-        if after is not None:
-            wrong = [t for t, h in ((f"files {after.files}", after.files), (f"directories {after.directories}", after.directories), (f"processes {len(after.processes)}", after.processes)) if h]
-            if wrong:
-                say("   the state after shows: " + "; ".join(wrong))
         if run.void:
             say("   NO LINE COUNTS: " + "; ".join(run.void))
         for line in run.lines:
             number = number_of.get(line.name, "?")
-            say(f"   {line.stamp} {line.verdict:9} {number:>3} {line.name[:60]}: " + ("counts" if not line.reasons else "does not count: " + "; ".join(r for r in line.reasons if r not in run.void) if any(r not in run.void for r in line.reasons) else "does not count (the run)"))
+            own = [r for r in line.reasons if r not in run.void]
+            say(f"   {line.stamp} {line.verdict:9} {number:>3} {line.name[:60]}: " + ("counts" if not line.reasons else "does not count: " + "; ".join(own) if own else "does not count (the run)"))
     say("== to be dealt with, with a report to the user")
     out.extend(f"   {text}" for text in result.with_report or ["nothing"])
     say("== to be dealt with, without one")
@@ -949,16 +1338,16 @@ def show(result: Result, tests: int) -> str:
     out.extend(f"   a name that the list lacks: {text}" for text in result.unknown)
     tally: dict[str, int] = {}
     for name in names:
-        tally[str(result.verdicts.get(name))] = tally.get(str(result.verdicts.get(name)), 0) + 1
+        key = str(result.verdicts.get(name)) if name not in result.reported else "reported"
+        tally[key] = tally.get(key, 0) + 1
     say("   verdicts: " + ", ".join(f"{count} {verdict}" for verdict, count in sorted(tally.items())))
     for name in names:
         verdict = result.verdicts.get(name)
         if verdict != "killed" and (result.lines.get(name) or name in result.reported):
             say(f"   {number_of[name]:>3} {name}: {verdict or 'no verdict'}" + (f" (REPORTED: {result.reported[name]})" if name in result.reported else ""))
-    if result.apart_commit:
-        say("== runs of another commit, listed apart: " + ", ".join(run.where() for run in result.apart_commit))
-    if result.apart_380:
-        say("== runs with pytest-xdist 3.8.0, listed apart: " + ", ".join(run.where() for run in result.apart_380))
+    for label, group in (("of another commit", result.apart_commit), ("with pytest-xdist 3.8.0", result.apart_380), ("used in no rule", result.apart_rule)):
+        if group:
+            say(f"== runs {label}, listed apart: " + ", ".join(run.where() for run in group))
     if result.anomalies:
         say("== anomalies")
         out.extend(f"   {text}" for text in result.anomalies)
@@ -967,13 +1356,13 @@ def show(result: Result, tests: int) -> str:
 
 
 def _ranges(numbers: list[int]) -> str:
-    pieces: list[str] = []
+    pieces: list[list[int]] = []
     for number in numbers:
         if pieces and pieces[-1][1] == number - 1:
-            pieces[-1][1] = number  # type: ignore[index]
+            pieces[-1][1] = number
         else:
-            pieces.append([number, number])  # type: ignore[arg-type]
-    return ", ".join(str(a) if a == b else f"{a} to {b}" for a, b in pieces)  # type: ignore[misc]
+            pieces.append([number, number])
+    return ", ".join(str(a) if a == b else f"{a} to {b}" for a, b in pieces)
 
 
 def summary(result: Result) -> dict:
@@ -992,10 +1381,6 @@ def summary(result: Result) -> dict:
             for run in result.runs
         ],
         "verdicts": {name: result.verdicts.get(name) for name in names},
-        "tally": {
-            str(verdict): sum(1 for name in names if result.verdicts.get(name) == verdict)
-            for verdict in {result.verdicts.get(name) for name in names}
-        },
         "reported": result.reported,
         "again": result.again,
         "with_report": result.with_report,

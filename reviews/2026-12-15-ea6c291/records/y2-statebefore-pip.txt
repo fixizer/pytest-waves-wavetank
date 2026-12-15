@@ -1,0 +1,2 @@
+2026-12-15T10:33:53Z tests/mutation_part.py, form 3, a part: $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/rea6/y2-statebefore-pip.txt --nice -10 --cores 4-7 --
+2026-12-15T10:33:53Z cut off by signal 15

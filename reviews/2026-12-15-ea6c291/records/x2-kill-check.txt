@@ -1,0 +1,95 @@
+2026-12-15T10:32:35Z tests/mutation_part.py, form 3, a part: $SP/x39/venv/bin/python $SP/rea6/P/repo/tests/mutation_part.py /root/pytest-waves-review-records/rea6/x2-kill-check.txt --nice -10 --cores 4-7 --
+2026-12-15T10:32:36Z state before
+    commit: a10e29de73c14b58e037924613ca2fac0944f909c3275492b2f9226bec24dd19
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    niceness: -10; cores: 4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.5G  3.4G  57% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-15T10:32:36Z command: $SP/x39/venv/bin/python $SP/rea6/P/repo/tests/mutation_check.py
+2026-12-15T10:32:36Z sample: load 1.43, waited for a processor 2814.3 s, memory available 7846 MB, out-of-memory kills 0, temporary directory 3469 MB free, configuration files: none
+2026-12-15T10:32:49Z | ok        control (no change): 28 tests passed
+2026-12-15T10:32:49Z sample: load 1.54, waited for a processor 2814.3 s, memory available 7837 MB, out-of-memory kills 0, temporary directory 3468 MB free, configuration files: none
+2026-12-15T10:32:50Z this run: 13 s, 2 samples at most 13.0 s apart, load at most 1.54, waited for a processor 0.0 s, memory available at least 7837 MB, out-of-memory kills 0, temporary directory at least 3468 MB free, configuration files: none
+2026-12-15T10:32:50Z exit code: -9
+2026-12-15T10:32:50Z the check ended otherwise, by signal 9: tests/mutation_part.py exits with 4
+2026-12-15T10:32:50Z state after
+    commit: a10e29de73c14b58e037924613ca2fac0944f909c3275492b2f9226bec24dd19
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.5G  3.4G  57% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: /tmp/tmpowcx655w
+    processes of a check, of its runs or of tests/mutation_part.py:
+    2168681 $SP/x39/venv/bin/python -m pytest --no-waves -q -p no:cacheprovider --tb=
+    2168683 $SP/x39/venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+    2168692 $SP/x39/venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+2026-12-15T10:32:50Z tests/mutation_part.py, form 3, a state alone: $SP/x39/venv/bin/python $SP/rea6/P/repo/tests/mutation_part.py /root/pytest-waves-review-records/rea6/x2-kill-check.txt --state 'after the part was cut off'
+2026-12-15T10:32:51Z state after the part was cut off
+    commit: a10e29de73c14b58e037924613ca2fac0944f909c3275492b2f9226bec24dd19
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables of the list that are set in the environment of this command: none
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.5G  3.4G  57% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: /tmp/tmpowcx655w
+    processes of a check, of its runs or of tests/mutation_part.py: none
