@@ -23,13 +23,16 @@ Updated on 2026-12-15.
 
 ## Next
 
-1. The user's answer on the recommendation and the five choices; then the block for the commit.
-2. The implementer's commit; its review with the two sets of tools above (the cases and the trials run
-   again) and the documents.
+1. `blocks/2884f2d-followup.txt` asks for one more commit before the full check: the corrections of the
+   two scripts and of the documents, and a mark for the lines of the check in a record (its 1.10). Its
+   section 4 holds the user's decisions of 2026-12-15 (4.1 to 4.6); its 4.7 lists what the review settles
+   beyond them, which the user is asked to confirm.
+2. The implementer's commit; its review with the two sets of tools: `tools/records-reader/` has to learn
+   the new format of the record first (the mark of 1.10, the wording of 1.6, the lines of 1.4, 1.7 and
+   1.8), and its cases have to be written in that format; then the cases and the random combinations run
+   again, and the trials of `tools/part-script/for-2884f2d/`.
 3. The full check, on the user's go: 326 entries in 29 parts with pytest-xdist 3.9.0, about 36 hours.
-   While it runs, the reviewer runs nothing heavy on the machine, and no command that names
-   `tests/mutation_check.py` or `tests/mutation_part.py` among its arguments while that still counts as a
-   process of a check.
+   While it runs, the reviewer runs nothing heavy on the machine.
 4. The records read with both readers. In that reading the reviewer also looks at every entry that one
    test alone killed: does that test belong to the rule of the entry? A test that failed by chance
    would hide a survivor.

@@ -27,3 +27,7 @@
 * `baseline.sh`, `baseline.log`: the document scripts, the list script and the suite with pytest-xdist
   3.9.0 and 3.8.0 at 2884f2d (592 passed, none skipped, 367.65 s and 367.64 s).
 * `notes.md`: what the reviewer checked itself, and the corrections to its own block.
+* `block-audit/`: the audits of `blocks/2884f2d-followup.txt`, the block for the next commit:
+  `audit-1.md` and `audit-2.md` by one auditor, `audit-3.md` and `audit-4.md` by another, who took
+  over when the first could not go on. The last changes of the block take over the wording that
+  `audit-4.md` proposes.

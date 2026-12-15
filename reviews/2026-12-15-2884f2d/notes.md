@@ -66,10 +66,14 @@ read it alike: a run by name, the line counts, nothing to be dealt with, exit co
 
 Item 2.3 of `blocks/696098a-followup.txt` gave the endings that an audit got for a project of one module
 in each of two waves, "of 28 runs with 3.8.0, 23 ended with the internal error, 3 had no end within 40 s,
-and 2 passed", without saying how they were run. The times of that audit's logs show it: 4 runs one at a
-time (1 without an end, 3 internal errors), then 24 runs in batches of three and six at once (20 internal
-errors, 2 without an end, 2 passes). The implementer ran one at a time and got the internal error in 90 of
-90 runs, and the other endings only with one worker held back at its start. The two sets do not
-contradict each other: which worker is ready first decides, and runs side by side change that. The
-documents of 2884f2d give both sets with whose they are; the audit's needs the words that most of its runs
-were made several at a time.
+and 2 passed", without saying how they were run. The times of that audit's logs show it: none of the 28
+was made alone. The first, which had no end, ran in a batch of six small runs (five others ended within
+2.5 s of its start); three ran beside one run with pytest-xdist 3.9.0 each (each pair ended within
+0.04 s); and 24 ran in five batches of six runs at once (20 internal errors, 2 without an end, 2 passes).
+The implementer ran one at a time and got the internal error in 90 of 90 runs, and the other endings only
+with one worker held back at its start. The two sets do not contradict each other: which worker is ready
+first decides, and runs side by side change that. The documents of 2884f2d give both sets with whose they
+are; the audit's needs the words that its runs were made two or six at a time.
+
+(The first version of this note said that 4 of the runs were made one at a time. The audit of the next
+block corrected that from the same logs.)
