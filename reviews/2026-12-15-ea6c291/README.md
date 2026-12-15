@@ -26,3 +26,5 @@ ea6c291, "Take in the review of 2884f2d before the full check", is the implement
 * `block-audit/`: the audits of `blocks/ea6c291-followup.txt`.
 * The reviewer's reader of the records, brought to the form of ea6c291's records and to the rules of the block
   of 2884f2d, with 310 cases: `tools/records-reader/`.
+* `points/`: the review of the points of the block's 4.2 from three sides, the reviewer's recommendations on
+  them (`recommendations.md`), which the user followed on 2026-12-15, and the toys of the risk review.

@@ -14,8 +14,9 @@ Updated on 2026-12-15 (evening).
   (`reviews/2026-12-15-ea6c291/`) found no error in `src/` or in what the tests do; every item of the block is
   carried out, a few in part. The two scripts of the check have defects outside the planned path; one rule of
   the implementer contradicted a rule of the user, which the user decided on 2026-12-15.
-* `blocks/ea6c291-followup.txt` asks for one more commit before the full check. Its 4.1 is the user's decision;
-  its 4.2 lists what the review settles, to be confirmed by the user.
+* `blocks/ea6c291-followup.txt` asks for one more commit before the full check. Its 4.1 and 4.2 are the user's
+  decisions of 2026-12-15 (4.2 after a review of each point from three sides: `reviews/2026-12-15-ea6c291/points/`);
+  its 4.3 lists the plain corrections. The record becomes form 4.
 * The reviewer's reader of the records (`tools/records-reader/`) reads the records of ea6c291 ("form 3") and
   applies the rules of the block of 2884f2d, with 310 cases; the tools for the command of a part are in
   `tools/part-script/for-ea6c291/`.
