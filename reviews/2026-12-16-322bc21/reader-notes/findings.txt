@@ -1,0 +1,26 @@
+Findings so far (phase 2/3):
+F1 (low; changed records only; contradicts plan line 225 and the docstring, 4.8): a part whose record has no "state before"
+   line: _run takes the first state of the run, its state after, as its state before (_state(item, "before") -> None, it
+   lacks niceness/option) and gives it no state after; what that state after shows is not named (BH01 process, BH06 file,
+   BH07 directory), the description says "state after: none ... no state after", and a later state alone is taken as its
+   state after (BH08).  Reader choice states=positional reproduces it.
+F2 (cosmetic; changed records only): a failure line after "cut off by signal N" before any control: the report says
+   "failed after the check ended", the list says "tests/mutation_part.py failed before the line of its control: ... run
+   the part again" and the entries are not named by name (cut_before_control needs failed is None).  BA09.
+F3 (documented limit): a path with ", " in a sample/this-run/state: no record (BE04), for trials only.
+Choices of the script (profile): before_control=drop, this_run_files=form, survived_samples=this_run, control_own=own,
+   control_cleared_commit=own, failed_after_cut=control, states=positional.
+Implementer's claims verified: 416 exit codes (AH01, AQ04 0->1; AJ03, AP04 0->2; AQ03 1->2; AE02a 1->0; all else same).
+Phase 2 results:
+- cases-1 (476, reader defaults, --lists): 12 differ: BA09/BA09b (failed_after_cut), BE04 (", "), BH01 (F1), C14 (before_control),
+  Q04 U01 U02 U02b U06b V10 W12 (list granularity, as in the round of e8d91e0); no RULE line (script = expectation everywhere).
+- cases-2-profile (479): 11 differ: BE04, BH01/06/07 (before states=positional was added), 7 granularity; BH with states: 8 same.
+- real (162 readings, records/ base/ byhand/ old-records via git replace, groups): default 3 differ (e-part x2 control_own,
+  t1-newline-dir granularity), profile 1 (t1-newline-dir granularity); no exit 2, no crash.
+- impl (88 mine + 41 rcases): 128 same, 1 differ (L11, this_run_files, known from e8d91e0); implementer's result files:
+  0 exit codes differ old/new, 88 outputs identical but for paths and hashes.
+- BJ01 3 words of another program: script reads (did not start, named for ever), reader no record.
+- records script with an escaping git (setsid sleep 612 &; exec sleep 613): exit 2 after 65.2 s, one line; the escaped
+  sleep left in its own session (killed by its id).
+- list script: empty list 2 with and without a commit (before and after the main); against a commit with an empty list: 0,
+  326 new.

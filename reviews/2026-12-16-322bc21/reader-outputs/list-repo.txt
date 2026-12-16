@@ -1,0 +1,6 @@
+tests/mutation_check.py: 326 entries
+every entry applies exactly once
+the names are distinct
+names that are part of another name (such an entry runs alone only with --part and its name):
+    114 'distribution left on for the plan' is part of 115 'distribution left on for the plan when turned off'
+exit code 0

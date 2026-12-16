@@ -1,0 +1,144 @@
+######## AB06-Q1-control-failed-then-again-cut-off-before-its-control: script 1
+  script with a report:
+  script without one:
+    AB06-Q1-control-failed-then-again-cut-off-before-its-control/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): its state after shows a directory of a check, /tmp/tmpq3x9l2ab (the part's own, left by the cut-off): remove it, when no process of a check runs
+  script again: 'whole-group selection: a collector whose': $SP/r32/R/cases/AB06-Q1-control-f; 'whole-group selection: the children of t': $SP/r32/R/cases/AB06-Q1-control-f; 'whole-group selection: the module collec': $SP/r32/R/cases/AB06-Q1-control-f; "whole-group selection: only pytest's own": $SP/r32/R/cases/AB06-Q1-control-f and 7 more
+  reader 1
+  reader with a report:
+  reader without one:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): the state after shows a directory of a check: /tmp/tmpq3x9l2ab
+  reader again: 'whole-group selection: a collector whose': no line in a part 7/29 of the whole list (part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z)) (cut off before its control); 'whole-group selection: the children of t': no line in a part 7/29 of the whole list (part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z)) (cut off before its control); 'whole-group selection: the module collec': no line in a part 7/29 of the whole list (part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z)) (cut off before its control); "whole-group selection: only pytest's own": no line in a part 7/29 of the whole list (part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z)) (cut off before its control) and 7 more
+######## AB07-Q1-the-same-and-68-to-78-by-name: script 0
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+######## AB09-2.12a-and-by-name: script 0
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+######## AB10-part-ended-with-an-exit-code-before-its-control: script 1
+  script with a report:
+  script without one:
+    AB10-part-ended-with-an-exit-code-before-its-control/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): the check ended with exit code 2 before the line of its control: no line of it counts; find the cause and run the part again
+  reader 1
+  reader with a report:
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): the control (ended): find the cause and run the part again
+######## AE02a-full-tie-twin-named-a: script 0
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+######## AE02b-full-tie-twin-named-z: script 0
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+######## AH01-stale-in-a-run-without-a-state-before: script 1
+  script with a report:
+    AH01-stale-in-a-run-without-a-state-before/by-name-1.txt #1 (2026-12-17T12:09:00Z): no state before: no line of it counts
+    AH01-stale-in-a-run-without-a-state-before/by-name-1.txt #1 (2026-12-17T12:09:00Z): STALE 'whole-group selection: by="class" in the module\'s pytestmark asks for nothing': the list does not fit the code of the commit of the check: stop
+  script without one:
+  reader 1
+  reader with a report:
+    by-name-1.txt#1 (2026-12-17T12:09:00Z): a line STALE
+    by-name-1.txt#1 (2026-12-17T12:09:00Z): a run without a state before
+  reader without one:
+######## AJ03-late-signal-line-wrong-number: script 2 (cannot read: $SP/r32/R/cases/AJ03-late-signal-line-wrong-number/part-07-of-29.txt, line 218: no line of tests/mut)
+  script with a report:
+  script without one:
+  reader 2 (line 218: a line in no form that the script writes: 'signal 15 came after the end of the check: tests/mutation_part.py exits with 142')
+  reader with a report:
+  reader without one:
+######## AP04-unsplittable-header: script 2 (cannot read: $SP/r32/R/cases/AP04-unsplittable-header/bad.txt, line 1: a command line that is none of tests/mutat)
+  script with a report:
+  script without one:
+  reader 2 (bad.txt#1 (2026-12-16T00:00:00Z): the command line of the script cannot be split: No closing quotation)
+  reader with a report:
+  reader without one:
+######## AQ01-trial-directory-with-a-colon-state-after-shows-a-file: script 0
+  script with a report:
+  script without one:
+    AQ01-trial-directory-with-a-colon-state-after-shows-a-file/trial.txt #1 (2026-12-17T12:09:00Z): its state after shows a file of the eight names, /root/tri:al/sub/pytest.ini: remove it before the next part
+  reader 0
+  reader with a report:
+  reader without one:
+    trial.txt#1 (2026-12-17T12:09:00Z): the state after shows a file of the eight names: /root/tri:al/sub/pytest.ini
+######## AQ02-part-whose-temporary-directory-has-a-colon: script 1
+  script with a report:
+    AQ02-part-whose-temporary-directory-has-a-colon/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): its state before shows a reason of the refusal (a temporary directory that is not /tmp) and it was not started with --start-anyway: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): the state before shows a reason of the refusal and it was not started with the option
+  reader without one:
+######## AQ03-invalid-utf8-in-a-line-that-was-not-cut: script 2 (cannot read: $SP/r32/R/cases/AQ03-invalid-utf8-in-a-line-that-was-not-cut/by-name-1.txt, line 67: a line that is )
+  script with a report:
+  script without one:
+  reader 2 ($SP/r32/R/cases/AQ03-invalid-utf8-in-a-line-that-was-not-cut/by-name-1.txt, line 67: not UTF-8: 'utf-8' codec can)
+  reader with a report:
+  reader without one:
+######## AQ04-name-the-list-lacks-in-a-run-without-a-state-before: script 1
+  script with a report:
+    AQ04-name-the-list-lacks-in-a-run-without-a-state-before/by-name-1.txt #1 (2026-12-17T12:09:00Z): no state before: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    by-name-1.txt#1 (2026-12-17T12:09:00Z): a run without a state before
+  reader without one:
+######## B09-part-refused-by-the-check-instead: script 1
+  script with a report:
+  script without one:
+  reader 1
+  reader with a report:
+  reader without one:
+######## B10-empty-part-beside: script 0
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+######## BF01-full-tie-twin-first-named-a: script 1
+  script with a report:
+  script without one:
+  script again: 'whole-group selection: by="class" in the': its line of 2026-12-17T05:17:01Z is sent back by the rule of the five tests
+  reader 1
+  reader with a report:
+  reader without one:
+  reader again: 'whole-group selection: by="class" in the': the rule of the five tests sends its line back (part-24-of-29.txt#1 (2026-12-17T04:29:00Z))
+######## BF02-full-tie-twin-first-named-z: script 1
+  script with a report:
+  script without one:
+  script again: 'whole-group selection: by="class" in the': its line of 2026-12-17T05:17:01Z is sent back by the rule of the five tests
+  reader 1
+  reader with a report:
+  reader without one:
+  reader again: 'whole-group selection: by="class" in the': the rule of the five tests sends its line back (part-24-of-29.txt#1 (2026-12-17T04:29:00Z))
+######## BF03-full-tie-twin-first-given-first: script 1
+  script with a report:
+  script without one:
+  script again: 'whole-group selection: by="class" in the': its line of 2026-12-17T05:17:01Z is sent back by the rule of the five tests
+  reader 1
+  reader with a report:
+  reader without one:
+  reader again: 'whole-group selection: by="class" in the': the rule of the five tests sends its line back (part-24-of-29.txt#1 (2026-12-17T04:29:00Z))
+######## Q13-part-refused-for-its-first-part-option-all-entries-by-name: script 1
+  script with a report:
+  script without one:
+  reader 1
+  reader with a report:
+  reader without one:
+######## W04d-form-4-with-the-hidden-key-of-form-3: script 1
+  script with a report:
+    W04d-form-4-with-the-hidden-key-of-form-3/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state before: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): a run without a state before
+  reader without one:

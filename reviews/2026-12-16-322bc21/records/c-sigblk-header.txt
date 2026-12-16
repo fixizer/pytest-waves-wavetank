@@ -1,0 +1,2 @@
+2026-12-16T05:44:33Z tests/mutation_part.py, form 4, a part: $SP/x39/venv/bin/python docs/design/part_trials.py inject header /root/pytest-waves-review-records/r32/c-sigblk-header.txt --part 1/4
+2026-12-16T05:44:33Z cut off by signal 15

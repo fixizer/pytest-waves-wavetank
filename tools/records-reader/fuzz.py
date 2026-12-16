@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Random combinations for the differential test of e8d91e0: python -B fuzz.py FIRST_SEED COUNT [--keep] [--default].
+"""Random combinations for the differential test of 322bc21: python -B fuzz.py FIRST_SEED COUNT [--keep] [--default].
+
+New for 322bc21: a run without a state before (4.6, 4.8), a failure before the command: line and after a refusal
+(4.5, 4.2), the --state form that fails before or after its state (4.2), a failure after a cut-off (a changed record),
+trials in directories whose paths hold "," or ":" (2.6, 2.8 (f)), and runs by name whose words select nothing (4.7).
+What follows is the docstring of the round of e8d91e0.
 
 Each seed makes one scenario around one or two entries: their lines in their parts and in up to three later (or
 earlier) runs by name, with random verdicts (killed, two or five of the five tests, none listed, SURVIVED, BROKEN,
@@ -79,8 +84,11 @@ def run_options(rng: random.Random) -> tuple[dict, str]:
         ("kill+elsewhere-state", 1), ("kill+run+state", 1),
         ("failed-state", 4), ("failed-before", 3), ("cut-before", 4), ("kill-before+state", 2), ("exit2-before", 2),
         ("late", 3), ("q2", 2), ("q2+state", 1), ("after-exit-failed-state", 2),
+        ("no-before", 3), ("failed-before-command", 3), ("refused-failed", 1), ("kill+state-failed+state", 2),
+        ("kill+state-failed-after", 2), ("failed-after-cut", 1),
     ])
-    env = pick(rng, [(None, 82), ("380", 7), ("more", 4), ("version", 2), ("commit", 3), ("trial", 2), ("inject", 1), ("hpart", 1), ("deadlock", 1)])
+    env = pick(rng, [(None, 82), ("380", 7), ("more", 4), ("version", 2), ("commit", 3), ("trial", 2), ("inject", 1), ("hpart", 1), ("deadlock", 1),
+                     ("trial-comma", 1), ("trial-colon", 1)])
     if env == "380":
         options.update(python=ENV_380, pip=PIP_380)
     elif env == "more":
@@ -91,6 +99,10 @@ def run_options(rng: random.Random) -> tuple[dict, str]:
         options["commit"] = OTHER_COMMIT
     elif env == "trial":
         options.update(helper="tempdir", given="/root/trial/sub")
+    elif env == "trial-comma":
+        options.update(helper="tempdir", given="/root/a,b/sub", after={"files": ["/root/a,b/pytest.ini"]})
+    elif env == "trial-colon":
+        options.update(helper="tempdir", given="/root/t:x/sub", after={"files": ["/root/t:x/sub/tox.ini"]})
     elif env == "inject":
         options.update(helper="inject:" + rng.choice(["reader", "betweenloop", "stateafter"]))
     elif env == "hpart":
@@ -115,6 +127,8 @@ def finish(rng: random.Random, text_of: object, options: dict, end: str, record:
         kw["after"] = {"unread": UNREAD}
     elif end.startswith("kill"):
         kw["end"] = "kill"
+    elif end == "failed-after-cut":
+        kw["end"] = "none"
     elif end == "cut":
         kw["end"] = "cut"
     elif end == "cut-no-state+state":
@@ -152,7 +166,19 @@ def finish(rng: random.Random, text_of: object, options: dict, end: str, record:
     elif end in ("q2", "q2+state"):
         run.line("exit code: 2").line("the check ended otherwise, with exit code 2: tests/mutation_part.py exits with 4")
         run.failed("RuntimeError('in the state after')")
+    elif end == "failed-after-cut":
+        run.t += 3
+        run.line("cut off by signal 15").failed("RuntimeError('after the cut-off')")
+        run.t += 1
+        run.state("after the part was cut off", "after", directories=["/tmp/tmpq3x9l2ab"])
     text = run.text()
+    if end == "no-before":
+        text = text.replace(text[text.index("\n") + 1 : text.index(" command: ") - 20], "", 1)
+    elif end in ("failed-before-command", "refused-failed"):
+        at = text.index(" command: ") - 20
+        stamp = text[at : at + 20]
+        text = text[:at] + (stamp + " start refused, exit code 2: a directory of a check: /tmp/tmpold\n" if end == "refused-failed" else "")
+        text += stamp + " tests/mutation_part.py failed: RuntimeError('before the command: line')\n"
     defaults = {key: value for key, value in options.items() if key in ("python", "pip", "version", "commit", "helper", "given")}
     later = run.end + 20
     if end == "kill+between+state":
@@ -175,8 +201,14 @@ def finish(rng: random.Random, text_of: object, options: dict, end: str, record:
     if end == "kill+run+state":
         text += by_name(record, [1], later).text()
         later += 1000
+    if end == "kill+state-failed+state":
+        alone = state_alone(record, later, **defaults)
+        text += alone.split("\n", 1)[0] + "\n" + utc(later + 1) + " tests/mutation_part.py failed: RuntimeError('the state alone')\n"
+        later += 10
+    if end == "kill+state-failed-after":
+        text += state_alone(record, later, directories=["/tmp/tmpq3x9l2ab"], **defaults) + utc(later + 2) + " tests/mutation_part.py failed: RuntimeError('after the state alone')\n"
     if end in ("kill+state", "cut-no-state+state", "failed+state", "kill+between+state", "kill+helper-state", "kill+run+state",
-               "kill-before+state", "q2+state"):
+               "kill-before+state", "q2+state", "kill+state-failed+state"):
         text += state_alone(record, later, directories=["/tmp/tmpq3x9l2ab"], **defaults)
     return text
 
@@ -219,6 +251,19 @@ def scenario(seed: int, cases: Cases) -> str:
             files[f"part-{k:02d}-of-{PARTS}-again.txt"] = finish(
                 rng, lambda **kw: part(again, k, PARTS, END + 100000, special=special2, **kw), options, end, again)
     moment = END + 600
+    if rng.random() < 0.04:  # a run by name whose words select nothing (4.7), perhaps failed in its state after
+        nothing = Run(record_path("by-name-0.txt"), ["no such word"], moment - 300)
+        nothing.before()
+        nothing.t += 1
+        nothing.command()
+        nothing.check("no entry has one of these words in its name")
+        nothing.line("exit code: 1")
+        if rng.random() < 0.5:
+            nothing.failed("RuntimeError('in the state after')")
+        else:
+            nothing.t += 1
+            nothing.state("after", "after")
+        files["by-name-0.txt"] = nothing.text()
     for index in range(rng.choice([0, 1, 1, 2, 2, 3])):
         numbers = sorted(rng.sample(targets, k=rng.randint(1, len(targets))))
         special = {number: entry_spec(rng) for number in numbers}

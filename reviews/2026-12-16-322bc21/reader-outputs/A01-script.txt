@@ -1,0 +1,628 @@
+checkout: 322bc2164f1b398ee27ce7bf34f93cf132079c7ee5b9a3796d64969f5e1688d6, the commit of the check; its list has 326 entries; the suite has 592 tests
+records: $SP/r32/R/cases/_base/part-01-of-29.txt, $SP/r32/R/cases/_base/part-02-of-29.txt, $SP/r32/R/cases/_base/part-03-of-29.txt, $SP/r32/R/cases/_base/part-04-of-29.txt, $SP/r32/R/cases/_base/part-05-of-29.txt, $SP/r32/R/cases/_base/part-06-of-29.txt, $SP/r32/R/cases/_base/part-07-of-29.txt, $SP/r32/R/cases/_base/part-08-of-29.txt, $SP/r32/R/cases/_base/part-09-of-29.txt, $SP/r32/R/cases/_base/part-10-of-29.txt, $SP/r32/R/cases/_base/part-11-of-29.txt, $SP/r32/R/cases/_base/part-12-of-29.txt, $SP/r32/R/cases/_base/part-13-of-29.txt, $SP/r32/R/cases/_base/part-14-of-29.txt, $SP/r32/R/cases/_base/part-15-of-29.txt, $SP/r32/R/cases/_base/part-16-of-29.txt, $SP/r32/R/cases/_base/part-17-of-29.txt, $SP/r32/R/cases/_base/part-18-of-29.txt, $SP/r32/R/cases/_base/part-19-of-29.txt, $SP/r32/R/cases/_base/part-20-of-29.txt, $SP/r32/R/cases/_base/part-21-of-29.txt, $SP/r32/R/cases/_base/part-22-of-29.txt, $SP/r32/R/cases/_base/part-23-of-29.txt, $SP/r32/R/cases/_base/part-24-of-29.txt, $SP/r32/R/cases/_base/part-25-of-29.txt, $SP/r32/R/cases/_base/part-26-of-29.txt, $SP/r32/R/cases/_base/part-27-of-29.txt, $SP/r32/R/cases/_base/part-28-of-29.txt, $SP/r32/R/cases/_base/part-29-of-29.txt
+the measure of the versions, the run without words that started first: $SP/r32/R/cases/_base/part-01-of-29.txt #1 (2026-12-16T00:00:00Z), Python 3.15.2, pytest-xdist 3.9.0
+
+THE RUNS, in the order in which they started
+  $SP/r32/R/cases/_base/part-01-of-29.txt #1 (2026-12-16T00:00:00Z): part 1/29 of the whole list
+    state before [2026-12-16T00:00:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T01:12:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 1/29; versions: the versions of the check
+    first line of the check: part 1/29: entries 1 to 11 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T01:12:02Z
+    2026-12-16T00:12:01Z killed '--no-waves ignored' (7 failing): counts
+    2026-12-16T00:18:01Z killed 'order applied after other plugins have seen the tests (collection_finish without tryfirst)' (7 failing): counts
+    2026-12-16T00:24:01Z killed 'blocked test skipped after other setup hooks (runtest_setup without tryfirst)' (7 failing): counts
+    2026-12-16T00:30:01Z killed 'blocked tests not skipped' (7 failing): counts
+    2026-12-16T00:36:01Z killed 'reports not counted' (7 failing): counts
+    2026-12-16T00:42:01Z killed 'tests of a stopped group not skipped' (7 failing): counts
+    2026-12-16T00:48:01Z killed 'stop of a group checked before the missing verdict and the block' (7 failing): counts
+    2026-12-16T00:54:01Z killed 'stop of a group checked before the block' (7 failing): counts
+    2026-12-16T01:00:01Z killed 'one stopped group stops the later groups of its process as well' (7 failing): counts
+    2026-12-16T01:06:01Z killed 'reason of a stopped test does not name the failed test' (7 failing): counts
+    2026-12-16T01:12:01Z killed 'reason of a stop calls every group a group, so a named or a file group reads as the module group (open item 23)' (7 failing): counts
+  $SP/r32/R/cases/_base/part-02-of-29.txt #1 (2026-12-16T01:13:00Z): part 2/29 of the whole list
+    state before [2026-12-16T01:13:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T02:25:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 2/29; versions: the versions of the check
+    first line of the check: part 2/29: entries 12 to 22 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T02:25:02Z
+    2026-12-16T01:25:01Z killed 'reports of a stopping group not counted for its wave' (7 failing): counts
+    2026-12-16T01:31:01Z killed 'worker notes the failures of groups that do not stop' (7 failing): counts
+    2026-12-16T01:37:01Z killed 'worker takes any report of a stopping group for its failure' (7 failing): counts
+    2026-12-16T01:43:01Z killed "stop reaches a group of another kind with the same key, such as the file group of a module's check (open item 23)" (7 failing): counts
+    2026-12-16T01:49:01Z killed 'worker notes the last failure of a stopping group, not the first' (7 failing): counts
+    2026-12-16T01:55:01Z killed 'worker blocks by its own results, not by the verdicts' (7 failing): counts
+    2026-12-16T02:01:01Z killed 'worker runs the tests of a blocked wave' (7 failing): counts
+    2026-12-16T02:07:01Z killed 'worker reads the verdict for the wave before' (7 failing): counts
+    2026-12-16T02:13:01Z killed 'test that has a next item but no verdict runs' (7 failing): counts
+    2026-12-16T02:19:01Z killed 'test that has a next item but no verdict left out without a report' (7 failing): counts
+    2026-12-16T02:25:01Z killed 'test released by the shutdown command without a verdict reported as an error' (7 failing): counts
+  $SP/r32/R/cases/_base/part-03-of-29.txt #1 (2026-12-16T02:26:00Z): part 3/29 of the whole list
+    state before [2026-12-16T02:26:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T03:38:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 3/29; versions: the versions of the check
+    first line of the check: part 3/29: entries 23 to 33 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T03:38:02Z
+    2026-12-16T02:38:01Z killed 'test released by the shutdown command left out after other runtest hooks (runtest_protocol without tryfirst)' (7 failing): counts
+    2026-12-16T02:44:01Z killed 'tests sorted by wave only, groups not kept together' (7 failing): counts
+    2026-12-16T02:50:01Z killed 'group stands where its last test stood' (7 failing): counts
+    2026-12-16T02:56:01Z killed 'skip of a blocked test not noted, so its setup report carries no skip' (7 failing): counts
+    2026-12-16T03:02:01Z killed 'cause of a block is the wave of the test, not the wave that caused the block' (7 failing): counts
+    2026-12-16T03:08:01Z killed 'block noted as a stop' (7 failing): counts
+    2026-12-16T03:14:01Z killed 'skip of a test that the stop of its group skips not noted, so its setup report carries no skip' (7 failing): counts
+    2026-12-16T03:20:01Z killed 'stop noted as a block' (7 failing): counts
+    2026-12-16T03:26:01Z killed 'cause of a stop names the skipped test, not the first failed test' (7 failing): counts
+    2026-12-16T03:32:01Z killed 'cause of a stop without its group' (7 failing): counts
+    2026-12-16T03:38:01Z killed 'plain wrappers registered before the plugin resume before the attribute is set (makereport wrapper without trylast)' (7 failing): counts
+  $SP/r32/R/cases/_base/part-04-of-29.txt #1 (2026-12-16T03:39:00Z): part 4/29 of the whole list
+    state before [2026-12-16T03:39:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T04:51:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 4/29; versions: the versions of the check
+    first line of the check: part 4/29: entries 34 to 44 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T04:51:02Z
+    2026-12-16T03:51:01Z killed 'reports of the tests carry no attribute' (7 failing): counts
+    2026-12-16T03:57:01Z killed 'skip on every report of a skipped test, not only on its setup report (the note read, not taken)' (7 failing): counts
+    2026-12-16T04:03:01Z killed 'attribute looked for in a run that pytest-waves leaves alone' (7 failing): counts
+    2026-12-16T04:09:01Z killed 'report of a worker crash carries no attribute' (7 failing): counts
+    2026-12-16T04:15:01Z killed 'attribute of a worker crash set after the other implementations of the hook' (7 failing): counts
+    2026-12-16T04:21:01Z killed 'attribute of a worker crash set by a tryfirst implementation, not a wrapper' (7 failing): counts
+    2026-12-16T04:27:01Z killed 'attribute put on the report of a crash in a run that pytest-waves does not distribute' (7 failing): counts
+    2026-12-16T04:33:01Z killed 'hook of pytest-xdist not optional (pytest_handlecrashitem)' (7 failing): counts
+    2026-12-16T04:39:01Z killed 'name of a wave in the attribute as the marker gives it, not as a plain str' (7 failing): counts
+    2026-12-16T04:45:01Z killed 'key of a group in the attribute as the marker gives it, not as a plain str' (7 failing): counts
+    2026-12-16T04:51:01Z killed 'wave of a cause as the marker gives it, not as a plain str' (7 failing): counts
+  $SP/r32/R/cases/_base/part-05-of-29.txt #1 (2026-12-16T04:52:00Z): part 5/29 of the whole list
+    state before [2026-12-16T04:52:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T06:10:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 5/29; versions: the versions of the check
+    first line of the check: part 5/29: entries 45 to 56 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T06:10:02Z
+    2026-12-16T05:04:01Z killed 'name made plain with str(), which a subclass of str may override' (7 failing): counts
+    2026-12-16T05:10:01Z killed 'one dict for a group, shared by the reports and the causes (the group made once)' (7 failing): counts
+    2026-12-16T05:16:01Z killed "whole-group selection: children copied by a plain wrapper, after --lf dropped tests from a module's report" (7 failing): counts
+    2026-12-16T05:22:01Z killed 'whole-group selection: a reference kept to the children of a report, which --lf filters in place' (7 failing): counts
+    2026-12-16T05:28:01Z killed 'whole-group selection: children kept by node id, so a module and its doctests share them' (7 failing): counts
+    2026-12-16T05:34:01Z killed 'whole-group selection: a collection checked whatever ended it' (7 failing): counts
+    2026-12-16T05:40:01Z killed 'whole-group selection: a whole collection told by session.shouldfail alone' (7 failing): counts
+    2026-12-16T05:46:01Z killed 'whole-group selection: the exception pending at the end of the collection compared with none, not with the note' (7 failing): counts
+    2026-12-16T05:52:01Z killed 'whole-group selection: the exception pending at the end of the collection not read' (7 failing): counts
+    2026-12-16T05:58:01Z killed 'whole-group selection: session.shouldstop not read' (7 failing): counts
+    2026-12-16T06:04:01Z killed 'whole-group selection: session.shouldfail not read' (7 failing): counts
+    2026-12-16T06:10:01Z killed 'whole-group selection: the note made when the wrapper completes, the pending exception compared' (7 failing): counts
+  $SP/r32/R/cases/_base/part-06-of-29.txt #1 (2026-12-16T06:11:00Z): part 6/29 of the whole list
+    state before [2026-12-16T06:11:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T07:23:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 6/29; versions: the versions of the check
+    first line of the check: part 6/29: entries 57 to 67 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T07:23:02Z
+    2026-12-16T06:23:01Z killed 'whole-group selection: the note made when the wrapper completes, the pending exception not compared' (7 failing): counts
+    2026-12-16T06:29:01Z killed 'whole-group selection: the check made only where the wrapper of pytest_collection_modifyitems was entered' (7 failing): counts
+    2026-12-16T06:35:01Z killed 'whole-group selection: the note kept from an earlier collection of the session' (7 failing): counts
+    2026-12-16T06:41:01Z killed 'whole-group selection: the note reset only where the check is made' (7 failing): counts
+    2026-12-16T06:47:01Z killed 'whole-group selection: the note reset after the classification, not once it is read' (7 failing): counts
+    2026-12-16T06:53:01Z killed 'whole-group selection: the note made at session start, not when the wrapper is entered' (7 failing): counts
+    2026-12-16T06:59:01Z killed 'whole-group selection: the exception pending at session start noted where the wrapper is never entered' (7 failing): counts
+    2026-12-16T07:05:01Z killed 'whole-group selection: the pending exception compared with the note by its type, not by identity' (7 failing): counts
+    2026-12-16T07:11:01Z killed 'whole-group selection: not checked with --collect-only' (7 failing): counts
+    2026-12-16T07:17:01Z killed 'whole-group selection: not checked with --waves-plan' (7 failing): counts
+    2026-12-16T07:23:01Z killed 'whole-group selection: the module collectors of a file include the other collectors of its node id' (7 failing): counts
+  $SP/r32/R/cases/_base/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): part 7/29 of the whole list
+    state before [2026-12-16T07:24:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T08:36:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 7/29; versions: the versions of the check
+    first line of the check: part 7/29: entries 68 to 78 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T08:36:02Z
+    2026-12-16T07:36:01Z killed 'whole-group selection: a collector whose own collection failed collected again for the check' (7 failing): counts
+    2026-12-16T07:42:01Z killed 'whole-group selection: the children of the first report of a collector kept, not those of its last' (7 failing): counts
+    2026-12-16T07:48:01Z killed 'whole-group selection: the module collectors of a file in the reverse order of their reports' (7 failing): counts
+    2026-12-16T07:54:01Z killed "whole-group selection: only pytest's own module collectors are module collectors of the file" (7 failing): counts
+    2026-12-16T08:00:01Z killed 'whole-group selection: a collector collected for the check by its collect() alone, without the hooks of collect_one_node, a failure or a skip raised out of the check' (7 failing): counts
+    2026-12-16T08:06:01Z killed 'whole-group selection: one module collector of each class for a file, the first that reported (--keep-duplicates)' (7 failing): counts
+    2026-12-16T08:12:01Z killed 'whole-group selection: the reports of the collection for the check passed to pytest_collectreport' (7 failing): counts
+    2026-12-16T08:18:01Z killed 'whole-group selection: a collector that reported collected again for the check' (7 failing): counts
+    2026-12-16T08:24:01Z killed 'whole-group selection: a collector whose node id another object reported collected again (--keep-duplicates)' (7 failing): counts
+    2026-12-16T08:30:01Z killed 'whole-group selection: a collector that failed to collect for the check taken as known when the check reaches it again' (7 failing): counts
+    2026-12-16T08:36:01Z killed 'whole-group selection: a collector that failed to collect for the check collected again when the check reaches it again' (7 failing): counts
+  $SP/r32/R/cases/_base/part-08-of-29.txt #1 (2026-12-16T08:37:00Z): part 8/29 of the whole list
+    state before [2026-12-16T08:37:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T09:49:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 8/29; versions: the versions of the check
+    first line of the check: part 8/29: entries 79 to 89 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T09:49:02Z
+    2026-12-16T08:49:01Z killed 'whole-group selection: the copy of the collection started anew for each collection' (7 failing): counts
+    2026-12-16T08:55:01Z killed 'whole-group selection: a collector that fails to collect for the check ignored' (7 failing): counts
+    2026-12-16T09:01:01Z killed 'whole-group selection: a collector whose collection is skipped taken for one that failed' (7 failing): counts
+    2026-12-16T09:07:01Z killed 'whole-group selection: the error of a collector that fails for the check does not say what failed' (7 failing): counts
+    2026-12-16T09:13:01Z killed 'whole-group selection: the tests of a collector collected for the check run and counted' (7 failing): counts
+    2026-12-16T09:19:01Z killed 'plan printed despite collection errors' (7 failing): counts
+    2026-12-16T09:25:01Z killed 'tests run after the plan' (7 failing): counts
+    2026-12-16T09:31:01Z killed 'no notice in place of the plan when turned off' (7 failing): counts
+    2026-12-16T09:37:01Z killed 'no notice in place of the plan when the run is left alone' (7 failing): counts
+    2026-12-16T09:43:01Z killed 'notice of a run left alone given when turned off' (7 failing): counts
+    2026-12-16T09:49:01Z killed 'notice of turned off given when the run is left alone' (7 failing): counts
+  $SP/r32/R/cases/_base/part-09-of-29.txt #1 (2026-12-16T09:50:00Z): part 9/29 of the whole list
+    state before [2026-12-16T09:50:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T11:08:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 9/29; versions: the versions of the check
+    first line of the check: part 9/29: entries 90 to 101 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T11:08:02Z
+    2026-12-16T10:02:01Z killed 'plan takes groups of the same key for one group' (7 failing): counts
+    2026-12-16T10:08:01Z killed 'plan does not say which groups stop' (7 failing): counts
+    2026-12-16T10:14:01Z killed 'plan does not say that a file group stops (open item 23)' (7 failing): counts
+    2026-12-16T10:20:01Z killed 'plan does not say which groups allow no partial selection (open item 21)' (7 failing): counts
+    2026-12-16T10:26:01Z killed 'plan shows one of the two keywords of a group that has both (open item 21)' (7 failing): counts
+    2026-12-16T10:32:01Z killed 'plan calls every group a group, so a named or a file group reads as the module group (open item 23)' (7 failing): counts
+    2026-12-16T10:38:01Z killed 'collection errors: a sequential run goes on with --continue-on-collection-errors' (7 failing): counts
+    2026-12-16T10:44:01Z killed 'collection errors: pytest-waves stops a sequential run that pytest stops itself' (7 failing): counts
+    2026-12-16T10:50:01Z killed 'collection errors stop --collect-only' (7 failing): counts
+    2026-12-16T10:56:01Z killed 'collection errors stop a sequential run that pytest-waves leaves alone' (7 failing): counts
+    2026-12-16T11:02:01Z killed 'collection errors stop the plan (the stop placed before the branch of --waves-plan)' (7 failing): counts
+    2026-12-16T11:08:01Z killed 'collection errors stop a sequential run at the end of collection, before the other plugins see it (the stop in collection_finish)' (7 failing): counts
+  $SP/r32/R/cases/_base/part-10-of-29.txt #1 (2026-12-16T11:09:00Z): part 10/29 of the whole list
+    state before [2026-12-16T11:09:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T12:21:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 10/29; versions: the versions of the check
+    first line of the check: part 10/29: entries 102 to 112 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T12:21:02Z
+    2026-12-16T11:21:01Z killed 'collection errors: the workers stop themselves as well (run.sequential replaced by a classification)' (7 failing): counts
+    2026-12-16T11:27:01Z killed 'collection errors: a parallel run goes on (the stop taken out of schedule)' (7 failing): counts
+    2026-12-16T11:33:01Z killed 'collection errors stop a parallel run only after the scheduler has sent the first tests (the stop in schedule after _send)' (7 failing): counts
+    2026-12-16T11:39:01Z killed "collection errors stop a parallel run before the last test list is compared (the stop in the hook at the last worker's event)" (7 failing): counts
+    2026-12-16T11:45:01Z killed 'collection errors stop a parallel run at the first worker that reports one (the stop in the hook)' (7 failing): counts
+    2026-12-16T11:51:01Z killed 'collection errors stop a parallel run only with --continue-on-collection-errors' (7 failing): counts
+    2026-12-16T11:57:01Z killed 'collection errors: the run stops when collection has none (the condition on session.testsfailed dropped)' (7 failing): counts
+    2026-12-16T12:03:01Z killed 'collection errors: no line says why the run stops' (7 failing): counts
+    2026-12-16T12:09:01Z killed 'collection errors: the line is written without asking whether the terminal plugin is there' (7 failing): counts
+    2026-12-16T12:15:01Z killed 'collection errors counted in the plural only' (7 failing): counts
+    2026-12-16T12:21:01Z killed 'collection errors: the number of errors is not given' (7 failing): counts
+  $SP/r32/R/cases/_base/part-11-of-29.txt #1 (2026-12-16T12:22:00Z): part 11/29 of the whole list
+    state before [2026-12-16T12:22:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T13:34:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 11/29; versions: the versions of the check
+    first line of the check: part 11/29: entries 113 to 123 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T13:34:02Z
+    2026-12-16T12:34:01Z killed 'collection errors end the run as a usage error (exit code 4)' (7 failing): counts
+    2026-12-16T12:40:01Z killed 'distribution left on for the plan' (7 failing): counts
+    2026-12-16T12:46:01Z killed 'distribution left on for the plan when turned off' (7 failing): counts
+    2026-12-16T12:52:01Z killed 'option of pytest-xdist looked at for the plan without asking whether it is there' (7 failing): counts
+    2026-12-16T12:58:01Z killed 'worker ends with the configuration error itself' (7 failing): counts
+    2026-12-16T13:04:01Z killed 'worker keeps the configuration error to itself' (7 failing): counts
+    2026-12-16T13:10:01Z killed 'worker writes the configuration error into the channel and ends with it as well' (7 failing): counts
+    2026-12-16T13:16:01Z killed 'worker does not put its classification into the channel' (7 failing): counts
+    2026-12-16T13:22:01Z killed 'worker of a run that is left alone writes into the channel' (7 failing): counts
+    2026-12-16T13:28:01Z killed 'controller does not look at what the workers found' (7 failing): counts
+    2026-12-16T13:34:01Z killed 'controller reads what the first worker found, for every worker' (7 failing): counts
+  $SP/r32/R/cases/_base/part-12-of-29.txt #1 (2026-12-16T13:35:00Z): part 12/29 of the whole list
+    state before [2026-12-16T13:35:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T14:47:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 12/29; versions: the versions of the check
+    first line of the check: part 12/29: entries 124 to 134 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T14:47:02Z
+    2026-12-16T13:47:01Z killed 'file of a worker named by the id of the worker' (7 failing): counts
+    2026-12-16T13:53:01Z killed 'channel made in every run, not when the first worker is about to start' (7 failing): counts
+    2026-12-16T13:59:01Z killed 'channel left behind after the run' (7 failing): counts
+    2026-12-16T14:05:01Z killed 'channel removed when the session ends, before pytest-xdist has ended the workers' (7 failing): counts
+    2026-12-16T14:11:01Z killed 'channel removed when the session ends, which a session that failed to start never does' (7 failing): counts
+    2026-12-16T14:17:01Z killed 'every worker gets a channel of its own' (7 failing): counts
+    2026-12-16T14:23:01Z killed 'hook of pytest-xdist not optional (pytest_configure_node)' (7 failing): counts
+    2026-12-16T14:29:01Z killed 'hook of pytest-xdist not optional (pytest_xdist_node_collection_finished)' (7 failing): counts
+    2026-12-16T14:35:01Z killed 'scheduler not installed' (7 failing): counts
+    2026-12-16T14:41:01Z killed 'scheduler installed in a run without a declaration of waves' (7 failing): counts
+    2026-12-16T14:47:01Z killed 'scheduler installed only for --dist load' (7 failing): counts
+  $SP/r32/R/cases/_base/part-13-of-29.txt #1 (2026-12-16T14:48:00Z): part 13/29 of the whole list
+    state before [2026-12-16T14:48:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T16:06:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 13/29; versions: the versions of the check
+    first line of the check: part 13/29: entries 135 to 146 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T16:06:02Z
+    2026-12-16T15:00:01Z killed 'scheduler expects one worker less than there are' (7 failing): counts
+    2026-12-16T15:06:01Z killed 'scheduler does not get the classification' (7 failing): counts
+    2026-12-16T15:12:01Z killed 'controller does not give the reports to the scheduler' (7 failing): counts
+    2026-12-16T15:18:01Z killed 'controller does not tell the scheduler which tests have started' (7 failing): counts
+    2026-12-16T15:24:01Z killed 'worker restart limit not set' (7 failing): counts
+    2026-12-16T15:30:01Z killed 'worker restart limit set in a run without a declaration of waves' (7 failing): counts
+    2026-12-16T15:36:01Z killed 'no error for a worker that went down without a crash item' (7 failing): counts
+    2026-12-16T15:42:01Z killed 'error reported for a worker that exits normally' (7 failing): counts
+    2026-12-16T15:48:01Z killed 'error reported for a worker that has a crash item' (7 failing): counts
+    2026-12-16T15:54:01Z killed 'worker that went down in a run that pytest-waves does not distribute handled as in one it does' (7 failing): counts
+    2026-12-16T16:00:01Z killed 'hook of pytest-xdist not optional (pytest_testnodedown)' (7 failing): counts
+    2026-12-16T16:06:01Z killed 'test lists of the workers not compared' (7 failing): counts
+  $SP/r32/R/cases/_base/part-14-of-29.txt #1 (2026-12-16T16:07:00Z): part 14/29 of the whole list
+    state before [2026-12-16T16:07:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T17:19:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 14/29; versions: the versions of the check
+    first line of the check: part 14/29: entries 147 to 157 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T17:19:02Z
+    2026-12-16T16:19:01Z killed 'test lists of the workers compared without their order' (7 failing): counts
+    2026-12-16T16:25:01Z killed 'tests handed out before every worker has sent its test list' (7 failing): counts
+    2026-12-16T16:31:01Z killed 'tests_finished as the built-in schedulers have it: every worker has fewer than two items' (7 failing): counts
+    2026-12-16T16:37:01Z killed 'has_pending true before the tests are handed out' (7 failing): counts
+    2026-12-16T16:43:01Z killed 'groups taken by wave only, not by group' (7 failing): counts
+    2026-12-16T16:49:01Z killed 'scheduler takes groups of one wave and key as one unit, whatever their kind (open item 23)' (7 failing): counts
+    2026-12-16T16:55:01Z killed 'groups of a wave taken from the last' (7 failing): counts
+    2026-12-16T17:01:01Z killed 'tests of a group sent from the last' (7 failing): counts
+    2026-12-16T17:07:01Z killed 'failed send to a worker that has gone down not caught' (7 failing): counts
+    2026-12-16T17:13:01Z killed 'each worker gets its next item before the next worker gets a test' (7 failing): counts
+    2026-12-16T17:19:01Z killed 'a worker gets three items in advance, not two' (7 failing): counts
+  $SP/r32/R/cases/_base/part-15-of-29.txt #1 (2026-12-16T17:20:00Z): part 15/29 of the whole list
+    state before [2026-12-16T17:20:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T18:32:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 15/29; versions: the versions of the check
+    first line of the check: part 15/29: entries 158 to 168 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T18:32:02Z
+    2026-12-16T17:32:01Z killed 'items sent to a worker that has received the shutdown command' (7 failing): counts
+    2026-12-16T17:38:01Z killed 'workers without a group kept until the run ends' (7 failing): counts
+    2026-12-16T17:44:01Z killed 'parked worker gets its next item before its wave has its verdict' (7 failing): counts
+    2026-12-16T17:50:01Z killed 'next wave starts while the last test of the current wave is still running' (7 failing): counts
+    2026-12-16T17:56:01Z killed 'wave without tests does not pass by itself' (7 failing): counts
+    2026-12-16T18:02:01Z killed 'worker parks on the most distant wave, not the nearest' (7 failing): counts
+    2026-12-16T18:08:01Z killed 'worker parks only on the next wave, not the nearest that has a group left' (7 failing): counts
+    2026-12-16T18:14:01Z killed 'no verdict for the first wave' (7 failing): counts
+    2026-12-16T18:20:01Z killed 'no verdict for the waves after the first' (7 failing): counts
+    2026-12-16T18:26:01Z killed 'verdict to run every wave, whatever the waves before it did' (7 failing): counts
+    2026-12-16T18:32:01Z killed 'verdict for the wave before given to the current wave' (7 failing): counts
+  $SP/r32/R/cases/_base/part-16-of-29.txt #1 (2026-12-16T18:33:00Z): part 16/29 of the whole list
+    state before [2026-12-16T18:33:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T19:45:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 16/29; versions: the versions of the check
+    first line of the check: part 16/29: entries 169 to 179 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T19:45:02Z
+    2026-12-16T18:45:01Z killed 'verdict written for the next wave' (7 failing): counts
+    2026-12-16T18:51:01Z killed 'report counted for the first wave, not for the wave of its test' (7 failing): counts
+    2026-12-16T18:57:01Z killed 'scheduler does not count the reports of a stopping group for its wave' (7 failing): counts
+    2026-12-16T19:03:01Z killed 'scheduler notes the failures of groups that do not stop' (7 failing): counts
+    2026-12-16T19:09:01Z killed 'scheduler takes any report of a stopping group for its failure' (7 failing): counts
+    2026-12-16T19:15:01Z killed "scheduler notes a stop for every group of the same wave and key, such as the file group of a module's check (open item 23)" (7 failing): counts
+    2026-12-16T19:21:01Z killed 'scheduler notes the last failure of a stopping group, not the first' (7 failing): counts
+    2026-12-16T19:27:01Z killed 'verdicts written after pytest-xdist has shut the workers down' (7 failing): counts
+    2026-12-16T19:33:01Z killed 'run taken for one that ends as soon as one worker is shutting down' (7 failing): counts
+    2026-12-16T19:39:01Z killed 'parked worker that went down not taken for a sign that the run ends' (7 failing): counts
+    2026-12-16T19:45:01Z killed 'crash item not returned' (7 failing): counts
+  $SP/r32/R/cases/_base/part-17-of-29.txt #1 (2026-12-16T19:46:00Z): part 17/29 of the whole list
+    state before [2026-12-16T19:46:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T21:04:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 17/29; versions: the versions of the check
+    first line of the check: part 17/29: entries 180 to 191 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T21:04:02Z
+    2026-12-16T19:58:01Z killed 'crash item returned for a test of a blocked wave' (7 failing): counts
+    2026-12-16T20:04:01Z killed 'crash item is the last item the worker was sent, not the first' (7 failing): counts
+    2026-12-16T20:10:01Z killed 'crash item returned for a test that has not started' (7 failing): counts
+    2026-12-16T20:16:01Z killed 'crash item returned for a test that the stop of its group skipped' (7 failing): counts
+    2026-12-16T20:22:01Z killed 'crash item withheld for the test that stopped its group' (7 failing): counts
+    2026-12-16T20:28:01Z killed 'crash item looked up among the stops of any group of the same wave and key (open item 23)' (7 failing): counts
+    2026-12-16T20:34:01Z killed 'rerun plugin finds no configuration on the scheduler (config not kept)' (7 failing): counts
+    2026-12-16T20:40:01Z killed 'rerun of a crashed test accepted without taking the test back (mark_test_pending returns instead of raising)' (7 failing): counts
+    2026-12-16T20:46:01Z killed 'rerun asked of a scheduler that has no mark_test_pending (mark_test_pending missing)' (7 failing): counts
+    2026-12-16T20:52:01Z killed 'configuration error of a worker read as nothing' (7 failing): counts
+    2026-12-16T20:58:01Z killed 'file of the channel written in place, not renamed' (7 failing): counts
+    2026-12-16T21:04:01Z killed 'all workers write the same file' (7 failing): counts
+  $SP/r32/R/cases/_base/part-18-of-29.txt #1 (2026-12-16T21:05:00Z): part 18/29 of the whole list
+    state before [2026-12-16T21:05:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T22:17:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 18/29; versions: the versions of the check
+    first line of the check: part 18/29: entries 192 to 202 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T22:17:02Z
+    2026-12-16T21:17:01Z killed 'waves_continue_on_failure lost in the channel' (7 failing): counts
+    2026-12-16T21:23:01Z killed 'kind of the group lost in the channel' (7 failing): counts
+    2026-12-16T21:29:01Z killed 'groups that stop lost in the channel' (7 failing): counts
+    2026-12-16T21:35:01Z killed 'verdict to block written without the wave that caused the block' (7 failing): counts
+    2026-12-16T21:41:01Z killed 'verdict read as one to run, whatever it says' (7 failing): counts
+    2026-12-16T21:47:01Z killed 'missing verdict read as one to run' (7 failing): counts
+    2026-12-16T21:53:01Z killed 'verdicts of all waves written into one file' (7 failing): counts
+    2026-12-16T21:59:01Z killed 'channel not removed' (7 failing): counts
+    2026-12-16T22:05:01Z killed 'plan, reason and error do not tell a file group from the module group of the same key (open item 23)' (7 failing): counts
+    2026-12-16T22:11:01Z killed 'plan, reason and error do not tell a named group from the module group of the same key (open item 23)' (7 failing): counts
+    2026-12-16T22:17:01Z killed 'every run is classified, none is left alone' (7 failing): counts
+  $SP/r32/R/cases/_base/part-19-of-29.txt #1 (2026-12-16T22:18:00Z): part 19/29 of the whole list
+    state before [2026-12-16T22:18:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-16T23:30:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 19/29; versions: the versions of the check
+    first line of the check: part 19/29: entries 203 to 213 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T23:30:02Z
+    2026-12-16T22:30:01Z killed 'wave_group marker alone does not make the run one to classify' (7 failing): counts
+    2026-12-16T22:36:01Z killed 'wave declared twice accepted' (7 failing): counts
+    2026-12-16T22:42:01Z killed 'only the first declared wave checked for being declared twice' (7 failing): counts
+    2026-12-16T22:48:01Z killed 'wave names in the settings not checked' (7 failing): counts
+    2026-12-16T22:54:01Z killed 'wave name in the marker not checked' (7 failing): counts
+    2026-12-16T23:00:01Z killed 'test without a wave marker put in the first wave, not the default' (7 failing): counts
+    2026-12-16T23:06:01Z killed 'wave marker with a keyword accepted' (7 failing): counts
+    2026-12-16T23:12:01Z killed 'wave_group marker with a name and a keyword other than stop_on_failure accepted' (7 failing): counts
+    2026-12-16T23:18:01Z killed 'any value of by accepted' (7 failing): counts
+    2026-12-16T23:24:01Z killed 'kind of the group dropped, so a name equal to a module is that module' (7 failing): counts
+    2026-12-16T23:30:01Z killed 'function key is the node id, so each parametrized case is a group' (7 failing): counts
+  $SP/r32/R/cases/_base/part-20-of-29.txt #1 (2026-12-16T23:31:00Z): part 20/29 of the whole list
+    state before [2026-12-16T23:31:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T00:43:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 20/29; versions: the versions of the check
+    first line of the check: part 20/29: entries 214 to 224 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T00:43:02Z
+    2026-12-16T23:43:01Z killed 'class key cut from the node id' (7 failing): counts
+    2026-12-16T23:49:01Z killed 'by=class takes the outermost class' (7 failing): counts
+    2026-12-16T23:55:01Z killed 'by=class makes a group of each function outside a class' (7 failing): counts
+    2026-12-17T00:01:01Z killed 'test that another plugin collects from a file grouped with the module of the same path (open item 23)' (7 failing): counts
+    2026-12-17T00:07:01Z killed 'kind decided by a pytest.File above the test, not a pytest.Module, so the check of a module joins its group' (7 failing): counts
+    2026-12-17T00:13:01Z killed 'kind decided by the collector right above the test, so the methods of a class are a file group' (7 failing): counts
+    2026-12-17T00:19:01Z killed 'kind decided by the type of the test, not the collector above it (open item 23)' (7 failing): counts
+    2026-12-17T00:25:01Z killed 'a package above the test taken for a module, so the check of a module in a package joins its group (open item 23)' (7 failing): counts
+    2026-12-17T00:31:01Z killed 'file group keyed by the collector right above its test, so the collectors of a file split it (open item 23)' (7 failing): counts
+    2026-12-17T00:37:01Z killed "file group key cut at the last '::', so a test named like ruff::format leaves its file group (open item 23)" (7 failing): counts
+    2026-12-17T00:43:01Z killed 'an item under the root directory joins the items under the session (open item 23)' (7 failing): counts
+  $SP/r32/R/cases/_base/part-21-of-29.txt #1 (2026-12-17T00:44:00Z): part 21/29 of the whole list
+    state before [2026-12-17T00:44:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T02:02:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 21/29; versions: the versions of the check
+    first line of the check: part 21/29: entries 225 to 236 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T02:02:02Z
+    2026-12-17T00:56:01Z killed 'stop_on_failure accepted on its own, without a name or by' (7 failing): counts
+    2026-12-17T01:02:01Z killed 'values of stop_on_failure other than True and False accepted' (7 failing): counts
+    2026-12-17T01:08:01Z killed 'stop_on_failure accepted with by=function' (7 failing): counts
+    2026-12-17T01:14:01Z killed 'stop_on_failure=False accepted with by=function' (7 failing): counts
+    2026-12-17T01:20:01Z killed 'a test without the keyword counts as stopping' (7 failing): counts
+    2026-12-17T01:26:01Z killed 'tests of a group that disagree on stop_on_failure accepted' (7 failing): counts
+    2026-12-17T01:32:01Z killed 'agreement on stop_on_failure checked per key, across waves, not per group' (7 failing): counts
+    2026-12-17T01:38:01Z killed 'error for the tests of a group that disagree calls every group a group, so a named or a file group reads as the module group (open item 23)' (7 failing): counts
+    2026-12-17T01:44:01Z killed 'groups that stop not kept in the classification' (7 failing): counts
+    2026-12-17T01:50:01Z killed 'whole-group selection: the tests that are not selected never classified' (7 failing): counts
+    2026-12-17T01:56:01Z killed 'whole-group selection: a test that is not selected skipped for an error of its wave' (7 failing): counts
+    2026-12-17T02:02:01Z killed 'whole-group selection: a test that is not selected skipped for a wave_group marker in a form not shown' (7 failing): counts
+  $SP/r32/R/cases/_base/part-22-of-29.txt #1 (2026-12-17T02:03:00Z): part 22/29 of the whole list
+    state before [2026-12-17T02:03:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T03:15:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 22/29; versions: the versions of the check
+    first line of the check: part 22/29: entries 237 to 247 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T03:15:02Z
+    2026-12-17T02:15:01Z killed 'whole-group selection: the errors of stop_on_failure of a test that is not selected not counted' (7 failing): counts
+    2026-12-17T02:21:01Z killed 'whole-group selection: the errors of the keyword of a test that is not selected not counted' (7 failing): counts
+    2026-12-17T02:27:01Z killed 'whole-group selection: the agreement on stop_on_failure counts the tests that are not selected' (7 failing): counts
+    2026-12-17T02:33:01Z killed 'whole-group selection: the agreement on the keyword does not count the tests that are not selected' (7 failing): counts
+    2026-12-17T02:39:01Z killed 'whole-group selection: tests of a group that disagree on no_partial_selection accepted' (7 failing): counts
+    2026-12-17T02:45:01Z killed 'whole-group selection: a group that allows no partial selection kept nowhere' (7 failing): counts
+    2026-12-17T02:51:01Z killed 'whole-group selection: a partial selection accepted' (7 failing): counts
+    2026-12-17T02:57:01Z killed 'whole-group selection: the group of a test that is not selected taken by its key without its wave' (7 failing): counts
+    2026-12-17T03:03:01Z killed 'whole-group selection: the group of a test that is not selected taken by its key without its kind' (7 failing): counts
+    2026-12-17T03:09:01Z killed 'whole-group selection: a value other than True or False accepted' (7 failing): counts
+    2026-12-17T03:15:01Z killed 'whole-group selection: the keyword accepted with a named group' (7 failing): counts
+  $SP/r32/R/cases/_base/part-23-of-29.txt #1 (2026-12-17T03:16:00Z): part 23/29 of the whole list
+    state before [2026-12-17T03:16:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T04:28:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 23/29; versions: the versions of the check
+    first line of the check: part 23/29: entries 248 to 258 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T04:28:02Z
+    2026-12-17T03:28:01Z killed 'whole-group selection: the keyword accepted with by="function"' (7 failing): counts
+    2026-12-17T03:34:01Z killed 'whole-group selection: the keyword accepted on a file group (open item 23)' (7 failing): counts
+    2026-12-17T03:40:01Z killed 'whole-group selection: the keyword accepted on its own, without a name or by=' (7 failing): counts
+    2026-12-17T03:46:01Z killed 'whole-group selection: the place of the keyword not checked' (7 failing): counts
+    2026-12-17T03:52:01Z killed 'whole-group selection: the place of the keyword checked only for True' (7 failing): counts
+    2026-12-17T03:58:01Z killed 'whole-group selection: the place of the keyword checked for by="class" as well' (7 failing): counts
+    2026-12-17T04:04:01Z killed 'whole-group selection: only a method and a nested class refused as the place of the keyword' (7 failing): counts
+    2026-12-17T04:10:01Z killed 'whole-group selection: any collector directly in the module accepted as the place of the keyword' (7 failing): counts
+    2026-12-17T04:16:01Z killed 'whole-group selection: the error of a class as the place does not say that the marker may come from a base class' (7 failing): counts
+    2026-12-17T04:22:01Z killed 'whole-group selection: the error of any place says that the marker may come from a base class' (7 failing): counts
+    2026-12-17T04:28:01Z killed 'whole-group selection: a module checked whatever asks' (7 failing): counts
+  $SP/r32/R/cases/_base/part-24-of-29.txt #1 (2026-12-17T04:29:00Z): part 24/29 of the whole list
+    state before [2026-12-17T04:29:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T05:41:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 24/29; versions: the versions of the check
+    first line of the check: part 24/29: entries 259 to 269 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T05:41:02Z
+    2026-12-17T04:41:01Z killed 'whole-group selection: a class checked whatever asks' (7 failing): counts
+    2026-12-17T04:47:01Z killed 'whole-group selection: a class checked when a test directly in it asks for a group keyed by the module' (7 failing): counts
+    2026-12-17T04:53:01Z killed 'whole-group selection: a class never checked' (7 failing): counts
+    2026-12-17T04:59:01Z killed 'whole-group selection: the tests of nested classes classified with a class that is checked' (7 failing): counts
+    2026-12-17T05:05:01Z killed 'whole-group selection: a test found twice classified and named twice' (7 failing): counts
+    2026-12-17T05:11:01Z killed "whole-group selection: only the module's pytestmark read for what asks" (7 failing): counts
+    2026-12-17T05:17:01Z killed 'whole-group selection: by="class" in the module\'s pytestmark asks for nothing' (7 failing): counts
+    2026-12-17T05:23:01Z killed 'whole-group selection: by="class" on a test directly in the module asks for nothing' (7 failing): counts
+    2026-12-17T05:29:01Z killed 'whole-group selection: the markers of a class read before its object' (7 failing): counts
+    2026-12-17T05:35:01Z killed 'whole-group selection: by="class" on a class directly in the module asks for the module\'s group' (7 failing): counts
+    2026-12-17T05:41:01Z killed 'whole-group selection: any value of the keyword asks' (7 failing): counts
+  $SP/r32/R/cases/_base/part-25-of-29.txt #1 (2026-12-17T05:42:00Z): part 25/29 of the whole list
+    state before [2026-12-17T05:42:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T07:00:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 25/29; versions: the versions of the check
+    first line of the check: part 25/29: entries 270 to 281 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T07:00:02Z
+    2026-12-17T05:54:01Z killed 'whole-group selection: any true value of the keyword asks' (7 failing): counts
+    2026-12-17T06:00:01Z killed 'whole-group selection: True on a marker of any kind asks' (7 failing): counts
+    2026-12-17T06:06:01Z killed 'whole-group selection: what asks compared with the wave' (7 failing): counts
+    2026-12-17T06:12:01Z killed 'whole-group selection: a marker with a name beside by= asks (decision 21)' (7 failing): counts
+    2026-12-17T06:18:01Z killed 'whole-group selection: a marker with a keyword that is not shown asks (decision 21)' (7 failing): counts
+    2026-12-17T06:24:01Z killed 'whole-group selection: a marker with a value of stop_on_failure other than True or False asks (decision 21)' (7 failing): counts
+    2026-12-17T06:30:01Z killed 'whole-group selection: only classes collected for the check' (7 failing): counts
+    2026-12-17T06:36:01Z killed "whole-group selection: nested classes left out of the module's group" (7 failing): counts
+    2026-12-17T06:42:01Z killed 'whole-group selection: the error names every test left out' (7 failing): counts
+    2026-12-17T06:48:01Z killed 'whole-group selection: the error names the tests left out without the number of the others' (7 failing): counts
+    2026-12-17T06:54:01Z killed 'whole-group selection: the error does not name the group' (7 failing): counts
+    2026-12-17T07:00:01Z killed 'whole-group selection and files with one node id: a path in the error relative to the root directory, not to the directory of the run' (7 failing): counts
+  $SP/r32/R/cases/_base/part-26-of-29.txt #1 (2026-12-17T07:01:00Z): part 26/29 of the whole list
+    state before [2026-12-17T07:01:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T08:13:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 26/29; versions: the versions of the check
+    first line of the check: part 26/29: entries 282 to 292 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T08:13:02Z
+    2026-12-17T07:13:01Z killed 'whole-group selection: the module of a test taken as the closest pytest.Module, so a describe block is a place' (7 failing): counts
+    2026-12-17T07:19:01Z killed 'whole-group selection: a selected test of a file group has the module of its path checked' (7 failing): counts
+    2026-12-17T07:25:01Z killed 'whole-group selection: a collector directly in the module that is neither a test nor a class asks' (7 failing): counts
+    2026-12-17T07:31:01Z killed 'whole-group selection: a marker with stop_on_failure=False written out asks for nothing (decision 21)' (7 failing): counts
+    2026-12-17T07:37:01Z killed 'whole-group selection: a marker with name= as a keyword beside by= asks (decision 21)' (7 failing): counts
+    2026-12-17T07:43:01Z killed 'whole-group selection: a class checked when its own marker asks, though the closest marker of none of its tests does' (7 failing): counts
+    2026-12-17T07:49:01Z killed 'whole-group selection: the errors of the wave and of the form of a test that is not selected reported after a partial selection (decision 23)' (7 failing): counts
+    2026-12-17T07:55:01Z killed 'whole-group selection: the errors of the keyword of a selected test reported after a partial selection (decision 23)' (7 failing): counts
+    2026-12-17T08:01:01Z killed 'whole-group selection: the class in the error taken from the node id of the first test left out' (7 failing): counts
+    2026-12-17T08:07:01Z killed 'whole-group selection: the path in the error made from the key of the group and the root directory, not from the file of the test' (7 failing): counts
+    2026-12-17T08:13:01Z killed 'whole-group selection: only the module collectors that ask are classified, not all those of the file' (7 failing): counts
+  $SP/r32/R/cases/_base/part-27-of-29.txt #1 (2026-12-17T08:14:00Z): part 27/29 of the whole list
+    state before [2026-12-17T08:14:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T09:26:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 27/29; versions: the versions of the check
+    first line of the check: part 27/29: entries 293 to 303 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T09:26:02Z
+    2026-12-17T08:26:01Z killed 'whole-group selection: the module collectors of a file are checked only if all of them ask' (7 failing): counts
+    2026-12-17T08:32:01Z killed 'whole-group selection: a module checked as soon as it has any selected test' (7 failing): counts
+    2026-12-17T08:38:01Z killed 'whole-group selection: the class of a selected test of any kind of group is checked' (7 failing): counts
+    2026-12-17T08:44:01Z killed 'whole-group selection: the class of a selected test checked when a test of a nested class asks' (7 failing): counts
+    2026-12-17T08:50:01Z killed 'whole-group selection: no_partial_selection=False written out counts as True' (7 failing): counts
+    2026-12-17T08:56:01Z killed 'whole-group selection: a group without a selected test counts as one that allows no partial selection' (7 failing): counts
+    2026-12-17T09:02:01Z killed 'whole-group selection: the disagreement on no_partial_selection checked after the partial selection (decision 23)' (7 failing): counts
+    2026-12-17T09:08:01Z killed 'whole-group selection: the errors of the own markers of the tests that are not selected reported after a partial selection (decision 23)' (7 failing): counts
+    2026-12-17T09:14:01Z killed 'whole-group selection: the tests below a collector listed with its own tests first, not in the order of the collection' (7 failing): counts
+    2026-12-17T09:20:01Z killed 'whole-group selection: only modules and classes inside a module searched for the tests of its group' (7 failing): counts
+    2026-12-17T09:26:01Z killed 'whole-group selection: the error names the first five tests left out by node id, not in the order of the collection' (7 failing): counts
+  $SP/r32/R/cases/_base/part-28-of-29.txt #1 (2026-12-17T09:27:00Z): part 28/29 of the whole list
+    state before [2026-12-17T09:27:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T10:39:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 28/29; versions: the versions of the check
+    first line of the check: part 28/29: entries 304 to 314 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T10:39:02Z
+    2026-12-17T09:39:01Z killed "whole-group selection: exactly five tests left out get 'and 0 other'" (7 failing): counts
+    2026-12-17T09:45:01Z killed "whole-group selection: one other test left out is called 'others'" (7 failing): counts
+    2026-12-17T09:51:01Z killed 'whole-group selection and files with one node id: a path in the error relative to the current directory at the end of collection' (7 failing): counts
+    2026-12-17T09:57:01Z killed 'whole-group selection: the error says how to run a nested class by its last name only' (7 failing): counts
+    2026-12-17T10:03:01Z killed 'whole-group selection: the error gives the node id of a class from the root directory, not from the directory of the run' (7 failing): counts
+    2026-12-17T10:09:01Z killed 'whole-group selection: the error says how to run the module for a group by class' (7 failing): counts
+    2026-12-17T10:15:01Z killed 'only failures of the call count, not those of setup and teardown' (7 failing): counts
+    2026-12-17T10:21:01Z killed 'skips count as failures' (7 failing): counts
+    2026-12-17T10:27:01Z killed 'blocked wave does not block the next' (7 failing): counts
+    2026-12-17T10:33:01Z killed 'continue_on_failure ignored' (7 failing): counts
+    2026-12-17T10:39:01Z killed 'verdict not kept' (7 failing): counts
+  $SP/r32/R/cases/_base/part-29-of-29.txt #1 (2026-12-17T10:40:00Z): part 29/29 of the whole list
+    state before [2026-12-17T10:40:00Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-17T11:58:02Z]: commit 322bc2164f1b (the commit of the check); tree clean; Python /root/pytest-waves-check/stage-8/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 29/29; versions: the versions of the check
+    first line of the check: part 29/29: entries 315 to 326 of the 326 selected
+    control: ok        control (no change): 592 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 360 s, 26 samples at most 15.1 s apart, load at most 1.50, waited for a processor 0.3 s, memory available at least 8000 MB, out-of-memory kills 0, temporary directory at least 3700 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-17T11:58:02Z
+    2026-12-17T10:52:01Z killed 'failed waves shared between runs' (7 failing): counts
+    2026-12-17T10:58:01Z killed 'files with one node id: the check taken out' (7 failing): counts
+    2026-12-17T11:04:01Z killed 'files with one node id: the node ids of the selected tests compared, not those of the files' (7 failing): counts
+    2026-12-17T11:10:01Z killed 'files with one node id: only the files with a selected test counted' (7 failing): counts
+    2026-12-17T11:16:01Z killed 'files with one node id: the check made after the markers are classified' (7 failing): counts
+    2026-12-17T11:22:01Z killed 'files with one node id: the path not compared, so that one file collected twice is taken for two' (7 failing): counts
+    2026-12-17T11:28:01Z killed 'files with one node id: only module collectors compared, not the files of other plugins' (7 failing): counts
+    2026-12-17T11:34:01Z killed 'files with one node id: the check made in a run that pytest-waves leaves alone' (7 failing): counts
+    2026-12-17T11:40:01Z killed 'files with one node id: the check made only on a whole collection' (7 failing): counts
+    2026-12-17T11:46:01Z killed 'files with one node id: a file whose report has no children not counted' (7 failing): counts
+    2026-12-17T11:52:01Z killed 'files with one node id: the check made only when a test is selected' (7 failing): counts
+    2026-12-17T11:58:01Z killed 'files with one node id: the check made after the selected tests are classified and agree on stop_on_failure' (7 failing): counts
+
+TO BE DEALT WITH BEFORE THE NEXT PART STARTS
+  with a report to the user:
+    none
+  without one:
+    none
+
+TO RUN AGAIN BY NAME (plan section 6), each with its rule
+    none
+
+OVER ALL RECORDS
+  the runs without words of the commit of the check, with its versions, neither started with --start-anyway nor a trial, hold every entry of the list
+  every name of the list has a line that counts
+  verdicts: 326 killed; reported without a verdict: 0; without a line that counts: 0
+
+RUNS OF ANOTHER COMMIT, listed apart without a verdict: their lines hold only by the rule of plan section 6 for a later commit (tests/mutation_list.py against that commit, and the tests judged by hand)
+  none
+
+RUNS WITH PYTEST-XDIST 3.8.0, listed apart: they do not count for a verdict
+  none
+
+RUNS STARTED WITH --START-ANYWAY AND TRIALS, listed and used in no rule
+  none
+
+FOR EACH PART (architecture section 7): the commit, the start and the end (UTC), the entries, the verdicts
+  $SP/r32/R/cases/_base/part-01-of-29.txt #1 (2026-12-16T00:00:00Z): part 1/29 of the whole list, commit 322bc2164f1b, 2026-12-16T00:00:00Z to 2026-12-16T01:12:02Z, entries 1 to 11, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-02-of-29.txt #1 (2026-12-16T01:13:00Z): part 2/29 of the whole list, commit 322bc2164f1b, 2026-12-16T01:13:00Z to 2026-12-16T02:25:02Z, entries 12 to 22, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-03-of-29.txt #1 (2026-12-16T02:26:00Z): part 3/29 of the whole list, commit 322bc2164f1b, 2026-12-16T02:26:00Z to 2026-12-16T03:38:02Z, entries 23 to 33, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-04-of-29.txt #1 (2026-12-16T03:39:00Z): part 4/29 of the whole list, commit 322bc2164f1b, 2026-12-16T03:39:00Z to 2026-12-16T04:51:02Z, entries 34 to 44, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-05-of-29.txt #1 (2026-12-16T04:52:00Z): part 5/29 of the whole list, commit 322bc2164f1b, 2026-12-16T04:52:00Z to 2026-12-16T06:10:02Z, entries 45 to 56, 12 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-06-of-29.txt #1 (2026-12-16T06:11:00Z): part 6/29 of the whole list, commit 322bc2164f1b, 2026-12-16T06:11:00Z to 2026-12-16T07:23:02Z, entries 57 to 67, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): part 7/29 of the whole list, commit 322bc2164f1b, 2026-12-16T07:24:00Z to 2026-12-16T08:36:02Z, entries 68 to 78, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-08-of-29.txt #1 (2026-12-16T08:37:00Z): part 8/29 of the whole list, commit 322bc2164f1b, 2026-12-16T08:37:00Z to 2026-12-16T09:49:02Z, entries 79 to 89, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-09-of-29.txt #1 (2026-12-16T09:50:00Z): part 9/29 of the whole list, commit 322bc2164f1b, 2026-12-16T09:50:00Z to 2026-12-16T11:08:02Z, entries 90 to 101, 12 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-10-of-29.txt #1 (2026-12-16T11:09:00Z): part 10/29 of the whole list, commit 322bc2164f1b, 2026-12-16T11:09:00Z to 2026-12-16T12:21:02Z, entries 102 to 112, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-11-of-29.txt #1 (2026-12-16T12:22:00Z): part 11/29 of the whole list, commit 322bc2164f1b, 2026-12-16T12:22:00Z to 2026-12-16T13:34:02Z, entries 113 to 123, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-12-of-29.txt #1 (2026-12-16T13:35:00Z): part 12/29 of the whole list, commit 322bc2164f1b, 2026-12-16T13:35:00Z to 2026-12-16T14:47:02Z, entries 124 to 134, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-13-of-29.txt #1 (2026-12-16T14:48:00Z): part 13/29 of the whole list, commit 322bc2164f1b, 2026-12-16T14:48:00Z to 2026-12-16T16:06:02Z, entries 135 to 146, 12 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-14-of-29.txt #1 (2026-12-16T16:07:00Z): part 14/29 of the whole list, commit 322bc2164f1b, 2026-12-16T16:07:00Z to 2026-12-16T17:19:02Z, entries 147 to 157, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-15-of-29.txt #1 (2026-12-16T17:20:00Z): part 15/29 of the whole list, commit 322bc2164f1b, 2026-12-16T17:20:00Z to 2026-12-16T18:32:02Z, entries 158 to 168, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-16-of-29.txt #1 (2026-12-16T18:33:00Z): part 16/29 of the whole list, commit 322bc2164f1b, 2026-12-16T18:33:00Z to 2026-12-16T19:45:02Z, entries 169 to 179, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-17-of-29.txt #1 (2026-12-16T19:46:00Z): part 17/29 of the whole list, commit 322bc2164f1b, 2026-12-16T19:46:00Z to 2026-12-16T21:04:02Z, entries 180 to 191, 12 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-18-of-29.txt #1 (2026-12-16T21:05:00Z): part 18/29 of the whole list, commit 322bc2164f1b, 2026-12-16T21:05:00Z to 2026-12-16T22:17:02Z, entries 192 to 202, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-19-of-29.txt #1 (2026-12-16T22:18:00Z): part 19/29 of the whole list, commit 322bc2164f1b, 2026-12-16T22:18:00Z to 2026-12-16T23:30:02Z, entries 203 to 213, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-20-of-29.txt #1 (2026-12-16T23:31:00Z): part 20/29 of the whole list, commit 322bc2164f1b, 2026-12-16T23:31:00Z to 2026-12-17T00:43:02Z, entries 214 to 224, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-21-of-29.txt #1 (2026-12-17T00:44:00Z): part 21/29 of the whole list, commit 322bc2164f1b, 2026-12-17T00:44:00Z to 2026-12-17T02:02:02Z, entries 225 to 236, 12 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-22-of-29.txt #1 (2026-12-17T02:03:00Z): part 22/29 of the whole list, commit 322bc2164f1b, 2026-12-17T02:03:00Z to 2026-12-17T03:15:02Z, entries 237 to 247, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-23-of-29.txt #1 (2026-12-17T03:16:00Z): part 23/29 of the whole list, commit 322bc2164f1b, 2026-12-17T03:16:00Z to 2026-12-17T04:28:02Z, entries 248 to 258, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-24-of-29.txt #1 (2026-12-17T04:29:00Z): part 24/29 of the whole list, commit 322bc2164f1b, 2026-12-17T04:29:00Z to 2026-12-17T05:41:02Z, entries 259 to 269, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-25-of-29.txt #1 (2026-12-17T05:42:00Z): part 25/29 of the whole list, commit 322bc2164f1b, 2026-12-17T05:42:00Z to 2026-12-17T07:00:02Z, entries 270 to 281, 12 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-26-of-29.txt #1 (2026-12-17T07:01:00Z): part 26/29 of the whole list, commit 322bc2164f1b, 2026-12-17T07:01:00Z to 2026-12-17T08:13:02Z, entries 282 to 292, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-27-of-29.txt #1 (2026-12-17T08:14:00Z): part 27/29 of the whole list, commit 322bc2164f1b, 2026-12-17T08:14:00Z to 2026-12-17T09:26:02Z, entries 293 to 303, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-28-of-29.txt #1 (2026-12-17T09:27:00Z): part 28/29 of the whole list, commit 322bc2164f1b, 2026-12-17T09:27:00Z to 2026-12-17T10:39:02Z, entries 304 to 314, 11 killed; the versions of the check
+  $SP/r32/R/cases/_base/part-29-of-29.txt #1 (2026-12-17T10:40:00Z): part 29/29 of the whole list, commit 322bc2164f1b, 2026-12-17T10:40:00Z to 2026-12-17T11:58:02Z, entries 315 to 326, 12 killed; the versions of the check
+
+NOT CHECKED HERE
+  whether a test that failed under an entry, or what it uses from tests/conftest.py or from its own module, changed since a line of an earlier commit (the third condition of plan section 6 for a later commit): judged by hand
+  what the limits of a run do not catch: a condition shorter than the 15 seconds between two samples, and load on other cores (plan section 6)
+  that the commit of the check is the reviewed one, and that the versions of the measure are those of CI's latest job
+  that "worker ends with the configuration error itself" and "worker writes the configuration error into the channel and ends with it as well" have their lines with pytest-xdist 3.8.0 (plan section 6)
+  that an entry that survived has its line with pytest-xdist 3.8.0 (plan section 6)
+  that a line of pytest's output that reads like a line of the check is none
+
+exit code 0
+rc=0

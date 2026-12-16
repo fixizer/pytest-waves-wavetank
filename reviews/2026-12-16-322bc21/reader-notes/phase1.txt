@@ -1,0 +1,15 @@
+Phase 1 (2026-12-16), before reading tests/mutation_records.py of 322bc21: the reader of re8 brought to the rules of 322bc21.
+- defaults: hidden_way=directory (4.4), control_noentry=skip (4.7), no_before_stop=yes (4.8); kept: control_cleared=ran (4.1),
+  stale_unknown_commit=reports and unknown_no_state=flag (4.6), late_number=strict (2.8 a), header_unsplittable=no-record (2.8 b),
+  tie=content with all the lines last (2.5), x380_later=later (2.7).
+- new: every failure line of a run neither with the option nor a trial reported, wherever it stands (4.2, 4.5), also in a state
+  alone; a run's failure lines kept as a list with their place; failed_no_control and failed_report_runs removed.
+- new choices: control_cleared_commit (any/own), refused_failed (report/not-started), failed_after_cut (end/control),
+  header_short (no-record/accept: the implementer's widening), no_before_process (yes/no).
+- empty list -> 2 (4.3); first line with fewer than three words -> 2 (header_short).
+- under 4.8 a started run without a state before: report, its failure lines, STALE lines, a process in its state after, and
+  what states/samples show; not the first line of another split, differs, versions, control, 3.8.0, no state after,
+  state form between.
+- cases: 416 kept (AB07 rule, AE02a/b 0, AH01 1, AP04 2, AQ03 2, AQ04 1, AL-emptydist 2, AL-buildpycache 2), 8 new AL clones,
+  groups BA (failure lines), BB (empty list), BC (df key), BD (short/unsplittable first line), BE (commas), BF (AE02 the
+  other way), BH (no state before): 476 cases; selfcheck bad 0.

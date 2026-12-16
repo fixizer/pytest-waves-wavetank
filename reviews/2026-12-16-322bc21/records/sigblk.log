@@ -1,0 +1,50 @@
+git pid 2852119 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2852120 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2852121 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2852122 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2852124 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp
+git pid 2852544 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2852545 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2852546 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2852547 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2852556 parent 2852118 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp
+git pid 2852564 parent 2852563 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2852565 parent 2852563 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2852566 parent 2852563 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2852567 parent 2852563 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2852569 parent 2852563 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp
+git pid 2852574 parent 2852573 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2852575 parent 2852573 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2852576 parent 2852573 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2852577 parent 2852573 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2852579 parent 2852573 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp
+git pid 2852606 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2852607 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2852608 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2852609 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2852611 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp
+git pid 2853036 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2853037 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2853038 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2853041 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2853044 parent 2852605 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp
+git pid 2853059 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2853060 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2853061 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2853062 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2853064 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp
+git pid 2853278 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2853279 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2853280 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2853281 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2853286 parent 2853057 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp
+git pid 2853291 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2853292 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2853293 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2853294 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2853296 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp
+git pid 2853736 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false rev-parse HEAD
+git pid 2853737 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false status --porcelain
+git pid 2853738 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -v
+git pid 2853739 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -c core.fsmonitor=false ls-files -z
+df pid 2853744 parent 2853289 SigBlk 0000000000000000 SigIgn 0000000001001000 args -h /tmp

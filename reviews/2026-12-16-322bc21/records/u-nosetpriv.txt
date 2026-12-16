@@ -1,0 +1,17 @@
+2026-12-16T06:06:12Z tests/mutation_part.py, form 4, a part: $SP/x39/venv/bin/python $SP/r32/P/repo/tests/mutation_part.py /root/pytest-waves-review-records/r32/u-nosetpriv.txt --nice -10 --cores 4-7 --
+2026-12-16T06:06:12Z state before
+    commit: not read: `git -c core.fsmonitor=false rev-parse HEAD` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'
+    git status --porcelain --untracked-files=all: not read: `git -c core.fsmonitor=false status --porcelain --untracked-files=all` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): not read: `git -c core.fsmonitor=false ls-files -v -z` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list: not read: `$SP/x39/venv/bin/python -m pip list` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'
+    variables taken out of the environment: GIT_EDITOR
+    niceness: -10; cores: 4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp: not read: `df -h /tmp` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-16T06:06:12Z start refused, exit code 2: setpriv of util-linux, with which every command of the state runs, is not on the PATH; a command of the state could not be read: commit: `git -c core.fsmonitor=false rev-parse HEAD` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'; git status --porcelain --untracked-files=all: `git -c core.fsmonitor=false status --porcelain --untracked-files=all` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'; hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): `git -c core.fsmonitor=false ls-files -v -z` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'; python -m pip list: `$SP/x39/venv/bin/python -m pip list` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'; df -h /tmp: `df -h /tmp` could not be started through setpriv (util-linux): [Errno 2] No such file or directory: 'setpriv'

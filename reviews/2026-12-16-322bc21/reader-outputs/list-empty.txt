@@ -1,0 +1,1 @@
+cannot check: git knows no commit 'nosuchcommit'

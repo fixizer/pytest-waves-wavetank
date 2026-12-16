@@ -1,0 +1,31 @@
+2026-12-16T05:25:58Z tests/mutation_part.py, form 4, a part: $SP/x39/venv/bin/python docs/design/part_trials.py inject failcmd /root/pytest-waves-review-records/r32/s1-failcmd-helper.txt --part 1/4
+2026-12-16T05:25:59Z state before
+    commit: 7562e60f488882d08464b3cd0d8d266810d99a20737e298a8433942f23e41f55
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: GIT_EDITOR
+    niceness: 0; cores: 0,1,2,3,4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.9G  3.0G  62% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-16T05:25:59Z tests/mutation_part.py failed: ValueError('brought about by part_trials.py inject: the write of the command: line')

@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""The cases of the differential test of e8d91e0: ``python -B cases.py`` writes them below cases/ (see gen.py, diff.py).
+"""The cases of the differential test of 322bc21: ``python -B cases.py`` writes them below cases/ (see gen.py, diff.py).
+
+The 416 cases of the review of e8d91e0 are kept, with their expectations brought to the user's decisions 4.1 to 4.8 of
+2026-12-16 and the corrections 2.5 to 2.8 (e8d91e0-followup.txt): AB07 lists nothing for part 7 (4.1); the AA cases
+are reported (4.2); AE02a/b give 0 by the implementer's last key (2.5); AH01 and AQ04 give 1 (4.6); AJ03, AP04 and
+AQ03 give 2 (2.8 (a) to (c)); AL-emptydist and AL-buildpycache give 2 (4.4).  The groups BA to BH are new for
+322bc21.  What follows is the docstring of the round of e8d91e0.
+
 
 Each case has the exit code that the rules give by the reviewer's reading (``expect``), or None where the rules
 leave it open, and the rule in a sentence (block items of ea6c291-followup.txt, plan lines of e8d91e0).  X is entry
@@ -868,9 +875,9 @@ c.case("AB05-record-filled-before-the-control-state-form-and-by-name", {"by-name
 failed_ctl = P(7, control={"failed": True})
 again_cut = part(R("part-07-of-29-again.txt"), 7, PARTS, LATER, control=False, end="cut").text()
 c.case("AB06-Q1-control-failed-then-again-cut-off-before-its-control", {"part-07-of-29-again.txt": again_cut},
-       replace={7: failed_ctl}, expect=1, rule="4.1: the run again names 68 to 78; Q1: whether it clears the failed control")
+       replace={7: failed_ctl}, expect=1, rule="4.1: the run again names 68 to 78 and its directory, and clears the failed control")
 c.case("AB07-Q1-the-same-and-68-to-78-by-name", {"part-07-of-29-again.txt": again_cut, "by-name-1.txt": BN(list(range(LOW7, HIGH7 + 1)), start=LATER + 9000)},
-       replace={7: failed_ctl}, expect=0, rule="Q1: the exit code is 0 either way; only what is to be dealt with differs")
+       replace={7: failed_ctl}, expect=0, rule="4.1: the run again clears the failed control whatever its control; nothing listed for part 7")
 c.case("AB08-2.12a-part-ok-then-again-cut-off-before-its-control", {"part-07-of-29-again.txt": again_cut}, expect=1,
        rule="2.1: 2.12a names the entries to run by name until they have a later line that counts")
 c.case("AB09-2.12a-and-by-name", {"part-07-of-29-again.txt": again_cut, "by-name-1.txt": BN(list(range(LOW7, HIGH7 + 1)), start=LATER + 9000)},
@@ -948,9 +955,9 @@ z_same = BN([X], start=START[KX] + 1, special={X: {"took": 360 * (X - bounds(KX,
 c.case("AE01-I03-renamed", {"z-run-again.txt": z_same}, replace=PX(**two), order="files-first", expect=0, rule="2.3")
 part24 = P(KX, special={X: two})
 twin = P(KX, special={X: {}}).replace(R(part_name(KX)), R(part_name(KX)))
-c.case("AE02a-full-tie-twin-named-a", {"a-twin.txt": twin}, replace={KX: part24}, expect=None,
+c.case("AE02a-full-tie-twin-named-a", {"a-twin.txt": twin}, replace={KX: part24}, expect=0,
        rule="2.3: two runs of the same start, place and first line, X's lines differ: no rule orders them (compare AE02b)")
-c.case("AE02b-full-tie-twin-named-z", {"z-twin.txt": twin}, replace={KX: part24}, expect=None,
+c.case("AE02b-full-tie-twin-named-z", {"z-twin.txt": twin}, replace={KX: part24}, expect=0,
        rule="2.3: the same records as AE02a, the twin renamed: the name must decide nothing")
 x380p1 = part(R(part_name(1)), 1, PARTS, START[1], **ENV380).text()
 p2same = part(R(part_name(2)), 2, PARTS, START[1]).text()
@@ -987,8 +994,8 @@ c.case("AG04-deadlock-trial-cut-before-its-control", {"deadlock.txt": by_name(R(
 # ---------------------------------------------------------------- AH. STALE (2.6)
 nobefore = BN([X], "by-name-1.txt", special={X: {"verdict": "STALE"}})
 nobefore = nobefore.replace(nobefore[nobefore.index("\n") + 1 : nobefore.index(" command: ") - 20], "", 1)
-c.case("AH01-stale-in-a-run-without-a-state-before", {"by-name-1.txt": nobefore}, expect=None,
-       rule="open (choice stale_unknown_commit): a run whose commit cannot be read; it is reported as a run without a state before")
+c.case("AH01-stale-in-a-run-without-a-state-before", {"by-name-1.txt": nobefore}, expect=1,
+       rule="4.6: read as a run of the commit of the check for its line STALE: reported, the entry without a verdict; 4.8: and the run reported")
 c.case("AH02-stale-alone-of-the-commit", replace=PX(verdict="STALE"), expect=1, rule="2.6: reported")
 c.case("AH03-stale-of-another-commit-and-killed-there", {"old.txt": BN([X], "old.txt", start=START[1] - 9000, special={X: {"verdict": "STALE"}}, commit=OTHER_COMMIT),
                                                          "old2.txt": BN([X], "old2.txt", start=START[1] - 5000, commit=OTHER_COMMIT)}, expect=0, rule="2.6: listed only")
@@ -1016,8 +1023,15 @@ c.case("AK03-refused-then-cut-off", replace={7: ak3.text() + full7}, expect=0, r
 for name, expect, rule in (
     ("skip", 2, "1.4: marked skip-worktree"), ("ugitignore", 2, "1.4: an untracked .gitignore that ignores itself"),
     ("egginfo", 2, "1.4: tests/x.egg-info/"), ("pycache", 0, "1.4: only __pycache__/ and src/pytest_waves.egg-info/"),
-    ("pytestcache", 2, "1.4: .pytest_cache/"), ("emptydist", 0, "1.4: an empty ignored directory holds no file (the rule); --directory names it"),
-    ("buildpycache", 0, "1.4: a file below a __pycache__/ directory, in an ignored build/ (the rule); --directory names build/"),
+    ("pytestcache", 2, "1.4: .pytest_cache/"), ("emptydist", 2, "4.4: an empty ignored directory, named by git as one entry, counts as a whole"),
+    ("buildpycache", 2, "4.4: an ignored build/ that holds only a __pycache__/ counts as a whole"),
+    ("pycacheonly", 2, "4.4: an untracked tests/gone/ that holds only a __pycache__/: git names it, a whole"),
+    ("emptydir", 0, "4.4: an empty directory that nothing ignores is not named"),
+    ("besideempty", 0, "4.4: tests/gone2/ whose __pycache__/ stands beside an empty directory: git names the __pycache__/ alone"),
+    ("egginfodir", 0, "4.4: src/pytest_waves.egg-info/ passes"),
+    ("venvpycache", 2, "4.4: an ignored .venv/ that holds only a __pycache__/"),
+    ("emptylist", 2, "4.3: a list without an entry (MUTATIONS = [] before the main, committed)"),
+    ("emptylist2", 2, "4.3: a list without an entry (MUTATIONS = [] after the main, committed)"),
     ("claude", 2, "4.2: .claude/settings.local.json"), ("statuserr", 2, "1.6: git status that writes to its error output is not read"),
     ("venvin", 2, "1.4: an environment inside the clone"),
 ):
@@ -1043,7 +1057,7 @@ c.case("AP02-only-a-header", {"only-header.txt": f"2026-12-16T00:00:00Z tests/mu
 c.case("AP03-state-without-lines", {"state.txt": f"2026-12-16T00:00:00Z tests/mutation_part.py, form 4, a state alone: {probe_cmd} --state x\n2026-12-16T00:00:01Z state x\n"},
        expect=0, rule="a state alone that is none")
 c.case("AP04-unsplittable-header", {"bad.txt": f"2026-12-16T00:00:00Z tests/mutation_part.py, form 4, a part: /x/python tests/mutation_part.py \"/x/r.txt -- --part 1/2\n"},
-       expect=None, rule="open (choice header_unsplittable): a first line whose command line cannot be split")
+       expect=2, rule="2.8 (b): a first line whose command line cannot be split makes the file no record")
 z8 = P(3).split("\n")
 at3 = next(i for i, line in enumerate(z8) if "| part 3/29" in line)
 z8.insert(at3, z8[at3][:21] + "| <frozen importlib._bootstrap>:241: DeprecationWarning: a warning that the check printed first")
@@ -1058,12 +1072,12 @@ c.case("AQ01-trial-directory-with-a-colon-state-after-shows-a-file",
 c.case("AQ02-part-whose-temporary-directory-has-a-colon", replace={7: P(7, before={"temporary": "/tmp/a:b", "note": "not-tmp"}, after={"temporary": "/tmp/a:b", "note": "not-tmp"})},
        expect=1, rule="a state before with a reason of the refusal (not /tmp): no line counts, reported")
 bad = BN([X], special={X: {"verdict": "BROKEN", "marks": ["load"], "output": ["an output line", "2 failed"]}}).encode().replace(b"an output line", b"an output \xff line")
-c.case("AQ03-invalid-utf8-in-a-line-that-was-not-cut", {"by-name-1.txt": bad}, expect=None,
-       rule="a changed record (the part script writes UTF-8 with errors replaced): no record (2) or read")
+c.case("AQ03-invalid-utf8-in-a-line-that-was-not-cut", {"by-name-1.txt": bad}, expect=2,
+       rule="2.8 (c): a line that was not cut and is not UTF-8 makes the file no record")
 nb = BN([117]).replace(NAMES[116] + ": tests failed", "a name of no entry: tests failed")
 nb = nb.replace(nb[nb.index("\n") + 1 : nb.index(" command: ") - 20], "", 1)
-c.case("AQ04-name-the-list-lacks-in-a-run-without-a-state-before", {"by-name-1.txt": nb}, expect=None,
-       rule="open (choice unknown_no_state): a run whose commit cannot be read; the run is reported")
+c.case("AQ04-name-the-list-lacks-in-a-run-without-a-state-before", {"by-name-1.txt": nb}, expect=1,
+       rule="4.6: a name that the list lacks in a run without a state before, read as a run of the commit of the check")
 
 # ---------------------------------------------------------------- AR. the held "this run" line written twice (the implementer's decision)
 twice_held = P(7, stop_after=72, end="none")
@@ -1076,6 +1090,206 @@ c.case("AR02-held-this-run-line-twice-then-failure", {"by-name-1.txt": BN(rest7)
        replace={7: twice_held + last_this_run + "\n" + utc(START[7] + 4000) + " tests/mutation_part.py failed: RuntimeError('x')\n"
                 + state_alone(R(part_name(7)), START[8] - 30)}, expect=0,
        rule="reported (a failure after the control); 68 to 72 count; 73 to 78 by name")
+
+# ================================================================ new for 322bc21
+# ---------------------------------------------------------------- BA. lines "tests/mutation_part.py failed" (4.2, 4.5)
+FAIL_STATE = "RuntimeError('the list of the processes failed')"
+ba_killed = P(7, stop_after=72, end="kill")
+
+
+def failed_alone(record: str, moment: int, after_state: bool, label: str = "after the part was cut off", **defaults: object) -> str:
+    """The --state form whose script failed: before its state (no state) or after it."""
+    text = state_alone(record, moment, label, **defaults)
+    if after_state:
+        return text + utc(moment + 1) + " tests/mutation_part.py failed: " + FAIL_STATE + "\n"
+    return text.split("\n", 1)[0] + "\n" + utc(moment + 1) + " tests/mutation_part.py failed: " + FAIL_STATE + "\n"
+
+
+c.case("BA01-state-form-failed-before-its-state-then-a-good-one", {"by-name-1.txt": BN(rest7)},
+       replace={7: ba_killed + failed_alone(R(part_name(7)), START[8] - 60, False) + state_alone(R(part_name(7)), START[8] - 30, directories=["/tmp/tmpq3x9l2ab"])},
+       expect=0, rule="4.2: a failure line of the --state form is reported; it names no run that did not start; the next state alone gives the state after")
+c.case("BA02-state-form-failed-after-its-state", {"by-name-1.txt": BN(rest7)},
+       replace={7: ba_killed + failed_alone(R(part_name(7)), START[8] - 30, True, directories=["/tmp/tmpq3x9l2ab"])},
+       expect=0, rule="4.2: reported; the state before the failure line is a state and gives the state after")
+c.case("BA03-state-form-failed-and-nothing-else", {"by-name-1.txt": BN(rest7)},
+       replace={7: ba_killed + failed_alone(R(part_name(7)), START[8] - 30, False)},
+       expect=1, rule="4.2: reported; the part still has no state after: no line counts")
+ba04 = Run(R("part-07-of-29-again.txt"), ["--part", "7/29"], LATER)
+ba04.header().failed("RuntimeError('the handler cannot be set')")
+ba04.state("before", "before")
+c.case("BA04-failure-between-the-header-and-the-state-before", {"part-07-of-29-again.txt": ba04.text()}, expect=0,
+       rule="4.2, 4.5: a changed record: the failure line before the state before is reported; the run did not start its check")
+ba05 = Run(R("part-07-of-29-again.txt"), ["--part", "7/29"], LATER)
+ba05.before()
+cut_at = ba05.out[-1].index("python -m pip list:") + 25
+ba05.out[-1] = ba05.out[-1][:cut_at] + CUT
+ba05.failed("the record cannot be written: [Errno 28] No space left on device")
+c.case("BA05-failure-after-a-state-before-cut-with-its-mark", {"part-07-of-29-again.txt": ba05.text()}, expect=0,
+       rule="4.5: a write of the state before that failed inside a line: the next write marks it, then the failure line: reported, did not start")
+ba06 = Run(R("part-07-of-29-again.txt"), ["--part", "7/29"], LATER)
+ba06.before()
+lines06 = ba06.out[-1].split("\n")
+ba06.out[-1] = "\n".join(lines06[:5])
+ba06.failed("the record cannot be written: [Errno 28] No space left on device")
+c.case("BA06-failure-after-a-state-before-cut-at-a-line-end", {"part-07-of-29-again.txt": ba06.text()}, expect=0,
+       rule="4.5: a state before that stopped at the end of a line (no mark): a state that is none, then the failure line: reported, did not start")
+ba07 = Run(R("part-07-of-29-again.txt"), ["--part", "7/29"], LATER)
+ba07.before(directories=["/tmp/tmpold"]).refuse("a directory of a check: /tmp/tmpold").failed("BrokenPipeError(32, 'Broken pipe')")
+c.case("BA07-failure-after-a-refusal-line", {"part-07-of-29-again.txt": ba07.text()}, expect=0,
+       rule="4.2: a failure after a refusal is reported (choice refused_failed: also named as a run that did not start)")
+ba08 = Run(R("anyway.txt"), ["--part", "7/29"], LATER, anyway=True)
+ba08.before(status=["?? x"]).although("the tree is not clean").failed("RuntimeError('before the command: line')")
+c.case("BA08-failure-before-the-command-with-the-option", {"anyway.txt": ba08.text()}, expect=0,
+       rule="4.2: a run started with the option: its failure line is not reported, nor is it named")
+_ba09 = part(R(part_name(7)), 7, PARTS, START[7], control=False, end="none")
+_ba09.t += 3
+_ba09.line("cut off by signal 15").failed("RuntimeError('after the cut-off')")
+_ba09.t += 1
+_ba09.state("after the part was cut off", "after", directories=["/tmp/tmpq3x9l2ab"])
+ba09 = _ba09.text()
+c.case("BA09-failure-after-a-cut-off-before-the-control", replace={7: ba09}, expect=1,
+       rule="a changed record: reported; cut off before its control (choice failed_after_cut) or a control that failed: 1 either way")
+c.case("BA09b-the-same-and-68-to-78-by-name", {"by-name-1.txt": BN(list(range(LOW7, HIGH7 + 1)))}, replace={7: ba09}, expect=0,
+       rule="as BA09, with the entries by name: 0 either way")
+c.case("BA10-failure-of-a-run-with-3.8.0", {"xdist-3.8.0-1.txt": BN([117, 119], "xdist-3.8.0-1.txt", special={119: None}, end="failed-state", **ENV380)},
+       expect=0, rule="4.2: a run with 3.8.0 is neither with the option nor a trial: reported")
+c.case("BA11-failure-of-a-run-of-another-commit", {"old.txt": BN([X], "old.txt", start=START[1] - 9000, end="failed-state", commit=OTHER_COMMIT)},
+       expect=0, rule="4.2: a run of another commit: reported")
+ba12 = Run(R("by-name-1.txt"), ["no such word"], LATER)
+ba12.before()
+ba12.t += 1
+ba12.command()
+ba12.check("no entry has one of these words in its name")
+ba12.line("exit code: 1").failed("RuntimeError('in the state after')")
+c.case("BA12-failure-of-a-run-that-selects-no-entry", {"by-name-1.txt": ba12.text()}, expect=0,
+       rule="4.2, 4.7: reported; it needs no control and gets no name for a missing one")
+ba13 = P(7, stop_after=72, end="none") + utc(START[7] + 3000) + " tests/mutation_part.py failed: RuntimeError('one')\n" + utc(START[7] + 3001) + " tests/mutation_part.py failed: RuntimeError('two')\n"
+c.case("BA13-two-failure-lines-in-one-run", {"by-name-1.txt": BN(rest7)}, replace={7: ba13}, expect=1,
+       rule="a changed record: both lines reported; no state after: no line counts")
+ba14 = P(7, stop_after=72, end="failed-state")
+ba14 = ba14.replace(ba14[ba14.index("\n") + 1 : ba14.index(" command: ") - 20], "", 1)
+c.case("BA14-failure-after-the-control-of-a-run-without-a-state-before", {"by-name-1.txt": BN(rest7)}, replace={7: ba14}, expect=1,
+       rule="4.8: reported for its failure line and as a run without a state before; nothing else named for it; no line counts")
+c.case("BA15-state-form-of-the-helper-failed", {"by-name-1.txt": BN(rest7)},
+       replace={7: ba_killed + failed_alone(R(part_name(7)), START[8] - 60, False, helper="tempdir", given="/root/trial/sub")
+                + state_alone(R(part_name(7)), START[8] - 30, directories=["/tmp/tmpq3x9l2ab"])},
+       expect=0, rule="4.2: a state alone through the helper is a trial: not reported")
+c.case("BA16-state-form-outside-tmp-failed-after-its-state", {"by-name-1.txt": BN(rest7)},
+       replace={7: ba_killed + failed_alone(R(part_name(7)), START[8] - 30, True, temporary="/var/tmp", note="not-tmp")},
+       expect=0, rule="4.2: reported, and the state alone outside /tmp is reported and taken")
+ba17 = Run(R("part-07-of-29-again.txt"), ["--part", "7/29"], LATER)
+ba17.header().failed("RuntimeError('the handler cannot be set')")
+c.case("BA17-header-and-failure-of-the-part-again-then-the-part-again", {"part-07-of-29-again.txt": ba17.text() + P(7, "part-07-of-29-again.txt", LATER + 100)}, expect=0,
+       rule="4.2, 4.5: reported; the run that did not start is cleared by the run of the same command line")
+c.case("BA18-failure-before-the-control-of-a-part-ran-again-later", {"part-07-of-29-again.txt": P(7, "part-07-of-29-again.txt", LATER, control=False, end="failed-state"),
+                                                                     "part-07-of-29-again-2.txt": P(7, "part-07-of-29-again-2.txt", LATER + 9000, control={"number": 591})},
+       expect=0, rule="4.1: the failure (a control that failed) is cleared by the run again whatever its control, which is named in turn; reported (4.2)")
+
+# ---------------------------------------------------------------- BB. a list without an entry (4.3)
+EMPTY = HERE / "clones" / "emptylist"
+c.case("BB01-empty-list-state-alone", {"state.txt": state_alone(R("state.txt"), LATER)}, base=False, checkout=EMPTY, expect=2, rule="4.3")
+bb02 = Run(R("refused.txt"), ["--part", "1/29"], LATER)
+bb02.before(directories=["/tmp/tmpold"]).refuse("a directory of a check: /tmp/tmpold")
+c.case("BB02-empty-list-refused-start", {"refused.txt": bb02.text()}, base=False, checkout=EMPTY, expect=2, rule="4.3")
+c.case("BB03-empty-list-a-part", {"part-01-of-29.txt": P(1)}, base=False, checkout=EMPTY, expect=2, rule="4.3")
+c.case("BB04-empty-list-an-empty-file", {"empty.txt": ""}, base=False, checkout=EMPTY, expect=2, rule="4.3")
+c.case("BB05-empty-list-words-that-select-nothing", {"by-name-1.txt": ba12.text()}, base=False, checkout=EMPTY, expect=2, rule="4.3")
+c.case("BB06-empty-list-after-the-main", {"state.txt": state_alone(R("state.txt"), LATER)}, base=False, checkout=HERE / "clones" / "emptylist2", expect=2, rule="4.3")
+
+# ---------------------------------------------------------------- BC. the key df -h DIR: read whole (2.6)
+c.case("BC01-state-alone-in-a-directory-with-a-colon-as-the-state-after", {"by-name-1.txt": BN(rest7)},
+       replace={7: killed7 + state_alone(R(part_name(7)), START[8] - 30, temporary="/var/t:mp", note="not-tmp")},
+       expect=0, rule="2.6: taken all the same, named with a report")
+c.case("BC02-trial-in-a-directory-with-colon-space", {"trial.txt": BN([X], "trial.txt", helper="tempdir", given="/root/x: y/sub", after={"files": ["/root/x: y/sub/pytest.ini"]})},
+       expect=0, rule="2.6: the states of the trial read; the file is named")
+c.case("BC03-trial-in-a-directory-whose-name-ends-with-a-colon", {"trial.txt": BN([X], "trial.txt", helper="tempdir", given="/root/x:/sub", after={"files": ["/root/x:/pytest.ini"]})},
+       expect=0, rule="2.6: the states of the trial read; the file is named")
+c.case("BC04-trial-in-a-directory-whose-name-holds-the-note-of-elsewhere", {"trial.txt": BN([X], "trial.txt", helper="tempdir", given="/root/x (not /tmp)/sub", after={"files": ["/root/x (not /tmp)/pytest.ini"]})},
+       expect=0, rule="2.6: one note is taken off: the given note; the rest is the directory")
+c.case("BC05-state-alone-in-a-directory-whose-name-holds-a-note", {"by-name-1.txt": BN(rest7)},
+       replace={7: killed7 + state_alone(R(part_name(7)), START[8] - 30, temporary="/var/x (not /tmp)", note="not-tmp")},
+       expect=0, rule="2.6: the note of a state alone taken off once")
+c.case("BC06-part-in-a-directory-with-a-colon-and-its-df-not-read", replace={7: P(7, before={"temporary": "/tmp/a:b", "note": "not-tmp", "unread": {"df -h /tmp/a:b:": "`df -h /tmp/a:b` was ended by signal 9"}})},
+       expect=1, rule="a state before with an answer not read is none: no line counts, reported")
+c.case("BC07-part-in-tmp-colon", replace={7: P(7, before={"temporary": "/tmp:x", "note": "not-tmp"}, after={"temporary": "/tmp:x", "note": "not-tmp"})},
+       expect=1, rule="2.6: the state before reads and shows a reason of the refusal: no line counts, reported")
+c.case("BC08-trial-in-tmp-given", {"trial.txt": BN([X], "trial.txt", helper="tempdir", given="/tmp", after={"files": ["/tmp/pytest.ini"]})},
+       expect=0, rule="2.6: the given note after /tmp itself")
+
+# ---------------------------------------------------------------- BD. a first line that cannot be read as a command line (2.8 (b), widened)
+H = "2026-12-16T00:00:00Z tests/mutation_part.py, form 4, "
+c.case("BD01-helper-with-two-words", {"bad.txt": H + "a part: /x/python docs/design/part_trials.py\n"}, expect=2,
+       rule="the implementer's widening: fewer than three words: no record (choice header_short)")
+c.case("BD02-one-word", {"bad.txt": H + "a part: /x/python\n"}, expect=2, rule="no command line of the script")
+c.case("BD03-empty-python-three-words", {"ok.txt": H + "a part: '' tests/mutation_part.py /x/r.txt -- --part 1/29\n"}, expect=0,
+       rule="three words, the first empty (sys.executable can be empty): a run that did not start its check")
+c.case("BD04-state-alone-with-two-words", {"bad.txt": H + "a state alone: /x/python tests/mutation_part.py\n"}, expect=2, rule="no command line of the script")
+c.case("BD05-helper-with-three-words", {"ok.txt": H + "a part: /x/python docs/design/part_trials.py part\n"}, expect=0,
+       rule="three words: a trial that did not start its check")
+c.case("BD06-a-later-run-whose-first-line-has-two-words", replace={7: P(7) + utc(START[8] - 30) + " tests/mutation_part.py, form 4, a part: /x/python docs/design/part_trials.py\n"},
+       expect=2, rule="the widening applies to every first line of a run")
+c.case("BD07-no-words", {"bad.txt": H + "a part: \n"}, expect=2, rule="no command line of the script")
+
+# ---------------------------------------------------------------- BE. a "," in the path of a file of the eight names (2.8 (f))
+c.case("BE01-trial-in-a-directory-with-a-comma-sample-and-this-run", {"trial.txt": BN([X], "trial.txt", helper="tempdir", given="/root/a,b/sub",
+       special={X: {"marks": ["file"], "files": ["/root/a,b/pytest.ini"], "sample_files": ["/root/a,b/pytest.ini"]}})},
+       expect=0, rule="2.8 (f): the sample and the 'this run' line read; the file is named")
+c.case("BE02-two-files-one-with-a-comma", {"trial.txt": BN([X], "trial.txt", helper="tempdir", given="/root/a,b/sub",
+       special={X: {"marks": ["file"], "files": ["/root/a,b/pytest.ini", "/root/tox.ini"], "sample_files": ["/root/a,b/pytest.ini", "/root/tox.ini"]}})},
+       expect=0, rule="2.8 (f): two files, one with a comma")
+c.case("BE03-a-comma-in-a-state-after", {"trial.txt": BN([X], "trial.txt", helper="tempdir", given="/root/a,b/sub", after={"files": ["/root/a,b/pytest.ini"]})},
+       expect=0, rule="the files of a state are separated by ', ' as well")
+c.case("BE04-a-comma-and-a-space-in-a-path", {"trial.txt": BN([X], "trial.txt", helper="tempdir", given="/root/a, b/sub",
+       special={X: {"marks": ["file"], "files": ["/root/a, b/pytest.ini"], "sample_files": ["/root/a, b/pytest.ini"]}})},
+       expect=None, rule="2.8 (f): read as its pieces or no record (the implementer's reading)")
+c.case("BE05-part-sample-shows-a-file-with-a-comma", {"by-name-1.txt": BN([X], special={X: {"marks": ["file"], "files": ["/tmp/a,b/pytest.ini"], "sample_files": ["/tmp/a,b/pytest.ini"]}})},
+       expect=1, rule="a changed record: the line is marked for a file: run again")
+
+# ---------------------------------------------------------------- BF. AE02 the other way: the twin first (2.5)
+twin1 = P(KX, special={X: {"failed": 1, "listed": OTHERS[:1]}})
+c.case("BF01-full-tie-twin-first-named-a", {"a-twin.txt": twin1}, replace={KX: part24}, expect=1,
+       rule="2.5: the twin's lines come first; part 24's line meets the rule second: sent back, no later line: named")
+c.case("BF02-full-tie-twin-first-named-z", {"z-twin.txt": twin1}, replace={KX: part24}, expect=1,
+       rule="2.5: the same records, the twin renamed: the name decides nothing")
+c.case("BF03-full-tie-twin-first-given-first", {"a-twin.txt": twin1}, replace={KX: part24}, order="files-first", expect=1,
+       rule="2.5: the order in which the records are given decides nothing")
+
+# ---------------------------------------------------------------- BH. a run without a state before (4.8)
+def no_before(text: str) -> str:
+    return text.replace(text[text.index("\n") + 1 : text.index(" command: ") - 20], "", 1)
+
+
+c.case("BH01-no-state-before-state-after-shows-a-process", replace={7: no_before(P(7, after={"processes": ["4242 /x/python tests/mutation_check.py --part 7/29"]}))},
+       expect=1, rule="4.8: what its state after shows is named as for any run (a process of a check: a report)")
+c.case("BH02-no-state-before-no-state-after", replace={7: no_before(P(7, end="kill"))},
+       expect=1, rule="4.8: the missing state after is not named")
+c.case("BH03-no-state-before-first-line-of-another-split", replace={7: no_before(P(7, first="part 7/28: entries 70 to 81 of the 326 selected"))},
+       expect=1, rule="4.8: nothing more named (not the first line of another split)")
+c.case("BH04-no-state-before-state-after-shows-a-file", replace={7: no_before(P(7, after={"files": ["/tmp/tox.ini"]}))},
+       expect=1, rule="4.8: the file that its state after shows is named")
+c.case("BH05-no-state-before-control-failed", replace={7: no_before(P(7, control={"failed": True}))},
+       expect=1, rule="4.8: its control that failed is not named")
+
+c.case("BH06-no-state-before-last-part-state-after-shows-a-file", replace={29: no_before(P(29, after={"files": ["/tmp/pytest.ini"]}))},
+       expect=1, rule="4.8: the file that its state after shows is named (no later state before clears it)")
+c.case("BH07-no-state-before-last-part-state-after-shows-a-directory", replace={29: no_before(P(29, after={"directories": ["/tmp/tmpzz9"]}))},
+       expect=1, rule="4.8: the directory of a check that its state after shows is named")
+c.case("BH08-no-state-before-then-a-state-alone", replace={29: no_before(P(29)) + state_alone(R(part_name(29)), END + 300, files=["/tmp/tox.ini"])},
+       expect=1, rule="4.8: the state alone after a run that has its own state after is a state alone (its file is named)")
+
+# ---------------------------------------------------------------- BJ. probes of phase 3
+c.case("BJ01-three-words-but-not-the-script", {"other.txt": H + "a part: /x/python /x/other.py /x/r.txt -- --part 1/29\n"}, expect=None,
+       rule="plan line 223: three words (the Python, the script and RECORD); the script counts them only (the reader: no record)")
+bj02_again = part(R("part-07-of-29-again.txt"), 7, PARTS, LATER, control=False, end="failed-state").text()
+c.case("BJ02-control-failed-then-the-part-again-failed-before-its-control", {"part-07-of-29-again.txt": bj02_again}, replace={7: P(7, control={"failed": True})},
+       expect=1, rule="4.1: the run again clears the first control whatever it shows; its own failure (before its control) is named in turn and reported")
+bj03 = state_alone(R(part_name(7)), START[8] - 30, directories=["/tmp/tmpq3x9l2ab"])
+bj03_head, bj03_rest = bj03.split("\n", 1)
+c.case("BJ03-state-form-failure-line-before-its-state", {"by-name-1.txt": BN(rest7)},
+       replace={7: ba_killed + bj03_head + "\n" + utc(START[8] - 30) + " tests/mutation_part.py failed: RuntimeError('x')\n" + bj03_rest},
+       expect=0, rule="a changed record: the failure line is reported; the state that follows is read and gives the state after")
+c.case("BJ04-failure-line-in-a-state-alone-given-twice", {"alone.txt": failed_alone(R("alone.txt"), LATER, True), "alone-copy.txt": failed_alone(R("alone.txt"), LATER, True)},
+       expect=0, rule="a state alone at two places is two runs (plan line 229); each failure line is reported")
 
 if __name__ == "__main__":
     print(f"{len(c.made)} cases written below {CASES}")

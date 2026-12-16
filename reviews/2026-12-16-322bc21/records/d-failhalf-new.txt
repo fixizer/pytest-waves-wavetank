@@ -1,0 +1,15 @@
+2026-12-16T05:46:41Z tests/mutation_part.py, form 4, a part: $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/r32/d-failhalf-new.txt --nice -10 --cores 4-7 -- --part 1/4
+2026-12-16T05:46:42Z state before
+    commit: 7562e60f488882d08464b3cd0d8d266810d99a20737e298a8433942f23e41f55
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    <<the line was cut here>>
+2026-12-16T05:46:42Z tests/mutation_part.py failed: the record cannot be written: [Errno 28] No space left on device (brought about by inject.py)

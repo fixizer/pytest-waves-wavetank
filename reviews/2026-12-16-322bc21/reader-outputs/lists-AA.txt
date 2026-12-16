@@ -1,0 +1,166 @@
+######## AA01-part-failed-before-its-control: script 1
+  script with a report:
+    AA01-part-failed-before-its-control/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is found
+  script without one:
+    AA01-part-failed-before-its-control/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control: no line of it counts; find the cause and run the part again
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): the control (script): find the cause and run the part again
+######## AA02-the-same-and-the-part-again: script 0
+  script with a report:
+    AA02-the-same-and-the-part-again/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is found
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+######## AA03-the-same-and-its-entries-by-name: script 0
+  script with a report:
+    AA03-the-same-and-its-entries-by-name/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is fou
+  script without one:
+    AA03-the-same-and-its-entries-by-name/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control: no line of it counts; find the cause and run the part again
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): the control (script): find the cause and run the part again
+######## AA04-part-failed-after-its-control: script 1
+  script with a report:
+    AA04-part-failed-after-its-control/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is found; 
+  script without one:
+  script again: 'whole-group selection: one module collec': $SP/r32/R/cases/AA04-part-failed-; 'whole-group selection: the reports of th': $SP/r32/R/cases/AA04-part-failed-; 'whole-group selection: a collector that ': $SP/r32/R/cases/AA04-part-failed-; 'whole-group selection: a collector whose': $SP/r32/R/cases/AA04-part-failed- and 2 more
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+  reader again: 'whole-group selection: one module collec': no line in a part 7/29 of the whole list (part-07-of-29.txt#1 (2026-12-16T07:24:00Z)); 'whole-group selection: the reports of th': no line in a part 7/29 of the whole list (part-07-of-29.txt#1 (2026-12-16T07:24:00Z)); 'whole-group selection: a collector that ': no line in a part 7/29 of the whole list (part-07-of-29.txt#1 (2026-12-16T07:24:00Z)); 'whole-group selection: a collector whose': no line in a part 7/29 of the whole list (part-07-of-29.txt#1 (2026-12-16T07:24:00Z)) and 2 more
+######## AA05-the-same-and-73-to-78-by-name: script 0
+  script with a report:
+    AA05-the-same-and-73-to-78-by-name/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is found; 
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+######## AA06-failed-in-the-state-after: script 1
+  script with a report:
+    AA06-failed-in-the-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended (RuntimeError('the list of the processes in the state after')): the same script runs every part, so the work stops until the cause i
+  script without one:
+    AA06-failed-in-the-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state after: write it before anything else, with the Python that ran the part: /root/pytest-waves-check/stage-8/env/bin/python tests/mutation_part.py AA06-failed-in-the-state-after/
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended: RuntimeError('the list of the processes in the state after')
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): no state after: run the --state form
+######## AA07-the-same-and-the-state-form: script 0
+  script with a report:
+    AA07-the-same-and-the-state-form/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended (RuntimeError('the list of the processes in the state after')): the same script runs every part, so the work stops until the cause
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended: RuntimeError('the list of the processes in the state after')
+  reader without one:
+######## AA08-failed-after-the-exit-code-with-its-state: script 0
+  script with a report:
+    AA08-failed-after-the-exit-code-with-its-state/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended (RuntimeError('after the exit code')): the same script runs every part, so the work stops until the cause is found; 
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended: RuntimeError('after the exit code')
+  reader without one:
+######## AA09-failed-before-the-command-line: script 0
+  script with a report:
+    AA09-failed-before-the-command-line/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line of the run (the record cannot be written: [Errno 28] No space left on device): the same script runs every part, so the
+  script without one:
+    AA09-failed-before-the-command-line/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): it did not start its check: run it again
+  reader 0
+  reader with a report:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line: the record cannot be written: [Errno 28] No space left on device
+  reader without one:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): a run that did not start its check
+######## AA10-Q2-exit-code-before-the-control-then-a-failure-in-the-state-after: script 1
+  script with a report:
+    AA10-Q2-exit-code-before-the-control-then-a-failure-in-the-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended (RuntimeError('the state after')): the same script runs every part, so the work stops until 
+  script without one:
+    AA10-Q2-exit-code-before-the-control-then-a-failure-in-the-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state after: write it before anything else, with the Python that ran the part: /root/pytest-waves-check/stage-8/env/bin/python tests/mutation
+    AA10-Q2-exit-code-before-the-control-then-a-failure-in-the-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): the check ended with exit code 2 before the line of its control, and tests/mutation_part.py failed after it: no line of it counts; find the caus
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended: RuntimeError('the state after')
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): the control (ended): find the cause and run the part again
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): no state after: run the --state form
+######## AA11-Q2-and-the-part-again: script 0
+  script with a report:
+    AA11-Q2-and-the-part-again/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended (RuntimeError('the state after')): the same script runs every part, so the work stops until the cause is found; its lines before the fai
+  script without one:
+    AA11-Q2-and-the-part-again/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state after: write it before anything else, with the Python that ran the part: /root/pytest-waves-check/stage-8/env/bin/python tests/mutation_part.py AA11-Q2-and-the-part-again/part-07-
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended: RuntimeError('the state after')
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): no state after: run the --state form
+######## AA12-run-by-name-failed-before-its-control: script 0
+  script with a report:
+    AA12-run-by-name-failed-before-its-control/by-name-1.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is fo
+  script without one:
+    AA12-run-by-name-failed-before-its-control/by-name-1.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the line of its control: no line of it counts; find the cause and run the part again
+  reader 0
+  reader with a report:
+    by-name-1.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+    by-name-1.txt#1 (2026-12-17T12:09:00Z): the control (script): find the cause and run the part again
+######## AA13-run-by-name-failed-after-its-control: script 0
+  script with a report:
+    AA13-run-by-name-failed-after-its-control/by-name-1.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed after the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is foun
+  script without one:
+  reader 0
+  reader with a report:
+    by-name-1.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed after the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+######## AA14-failure-after-the-control-in-a-trial: script 0
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+######## AA15-failure-after-the-control-with-the-option: script 0
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+######## AA16-part-failed-before-its-control-without-a-state-after: script 1
+  script with a report:
+    AA16-part-failed-before-its-control-without-a-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control (the record cannot be written: [Errno 28] No space left on device): the same script runs every p
+  script without one:
+    AA16-part-failed-before-its-control-without-a-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state after: write it before anything else, with the Python that ran the part: /root/pytest-waves-check/stage-8/env/bin/python tests/mutation_part.py AA16
+    AA16-part-failed-before-its-control-without-a-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control: no line of it counts; find the cause and run the part again
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of the control: the record cannot be written: [Errno 28] No space left on device
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): the control (script): find the cause and run the part again
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): no state after: run the --state form
+######## AA17-part-failed-before-its-first-line: script 1
+  script with a report:
+    AA17-part-failed-before-its-first-line/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is fo
+  script without one:
+    AA17-part-failed-before-its-first-line/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control: no line of it counts; find the cause and run the part again
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): the control (script): find the cause and run the part again
+######## AA18-failed-before-the-state-before: script 0
+  script with a report:
+    AA18-failed-before-the-state-before/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line of the run (the record cannot be written: [Errno 28] No space left on device): the same script runs every part, so the
+  script without one:
+    AA18-failed-before-the-state-before/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): it did not start its check: run it again
+  reader 0
+  reader with a report:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line: the record cannot be written: [Errno 28] No space left on device
+  reader without one:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): a run that did not start its check

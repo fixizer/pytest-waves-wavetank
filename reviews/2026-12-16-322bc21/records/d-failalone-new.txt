@@ -1,0 +1,2 @@
+2026-12-16T05:46:46Z tests/mutation_part.py, form 4, a state alone: $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/r32/d-failalone-new.txt --state 'after the part was cut off'
+2026-12-16T05:46:47Z tests/mutation_part.py failed: RuntimeError('brought about by inject.py: the list of the processes of the state alone')

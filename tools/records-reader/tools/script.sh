@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run the script under review on a case of cases/: tools/script.sh CASE [filter]
 SP=$SP
-R=$SP/re8/R
+R=$SP/r32/R
 case_dir=$R/${CASES:-cases}/$1
 $SP/x39/venv/bin/python -B - "$case_dir/case.json" <<'PY'
 import json, subprocess, sys

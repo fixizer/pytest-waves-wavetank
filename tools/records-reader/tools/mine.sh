@@ -1,11 +1,11 @@
 #!/bin/bash
 # Run the reviewer's reader on a case of cases/: tools/mine.sh CASE [--choice K=V ...]
 SP=$SP
-R=$SP/re8/R
+R=$SP/r32/R
 case_dir=$R/${CASES:-cases}/$1; shift
 $SP/x39/venv/bin/python -B - "$case_dir/case.json" "$@" <<'PY'
 import json, sys
-sys.path.insert(0, "$SP/re8/R")
+sys.path.insert(0, "$SP/r32/R")
 import reader
 from pathlib import Path
 case = json.load(open(sys.argv[1]))

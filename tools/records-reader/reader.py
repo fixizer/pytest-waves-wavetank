@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
-"""The reviewer's own reader of the records of tests/mutation_part.py, form 4 (review of e8d91e0).
+"""The reviewer's own reader of the records of tests/mutation_part.py, form 4 (review of 322bc21).
 
 Written in phase 1 of the review of e8d91e0 from the block (ea6c291-followup.txt, section 2, 1.4 to 1.6 for the
 format, and the user's decisions 4.1 and 4.2 with the corrections 4.3), from section 6 of the plan at e8d91e0 and
-from the format that tests/mutation_part.py of e8d91e0 writes, WITHOUT tests/mutation_records.py.  It is the
-second opinion of the differential test.  It is the reader of the review of ea6c291 (form 3), brought to form 4 and
-to the rules of the block of ea6c291 (a part cut off before its control is a part that is cut off; a failure of the
-script before the control is a control that failed, after it a report; a run by name with 3.8.0 that was cut off is
-named; copies whose last line is cut; lines of one second ordered by what the records hold; "did not start" cleared
-by the same command line but for its record; every run of the helper a trial; STALE alone reported, STALE of another
-commit only listed).
+from the format that tests/mutation_part.py of e8d91e0 writes, WITHOUT tests/mutation_records.py; brought in phase 1
+of the review of 322bc21, again without reading the script of the records, to the rules of 322bc21: the user's
+decisions 4.1 to 4.8 of 2026-12-16 (e8d91e0-followup.txt, section 4) and the corrections 2.5 to 2.8 of that block,
+as plan section 6 at 322bc21 states them.  It is the second opinion of the differential test.
 
     python -B reader.py --repo CHECKOUT --tests N [--json] [--choice KEY=VALUE ...] RECORD ...
 
 CHECKOUT is the checkout whose tests/mutation_check.py holds the list and whose HEAD is the commit of the
-check.  The exit code is 0, 1 or 2 as plan line 228 has it.
+check.  The exit code is 0, 1 or 2 as plan line 229 (322bc21) has it.
 
 Where the rules left a choice, the choice is in CHOICES below, with the default that this reader takes and
 the other readings, so that a difference from the script can be traced to a reading.  SCRIPT_PROFILE holds the
-readings that the script of e8d91e0 is found to take (phase 2); diff.py --profile script compares with them.
+readings that the script of 322bc21 is found to take (phase 2); diff.py --profile script compares with them.
 """
 from __future__ import annotations
 
@@ -57,21 +54,23 @@ CHOICES = {
     # A line STALE of a run of another commit: only listed (plan line 201 at e8d91e0, block 2.6, the user's decision
     # of 2026-12-15) or it reports its entry ("reports", the letter of ea6c291).
     "stale_other_commit": ("listed", ("listed", "reports")),
-    # A line STALE of a run whose commit cannot be read (no state before): it reports its entry ("reports", the safe
-    # side: it is not known to be of another commit) or is only listed ("listed").
+    # A line STALE of a run whose commit cannot be read (no state before): it reports its entry ("reports", 4.6, the
+    # user's decision of 2026-12-16: read as a run of the commit of the check) or is only listed ("listed", e8d91e0).
     "stale_unknown_commit": ("reports", ("reports", "listed")),
     # An entry whose only lines that count are STALE: no verdict and reported (plan line 201 at e8d91e0: "alone it
     # gives its lines the verdict STALE, with which the entry is reported", and line 227), or the verdict STALE.
     "stale_alone": ("reported", ("reported", "verdict")),
     # Which runs are looked at for a name that the list lacks, among the runs whose commit cannot be read (no state
-    # before): looked at ("flag", the safe side) or not ("skip").
+    # before): looked at ("flag", 4.6) or not ("skip", e8d91e0).
     "unknown_no_state": ("flag", ("flag", "skip")),
     # "the same command line, but for its record" for a run that did not start its check (2.4): the Python, the
     # options before -- and the arguments after it of the first line ("header"); the arguments after -- alone
     # ("arguments", rejected by the user); or the whole command line of the script with its record ("line").
     "same_command": ("header", ("header", "arguments", "line")),
-    # Two lines of one entry in the same second (2.3): ordered by what the records hold ("content": the start of
-    # their runs, their places in their records, the first lines of their runs) or by the paths ("path", ea6c291).
+    # Two lines of one entry in the same second (2.3, and 2.5 of the block of e8d91e0): ordered by what the records
+    # hold ("content": the start of their runs, their places in their records, the first lines of their runs and last
+    # all the lines of their runs as they stand, the implementer's choice) or by the paths ("path", ea6c291), or by
+    # what they hold and then the paths ("content-path", e8d91e0).
     "tie": ("content", ("content", "content-path", "path")),
     # A state alone written through docs/design/part_trials.py, which is "the state after of a trial only", after a
     # run that is no trial: passed over ("skip") or it prevents a later state alone from being taken ("block").
@@ -97,56 +96,71 @@ CHOICES = {
     # "until the entry has run again, whatever that line shows" (the rule of the five tests): a later line of a run
     # used in the rules of the commit and versions of the check ("own"), or any later line ("any").
     "ran_again": ("own", ("own", "any")),
-    # Q1: "A control is named until its part has run again with the versions of its run and not with the option"
-    # (plan line 225): cleared by any run again that started its check ("ran", the letter), or only by one whose
-    # control is ok with the number of tests ("good", what the implementer reports its code does).
+    # 4.1 (the user's decision of 2026-12-16): "A control is named until its part has run again with the versions of
+    # its run and not with the option, whatever the control of that run shows" (plan line 225): cleared by any run
+    # again that started its check ("ran", the rule), or only by one whose control is ok with the number ("good",
+    # the rejected alternative and the code of e8d91e0).
     "control_cleared": ("ran", ("ran", "good")),
-    # Q2: a failure of the script after the check ended with an exit code before any line of a control: not reported
-    # ("letter": only "a run whose script failed after the line of its control" is), or reported ("report").
-    "failed_no_control": ("letter", ("letter", "report")),
-    # "a run by name with 3.8.0 that was cut off until a run ... has ended with its exit code": block 2.1 says "a
-    # later run"; plan line 225 says "a run" ("any": an earlier run that ended clears it as well).
+    # ... and whether that run again must be of the commit of the check (block 2.1: "a later run of the commit of the
+    # check"; "own") or of any commit (plan line 225 names no commit; "any").
+    "control_cleared_commit": ("any", ("any", "own")),
+    # 4.2: a line "tests/mutation_part.py failed" after a refusal line (a refused start that then failed): only its
+    # report ("report"; the refusal says what the run is), or also named as a run that did not start its check, since
+    # it stands before any command: line ("not-started").
+    "refused_failed": ("report", ("report", "not-started")),
+    # A line "tests/mutation_part.py failed" after "cut off by signal N" (a changed record only: the run is taken once):
+    # after the end of the check ("end": the part is cut off, the failure reported), or before the line of the
+    # control, a control that failed ("control").
+    "failed_after_cut": ("end", ("end", "control")),
+    # "a run by name with 3.8.0 that was cut off until a later run ... has ended with its exit code" (2.7: "a later
+    # run", plan line 225 at 322bc21): "later", or "any" (an earlier run that ended clears it as well).
     "x380_later": ("later", ("later", "any")),
     # Whether a run by name with 3.8.0 whose script failed (a line "tests/mutation_part.py failed") reads as cut off
     # for that naming ("yes") or not ("no": it ended by a failure, which is a report or a control that failed).
     "x380_failed": ("no", ("no", "yes")),
-    # Which runs whose script failed after the line of their control are reported: every run used in the rules
-    # ("rules") or only those of the commit of the check ("own").
-    "failed_report_runs": ("rules", ("rules", "own")),
     # Two runs, neither of which started its check, in two files (or one file given twice), with the same start,
     # the same command line and lines that are those of the other or their beginning: two runs ("no", the letter:
     # "a run that started its check stands twice") or the same run given twice, exit code 2 ("yes").
     "twice_unstarted": ("no", ("no", "yes")),
-    # "With a report to the user: ... a run without a state before" (plan line 224 at e8d91e0): only for a run that
-    # started its check ("check"), or for any run of a part that has no state before ("any").
+    # "With a report to the user: ... a run without a state before" (plan line 225): only for a run that started its
+    # check ("check"), or for any run of a part that has no state before ("any").
     "no_before_report": ("check", ("check", "any")),
-    # A first line whose command line cannot be split (only a changed record holds one): no record ("no-record", 2)
-    # or accepted ("accept").
+    # A first line whose command line cannot be split: no record ("no-record", 2.8 (b)) or accepted ("accept").
     "header_unsplittable": ("no-record", ("no-record", "accept")),
-    # How the files hidden from git status in the checkout are looked for (the rule of a clean tree, 1.4): each
-    # ignored file ("files": the rule) or with --directory, an ignored directory as one entry ("directory").
-    "hidden_way": ("files", ("files", "directory")),
+    # A first line whose command line has fewer than three words (the implementer's widening of 2.8 (b), plan line 223
+    # at 322bc21): no record ("no-record") or read as the other rules read it ("accept").
+    "header_short": ("no-record", ("no-record", "accept")),
+    # How the files hidden from git status in the checkout are looked for (4.4, the user's decision of 2026-12-16):
+    # with --directory, a directory that git names as one entry counting as a whole ("directory"), or each ignored
+    # file ("files", the rule as it stood before 4.4).
+    "hidden_way": ("directory", ("directory", "files")),
     # The line of a signal after the end of the check names its exit code, 128 + N: only that form is a line of the
-    # script ("strict"), or any number ("any").
+    # script ("strict", 2.8 (a)), or any number ("any").
     "late_number": ("strict", ("strict", "any")),
     # A control missing because the check ended with an exit code before it, of a run that selects no entry (a --part
-    # that the check refuses, an empty part, words that select nothing): named as a control that failed ("name", the
-    # letter of 2.1), or not named ("skip": such a run holds no entry).
-    "control_noentry": ("name", ("name", "skip")),
+    # that the check refuses, an empty part, words that select nothing): not named ("skip", 4.7), or named as a
+    # control that failed ("name", the approved sentence before 4.7).
+    "control_noentry": ("skip", ("skip", "name")),
     # A control that failed of a run of another commit: named ("any", the letter) or only those of the commit of the
     # check ("own").
     "control_own": ("any", ("any", "own")),
-    # A run without a state before: reported, and the rest of what is to be dealt with for it named as for any run
-    # ("no"), or nothing more ("yes").
-    "no_before_stop": ("no", ("no", "yes")),
+    # A run without a state before (4.8): reported, and nothing more named but the reports of its failure lines and
+    # of its lines STALE, and what its state after and its samples show ("yes"); or the rest named as for any run
+    # ("no", the approved sentence before 4.8).
+    "no_before_stop": ("yes", ("yes", "no")),
+    # Under 4.8, whether "a process of a check in a state after" (a report) is among what the state after of a run
+    # without a state before shows ("yes": "what its state after ... show is named as for any run") or not ("no").
+    "no_before_process": ("yes", ("yes", "no")),
+    # Which state of a part is its state before: the state before its command: line ("label", what the script writes),
+    # or the first state of the run wherever it stands ("positional": a run whose state before is missing then has its
+    # state after read as a state before, which is none, and no state after; what the script of 322bc21 does).
+    "states": ("label", ("label", "positional")),
 }
 
-#: The readings that the script of e8d91e0 was found to take (phase 2), so that only what is not yet explained shows.
+#: The readings that the script of 322bc21 was found to take (phase 2), so that only what is not yet explained shows.
 SCRIPT_PROFILE: dict[str, str] = {
-    "before_control": "drop", "this_run_files": "form", "control_cleared": "good", "stale_unknown_commit": "listed",
-    "unknown_no_state": "skip", "hidden_way": "directory", "header_unsplittable": "accept", "tie": "content-path",
-    "late_number": "any", "control_noentry": "skip", "control_own": "own", "no_before_stop": "yes",
-    "survived_samples": "this_run",
+    "before_control": "drop", "this_run_files": "form", "survived_samples": "this_run", "control_own": "own",
+    "control_cleared_commit": "own", "failed_after_cut": "control", "states": "positional",
 }
 
 FIVE = frozenset(
@@ -440,7 +454,8 @@ class Run:
     given: int = 0  # the place of its file among what was given
     place: int = 0  # the number of its first line in its record
     key: tuple | None = None  # its command line but for its record (2.4): the Python, the options, the arguments
-    failed_where: str = ""  # where the line of a failure of the script stands: command, control, after-control, after-exit
+    failed_where: str = ""  # where the first line of a failure of the script stands: command, control, after-control, after-exit, alone
+    failures: list[tuple[str, str]] = field(default_factory=list)  # every such line: (where, text)
     late: int | None = None  # the signal that came after the end of the check
     header_bad: bool = False  # the command line of the first line cannot be split (choice header_unsplittable)
     argv: list[str] = field(default_factory=list)
@@ -473,6 +488,7 @@ class Run:
     gives_state_to: "Run | None" = None
     no_state_ever: bool = False
     blocked_by: "Run | None" = None
+    other_split: bool = False  # its first line of the check fits another split than its command
     # filled in by the judgement
     kind: str = ""
     trial: bool = False
@@ -583,6 +599,8 @@ def _form_of(item: Item) -> str:
 STRICT_FILES = [True]
 LATE_ANY = [False]
 DROP_BEFORE_CONTROL = [False]
+#: The choices of the judgement in progress, for what the parse of a record needs of them.
+CURRENT: dict[str, str] = {}
 
 
 def _whole_this_run(text: str) -> bool:
@@ -699,6 +717,8 @@ def _read_header(run: Run, choices: dict[str, str]) -> None:
         run.header_bad = True
         return
     run.argv = argv
+    if len(argv) < 3 and choices["header_short"] == "no-record":
+        raise Unreadable(f"{run.where()}: the command line of the script has fewer than three words: {run.command_line!r}")
     if len(argv) >= 2 and Path(argv[1]).name == "part_trials.py":
         # A run of the helper: a trial (2.5), whatever its command; what it holds is read as far as it can be.
         run.helper = argv[2] if len(argv) >= 3 else "?"
@@ -776,7 +796,9 @@ def _read_run(run: Run, body: list[Item]) -> None:
                 run.before = parse_state(label, moment, item.continued, "alone", item.cut_state)
                 if run.before.label != run.label:
                     run.anomalies.append(f"the state is labelled {run.before.label!r}, the command says {run.label!r}")
-            elif run.before is None and run.command is None and not run.lines and kind_of_state == "before":
+            elif run.before is None and kind_of_state == "before" and (
+                CURRENT.get("states", "label") == "positional" or (run.command is None and not run.lines)
+            ):
                 run.before = parse_state(label, moment, item.continued, "before", item.cut_state)
                 if label != "before":
                     run.anomalies.append(f"the first state of a part is labelled {label!r}")
@@ -835,18 +857,24 @@ def _read_run(run: Run, body: list[Item]) -> None:
         elif form == "otherwise":
             run.otherwise = True
         elif form == "failed":
+            if run.form == "a state alone":
+                where = "alone"  # in the record of the --state form (4.2)
+            elif run.command is None or run.command_bad:
+                where = "command"  # before the check started: the run did not start its check (4.5)
+            elif run.exit_code is not None or run.otherwise or run.late is not None or run.after is not None or (
+                run.cut_off is not None and CURRENT.get("failed_after_cut", "end") == "end"
+            ):
+                where = "after-exit"  # after the check had ended (an exit code, a cut-off, its state after)
+            elif run.control is None:
+                where = "control"  # before the line of its control, while the check ran
+            else:
+                where = "after-control"
+            run.failures.append((where, text[len(FAILED):]))
             if run.failed is not None:
                 run.anomalies.append("a second line of a failure of the script")
                 continue
             run.failed = text[len(FAILED):]
-            if run.command is None or run.command_bad:
-                run.failed_where = "command"  # before the check started: the run did not start its check
-            elif run.control is None and run.exit_code is None and not run.otherwise:
-                run.failed_where = "control"  # before the line of its control, while the check ran
-            elif run.exit_code is None and not run.otherwise:
-                run.failed_where = "after-control"
-            else:
-                run.failed_where = "after-exit"  # after the check had ended (its state after, or a line after it)
+            run.failed_where = where
         elif form == "late":
             run.late = int(LATE.fullmatch(text)[1])  # type: ignore[index]
         elif form == "check":
@@ -984,7 +1012,10 @@ def load_list(repo: Path) -> tuple[list[str], str]:
         raise Unreadable(f"the list cannot be read: {error}") from error
     finally:
         sys.dont_write_bytecode = dont_write
-    return [mutation.name for mutation in module.MUTATIONS], head
+    names = [mutation.name for mutation in module.MUTATIONS]
+    if not names:
+        raise Unreadable("its list MUTATIONS holds no entry (4.3)")
+    return names, head
 
 
 def pip_rows(pip: list[str]) -> list[tuple[str, ...]]:
@@ -1022,6 +1053,8 @@ def judge(records: list[str], repo: Path, tests: int, choices: dict[str, str] | 
         STRICT_FILES[0] = choices["this_run_files"] == "strict"
         LATE_ANY[0] = choices["late_number"] == "any"
         DROP_BEFORE_CONTROL[0] = choices["before_control"] == "drop"
+        CURRENT.clear()
+        CURRENT.update(choices)
         for given, record in enumerate(records):
             try:
                 found = read_record(record, choices, given)
@@ -1073,9 +1106,7 @@ def control_state(run: Run, tests: int) -> str:
         return "script"  # the line of a failure takes precedence (2.1)
     if run.exit_code is not None or run.otherwise:
         return "ended"  # [C14]
-    if run.failed is not None:
-        return "script"
-    return "cut"  # a signal, a kill of the group, a restart, or a record that filled (4.1)
+    return "cut"  # a signal, a kill of the group, a restart, or a record that filled (4.1); a failure after a cut-off
 
 
 def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str]) -> None:
@@ -1198,8 +1229,7 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
             if run.first is not None and run.part is not None and run.holds is not None:
                 k, n, first, last, selected = run.first
                 if (k, n) != run.part or selected != count or (first, last) != run.holds:
-                    if run.in_rules:
-                        result.with_report.append(f"{run.where()}: its first line, {run.first_text!r}, fits another split than its command")
+                    run.other_split = True
         if not run.in_rules:
             run.void.append("used in no rule (" + ("a trial" if run.trial else "started with --start-anyway") + ")")
             continue
@@ -1404,20 +1434,54 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
     result.exit_code = 0 if complete and killed and not result.again and not result.unknown else 1
 
 
+def selects_nothing(run: Run, names: list[str]) -> bool:
+    """Whether the check selects no entry for the run (4.7): a --part that it refuses, an empty part, or words that
+    select nothing; such a run ends with exit code 1 before its control."""
+    if run.part_refused:
+        return True
+    if run.arguments is None:
+        return False  # a run of the helper whose arguments are not read
+    selected = sum(1 for name in names if not run.words or any(word in name for word in run.words))
+    if selected == 0:
+        return True
+    if run.part is not None:
+        k, n = run.part
+        return (k - 1) * selected // n == k * selected // n
+    return False
+
+
 def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, choices: dict[str, str],
                 sequence: dict[int, int]) -> None:
-    """What is to be dealt with before the next part starts (plan line 224)."""
+    """What is to be dealt with before the next part starts (plan line 225 at 322bc21)."""
     later = lambda one, other: sequence[id(other)] > sequence[id(one)]  # noqa: E731
+    places = {"command": "before the command: line", "control": "before the line of the control",
+              "after-control": "after the line of the control", "after-exit": "after the check ended",
+              "alone": "in the record of the --state form"}
+    # 4.2: every line "tests/mutation_part.py failed" of a run neither started with the option nor a trial, wherever
+    # it stands; before the control the run is besides a control that failed, before the command: line a run that did
+    # not start its check (below).
+    for run in runs:
+        if run.trial or run.anyway or run.anyway_option:
+            continue
+        for where, text in run.failures:
+            result.with_report.append(f"{run.where()}: tests/mutation_part.py failed {places[where]}: {text}")
     for run in checks:
         where = run.where()
-        if run.in_rules and run.own and any(line.verdict == "STALE" for line in run.lines):
+        stale_reported = run.in_rules and (run.own or (run.commit is None and choices["stale_unknown_commit"] == "reports"))
+        if stale_reported and any(line.verdict == "STALE" for line in run.lines):
             result.with_report.append(f"{where}: a line STALE")
         if not run.in_rules:
             continue
         if run.before is None or not run.before.ok:
             result.with_report.append(f"{where}: a run without a state before")
             if choices["no_before_stop"] == "yes":
+                # 4.8: nothing more but its failure lines and its lines STALE (above), and what its state after and its
+                # samples show (below, and the process of a check in its state after)
+                if choices["no_before_process"] == "yes" and run.after is not None and run.after.ok and run.after.processes:
+                    result.with_report.append(f"{where}: a process of a check in the state after")
                 continue
+        if run.other_split:
+            result.with_report.append(f"{where}: its first line, {run.first_text!r}, fits another split than its command")
         differs = next((r for r in run.void if r.startswith("the state after differs")), None)
         if differs is not None:
             result.with_report.append(f"{where}: {differs}")
@@ -1426,16 +1490,8 @@ def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, 
         if run.versions == "other":
             result.with_report.append(f"{where}: neither the versions of the measure nor pytest-xdist 3.8.0 alone")
         situation = control_state(run, tests)
-        # A run whose script failed after the line of its control: reported, and the work stops (2.1).
-        if run.failed is not None and (choices["failed_report_runs"] == "rules" or run.own):
-            if run.control is not None and run.failed_where in ("after-control", "after-exit"):
-                result.with_report.append(f"{where}: its script failed after the line of its control: {run.failed}")
-            elif run.control is None and run.failed_where == "after-exit" and choices["failed_no_control"] == "report":
-                result.with_report.append(f"{where}: its script failed after its check had ended: {run.failed}")
-        selects_nothing = run.part_refused or (run.holds is None and not run.words) or (
-            run.words and not any(any(word in name for word in run.words) for name in result.names))
         skip_control = (
-            choices["control_noentry"] == "skip" and selects_nothing
+            choices["control_noentry"] == "skip" and selects_nothing(run, result.names)
             or choices["control_own"] == "own" and not run.own
         )
         if situation in ("failed", "short", "ended", "script") and not skip_control:
@@ -1443,6 +1499,8 @@ def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, 
                 if other is run or not later(run, other) or not other.in_rules or other.versions != run.versions:
                     return False
                 if (other.part, other.words) != (run.part, run.words):
+                    return False
+                if choices["control_cleared_commit"] == "own" and not other.own:
                     return False
                 return choices["control_cleared"] == "ran" or control_state(other, tests) == "ok"
             if not any(cleared_by(other) for other in checks):
@@ -1465,11 +1523,13 @@ def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, 
     for run in runs:
         if run.form == "a state alone" and run.before is not None and run.before.ok and run.before.note == "not-tmp" and not run.trial:
             result.with_report.append(f"{run.where()}: a state alone whose temporary directory is not /tmp")
-        if run.form != "a part" or run.is_check or run.refused is not None or run.header_bad:
+        if run.form != "a part" or run.is_check or run.header_bad:
+            continue
+        if run.refused is not None and not (choices["refused_failed"] == "not-started" and run.failures):
             continue
         # A run that did not start its check (2.4): named until a run of the same command line but for its record,
         # neither with the option nor a trial, has started its check; a run with the option or a trial is not named.
-        if run.trial or run.anyway_option:
+        if run.trial or run.anyway_option or run.anyway:
             continue
         if choices["no_before_report"] == "any" and (run.before is None or not run.before.ok):
             result.with_report.append(f"{run.where()}: a run without a state before")
@@ -1486,6 +1546,8 @@ def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, 
     # A run that started its check after the last line of a run and before the --state form wrote its state after.
     for run in checks:
         if run.after_from != "--state" or run.after is None:
+            continue
+        if choices["no_before_stop"] == "yes" and run.in_rules and (run.before is None or not run.before.ok):
             continue
         between = [other for other in checks if other is not run and run.last < other.start < run.after.time]
         if between:
@@ -1534,6 +1596,8 @@ def show(result: Result, tests: int) -> str:
     say("the measure of the versions: " + (result.measure.where() if result.measure else "none"))
     for run in result.runs:
         say(f"== {run.where()}: {run.kind}")
+        for where, text in run.failures:
+            say(f"   the script failed ({where}): {text}")
         if run.form == "a state alone":
             if run.gives_state_to is not None:
                 say(f"   gives its state to {run.gives_state_to.where()}")
@@ -1553,8 +1617,6 @@ def show(result: Result, tests: int) -> str:
         end = [f"exit code {run.exit_code}" if run.exit_code is not None else "no exit code"]
         if run.cut_off is not None:
             end.append(f"cut off by signal {run.cut_off}")
-        if run.failed is not None:
-            end.append(f"the script failed ({run.failed_where}): {run.failed}")
         if run.late is not None:
             end.append(f"signal {run.late} came after the end of the check")
         end.append(f"control: {control_state(run, tests)}")

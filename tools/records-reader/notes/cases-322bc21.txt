@@ -1,0 +1,483 @@
+A01-base	expect 0	29 parts, every entry killed, every line counts
+A02-base-reversed	expect 0	the order of the records given does not matter
+A03-one-record-holds-all-parts	expect 0	a record can hold several runs of the script
+A04-same-record-twice	expect 2	2.3: one file given twice
+A05-copy-of-a-record-beside-it	expect 2	2.3: a copy of it
+A06-two-parts-start-in-the-same-second	expect 0	the measure is one of two runs of one second; both have the same versions
+A07-part-state-alone-and-run-again-in-one-record	expect 0	a record holds a part, a state alone and a run again; the later line counts
+A08-run-with-3.8.0-starts-before-the-first-part	expect 0	the measure is the run without words that started first, not the run that started first
+AA01-part-failed-before-its-control	expect 1	2.1: a failure before the control is a control that failed: no line counts; find the cause, run the part again
+AA02-the-same-and-the-part-again	expect 0	the part ran again: its lines count
+AA03-the-same-and-its-entries-by-name	expect 0	as C13: what is to be dealt with does not change the exit code; the part holds its entries, each killed by name
+AA04-part-failed-after-its-control	expect 1	2.1: reported (the work stops); the lines of 68 to 72 count; 73 to 78 have no line: named
+AA05-the-same-and-73-to-78-by-name	expect 0	2.1: the lines before the failure count; the report does not change the exit code
+AA06-failed-in-the-state-after	expect 1	1.5: a failure in the state after leaves no state after: no line counts; reported (after its control)
+AA07-the-same-and-the-state-form	expect 0	the --state form gives the state after; reported only
+AA08-failed-after-the-exit-code-with-its-state	expect 0	1.5: a failure after the check ended ends no process; the state after is written; reported
+AA09-failed-before-the-command-line	expect 0	a run that did not start its check (a failure before its command: line): named without a report
+AA10-Q2-exit-code-before-the-control-then-a-failure-in-the-state-after	expect 1	Q2: a control missing because the check ended: no line counts; whether the failure is reported is Q2
+AA11-Q2-and-the-part-again	expect 0	Q2: the part ran again
+AA12-run-by-name-failed-before-its-control	expect 0	2.1: a control that failed, of a run by name: run it again; the base stands
+AA13-run-by-name-failed-after-its-control	expect 0	2.1: reported; the line of 264 counts; 265 has its line in its part
+AA14-failure-after-the-control-in-a-trial	expect 0	2.5: a trial is used in no rule: its failure is not reported
+AA15-failure-after-the-control-with-the-option	expect 0	a run with the option is used in no rule
+AA16-part-failed-before-its-control-without-a-state-after	expect 1	2.1: the failure line takes precedence over a cut-off: a control that failed, no state after
+AA17-part-failed-before-its-first-line	expect 1	2.1: a failure right after the command: line: a control that failed
+AA18-failed-before-the-state-before	expect 0	a run that did not start its check; no state before: named without a report
+AB01-part-cut-off-before-its-control	expect 1	4.1: plan line 199: its entries without a line run by name (68 to 78 named)
+AB02-the-same-and-68-to-78-by-name	expect 0	4.1: nothing to be dealt with once the entries have lines that count
+AB03-part-killed-before-its-control	expect 1	4.1: entries named; no state after
+AB04-the-same-state-form-and-by-name	expect 0	4.1 (N05 with a first line)
+AB05-record-filled-before-the-control-state-form-and-by-name	expect 0	4.1: a record that filled before the control, which its cut line shows, is cut off
+AB06-Q1-control-failed-then-again-cut-off-before-its-control	expect 1	4.1: the run again names 68 to 78 and its directory, and clears the failed control
+AB07-Q1-the-same-and-68-to-78-by-name	expect 0	4.1: the run again clears the failed control whatever its control; nothing listed for part 7
+AB08-2.12a-part-ok-then-again-cut-off-before-its-control	expect 1	2.1: 2.12a names the entries to run by name until they have a later line that counts
+AB09-2.12a-and-by-name	expect 0	2.1: nothing to run again once they have lines that count
+AB10-part-ended-with-an-exit-code-before-its-control	expect 1	2.1 [C14]: a control that failed: the part runs again; entries not named one by one
+AB11-the-same-and-the-entries-by-name	expect 0	as C13
+AB12-part-cut-off-in-the-moment-after-its-command-line	expect 1	the early handler right after the command: line: cut off before the control, no state after
+AB13-part-with-3.8.0-cut-off-before-its-control-beside	expect 0	a part with 3.8.0 holds nothing and is not named by its entries
+AB14-part-cut-off-after-its-first-line-entries-by-name-earlier	expect 1	4.1: 'until they have a line that counts after that run started': the earlier lines do not clear it
+AB15-run-by-name-3.9.0-killed-before-its-control	expect 0	2.1: nothing is named for that run (no state after is named)
+AB16-whole-list-cut-off-before-its-control	expect 1	4.1: a run of the whole list cut off before its control: every entry named
+AC01-380-cut-off-before-its-control	expect 0	2.1: named 'run it again with 3.8.0'; the exit code does not change
+AC02-380-cut-off-after-its-control	expect 0	2.1: named as well
+AC03-380-cut-then-380-again	expect 0	2.1: cleared
+AC04-380-cut-then-390-again	expect 0	2.1: not cleared
+AC05-380-again-before-the-cut	expect 0	block 'a later run' vs plan 'a run': the earlier run does not clear it by the block
+AC06-380-failed-after-its-control	expect 0	reported; whether it is also cut off for the 3.8.0 naming is a choice
+AC07-380-cut-then-380-again-with-the-option	expect 0	not cleared by a run with the option
+AD01-copy-cut-in-its-command-line	expect 2	2.2 (widened): a copy made before the check started
+AD02-copy-of-the-header-alone	expect 2	2.2 (widened): a copy holding only the header
+AD03-copy-cut-in-the-state-before	expect 2	2.2 (widened)
+AD03b-copy-cut-in-the-state-before-given-first	expect 2	2.2
+AD04-copy-cut-inside-a-character	expect 2	2.2 (widened): a line cut inside a character
+AD04b-the-record-alone	expect 0	the record without the copy
+AD05-killed-after-its-first-line-and-its-retry-in-one-record	expect 0	2.2: two runs at two places of a record of which one did not start its check are two runs
+AD05b-killed-after-its-state-before-and-its-retry	expect 0	2.2: the same
+AD06-the-retry-record-and-a-copy-of-its-killed-run	expect 2	2.2: the copy (did not start) is the beginning of the retry (started), in another file: the same run
+AD07-two-copies-neither-started	expect None	open (choice twice_unstarted): two runs that did not start, in two files
+AD08-the-same-run-twice-in-one-record-the-second-cut-before-the-check	expect 0	2.2: two places of a record, one did not start: two runs
+AD09-copy-cut-inside-the-last-line-marked-later	expect 2	2.2: a beginning of the other's line with the mark taken off
+AD10-copy-whose-cut-line-is-not-a-beginning	expect None	a copy whose cut line differs: not 'their beginning' (a changed record); two runs, the copy with no state after
+AE01-I03-renamed	expect 0	2.3
+AE02a-full-tie-twin-named-a	expect 0	2.3: two runs of the same start, place and first line, X's lines differ: no rule orders them (compare AE02b)
+AE02b-full-tie-twin-named-z	expect 0	2.3: the same records as AE02a, the twin renamed: the name must decide nothing
+AE03a-measure-in-one-second-file-aa	expect None	2.3: two runs without words of one second, one with 3.8.0: the measure by what the records hold, not by the names (compare AE03b)
+AE03b-measure-in-one-second-file-zz	expect None	2.3: the same records as AE03a, one renamed: the name must decide nothing
+AF01-did-not-start-with-the-option	expect 0	2.4 (4.3): a run with the option that did not start is not named
+AF02-did-not-start-trial	expect 0	2.4: a trial that did not start is not named
+AF03-did-not-start-then-other-cores	expect 0	2.4: other options do not clear it (lists only)
+AF04-did-not-start-with-3.8.0-then-3.9.0	expect 0	2.4: another Python does not clear it (the rejected alternative)
+AF05-did-not-start-then-the-same-with-another-script-path	expect 0	2.4: the Python, the options and the arguments: the same (the path of the script is not among them)
+AG01-inject-trial-beside	expect 0	2.5
+AG02-part-trial-instead-of-part-7	expect 1	2.5: a trial holds nothing
+AG03-conditions-trial-beside	expect 0	2.5
+AG04-deadlock-trial-cut-before-its-control	expect 0	2.5: c-deadlock: nothing named
+AH01-stale-in-a-run-without-a-state-before	expect 1	4.6: read as a run of the commit of the check for its line STALE: reported, the entry without a verdict; 4.8: and the run reported
+AH02-stale-alone-of-the-commit	expect 1	2.6: reported
+AH03-stale-of-another-commit-and-killed-there	expect 0	2.6: listed only
+AJ01-late-signal-line-after-the-state-after	expect 0	1.6: the run ended normally; its lines count
+AJ02-late-signal-line-without-a-state-after	expect 1	a changed record: no state after, no line counts
+AJ03-late-signal-line-wrong-number	expect 2	a line in no form that the script writes
+AK01-cut-off-before-the-state-before	expect 0	1.6: a run that did not start its check
+AK02-option-cut-off-before-the-command	expect 0	a run with the option that did not start: not named
+AK03-refused-then-cut-off	expect 0	a refusal whose handler took a signal: a refused start
+AL-besideempty	expect 0	4.4: tests/gone2/ whose __pycache__/ stands beside an empty directory: git names the __pycache__/ alone
+AL-buildpycache	expect 2	4.4: an ignored build/ that holds only a __pycache__/ counts as a whole
+AL-claude	expect 2	4.2: .claude/settings.local.json
+AL-egginfo	expect 2	1.4: tests/x.egg-info/
+AL-egginfodir	expect 0	4.4: src/pytest_waves.egg-info/ passes
+AL-emptydir	expect 0	4.4: an empty directory that nothing ignores is not named
+AL-emptydist	expect 2	4.4: an empty ignored directory, named by git as one entry, counts as a whole
+AL-emptylist	expect 2	4.3: a list without an entry (MUTATIONS = [] before the main, committed)
+AL-emptylist2	expect 2	4.3: a list without an entry (MUTATIONS = [] after the main, committed)
+AL-gitdir-of-another-clone	expect 0	1.6: the variables of git are taken out: the checkout is read, not the other clone
+AL-pycache	expect 0	1.4: only __pycache__/ and src/pytest_waves.egg-info/
+AL-pycacheonly	expect 2	4.4: an untracked tests/gone/ that holds only a __pycache__/: git names it, a whole
+AL-pytestcache	expect 2	1.4: .pytest_cache/
+AL-skip	expect 2	1.4: marked skip-worktree
+AL-statuserr	expect 2	1.6: git status that writes to its error output is not read
+AL-ugitignore	expect 2	1.4: an untracked .gitignore that ignores itself
+AL-venvin	expect 2	1.4: an environment inside the clone
+AL-venvpycache	expect 2	4.4: an ignored .venv/ that holds only a __pycache__/
+AN01-state-after-git-status-wrote-to-its-error-output	expect 1	1.6: not read: no state after
+AN02-the-same-and-the-state-form	expect 0	the --state form
+AN03-state-before-git-status-wrote-to-its-error-output-and-started	expect 1	a state before that is none: no line counts, reported
+AN04-refused-for-it	expect 0	1.6: a refusal
+AP01-only-a-cut-header	expect 0	no line that was not cut: no run
+AP02-only-a-header	expect 0	a run that did not start its check
+AP03-state-without-lines	expect 0	a state alone that is none
+AP04-unsplittable-header	expect 2	2.8 (b): a first line whose command line cannot be split makes the file no record
+AP05-Z08-a-warning-before-a-first-line-of-another-split	expect 0	2.7: the first line is the first marked line before the control in the form 'part K/N: ...'; another split: report
+AQ01-trial-directory-with-a-colon-state-after-shows-a-file	expect 0	what a trial's states show of the machine is named (a file of the eight names): its states must be read
+AQ02-part-whose-temporary-directory-has-a-colon	expect 1	a state before with a reason of the refusal (not /tmp): no line counts, reported
+AQ03-invalid-utf8-in-a-line-that-was-not-cut	expect 2	2.8 (c): a line that was not cut and is not UTF-8 makes the file no record
+AQ04-name-the-list-lacks-in-a-run-without-a-state-before	expect 1	4.6: a name that the list lacks in a run without a state before, read as a run of the commit of the check
+AR01-held-this-run-line-twice-then-cut-off	expect 0	the second copy of the held line belongs to no line: 72 keeps its 'this run' line; 73 to 78 by name
+AR02-held-this-run-line-twice-then-failure	expect 0	reported (a failure after the control); 68 to 72 count; 73 to 78 by name
+B01-part-missing	expect 1	the runs without words do not hold entries 68 to 78
+B02-part-missing-entries-all-by-name	expect 1	exit 0 only when the runs WITHOUT WORDS hold entries 1 to n
+B03-part-of-another-split-beside	expect 0	a part of another split: the entries held twice are named, exit code 0
+B04-parts-of-another-split-instead	expect 0	parts 2/28 and 3/28 hold entries 12 to 35, so 23 to 33 of the missing part 3/29
+B05-part-ran-twice-both-good	expect 0	a part that ran twice is named; both lines of each entry are killed
+B06-run-of-the-whole-list-alone	expect 0	a run of the whole list holds entries 1 to n
+B07-run-with-words-and-part-1-of-2	expect 0	a run with words is a run by name, whatever --part it has
+B07b-run-with-words-and-part-instead-of-a-part	expect 1	a run with words holds no entries for the check of the end, whatever its first line says
+B08-first-line-of-another-split-than-the-command	expect 0	2.12: a part holds what its command says; the first line of another split is named with a report
+B09-part-refused-by-the-check-instead	expect 1	a --part that the check refuses holds no entries
+B10-empty-part-beside	expect 0	an empty part holds no entries and has no control; nothing changes
+B11-first-line-of-a-list-of-325	expect 0	2.12: the first line fits another split (325 selected): named with a report; the part holds 68 to 78
+B12-part-given-twice-in-the-command	expect 0	the check takes the last --part
+B13-empty-word-selects-every-entry	expect 1	a run with a word, the empty one, is a run by name: no run without words holds an entry
+BA01-state-form-failed-before-its-state-then-a-good-one	expect 0	4.2: a failure line of the --state form is reported; it names no run that did not start; the next state alone gives the state after
+BA02-state-form-failed-after-its-state	expect 0	4.2: reported; the state before the failure line is a state and gives the state after
+BA03-state-form-failed-and-nothing-else	expect 1	4.2: reported; the part still has no state after: no line counts
+BA04-failure-between-the-header-and-the-state-before	expect 0	4.2, 4.5: a changed record: the failure line before the state before is reported; the run did not start its check
+BA05-failure-after-a-state-before-cut-with-its-mark	expect 0	4.5: a write of the state before that failed inside a line: the next write marks it, then the failure line: reported, did not start
+BA06-failure-after-a-state-before-cut-at-a-line-end	expect 0	4.5: a state before that stopped at the end of a line (no mark): a state that is none, then the failure line: reported, did not start
+BA07-failure-after-a-refusal-line	expect 0	4.2: a failure after a refusal is reported (choice refused_failed: also named as a run that did not start)
+BA08-failure-before-the-command-with-the-option	expect 0	4.2: a run started with the option: its failure line is not reported, nor is it named
+BA09-failure-after-a-cut-off-before-the-control	expect 1	a changed record: reported; cut off before its control (choice failed_after_cut) or a control that failed: 1 either way
+BA09b-the-same-and-68-to-78-by-name	expect 0	as BA09, with the entries by name: 0 either way
+BA10-failure-of-a-run-with-3.8.0	expect 0	4.2: a run with 3.8.0 is neither with the option nor a trial: reported
+BA11-failure-of-a-run-of-another-commit	expect 0	4.2: a run of another commit: reported
+BA12-failure-of-a-run-that-selects-no-entry	expect 0	4.2, 4.7: reported; it needs no control and gets no name for a missing one
+BA13-two-failure-lines-in-one-run	expect 1	a changed record: both lines reported; no state after: no line counts
+BA14-failure-after-the-control-of-a-run-without-a-state-before	expect 1	4.8: reported for its failure line and as a run without a state before; nothing else named for it; no line counts
+BA15-state-form-of-the-helper-failed	expect 0	4.2: a state alone through the helper is a trial: not reported
+BA16-state-form-outside-tmp-failed-after-its-state	expect 0	4.2: reported, and the state alone outside /tmp is reported and taken
+BA17-header-and-failure-of-the-part-again-then-the-part-again	expect 0	4.2, 4.5: reported; the run that did not start is cleared by the run of the same command line
+BA18-failure-before-the-control-of-a-part-ran-again-later	expect 0	4.1: the failure (a control that failed) is cleared by the run again whatever its control, which is named in turn; reported (4.2)
+BB01-empty-list-state-alone	expect 2	4.3
+BB02-empty-list-refused-start	expect 2	4.3
+BB03-empty-list-a-part	expect 2	4.3
+BB04-empty-list-an-empty-file	expect 2	4.3
+BB05-empty-list-words-that-select-nothing	expect 2	4.3
+BB06-empty-list-after-the-main	expect 2	4.3
+BC01-state-alone-in-a-directory-with-a-colon-as-the-state-after	expect 0	2.6: taken all the same, named with a report
+BC02-trial-in-a-directory-with-colon-space	expect 0	2.6: the states of the trial read; the file is named
+BC03-trial-in-a-directory-whose-name-ends-with-a-colon	expect 0	2.6: the states of the trial read; the file is named
+BC04-trial-in-a-directory-whose-name-holds-the-note-of-elsewhere	expect 0	2.6: one note is taken off: the given note; the rest is the directory
+BC05-state-alone-in-a-directory-whose-name-holds-a-note	expect 0	2.6: the note of a state alone taken off once
+BC06-part-in-a-directory-with-a-colon-and-its-df-not-read	expect 1	a state before with an answer not read is none: no line counts, reported
+BC07-part-in-tmp-colon	expect 1	2.6: the state before reads and shows a reason of the refusal: no line counts, reported
+BC08-trial-in-tmp-given	expect 0	2.6: the given note after /tmp itself
+BD01-helper-with-two-words	expect 2	the implementer's widening: fewer than three words: no record (choice header_short)
+BD02-one-word	expect 2	no command line of the script
+BD03-empty-python-three-words	expect 0	three words, the first empty (sys.executable can be empty): a run that did not start its check
+BD04-state-alone-with-two-words	expect 2	no command line of the script
+BD05-helper-with-three-words	expect 0	three words: a trial that did not start its check
+BD06-a-later-run-whose-first-line-has-two-words	expect 2	the widening applies to every first line of a run
+BD07-no-words	expect 2	no command line of the script
+BE01-trial-in-a-directory-with-a-comma-sample-and-this-run	expect 0	2.8 (f): the sample and the 'this run' line read; the file is named
+BE02-two-files-one-with-a-comma	expect 0	2.8 (f): two files, one with a comma
+BE03-a-comma-in-a-state-after	expect 0	the files of a state are separated by ', ' as well
+BE04-a-comma-and-a-space-in-a-path	expect None	2.8 (f): read as its pieces or no record (the implementer's reading)
+BE05-part-sample-shows-a-file-with-a-comma	expect 1	a changed record: the line is marked for a file: run again
+BF01-full-tie-twin-first-named-a	expect 1	2.5: the twin's lines come first; part 24's line meets the rule second: sent back, no later line: named
+BF02-full-tie-twin-first-named-z	expect 1	2.5: the same records, the twin renamed: the name decides nothing
+BF03-full-tie-twin-first-given-first	expect 1	2.5: the order in which the records are given decides nothing
+BH01-no-state-before-state-after-shows-a-process	expect 1	4.8: what its state after shows is named as for any run (a process of a check: a report)
+BH02-no-state-before-no-state-after	expect 1	4.8: the missing state after is not named
+BH03-no-state-before-first-line-of-another-split	expect 1	4.8: nothing more named (not the first line of another split)
+BH04-no-state-before-state-after-shows-a-file	expect 1	4.8: the file that its state after shows is named
+BH05-no-state-before-control-failed	expect 1	4.8: its control that failed is not named
+BH06-no-state-before-last-part-state-after-shows-a-file	expect 1	4.8: the file that its state after shows is named (no later state before clears it)
+BH07-no-state-before-last-part-state-after-shows-a-directory	expect 1	4.8: the directory of a check that its state after shows is named
+BH08-no-state-before-then-a-state-alone	expect 1	4.8: the state alone after a run that has its own state after is a state alone (its file is named)
+BJ01-three-words-but-not-the-script	expect None	plan line 223: three words (the Python, the script and RECORD); the script counts them only (the reader: no record)
+BJ02-control-failed-then-the-part-again-failed-before-its-control	expect 1	4.1: the run again clears the first control whatever it shows; its own failure (before its control) is named in turn and reported
+BJ03-state-form-failure-line-before-its-state	expect 0	a changed record: the failure line is reported; the state that follows is read and gives the state after
+BJ04-failure-line-in-a-state-alone-given-twice	expect 0	a state alone at two places is two runs (plan line 229); each failure line is reported
+C01-control-failed	expect 1	no line of the part; it runs again
+C02-control-failed-part-ran-again	expect 0	plan line 227: a part that ran again has its lines from the second run
+C03-control-one-test-less	expect 1	no line of that run counts
+C04-control-one-test-less-part-ran-again	expect 0	plan line 227
+C05-control-one-test-more	expect 1	ok and not the number of tests
+C06-control-without-a-number	expect 1	ok and not the number of tests
+C07-control-marked-for-load	expect 0	a marked control that gives the number does not void its part
+C08-control-marked-for-a-file	expect 0	2.9: not voided; the 'this run' line of the control is shown and the file of the sample is named without a report
+C09-control-without-this-run-line	expect 0	no rule asks for the 'this run' line of the control
+C10-later-killed-line-in-a-run-whose-control-is-short	expect 0	killed in its part; the line of the run by name does not count
+C11-survived-then-killed-in-a-run-whose-control-is-short	expect 1	the line of the run again does not count; the entry survived
+C13-control-failed-entries-all-by-name	expect 0	what is to be dealt with does not change the exit code by itself: the part holds its entries, each is killed by name
+C14-control-line-missing	expect 1	a run without a control has no line that counts
+C15-control-sample-shows-a-file-no-mark	expect 0	2.9: a file that a sample shows is named without a report; the control is not voided
+D01-killed-in-a-run-marked-for-load	expect 1	its line does not count: run again
+D02-marked-then-killed-by-name	expect 0	the later line counts
+D03-killed-then-killed-in-a-marked-run	expect 1	named to run again, exit code 1
+D04-killed-without-this-run-line	expect 1	a line without its 'this run' line
+D05-survived-marked-for-load-then-killed	expect 1	plan line 218: the line SURVIVED counts; reported, no verdict
+D06-survived-without-this-run-line-then-killed	expect 1	plan line 218: reported, no verdict
+D07-survived-marked-for-a-file-then-killed	expect 0	the first line does not count, killed, exit code 0
+D08-survived-marked-for-load-and-a-file-then-killed	expect 0	a file, alone or with another reason
+D09-survived-marked-for-a-gap-then-killed	expect 1	during a gap the line counts as well: reported
+D10-survived-without-this-run-line-a-sample-shows-a-file-then-killed	expect 0	unless a SAMPLE of its run shows a file of the eight names: the line does not count
+D11-survived-twice	expect 1	2.10: the second line SURVIVED is the run again of plan line 197: not named, verdict SURVIVED
+D12-survived	expect 1	named to run again
+D13-broken-then-killed	expect 1	plan line 198: a line BROKEN and a later line killed are lines that differ
+D14-broken-in-a-marked-run-then-killed	expect 0	the line BROKEN does not count; the later line counts
+D15-killed-then-broken	expect 1	lines differ; a line BROKEN
+D16-stale	expect 1	2.1: a line STALE: verdict STALE, reported
+D17-stale-then-killed	expect 1	2.1: lines that differ
+D18-killed-then-survived-marked-for-a-file	expect 1	an entry with a line SURVIVED runs again until it has a later line that counts
+D19-one-line-without-this-run-the-next-marked	expect 1	each 'this run' line belongs to the line before it, not to the entries in their order
+D20-killed-marked-for-file	expect 1	its run is marked
+D20-killed-marked-for-gap	expect 1	its run is marked
+D20-killed-marked-for-memory	expect 1	its run is marked
+D20-killed-marked-for-oom	expect 1	its run is marked
+D20-killed-marked-for-space	expect 1	its run is marked
+D20-killed-marked-for-stall	expect 1	its run is marked
+D20b-killed-marked-for-file-then-killed	expect 0	the later line counts
+D20b-killed-marked-for-gap-then-killed	expect 0	the later line counts
+D20b-killed-marked-for-memory-then-killed	expect 0	the later line counts
+D20b-killed-marked-for-oom-then-killed	expect 0	the later line counts
+D20b-killed-marked-for-space-then-killed	expect 0	the later line counts
+D20b-killed-marked-for-stall-then-killed	expect 0	the later line counts
+D21-survived-marked-for-memory-then-killed	expect 1	only a file keeps a line SURVIVED from counting: reported
+D21-survived-marked-for-oom-then-killed	expect 1	only a file keeps a line SURVIVED from counting: reported
+D21-survived-marked-for-space-then-killed	expect 1	only a file keeps a line SURVIVED from counting: reported
+D21-survived-marked-for-stall-then-killed	expect 1	only a file keeps a line SURVIVED from counting: reported
+D23-survived-marked-for-a-file-then-survived	expect 1	2.10: stays named (the first line does not count)
+D24-killed-marked-twice	expect 1	no line counts
+D25-survived-marked-for-a-file-alone	expect 1	2.10: stays named; a line SURVIVED that does not count: no verdict
+D26-stale-in-a-marked-run	expect 1	2.1: a mark does not keep a line STALE from counting
+D27-stale-without-this-run-then-killed	expect 1	2.1: nor a missing 'this run' line: lines that differ, reported
+D28-stale-with-3.8.0-then-killed	expect 1	plan line 200: a line STALE of a run with 3.8.0 does not count and reports its entry all the same
+D29-stale-under-start-anyway	expect 0	2.1: a line STALE of a run used in no rule is only listed
+D30-stale-in-a-run-without-a-state-after-then-killed	expect 1	plan line 225: an entry with a line STALE gets no verdict and is reported
+D31-stale-of-another-commit	expect 0	2.6 (4.2): a line STALE of a run of another commit is only listed
+E01-killed-by-two-of-the-five	expect 1	the first such line is sent back
+E02-sent-back-then-killed-by-others	expect 0	a later line that does not meet it counts
+E02b-sent-back-then-killed-by-others-run-again-given-first	expect 0	first by time, not by the order of the records
+E03-sent-back-then-the-same-two	expect 1	a later line that meets it as well: reported, no verdict
+E03b-sent-back-then-the-same-two-run-again-given-first	expect 1	reported, whatever the order of the records
+E04-five-failing-four-listed-of-the-five	expect 1	at most five failing tests, those listed all among the five
+E04b-five-failing-then-killed-by-others	expect 0	the later line counts
+E05-five-failing-one-listed-is-another	expect 0	one listed test is not among the five: the line counts
+E06-six-failing-four-listed-of-the-five	expect 0	more than five failing tests: the line counts
+E07-first-meets-in-a-marked-run-second-meets	expect 1	2.2: reported, not named
+E08-sent-back-second-meets-in-a-marked-run	expect 1	a later line that meets it as well: reported
+E09-sent-back-second-does-not-meet-in-a-marked-run	expect 1	the later line does not count for its mark: run again
+E10-first-meets-with-3.8.0-then-part-then-by-name	expect 0	2.12: a line of a run with 3.8.0 is never the first line that meets the rule
+E11-killed-by-others-then-two-of-the-five	expect 1	the first line that meets it is sent back, and the entry runs again by name
+E12a-meets-under-a-short-control-then-meets-in-the-part-again	expect 1	sent back or reported: exit code 1 in both readings
+E12b-meets-under-a-short-control-meets-again-then-killed-by-others	expect 1	'whatever else that line shows': the line under the short control was the first; the second is reported
+E14-killed-by-the-registration-test	expect 1	one of the five
+E15-two-failing-none-listed	expect 1	2.6: a line killed that lists no failing test does not count; runs again
+E16-meets-killed-by-others-meets-again	expect 1	any later line that meets it as well: reported
+E17-sent-back-then-survived	expect 1	SURVIVED
+E18-killed-by-the-four-cases	expect 1	the four cases
+E21-first-meets-in-a-run-of-another-commit	expect 0	2.12: a line of another commit is never the first that meets the rule
+E22-first-meets-under-start-anyway-then-part-then-by-name	expect 0	2.11: no line of a run with the option is the first that meets the rule
+E23-two-of-the-five-and-one-other-listed	expect 0	not all listed are among the five
+E24-survived-then-two-of-the-five	expect 1	SURVIVED counts; the later line is sent back
+E25-first-meets-in-a-run-failing-this-run-line-then-part-then-by-name	expect 1	'whatever else that line shows' (2.12: never a run with another pip list)
+E25-first-meets-in-a-run-no-state-after-then-part-then-by-name	expect 1	'whatever else that line shows' (2.12: never a run with another pip list)
+E25-first-meets-in-a-run-package-more-then-part-then-by-name	expect 0	'whatever else that line shows' (2.12: never a run with another pip list)
+E25-first-meets-in-a-run-short-control-then-part-then-by-name	expect 1	'whatever else that line shows' (2.12: never a run with another pip list)
+E25-first-meets-in-a-run-state-after-differs-then-part-then-by-name	expect 1	'whatever else that line shows' (2.12: never a run with another pip list)
+E26-first-meets-in-a-trial-then-part-then-by-name	expect 0	2.7: a trial is used in no rule: its line is not the first that meets it
+F01-state-after-of-another-commit	expect 1	no line of the run counts: report
+F02-state-after-tree-not-clean	expect 1	no line counts
+F02b-state-after-hidden-file	expect 1	a tree that is not clean: a file hidden from git status
+F03-state-after-another-python-path	expect 1	another Python than its state before
+F03b-state-after-another-python-version	expect 1	another Python
+F04-state-after-another-pip-list	expect 1	another pip list
+F05-killed-no-state-after	expect 1	no line counts until the --state form has written the state
+F06-killed-state-form-rest-by-name	expect 0	the --state form writes the state; the entries without a line run by name
+F06b-killed-state-form	expect 1	the entries of the part that have no line run by name
+F07-killed-state-form-shows-another-commit	expect 1	the state after differs: no line of the run counts
+F08-cut-off-with-its-state-rest-by-name	expect 0	one directory is the part's own
+F09-state-after-with-a-process-of-a-check	expect 0	named with a report; no rule voids the lines
+F10-state-after-with-a-directory-of-a-check	expect 0	named; the exit code does not change
+F11-cut-off-without-state-then-state-form-rest-by-name	expect 0	the --state form after a cut-off whose state was cut off as well
+F11b-cut-off-without-state	expect 1	no state after: no line counts
+F12-cut-off-state-with-two-directories	expect 0	named; the exit code does not change
+F13-killed-state-form-in-another-record	expect 1	the state is not in the record of the run: the run has no state after
+F14-killed-state-form-with-another-label	expect 0	2.12: the --state form is taken whatever its label
+F15-state-before-shows-a-file-and-the-part-ran	expect 1	2.7: a state before with a reason of the refusal, not started with the option: no line counts, report
+F16-part-started-with-start-anyway	expect 1	a part started with --start-anyway holds nothing
+F16b-part-started-with-start-anyway-entries-by-name	expect 1	2.11: it holds nothing for the end of the check (F16b stays 1)
+F17-refused-then-started	expect 0	a start that was refused holds nothing and voids nothing
+F18-record-ends-in-the-middle-of-the-state-after	expect 1	2.7: the state after lacks lines: no state after, no line counts
+F19-run-of-a-header-alone	expect 0	a run that did not start its check holds nothing; named without a report
+F20-cut-off-with-its-state-and-the-state-form	expect 0	a state alone after a run that has its state is a state alone
+F21-killed-then-another-run-then-the-state-form	expect 1	2.12: a run that started its check in between: no state after any more, its entries (68 to 72) named
+F21b-the-same-and-entries-68-to-72-by-name	expect 0	2.12: the entries of the run that can get no state after are killed later by name
+F22-killed-then-state-of-another-commit-then-a-good-state	expect 1	the first state alone that is a state is taken: it shows another commit
+F24-state-alone-beside	expect 0	a state alone changes nothing
+F25-survived-then-killed-under-start-anyway	expect 1	the run with the option is used in no rule
+F26-state-after-with-a-file-of-the-eight-names	expect 0	named, to remove; no sample of a run showed it
+F27-cut-off-state-tree-not-clean	expect 1	a tree that is not clean in the state after
+F28-state-before-of-a-part-incomplete	expect 1	2.7: a state before without its --start-anyway line is none: no line counts
+F29-state-before-hidden-file-and-the-part-ran	expect 1	2.7: a tree that is not clean (hidden) in the state before, not started with the option
+F30-state-before-not-tmp-and-the-part-ran	expect 1	4.5, 2.7: a temporary directory that is not /tmp is a reason of the refusal
+G01-entries-of-the-versions-with-3.8.0	expect 0	a run with 3.8.0 is listed apart
+G02-entry-survives-with-3.8.0	expect 0	the lines with 3.8.0 do not count for the verdict that the full check needs
+G03-part-ran-with-3.8.0	expect 1	its lines are listed apart; it holds nothing
+G03b-part-ran-with-3.8.0-entries-by-name	expect 1	2.12: a part with 3.8.0 holds nothing until it has run again as a part; also when its entries were killed by name
+G04-run-by-name-with-a-package-more	expect 0	no line of it counts, reported; the lines of the part stand
+G04b-part-with-a-package-more	expect 1	no line of it counts; it holds nothing
+G05-part-with-another-python-version	expect 1	another version of Python
+G06-part-of-another-commit	expect 1	listed apart, no verdict
+G08-first-part-with-3.8.0	expect 1	the part that started first is the measure: every other run differs from it
+G09-pip-notice-in-one-state-after	expect 1	by the letter another pip list
+G09b-pip-notice-from-part-8-on	expect 1	by the letter neither the pip list of the measure nor 3.8.0 alone
+G10-part-1-with-start-anyway-then-again	expect 0	the second run of the part counts
+G12-refused-start-with-another-pip-list-first	expect 0	a start that was refused is no run that started
+G14-survived-then-killed-with-3.8.0	expect 1	SURVIVED with the versions of the check
+G15-run-with-xdist-3.7.0	expect 0	not 3.8.0: no line of it counts, reported
+G17-run-with-3.8.0-and-a-package-more	expect 0	not 3.8.0 alone: no line of it counts, reported
+G18-killed-then-survived-with-a-package-more	expect None	open: a line SURVIVED of a run of which no line counts for its versions
+H01-name-that-the-list-lacks	expect 1	no line of a run of the checkout's commit has a name that the list lacks
+H01b-name-that-the-list-lacks-with-3.8.0	expect 1	2.5: every run of the commit of the check
+H01c-name-that-the-list-lacks-in-another-commit	expect 0	not a run of the checkout's commit
+H01d-name-that-the-list-lacks-in-a-run-no-state-after	expect 1	2.5: every run of the commit of the check but those with the option and the trials
+H01d-name-that-the-list-lacks-in-a-run-package-more	expect 1	2.5: every run of the commit of the check but those with the option and the trials
+H01d-name-that-the-list-lacks-in-a-run-short-control	expect 1	2.5: every run of the commit of the check but those with the option and the trials
+H01d-name-that-the-list-lacks-in-a-run-start-anyway	expect 0	2.5: every run of the commit of the check but those with the option and the trials
+H01d-name-that-the-list-lacks-in-a-run-trial	expect 0	2.5: every run of the commit of the check but those with the option and the trials
+H02-broken-with-output-that-looks-like-lines	expect 1	BROKEN then killed: reported; the lines after BROKEN are pytest's output
+H02b-broken-in-a-marked-run-with-such-output-then-killed	expect 0	the output of pytest after a line BROKEN changes nothing
+H03-control-failed-with-such-output-part-ran-again	expect 0	the output of pytest after a control that failed changes nothing
+H06-empty-file-beside	expect 0	2.4: an empty file holds no run, and the script says so
+H07-binary-file-beside	expect 2	a file that is no record
+H08-missing-file-beside	expect 2	a record that it cannot read
+H08b-directory-beside	expect 2	a record that it cannot read
+H10-process-with-replaced-characters-in-a-state-after	expect 0	a process of a check in the state after is named with a report; no rule voids the lines
+H11-pip-notice-in-every-state	expect 0	the pip list is the same everywhere, with an empty line and the notice in it
+H12-record-with-crlf	expect 2	2.4: a line in no form
+H13-record-with-bom	expect 2	2.4: the first line is no command line of the script
+H14-entry-114-survived-115-killed	expect 1	the name of 114 is the beginning of that of 115: each line belongs to its own entry
+H14b-entry-115-survived-114-killed	expect 1	the same, the other way
+H14c-entry-114-survived-then-run-by-its-name	expect 1	reported: SURVIVED and killed
+H16-record-without-its-first-line	expect 2	2.4: a record of an older script (first line its state before) or no record
+H18-time-that-is-none	expect 2	2.13: a time that is none: no record
+H20-check-killed-by-signal-exit-code-minus-9	expect 0	the check was killed (exit code -9, the script's 4), the state after is there: its lines count, the rest by name
+H22-output-with-replaced-characters	expect 0	a line of pytest's output with characters replaced
+H26-killed-line-of-three-digits-and-long-names	expect 0	137 failing tests
+I01-marked-then-killed-by-name-given-first	expect 0	later by time, not by the order of the records
+I02-killed-and-survived-in-the-same-second	expect 1	lines that count differ, whatever their order
+I03a-killed-by-others-and-two-of-the-five-in-one-second-part-first	expect 0	2.3: the part started first: its line meets the rule and is sent back; the run again counts
+I03b-the-same-run-by-name-first	expect 0	2.3: the order in which the records are given decides nothing (same as I03a)
+I04-survived-by-name-before-the-part	expect 1	lines that count differ
+I05-killed-by-name-before-the-part-marked-in-the-part	expect 1	the later line does not count: run again
+K01-parts-1-to-10-of-another-commit	expect 1	a check of two commits is closed by hand
+K02-all-of-another-commit	expect 1	no run of the checkout's commit
+L01-state-alone-only	expect 1	no run holds an entry
+L02-refused-only	expect 1	no run holds an entry
+L03-by-name-only	expect 1	the records hold no run without words
+M02-killed-then-survived-in-a-run-whose-control-is-short	expect 1	an entry with a line SURVIVED runs again until it has a later line that counts
+M03a-killed-then-survived-in-a-run-without-a-state-after	expect 1	an entry with a line SURVIVED runs again until it has a later line that counts
+M03b-killed-then-survived-under-start-anyway	expect 0	2.11: none of a run with the option is named for anything
+M03d-killed-then-survived-in-a-run-whose-state-after-differs	expect 1	an entry with a line SURVIVED runs again until it has a later line that counts
+M03e-killed-then-broken-in-a-run-whose-control-is-short	expect 1	an entry with a line BROKEN runs again until it has a later line that counts
+M04-part-ran-again-and-was-cut-off-after-its-control	expect 1	2.11: stays 1: the entries of a part without words that have no line there run again by name
+M05-run-by-name-cut-off-before-its-control	expect 0	nothing changes
+M10-line-of-one-entry-missing-in-a-part-that-ended	expect 1	entry 70 has no line
+N01-survived-no-this-run-the-sample-at-the-line-before-shows-a-file-then-killed	expect 1	entry 264 is marked and has no later line: exit code 1 in any reading
+N01b-the-same-and-entry-264-by-name-as-well	expect 0	a sample of its run, the one at the line before, shows a file: the line SURVIVED does not count
+N02-survived-no-this-run-the-sample-at-its-line-shows-a-file-then-killed	expect 0	a sample of its run, the one at its line, shows a file: the line does not count
+N03-killed-marked-with-a-reason-that-is-new	expect 2	2.4, plan line 221: a 'this run' line whole only with the reasons that the script gives: no record
+N04-survived-marked-with-a-reason-that-is-new-then-killed	expect 2	the same: no record
+N05-part-killed-before-its-first-line-state-form-entries-by-name	expect 0	2.12: a part holds what its command says, also when it was killed before its first line
+N06-state-before-tree-not-clean-and-the-part-ran	expect 1	2.7: not started from a state as required: no line counts, report
+N07-copy-of-a-killed-record-and-the-record-with-its-state	expect 2	2.3: a copy made before the --state form
+N08-record-holds-the-same-run-twice	expect 2	2.3: the run twice in one file
+N09-two-of-the-five-none-listed-cut-off-with-state-rest-by-name	expect 1	2.6: the line lists no failing test: it does not count, the entry runs again by name
+Q01-part-ran-twice-killed-then-survived	expect 1	2.10: stays named; the lines of entry 70 differ: reported
+Q01b-part-ran-twice-survived-then-killed	expect 1	reported, no verdict
+Q02a-last-line-without-its-end	expect 1	2.4: the last line without its end is a line that was cut: the state after is none
+Q02b-last-line-of-the-state-after-cut	expect 1	2.4: a state that was cut is none
+Q02c-record-ends-inside-the-number-of-failing-tests	expect 1	the cut line is no line; the run has no state after, so no line of it counts
+Q02d-the-same-marked-and-the-state-form	expect 1	1.8: the next run marks the cut line; entry 265 has no line in its part and runs again by name
+Q02e-the-same-continued-without-the-mark	expect None	a line that a later write continued (not form 4: the script marks it): never 0
+Q03-record-ends-in-the-state-before	expect 1	2.7: a state before that is none; the run did not start its check: entries 68 to 78 missing
+Q04-killed-and-the-state-form-after-the-last-part	expect 0	2.12: taken whenever it was run; the parts that started between are named with a report
+Q08-first-part-is-a-trial-with-start-anyway-and-another-pip-list	expect 0	2.11: a run with the option is not the measure
+Q12-run-by-name-cut-off-before-the-line-of-an-entry-that-is-killed	expect 0	4.6: an entry that a run by name selected and that has no line there is not named for that alone
+Q13-part-refused-for-its-first-part-option-all-entries-by-name	expect 1	2.8: the check stops at 0/5: the run holds no entry
+R01-record-ends-inside-the-command-of-a-run-by-name	expect 0	2.4: a run whose command: line was cut did not start its check (named until one of the command has started)
+R01b-the-same-with-the-line-ended	expect 0	2.4: a command: line that cannot be split and was not cut is read the same, and the lines of its run as none
+R02-output-line-that-begins-like-the-exit-code	expect 0	a line of pytest's output after a control that failed is no line of the script
+R02b-output-line-that-begins-like-a-cut-off	expect 0	a line of pytest's output after a control that failed is no line of the script
+R03-start-refused-twice-in-one-second	expect 0	2.3: two starts that were refused at two places of a record are two runs
+R04-state-form-twice-in-one-second	expect 0	2.3: the --state form run twice in one second writes two states; the first is the state after
+R05-state-after-ends-after-its-pip-list	expect 1	2.7: the state after lacks its lines: no state after
+R06-run-of-the-whole-list-after-a-run-with-3.8.0	expect 0	2.12: the measure is the run without words that started first, a part or a run of the whole list
+R07-output-line-that-begins-like-a-refusal	expect 1	BROKEN and SURVIVED after killed: both entries are reported; the output of pytest is no line of the script
+R12-name-that-continues-a-name-of-the-list	expect 1	2.13: entry 265 has no line, and a line has a name that the list lacks
+S01-killed-then-sent-back-in-a-marked-run-then-a-line-under-a-short-control	expect 1	2.2: both rules apply to the line, each by itself
+S01b-the-same-without-this-run-line	expect 1	2.2
+S01c-killed-then-killed-in-a-marked-run-then-a-line-under-a-short-control	expect 1	the marked line has no later line that counts
+S01d-killed-then-sent-back-then-a-line-under-a-short-control	expect 0	sent back until the entry has run again, whatever that line shows; the first line counts
+S01e-sent-back-marked-then-meets-again	expect 1	2.2: the naming ends when a second line meets the rule: reported, not named
+T01-output-after-broken-reads-like-lines-of-the-script	expect 0	1.10, 2.4: every line of the check has its mark; such output is read as nothing
+T02-output-after-a-failed-control-reads-like-lines-of-the-script	expect 0	1.10, 2.4
+T03-output-after-broken-reads-like-a-this-run-line-marked	expect 0	a marked line that reads like a 'this run' line is output: the line BROKEN has no 'this run' line and does not count; the later line killed counts
+T04-output-after-broken-reads-like-an-entry-line	expect 1	2.4: a line of pytest's output that reads like a line of an entry cannot be told from one
+T05-output-ends-with-the-cut-mark	expect 0	a marked output line that ends with the mark of a cut is read as a cut line: nothing either way
+T06-control-failed-output-reads-like-the-control	expect 0	the first line of the control is the control
+T07-control-failed-output-reads-like-entry-lines	expect 0	2.4: cannot be told from a line of an entry; it does not count (the control failed); 70 is killed when the part ran again
+U01-this-run-line-marked-for-load-cut-at-configuration-fi-then-state-form	expect 1	2.4 (Q04 of the block): a line of an entry whose 'this run' line was cut has none: entry 70 runs again
+U01b-the-same-unmarked-at-the-end-of-the-file	expect 1	the last line without its end is a line that was cut; no state after
+U02-cut-inside-a-time-then-state-form	expect 1	2.4: a cut inside a time is a line that was cut, not a time that is none; entry 71 has no line
+U02b-the-same-and-70-by-name	expect 0	the record is read: 70 (marked) and 71 (cut) to 78 are killed by name
+U03-command-cut-inside-a-quote-of-a-run-by-name	expect 0	2.4: the run did not start its check; nothing else changes
+U04-command-cut-outside-a-quote-part-7-of-2	expect 1	2.4: '--part 7/2' from '--part 7/29' would be refused by the check; the run did not start its check in any case: 68 to 78 missing
+U04b-command-cut-outside-a-quote-part-1-of-2	expect 1	2.4: '--part 1/2' from '--part 1/29' must not hold entries 1 to 163: the run did not start its check
+U04c-command-cut-and-marked-then-a-state-form	expect 1	the same with a state alone after it
+U05-state-after-cut-inside-its-indentation	expect 1	2.4: a state that was cut (inside the indentation of a line) is none: no state after
+U05b-the-same-then-the-state-form	expect 0	the --state form gives the run its state after
+U05c-state-after-cut-inside-a-line-then-the-state-form	expect 0	a state that was cut is none; the state form gives it
+U06-cut-mark-that-is-cut-itself	expect 1	1.8: a mark that is cut leaves the line without its end: a line that was cut; no state after
+U06b-cut-mark-cut-then-marked-again-and-the-state-form	expect 0	the next run marks it again; 70 to 78 killed by name
+U07-header-cut-at-the-start-of-a-file	expect 0	the first line that was not cut is a command line of the script
+U08-cut-line-in-the-middle-utf8	expect 0	a line cut inside a character is a line that was cut, not a file that is no record
+U09-failed-line-after-a-cut-header	expect 0	the line of the failure of a later run whose first line was cut follows the run before: it changes nothing
+V01-refused-for-a-command-not-read	expect 0	1.4: a refusal; the part then ran
+V02-state-after-with-an-answer-not-read	expect 1	2.7: a state after with such an answer is no state after
+V02b-the-same-then-the-state-form	expect 0	2.12: the --state form gives the state after
+V03-started-with-the-option-and-a-command-not-read	expect 1	the run with the option holds nothing (part 5 missing)
+V04-state-alone-not-read-between-the-run-and-a-good-state	expect 0	2.12: a state alone that is none in between does not prevent the first state alone that is a state
+V05-header-of-the-state-form-alone-between	expect 0	2.12 [u1-state]: a command line of the --state form without a state in between does not prevent it
+V06-refused-start-between-the-run-and-the-state-form	expect 0	2.12: a start that was refused in between does not prevent it
+V07-exit-3-the-script-failed-then-state-form-rest-by-name	expect 0	1.8: a failure of the script: the state form, the rest by name
+V07b-exit-3-without-the-state-form	expect 1	no state after
+V08-exit-4-check-ended-with-exit-code-2	expect 0	1.8: the check ended otherwise (exit code 2): the lines of the check stand, the rest by name
+V09-a-run-that-did-not-start-early-cut	expect 0	a signal before the check started: a run that did not start its check, named without a report
+V10-run-started-between-the-last-line-and-the-state-form	expect 0	2.12: named with a report; the exit code does not change
+W01-empty-file-alone	expect 1	an empty file holds no run: nothing is held
+W02-record-of-2884f2d-header	expect 2	2.7: a record of an older tests/mutation_part.py
+W03-record-of-form-2	expect 2	a first line that names another form
+W04-record-of-form-3	expect 2	1.4: form 3 is of an older tests/mutation_part.py
+W04b-record-of-form-5	expect 2	another form
+W04c-form-3-header-in-a-later-run-of-a-record	expect 2	a first line of form 3 is a line in no form of form 4
+W04d-form-4-with-the-hidden-key-of-form-3	expect 1	1.4: a state with the old key is none: no state before, no state after, no line counts
+W05-record-of-32206b2-begins-with-its-state	expect 2	the first line is its state before
+W06-lines-of-the-check-without-their-mark	expect 2	1.10: a line in no form
+W07-state-after-with-the-wording-of-2884f2d	expect 1	1.6: a state after with the other wording is none: no state after (not form 4)
+W08-tempdir-trial-beside	expect 0	2.7: a trial is listed and used in no rule
+W08b-tempdir-trial-part-instead	expect 1	a trial holds nothing
+W09-tempdir-state-alone-after-a-killed-part	expect 1	2.7: a state alone written through the helper is the state after of a trial only
+W09b-tempdir-state-alone-then-a-real-state-form	expect None	open: is a state alone of the helper passed over, or does it prevent the later one?
+W10-state-alone-outside-tmp-as-the-state-after	expect 0	2.7: taken all the same, named with a report
+W11-deadlock-trial-beside	expect 0	2.5: every run of the helper is a trial; nothing to run again by name; its directory is named
+W12-option-run-states-show-a-file-and-a-tree	expect 0	2.11: what its states show of the machine is named without a report; nothing for its lines
+Y01-checkout-not-clean	expect 2	4.4: the tree of its checkout is not clean
+Y02-checkout-hides-a-file-by-exclude	expect 2	4.4: read as the command of a part reads it
+Y03-checkout-assume-unchanged	expect 2	4.4: read as the command of a part reads it
+Y04-no-tests-argument	expect 2	a command line that is not understood
+Y05-no-git-on-the-path	expect 2	2.4: git cannot be run: exit code 2, one line, no traceback
+Y06-tests-not-a-number	expect 2	a command line that is not understood
+Z01-copy-made-while-the-part-wrote-its-last-line	expect 2	2.3: a copy made while the part ran: the lines of one are the beginning of the other's
+Z02-copy-before-the-state-form-of-a-record-that-filled	expect 2	2.3 [N07]: a copy made before the --state form, of a record whose last line was cut and is marked since
+Z02b-the-same-without-the-copy	expect 0	the record alone: 71 (its 'this run' line cut) and 72 to 78 killed by name
+Z03-this-run-line-before-the-failing-tests	expect 0	plan line 221: the failing tests that follow the line of an entry killed (a 'this run' line between them)
+Z04-did-not-start-then-run-again-in-a-record-of-its-own	expect 0	2.4: named as one that did not start until a run of the same command has started its check (exit code unchanged)
+Z05-stale-alone-in-a-run-by-name-of-3.8.0	expect 1	plan line 200: a line STALE of a run with 3.8.0 reports its entry
+Z06-empty-list-of-words-part-1-of-1	expect 0	--part 1/1 without words is a part of the whole list: it holds every entry
+Z07a-same-second-run-again-named-by-name-1	expect 0	2.3: in one second by the start of their runs: the part's line meets the rule and is first; the run again counts
+Z07b-same-second-the-same-run-again-named-z-run-again	expect 0	2.3: the same records as Z07a, one renamed: the name decides nothing

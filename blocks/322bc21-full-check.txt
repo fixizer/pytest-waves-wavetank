@@ -1,0 +1,24 @@
+The review of 322bc21: start the full check
+
+The user decided on 2026-12-16, after the review of 322bc21, that the full mutation check of stage 8 starts now on 322bc21: this block carries the user's go that plan section 6 asks for ("When the check starts, after the review of its commit"). Run it as plan section 6 of 322bc21 says: from a clone and two virtual environments of its own, with pytest-xdist 3.9.0 and the versions of CI's latest job (CI run 49720336419: pytest 9.2.0, pytest-xdist 3.9.0, execnet 2.1.2 and pluggy 1.7.0 on Python 3.15), the second environment with pytest-xdist 3.8.0 for the entries of the versions, 326 entries in 29 parts, a record for each part and for each run by name. main stays at 903aef4, and stage-8-whole-group-selection at 322bc21 until the check has ended: commit and push nothing meanwhile, and change nothing in the clone of the check or its environments.
+
+0. The result of the review of 322bc21
+
+No error was found in src/ or in what the tests do, and nothing that changes what a full check records or concludes. Every point of the block of e8d91e0 is carried out in the code.
+- The baseline: fixizer, no trailer, parent e8d91e0; the three document scripts pass; `python -m pytest` gives 592 passed, none skipped, with pytest-xdist 3.9.0 (365.9 s) and with 3.8.0 (363.4 s); `tests/mutation_list.py` gives exit code 0, and against e8d91e0 as well; CI run 49720336419 has ten jobs with 592 passed each and the list step in its job. PyPI has no newer pytest, pytest-xdist, execnet or pluggy; pytest-xdist's master changed only its documentation since 63594ba.
+- One real entry through the command of a part: entry 251 by name with pytest-xdist 3.9.0; the control in 347 s, the entry killed by 16 tests in 348 s, nothing marked, nothing left, no child in state Z; tests/mutation_records.py reads it right.
+- tests/mutation_part.py: every case of the block's section 1 and 1.4 showed the defect with the script of e8d91e0 and gave what the block asks with that of 322bc21; beyond them the review found no defect on the path of a full check and no new one off it. Your bound of 1.2 (5 seconds after the kill, then the pipes given up) is confirmed: one thread throughout, no pipe left, 65 seconds for a command.
+- tests/mutation_records.py: 483 cases, 162 readings of real records and 2,400 random combinations gave no wrong exit code and no traceback. Your choices of 2.5 (the last key of the order, all the lines of the runs) and of 2.8 (b) (a command line of fewer than three words) are accepted.
+- What else the review found goes into the commit after the check, by a block that the reviewer writes while the check runs: errors of fact in architecture §7's record of the trials of the round of e8d91e0 (`failinside` among them again), the review's reasons of 4.1, 4.4 and 4.8 not marked as the review's, the moment after the last line of a state alone or of a refusal described the wrong way round, the bound of 195 s (about 196 s measured), trials missing for two changes, and corners of the two scripts and the helper that only a record changed by hand or the helper reaches. The reports are in the wave tank, https://github.com/fixizer/pytest-waves-wavetank, reviews/2026-12-16-322bc21/; nothing of them is to be done now.
+- The commit after the check changes no file of src/: the rule for a later commit (plan line 198) joins it to the check, the files of tests/ that differ being the scripts of the check, judged by hand.
+
+1. While the check runs
+
+- As plan section 6 says: the order of the parts, the command of a part, tests/mutation_records.py before each next part, what is dealt with before the next part and what is reported to the user; where it says that the work stops, stop and report.
+- Run nothing else heavy on the machine; the reviewer runs nothing heavy either.
+- Keep the trials of the round of e8d91e0 (/root/pytest-waves-check/trials/r5/) as they are: the commit after the check records them.
+
+2. When the check has ended
+
+- Read every record with tests/mutation_records.py of the clone of the check, and report to the user: its exit code and its output; each entry whose verdict is not "killed", and each reported without a verdict; each entry that one test alone killed, with the test (the reviewer looks at each); the parts run again and the runs by name, each with its reason; the time of the check; and where the records are.
+- Commit nothing yet: the block of the next commit says how the records are committed with the corrections.

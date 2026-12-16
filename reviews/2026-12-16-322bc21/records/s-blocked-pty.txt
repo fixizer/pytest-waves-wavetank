@@ -1,0 +1,70 @@
+2026-12-16T05:39:05Z tests/mutation_part.py, form 4, a part: $SP/x39/venv/bin/python docs/design/part_trials.py blocked pty 20 /root/pytest-waves-review-records/r32/s-blocked-pty.txt -- $SP/x39/venv/bin/python -B docs/design/part_trials.py part /root/pytest-waves-review-records/r32/s-blocked-pty.txt --
+2026-12-16T05:39:05Z state before
+    commit: 7562e60f488882d08464b3cd0d8d266810d99a20737e298a8433942f23e41f55
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: GIT_EDITOR
+    niceness: 0; cores: 0,1,2,3,4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.9G  3.0G  62% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-16T05:39:05Z command: $SP/x39/venv/bin/python $SP/r32/P/repo/tests/mutation_check.py
+2026-12-16T05:39:05Z sample: load 1.25, waited for a processor 3026.9 s, memory available 7334 MB, out-of-memory kills 0, temporary directory 3053 MB free, configuration files: none
+2026-12-16T05:39:19Z | ok        control (no change): 28 tests passed
+2026-12-16T05:39:19Z sample: load 1.37, waited for a processor 3026.9 s, memory available 7334 MB, out-of-memory kills 0, temporary directory 3052 MB free, configuration files: none
+2026-12-16T05:39:20Z this run: 14 s, 2 samples at most 13.8 s apart, load at most 1.37, waited for a processor 0.0 s, memory available at least 7334 MB, out-of-memory kills 0, temporary directory at least 3052 MB free, configuration files: none
+2026-12-16T05:39:20Z sample: load 1.34, waited for a processor 3026.9 s, memory available 7246 MB, out-of-memory kills 0, temporary directory 3052 MB free, configuration files: none
+2026-12-16T05:39:32Z | killed    blocked test skipped after other setup hooks (runtest_setup without tryfirst): tests failed: 2
+2026-12-16T05:39:32Z sample: load 1.36, waited for a processor 3026.9 s, memory available 7353 MB, out-of-memory kills 0, temporary directory 3051 MB free, configuration files: none
+2026-12-16T05:39:32Z |             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-16T05:39:32Z |             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]
+2026-12-16T05:39:33Z this run: 13 s, 3 samples at most 11.5 s apart, load at most 1.37, waited for a processor 0.0 s, memory available at least 7246 MB, out-of-memory kills 0, temporary directory at least 3051 MB free, configuration files: none
+2026-12-16T05:39:35Z sample: load 1.34, waited for a processor 3026.9 s, memory available 7331 MB, out-of-memory kills 0, temporary directory 3051 MB free, configuration files: none
+2026-12-16T05:39:39Z cut off by signal 15
+2026-12-16T05:39:40Z state after the part was cut off
+    commit: 7562e60f488882d08464b3cd0d8d266810d99a20737e298a8433942f23e41f55
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: GIT_EDITOR
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.9G  3.0G  62% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: /tmp/tmp32soc7sa
+    processes of a check, of its runs or of tests/mutation_part.py: none

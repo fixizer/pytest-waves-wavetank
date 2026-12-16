@@ -1,0 +1,131 @@
+SAME  mine/2.10a-D11-survived-twice [entry 2 has the verdict SURVIVED, not named; exit 1]: script 1, reader 1
+SAME  mine/2.10b-Q01-killed-then-survived [entry 2 named to run again, reported; exit 1]: script 1, reader 1
+SAME  mine/2.11a-Q08-a-run-with-the-option-first [the measure is part 1/3; the run with the option is listed a]: script 0, reader 0
+SAME  mine/2.11b-checkout-not-clean [exit 2, one line: the tree of the checkout is not clean]: script 2, reader 2
+SAME  mine/2.11c-Q12-a-run-by-name-cut-off-before-its-line [entry 2 is not named for that alone; exit 0]: script 0, reader 0
+SAME  mine/2.11d-M04-part-again-cut-off-after-its-control [entries 2 and 3 named to run again; exit 1]: script 1, reader 1
+SAME  mine/2.11e-F16b-part-3-with-the-option [part 3/3 holds nothing for the end: entries 4 and 5 missing;]: script 1, reader 1
+SAME  mine/2.12a-N05-killed-before-its-first-entry [part 2/3 holds entries 2 and 3, named to run again; exit 1]: script 1, reader 1
+SAME  mine/2.12b-B08-a-first-line-of-another-split [the first line that fits another split is named with a repor]: script 0, reader 0
+SAME  mine/2.12c-L03-no-run-without-words [the measure is the run that started first; exit 1]: script 1, reader 1
+SAME  mine/2.12d-G03-part-3-with-3.8.0-and-killed-by-name [part 3/3 holds nothing: entries 4 and 5 missing although kil]: script 1, reader 1
+SAME  mine/2.12e-I03a-same-second-in-order [the same exit code in both orders]: script 1, reader 1
+SAME  mine/2.12e-I03b-same-second-other-order [the same exit code in both orders]: script 1, reader 1
+SAME  mine/2.12f-F21-a-run-between-a-part-and-its-state [part 2/3 can get no state after any more: no line of it coun]: script 1, reader 1
+SAME  mine/2.12g-u1-a-state-command-without-a-state-between [the state alone after the empty command line is taken as the]: script 0, reader 0
+SAME  mine/2.12h-a-run-started-before-the-state-alone [the run by name that started after the last line of part 2/3]: script 0, reader 0
+SAME  mine/2.12i-an-output-of-the-script-among-the-records [the output is left out, and the script says so; exit 0]: script 0, reader 0
+SAME  mine/2.13a-tally-with-a-reported-entry [the tally counts entry 2 once]: script 1, reader 1
+SAME  mine/2.13c-a-time-that-is-none [exit 2, one line: a file that is no record]: script 2, reader 2
+SAME  mine/2.13d-R12-a-name-that-continues-a-name [the line has a name that the list lacks; entry 2 has no line]: script 1, reader 1
+SAME  mine/2.1a-stale-then-killed [entry 2 reported without a verdict (lines STALE and killed d]: script 1, reader 1
+SAME  mine/2.1b-stale-in-a-marked-run [entry 2 has the verdict STALE and is reported, not named; ex]: script 1, reader 1
+SAME  mine/2.1c-stale-without-this-run [entry 2 has the verdict STALE and is reported, not named; ex]: script 1, reader 1
+SAME  mine/2.1d-stale-in-a-run-that-can-get-no-state-after [part 2/3 can get no state after any more: no line of it coun]: script 1, reader 1
+SAME  mine/2.2a-S01 [entry 2 named to run again for the mark of its line in by-na]: script 1, reader 1
+SAME  mine/2.2b-S01b [entry 2 named to run again for the missing this-run line of ]: script 1, reader 1
+SAME  mine/2.2c-E07 [entry 2 reported (a second line meets the rule of the five t]: script 1, reader 1
+SAME  mine/2.2d-survived-then-sent-back-twice [entry 2 reported, not named; exit 1]: script 1, reader 1
+SAME  mine/2.3a-R03-refused-twice-in-a-second [two refused starts listed; exit 0]: script 0, reader 0
+SAME  mine/2.3b-R04-state-alone-twice-in-a-second [two states alone listed; exit 0]: script 0, reader 0
+SAME  mine/2.3c-A04-one-file-given-twice [exit 2: the run stands twice]: script 2, reader 2
+SAME  mine/2.3d-A05-a-copy [exit 2: the run stands twice]: script 2, reader 2
+SAME  mine/2.3e-N07-a-copy-before-the-state-form [exit 2: the run stands twice]: script 2, reader 2
+SAME  mine/2.3f-N08-the-run-twice-in-one-file [exit 2: the run stands twice]: script 2, reader 2
+SAME  mine/2.4a-no-git [exit 2, one line: git cannot be run]: script 2, reader 2
+SAME  mine/2.4b-R01-command-cut-inside-a-quote [the run by name did not start its check (named until a run o]: script 0, reader 0
+SAME  mine/2.4c-R01b-command-cut-then-a-state-alone [as 2.4b, the state alone after the cut]: script 0, reader 0
+SAME  mine/2.4d-command-cut-outside-a-quote [the part did not start its check; exit 1 (no run holds the l]: script 1, reader 1
+SAME  mine/2.4e-R02-an-exit-code-that-is-no-number [exit 2, one line: a file that is no record]: script 2, reader 2
+SAME  mine/2.4f-R02b-output-that-reads-like-script-lines [the lines after BROKEN are output; entry 2 named for its lin]: script 1, reader 1
+SAME  mine/2.4g-R07-start-refused-in-the-output [the line is output; entry 2 named for its line BROKEN; exit ]: script 1, reader 1
+SAME  mine/2.4h-cut-inside-the-xdist-line-of-a-state [the state after was cut and is none: the --state form named ]: script 1, reader 1
+SAME  mine/2.4i-Q04-this-run-cut-before-its-mark [the this-run line of entry 5 was cut: its line does not coun]: script 1, reader 1
+SAME  mine/2.4j-cut-inside-a-time [the line cut inside its time is no line of its run (no exit ]: script 0, reader 0
+SAME  mine/2.4k-an-empty-file [the empty file holds no run, and the script says so; exit 0]: script 0, reader 0
+SAME  mine/2.4l-a-record-of-2884f2d [exit 2, one line: a record of an older tests/mutation_part.p]: script 2, reader 2
+SAME  mine/2.4m-command-that-cannot-be-split-not-cut [the run did not start its check and its lines are none (only]: script 0, reader 0
+SAME  mine/2.5a-H01b-in-a-run-with-3.8.0 [the name that the list lacks is named; exit 1]: script 1, reader 1
+SAME  mine/2.5b-H01d-in-a-run-with-a-package-more [the name that the list lacks is named; exit 1]: script 1, reader 1
+SAME  mine/2.6a-N09-killed-without-a-test [the line does not count; entry 2 named to run again; exit 1]: script 1, reader 1
+SAME  mine/2.7a-R05-state-after-without-its-last-lines [no state after: the --state form named for part 2/3]: script 1, reader 1
+SAME  mine/2.7b-F28-state-before-without-the-option-line [no state before: no line of part 2/3 counts; entries 2 and 3]: script 1, reader 1
+SAME  mine/2.7c-F15-state-before-with-a-file [a reason of the refusal in the state before, without the opt]: script 1, reader 1
+SAME  mine/2.7d-N06-state-before-not-clean [as 2.7c, for a tree that is not clean]: script 1, reader 1
+SAME  mine/2.7e-state-after-not-read [a state after with an answer not read is none: the --state f]: script 1, reader 1
+SAME  mine/2.7f-a-trial [the trial is listed as one, used in no rule; exit 0]: script 0, reader 0
+SAME  mine/2.7g-state-alone-through-the-helper [the state alone of the helper serves only a trial: part 2/3 ]: script 1, reader 1
+SAME  mine/2.7h-state-alone-not-in-tmp [the state alone is named, with a report, and taken as the st]: script 0, reader 0
+SAME  mine/2.8a-Q13-part-0-then-part-2 [the run of --part 0/3 --part 2/3 holds no entry: entries 2 a]: script 1, reader 1
+SAME  mine/2.9a-C08-a-control-marked-for-a-file [the run of the control is given with its reasons, the file i]: script 0, reader 0
+SAME  mine/L01-base [exit 0, every entry killed]: script 0, reader 0
+SAME  mine/L02-a-part-of-another-split [the first line fits its command; named as holding the same e]: script 0, reader 0
+SAME  mine/L03-a-part-that-ran-twice-first-with-a-failed-control [exit 0]: script 0, reader 0
+SAME  mine/L04-a-part-that-ran-twice-first-with-a-control-one-test-less [exit 0]: script 0, reader 0
+SAME  mine/L05-a-control-that-is-marked-and-gives-the-number [exit 0, the control does not void its part]: script 0, reader 0
+SAME  mine/L06-a-control-with-one-test-less-whose-part-did-not-run-again [exit 1, named to be dealt with]: script 1, reader 1
+SAME  mine/L07-two-lines-killed-the-later-in-a-run-whose-control-failed [killed; exit 0]: script 0, reader 0
+SAME  mine/L08-SURVIVED-and-a-later-line-killed [reported, no verdict; exit 1]: script 1, reader 1
+SAME  mine/L09-SURVIVED-in-a-run-marked-for-load-and-a-later-line-killed [reported; exit 1]: script 1, reader 1
+SAME  mine/L10-SURVIVED-without-its-this-run-line-and-a-later-line-killed [reported; exit 1]: script 1, reader 1
+DIFF  mine/L11-SURVIVED-in-a-run-marked-for-a-file-and-a-later-line-killed [killed; exit 0]: script 0, reader 2
+      EXIT: script 0, reader 2 (line 66: a line in no form that the script writes: 'this run: 12 s, 3 samples at most 9.9 s apart, load at most 1.57, waited for a processor 0.0 s, memo')
+SAME  mine/L12-killed-and-a-later-line-killed-in-a-marked-run [named to run again; exit 1]: script 1, reader 1
+SAME  mine/L13-sent-back-then-a-line-that-does-not-meet-the-rule [it counts; exit 0]: script 0, reader 0
+SAME  mine/L14-sent-back-then-a-line-that-meets-it-as-well [reported, no verdict; exit 1]: script 1, reader 1
+SAME  mine/L15-sent-back-and-not-run-again [named to run again; exit 1]: script 1, reader 1
+SAME  mine/L16-a-line-STALE [verdict STALE, reported; exit 1 (until 2884f2d: reported, ex]: script 1, reader 1
+SAME  mine/L17-a-run-with-pytest-xdist-3.8.0-only [listed apart; exit 0]: script 0, reader 0
+SAME  mine/L18-a-run-with-one-package-more [no line of it counts, reported; exit 0]: script 0, reader 0
+SAME  mine/L19-a-run-of-another-commit [listed apart; exit 1 (entries 2 and 3 without a line of the ]: script 1, reader 1
+SAME  mine/L20-a-state-after-that-differs [reported, no line of it counts; exit 1]: script 1, reader 1
+SAME  mine/L21-a-part-that-is-missing [exit 1]: script 1, reader 1
+SAME  mine/L22-a-file-that-is-no-record [exit 2]: script 2, reader 2
+SAME  mine/R1-a-line-continued-by-a-later-write [exit 2, one line: no line in a form that the script writes (]: script 2, reader 2
+SAME  mine/R2-stale-in-a-run-with-3.8.0 [entry 2 reported for its line STALE, though no line of that ]: script 1, reader 1
+SAME  mine/R3a-a-run-with-the-option-whose-state-before-was-not-read [listed as a run started with --start-anyway and used in no r]: script 0, reader 0
+SAME  mine/R3b-a-trial-whose-state-before-was-not-read [listed as a trial and used in no rule; no report of a missin]: script 0, reader 0
+SAME  mine/R4-a-state-cut-inside-an-indentation [the state after was cut and is none: the state alone is take]: script 0, reader 0
+SAME  mine/R5-a-record-of-32206b2 [exit 2, one line: a record of an older tests/mutation_part.p]: script 2, reader 2
+SAME  rcases/21a-failed-before-control: script 1, reader 1
+SAME  rcases/21a2-failed-before-control-rerun: script 0, reader 0
+SAME  rcases/21b-failed-after-control: script 1, reader 1
+SAME  rcases/21c-cut-before-control: script 1, reader 1
+SAME  rcases/21c2-cut-before-control-then-by-name: script 0, reader 0
+SAME  rcases/21d-killed-before-control: script 1, reader 1
+SAME  rcases/21e-exitcode-before-control: script 1, reader 1
+SAME  rcases/21f-2.12a-rerun-cut-before: script 1, reader 1
+SAME  rcases/21f2-2.12a-then-by-name: script 0, reader 0
+SAME  rcases/21g-380-cut-before: script 0, reader 0
+SAME  rcases/21h-380-cut-after: script 0, reader 0
+SAME  rcases/21i-380-cut-then-rerun-380: script 0, reader 0
+SAME  rcases/21j-380-cut-then-rerun-390: script 0, reader 0
+SAME  rcases/21k-380-cut-before-then-rerun-380-cut-again: script 0, reader 0
+SAME  rcases/21l-390-byname-cut-before: script 0, reader 0
+SAME  rcases/21m-failed-control-rerun-cut-before-then-by-name: script 0, reader 0
+SAME  rcases/21n-380-failed-before-control: script 0, reader 0
+SAME  rcases/21o-380-failed-after-control: script 0, reader 0
+SAME  rcases/21p-record-filled-before-control: script 1, reader 1
+SAME  rcases/22a-copy-cut-in-command-line: script 2, reader 2
+SAME  rcases/22b-copy-with-header-only: script 2, reader 2
+SAME  rcases/22c-copy-cut-in-state-before: script 2, reader 2
+SAME  rcases/22d-copy-cut-in-last-line: script 2, reader 2
+SAME  rcases/22e-no-copy: script 1, reader 1
+SAME  rcases/22f-normal-part-copy-cut-in-command-line: script 2, reader 2
+SAME  rcases/22g-normal-part-copy-header-only: script 2, reader 2
+SAME  rcases/22h-copy-cut-in-next-header: script 2, reader 2
+SAME  rcases/22i-copy-cut-in-state-after-then-marked: script 2, reader 2
+SAME  rcases/22j-copy-cut-inside-a-character: script 2, reader 2
+SAME  rcases/24a-early-then-same-command: script 0, reader 0
+SAME  rcases/24b-early-then-other-python: script 0, reader 0
+SAME  rcases/24c-early-then-anyway: script 0, reader 0
+SAME  rcases/24d-early-anyway-not-named: script 0, reader 0
+SAME  rcases/24e-early-trial-not-named: script 0, reader 0
+SAME  rcases/24f-early-then-refused: script 0, reader 0
+SAME  rcases/24g-early-then-other-cores: script 0, reader 0
+SAME  rcases/25a-c-deadlock: script 1, reader 1
+SAME  rcases/26a-late-signal: script 0, reader 0
+SAME  rcases/26b-failed-in-state-after: script 1, reader 1
+SAME  rcases/26c-exitcode-then-failed: script 1, reader 1
+SAME  rcases/base: script 0, reader 0
+128 same, 1 differ

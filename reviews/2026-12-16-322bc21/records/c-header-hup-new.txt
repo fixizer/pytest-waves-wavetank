@@ -1,0 +1,2 @@
+2026-12-16T06:08:16Z tests/mutation_part.py, form 4, a part: $SP/x39/venv/bin/python tests/mutation_part.py /root/pytest-waves-review-records/r32/c-header-hup-new.txt --nice -10 --cores 4-7 -- --part 1/4
+2026-12-16T06:08:16Z cut off by signal 1

@@ -1,0 +1,57 @@
+checkout: 2c453f9d10623c8f93a3a8cac976d7c5f6530279fa3abcebd21c8202a99ebfd8, the commit of the check; its list has 4 entries; the suite has 28 tests
+records: /root/pytest-waves-check/trials/r5/322bc21/records/y-comma.txt
+no run of these records started the check
+
+THE RUNS, in the order in which they started
+  /root/pytest-waves-check/trials/r5/322bc21/records/y-comma.txt #1 (2026-12-16T03:59:03Z): part 1/1 of the whole list, a trial
+    state before [2026-12-16T03:59:04Z]: commit 2c453f9d1062 (the commit of the check); tree clean; Python /root/workspace/pytest-waves/.venv/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /root/pytest-waves-check/trials/r5/322bc21/fake,y-new/sub (given by docs/design/part_trials.py tempdir); files 0; directories 0; processes 0
+    state after [2026-12-16T04:00:05Z]: commit 2c453f9d1062 (the commit of the check); tree clean; Python /root/workspace/pytest-waves/.venv/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /root/pytest-waves-check/trials/r5/322bc21/fake,y-new/sub (given by docs/design/part_trials.py tempdir); files 0; directories 0; processes 0
+    arguments of the check: --part 1/1; versions: the versions of the check
+    first line of the check: part 1/1: entries 1 to 4 of the 4 selected
+    control: ok        control (no change): 28 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 13 s, 2 samples at most 12.8 s apart, load at most 0.52, waited for a processor 0.0 s, memory available at least 7718 MB, out-of-memory kills 0, temporary directory at least 818177 MB free, configuration files: none
+    ended: exit code 0; last line 2026-12-16T04:00:05Z
+    2026-12-16T03:59:29Z killed 'blocked test skipped after other setup hooks (runtest_setup without tryfirst)' (2 failing: tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential], tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]): does not count: a trial: used in no rule
+    2026-12-16T03:59:40Z killed 'blocked tests not skipped' (16 failing): does not count: a trial: used in no rule
+    2026-12-16T03:59:53Z killed 'reports not counted' (8 failing): does not count: a trial: used in no rule
+    2026-12-16T04:00:05Z killed 'worker runs the tests of a blocked wave' (8 failing): does not count: a trial: used in no rule
+
+TO BE DEALT WITH BEFORE THE NEXT PART STARTS
+  with a report to the user:
+    none
+  without one:
+    /root/pytest-waves-check/trials/r5/322bc21/records/y-comma.txt #1 (2026-12-16T03:59:03Z): a sample of 2026-12-16T03:59:19Z shows a file of the eight names, /root/pytest-waves-check/trials/r5/322bc21/fake,y-new/pytest.ini: remove it before the next part
+
+TO RUN AGAIN BY NAME (plan section 6), each with its rule
+    none
+
+OVER ALL RECORDS
+  the runs without words of the commit of the check, with its versions, neither started with --start-anyway nor a trial, hold not every entry: missing 1 to 4
+  names of the list without a line that counts: 4: 1 to 4
+  verdicts: none; reported without a verdict: 0; without a line that counts: 4
+
+RUNS OF ANOTHER COMMIT, listed apart without a verdict: their lines hold only by the rule of plan section 6 for a later commit (tests/mutation_list.py against that commit, and the tests judged by hand)
+  none
+
+RUNS WITH PYTEST-XDIST 3.8.0, listed apart: they do not count for a verdict
+  none
+
+RUNS STARTED WITH --START-ANYWAY AND TRIALS, listed and used in no rule
+  /root/pytest-waves-check/trials/r5/322bc21/records/y-comma.txt #1 (2026-12-16T03:59:03Z): part 1/1 of the whole list, a trial; control: its control reports every test of the suite as passed
+    killed 'blocked test skipped after other setup hooks (runtest_setup without tryfirst)' (2 failing: tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential], tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]); marked: a file that pytest would read (/root/pytest-waves-check/trials/r5/322bc21/fake,y-new/pytest.ini)
+    killed 'blocked tests not skipped' (16 failing: tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential], tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel], tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential], tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel], ...); marked: a file that pytest would read (/root/pytest-waves-check/trials/r5/322bc21/fake,y-new/pytest.ini)
+    killed 'reports not counted' (8 failing: tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential], tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential], tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[setup-error-sequential], tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[teardown-passed, error-sequential], ...)
+    killed 'worker runs the tests of a blocked wave' (8 failing: tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel], tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel], tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[setup-error-parallel], tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[teardown-passed, error-parallel], ...)
+
+FOR EACH PART (architecture section 7): the commit, the start and the end (UTC), the entries, the verdicts
+  /root/pytest-waves-check/trials/r5/322bc21/records/y-comma.txt #1 (2026-12-16T03:59:03Z): part 1/1 of the whole list, a trial, commit 2c453f9d1062, 2026-12-16T03:59:03Z to 2026-12-16T04:00:05Z, entries 1 to 4, 4 killed; the versions of the check
+
+NOT CHECKED HERE
+  whether a test that failed under an entry, or what it uses from tests/conftest.py or from its own module, changed since a line of an earlier commit (the third condition of plan section 6 for a later commit): judged by hand
+  what the limits of a run do not catch: a condition shorter than the 15 seconds between two samples, and load on other cores (plan section 6)
+  that the commit of the check is the reviewed one, and that the versions of the measure are those of CI's latest job
+  that "worker ends with the configuration error itself" and "worker writes the configuration error into the channel and ends with it as well" have their lines with pytest-xdist 3.8.0 (plan section 6)
+  that an entry that survived has its line with pytest-xdist 3.8.0 (plan section 6)
+  that a line of pytest's output that reads like a line of the check is none
+
+exit code 1: the runs without words do not hold every entry; not every entry has the verdict killed

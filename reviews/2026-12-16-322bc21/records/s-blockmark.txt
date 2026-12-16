@@ -1,0 +1,100 @@
+2026-12-16T05:39:40Z tests/mutation_part.py, form 4, a part: $SP/x39/venv/bin/python docs/design/part_trials.py blockmark /root/pytest-waves-review-records/r32/s-blockmark.txt
+2026-12-16T05:39:40Z state before
+    commit: 7562e60f488882d08464b3cd0d8d266810d99a20737e298a8433942f23e41f55
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: GIT_EDITOR
+    niceness: 0; cores: 0,1,2,3,4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.9G  3.0G  62% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-16T05:39:40Z command: $SP/x39/venv/bin/python $SP/r32/P/repo/tests/mutation_check.py
+2026-12-16T05:39:40Z sample: load 1.39, waited for a processor 3026.9 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3053 MB free, configuration files: none
+2026-12-16T05:39:55Z sample: load 1.38, waited for a processor 3026.9 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3052 MB free, configuration files: none
+2026-12-16T05:40:04Z | ok        control (no change): 28 tests passed
+2026-12-16T05:40:04Z sample: load 1.27, waited for a processor 3026.9 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3052 MB free, configuration files: none
+2026-12-16T05:40:05Z this run: 24 s, 3 samples at most 15.1 s apart, load at most 1.39, waited for a processor 0.0 s, memory available at least 7404 MB, out-of-memory kills 0, temporary directory at least 3052 MB free, configuration files: none
+2026-12-16T05:40:10Z sample: load 1.30, waited for a processor 3026.9 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3051 MB free, configuration files: none
+2026-12-16T05:40:25Z sample: load 1.45, waited for a processor 3026.9 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3051 MB free, configuration files: none
+2026-12-16T05:40:28Z | killed    blocked test skipped after other setup hooks (runtest_setup without tryfirst): tests failed: 2
+2026-12-16T05:40:28Z sample: load 1.45, waited for a processor 3026.9 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3051 MB free, configuration files: none
+2026-12-16T05:40:28Z |             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-16T05:40:28Z |             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]
+2026-12-16T05:40:29Z this run: 24 s, 4 samples at most 15.1 s apart, load at most 1.45, waited for a processor 0.0 s, memory available at least 7404 MB, out-of-memory kills 0, temporary directory at least 3051 MB free, configuration files: none
+2026-12-16T05:40:40Z sample: load 1.73, waited for a processor 3026.9 s, memory available 1023 MB, out-of-memory kills 0, temporary directory 3050 MB free, configuration files: none
+2026-12-16T05:40:50Z | killed    blocked tests not skipped: tests failed: 16
+2026-12-16T05:40:50Z sample: load 1.46, waited for a processor 3026.9 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3050 MB free, configuration files: none
+2026-12-16T05:40:50Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T05:40:50Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T05:40:50Z |             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-16T05:40:50Z |             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]
+2026-12-16T05:40:50Z |             ...
+2026-12-16T05:40:51Z this run: 22 s, 3 samples at most 12.4 s apart, load at most 1.73, waited for a processor 0.0 s, memory available at least 1023 MB, out-of-memory kills 0, temporary directory at least 3050 MB free, configuration files: none; DOES NOT COUNT: less than 1024 MB of memory available
+2026-12-16T05:40:55Z sample: load 1.51, waited for a processor 3026.9 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3049 MB free, configuration files: none
+2026-12-16T05:41:10Z sample: load 1.32, waited for a processor 3027.0 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3050 MB free, configuration files: none
+2026-12-16T05:41:13Z | killed    reports not counted: tests failed: 8
+2026-12-16T05:41:13Z sample: load 1.32, waited for a processor 3027.0 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3050 MB free, configuration files: none
+2026-12-16T05:41:13Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[sequential]
+2026-12-16T05:41:13Z |             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential]
+2026-12-16T05:41:13Z |             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[setup-error-sequential]
+2026-12-16T05:41:13Z |             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[teardown-passed, error-sequential]
+2026-12-16T05:41:13Z |             ...
+2026-12-16T05:41:14Z this run: 23 s, 4 samples at most 15.1 s apart, load at most 1.51, waited for a processor 0.0 s, memory available at least 7404 MB, out-of-memory kills 0, temporary directory at least 3049 MB free, configuration files: none
+2026-12-16T05:41:25Z sample: load 1.61, waited for a processor 3027.0 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3050 MB free, configuration files: none
+2026-12-16T05:41:35Z | killed    worker runs the tests of a blocked wave: tests failed: 8
+2026-12-16T05:41:35Z sample: load 1.36, waited for a processor 3027.0 s, memory available 7404 MB, out-of-memory kills 0, temporary directory 3050 MB free, configuration files: none
+2026-12-16T05:41:35Z |             tests/test_failure.py::test_failed_wave_blocks_the_later_waves[parallel]
+2026-12-16T05:41:35Z |             tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]
+2026-12-16T05:41:35Z |             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[setup-error-parallel]
+2026-12-16T05:41:35Z |             tests/test_failure.py::test_error_in_setup_or_teardown_fails_the_wave[teardown-passed, error-parallel]
+2026-12-16T05:41:35Z |             ...
+2026-12-16T05:41:36Z this run: 22 s, 3 samples at most 12.2 s apart, load at most 1.61, waited for a processor 0.0 s, memory available at least 7404 MB, out-of-memory kills 0, temporary directory at least 3050 MB free, configuration files: none
+2026-12-16T05:41:36Z | 4 killed, 0 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-16T05:41:36Z exit code: 0
+2026-12-16T05:41:36Z state after
+    commit: 7562e60f488882d08464b3cd0d8d266810d99a20737e298a8433942f23e41f55
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): none
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: GIT_EDITOR
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.9G  3.0G  62% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none

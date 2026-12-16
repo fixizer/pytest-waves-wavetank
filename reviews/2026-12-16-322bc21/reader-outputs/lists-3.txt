@@ -1,0 +1,404 @@
+######## BA01-state-form-failed-before-its-state-then-a-good-one: script 0
+  script with a report:
+    BA01-state-form-failed-before-its-state-then-a-good-one/part-07-of-29.txt #2 (2026-12-16T08:36:00Z): tests/mutation_part.py failed in a state alone (the --state form) (RuntimeError('the list of the processes failed')): the same script runs every part, so the w
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#2 (2026-12-16T08:36:00Z): tests/mutation_part.py failed in the record of the --state form: RuntimeError('the list of the processes failed')
+  reader without one:
+######## BA02-state-form-failed-after-its-state: script 0
+  script with a report:
+    BA02-state-form-failed-after-its-state/part-07-of-29.txt #2 (2026-12-16T08:36:30Z): tests/mutation_part.py failed in a state alone (the --state form) (RuntimeError('the list of the processes failed')): the same script runs every part, so the work stops until t
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#2 (2026-12-16T08:36:30Z): tests/mutation_part.py failed in the record of the --state form: RuntimeError('the list of the processes failed')
+  reader without one:
+######## BA03-state-form-failed-and-nothing-else: script 1
+  script with a report:
+    BA03-state-form-failed-and-nothing-else/part-07-of-29.txt #2 (2026-12-16T08:36:30Z): tests/mutation_part.py failed in a state alone (the --state form) (RuntimeError('the list of the processes failed')): the same script runs every part, so the work stops until 
+  script without one:
+    BA03-state-form-failed-and-nothing-else/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state after: write it before anything else, with the Python that ran the part: /root/pytest-waves-check/stage-8/env/bin/python tests/mutation_part.py BA03-state-form-failed
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#2 (2026-12-16T08:36:30Z): tests/mutation_part.py failed in the record of the --state form: RuntimeError('the list of the processes failed')
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): no state after: run the --state form
+######## BA04-failure-between-the-header-and-the-state-before: script 0
+  script with a report:
+    BA04-failure-between-the-header-and-the-state-before/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line of the run (RuntimeError('the handler cannot be set')): the same script runs every part, so the work 
+  script without one:
+    BA04-failure-between-the-header-and-the-state-before/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): it did not start its check: run it again
+  reader 0
+  reader with a report:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line: RuntimeError('the handler cannot be set')
+  reader without one:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): a run that did not start its check
+######## BA05-failure-after-a-state-before-cut-with-its-mark: script 0
+  script with a report:
+    BA05-failure-after-a-state-before-cut-with-its-mark/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line of the run (the record cannot be written: [Errno 28] No space left on device): the same script runs ev
+  script without one:
+    BA05-failure-after-a-state-before-cut-with-its-mark/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): it did not start its check: run it again
+  reader 0
+  reader with a report:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line: the record cannot be written: [Errno 28] No space left on device
+  reader without one:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): a run that did not start its check
+######## BA06-failure-after-a-state-before-cut-at-a-line-end: script 0
+  script with a report:
+    BA06-failure-after-a-state-before-cut-at-a-line-end/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line of the run (the record cannot be written: [Errno 28] No space left on device): the same script runs ev
+  script without one:
+    BA06-failure-after-a-state-before-cut-at-a-line-end/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): it did not start its check: run it again
+  reader 0
+  reader with a report:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line: the record cannot be written: [Errno 28] No space left on device
+  reader without one:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): a run that did not start its check
+######## BA07-failure-after-a-refusal-line: script 0
+  script with a report:
+    BA07-failure-after-a-refusal-line/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line of the run (BrokenPipeError(32, 'Broken pipe')): the same script runs every part, so the work stops until the cause is f
+  script without one:
+    BA07-failure-after-a-refusal-line/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): its state before shows a directory of a check, /tmp/tmpold: remove it, when no process of a check runs
+  reader 0
+  reader with a report:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line: BrokenPipeError(32, 'Broken pipe')
+  reader without one:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): the state before shows a directory of a check: /tmp/tmpold
+######## BA08-failure-before-the-command-with-the-option: script 0
+  script with a report:
+  script without one:
+    BA08-failure-before-the-command-with-the-option/anyway.txt #1 (2026-12-17T12:09:00Z): its state before shows a tree that is not clean: clean it before the next part
+  reader 0
+  reader with a report:
+  reader without one:
+    anyway.txt#1 (2026-12-17T12:09:00Z): the state before shows a tree that is not clean
+######## BA09-failure-after-a-cut-off-before-the-control: script 1
+  script with a report:
+    BA09-failure-after-a-cut-off-before-the-control/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended (RuntimeError('after the cut-off')): the same script runs every part, so the work stops until the cause is found; i
+  script without one:
+    BA09-failure-after-a-cut-off-before-the-control/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control: no line of it counts; find the cause and run the part again
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended: RuntimeError('after the cut-off')
+  reader without one:
+  reader again: 'whole-group selection: a collector whose': no line in a part 7/29 of the whole list (part-07-of-29.txt#1 (2026-12-16T07:24:00Z)) (cut off before its control); 'whole-group selection: the children of t': no line in a part 7/29 of the whole list (part-07-of-29.txt#1 (2026-12-16T07:24:00Z)) (cut off before its control); 'whole-group selection: the module collec': no line in a part 7/29 of the whole list (part-07-of-29.txt#1 (2026-12-16T07:24:00Z)) (cut off before its control); "whole-group selection: only pytest's own": no line in a part 7/29 of the whole list (part-07-of-29.txt#1 (2026-12-16T07:24:00Z)) (cut off before its control) and 7 more
+######## BA09b-the-same-and-68-to-78-by-name: script 0
+  script with a report:
+    BA09b-the-same-and-68-to-78-by-name/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended (RuntimeError('after the cut-off')): the same script runs every part, so the work stops until the cause is found; its lines bef
+  script without one:
+    BA09b-the-same-and-68-to-78-by-name/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed before the line of its control: no line of it counts; find the cause and run the part again
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the check ended: RuntimeError('after the cut-off')
+  reader without one:
+######## BA10-failure-of-a-run-with-3.8.0: script 0
+  script with a report:
+    BA10-failure-of-a-run-with-3.8.0/xdist-3.8.0-1.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed after the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is found; it
+  script without one:
+  reader 0
+  reader with a report:
+    xdist-3.8.0-1.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed after the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+######## BA11-failure-of-a-run-of-another-commit: script 0
+  script with a report:
+    BA11-failure-of-a-run-of-another-commit/old.txt #1 (2026-12-15T21:30:00Z): tests/mutation_part.py failed after the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stops until the cause is found; its l
+  script without one:
+  reader 0
+  reader with a report:
+    old.txt#1 (2026-12-15T21:30:00Z): tests/mutation_part.py failed after the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+######## BA12-failure-of-a-run-that-selects-no-entry: script 0
+  script with a report:
+    BA12-failure-of-a-run-that-selects-no-entry/by-name-1.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed after the check ended (RuntimeError('in the state after')): the same script runs every part, so the work stops until the cause is found; its line
+  script without one:
+    BA12-failure-of-a-run-that-selects-no-entry/by-name-1.txt #1 (2026-12-17T12:09:00Z): no state after: write it before anything else, with the Python that ran the part: /root/pytest-waves-check/stage-8/env/bin/python tests/mutation_part.py BA12-failure-of-a-run-
+  reader 0
+  reader with a report:
+    by-name-1.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed after the check ended: RuntimeError('in the state after')
+  reader without one:
+    by-name-1.txt#1 (2026-12-17T12:09:00Z): no state after: run the --state form
+######## BA13-two-failure-lines-in-one-run: script 1
+  script with a report:
+    BA13-two-failure-lines-in-one-run/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of its control (RuntimeError('one')): the same script runs every part, so the work stops until the cause is found; its lines before the 
+    BA13-two-failure-lines-in-one-run/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of its control (RuntimeError('two')): the same script runs every part, so the work stops until the cause is found; its lines before the 
+  script without one:
+    BA13-two-failure-lines-in-one-run/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state after: write it before anything else, with the Python that ran the part: /root/pytest-waves-check/stage-8/env/bin/python tests/mutation_part.py BA13-two-failure-lines-in-on
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of the control: RuntimeError('one')
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of the control: RuntimeError('two')
+  reader without one:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): no state after: run the --state form
+######## BA14-failure-after-the-control-of-a-run-without-a-state-before: script 1
+  script with a report:
+    BA14-failure-after-the-control-of-a-run-without-a-state-before/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work stop
+    BA14-failure-after-the-control-of-a-run-without-a-state-before/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state before: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): tests/mutation_part.py failed after the line of the control: RuntimeError('a failure of the script')
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): a run without a state before
+  reader without one:
+######## BA15-state-form-of-the-helper-failed: script 0
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+######## BA16-state-form-outside-tmp-failed-after-its-state: script 0
+  script with a report:
+    BA16-state-form-outside-tmp-failed-after-its-state/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): its state after (the --state form of 2026-12-16T08:36:30Z) has the temporary directory /var/tmp (not /tmp: this state did not look where the check works), which is 
+    BA16-state-form-outside-tmp-failed-after-its-state/part-07-of-29.txt #2 (2026-12-16T08:36:30Z): tests/mutation_part.py failed in a state alone (the --state form) (RuntimeError('the list of the processes failed')): the same script runs every part, so the work s
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#2 (2026-12-16T08:36:30Z): tests/mutation_part.py failed in the record of the --state form: RuntimeError('the list of the processes failed')
+    part-07-of-29.txt#2 (2026-12-16T08:36:30Z): a state alone whose temporary directory is not /tmp
+  reader without one:
+######## BA17-header-and-failure-of-the-part-again-then-the-part-again: script 0
+  script with a report:
+    BA17-header-and-failure-of-the-part-again-then-the-part-again/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line of the run (RuntimeError('the handler cannot be set')): the same script runs every part, so 
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the command: line: RuntimeError('the handler cannot be set')
+  reader without one:
+######## BA18-failure-before-the-control-of-a-part-ran-again-later: script 0
+  script with a report:
+    BA18-failure-before-the-control-of-a-part-ran-again-later/part-07-of-29-again.txt #1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the line of its control (RuntimeError('a failure of the script')): the same script runs every part, so the work st
+  script without one:
+    BA18-failure-before-the-control-of-a-part-ran-again-later/part-07-of-29-again-2.txt #1 (2026-12-17T14:39:00Z): its control reports 591 tests passed, not the 592 of the suite: no line of it counts; find the cause and run the part again
+  reader 0
+  reader with a report:
+    part-07-of-29-again.txt#1 (2026-12-17T12:09:00Z): tests/mutation_part.py failed before the line of the control: RuntimeError('a failure of the script')
+  reader without one:
+    part-07-of-29-again-2.txt#1 (2026-12-17T14:39:00Z): the control (short): find the cause and run the part again
+######## BB01-empty-list-state-alone: script 2 (cannot read: $SP/r32/R/clones/emptylist/tests/mutation_check.py: its list MUTATIONS holds no entry)
+  script with a report:
+  script without one:
+  reader 2 (its list MUTATIONS holds no entry (4.3))
+  reader with a report:
+  reader without one:
+######## BB02-empty-list-refused-start: script 2 (cannot read: $SP/r32/R/clones/emptylist/tests/mutation_check.py: its list MUTATIONS holds no entry)
+  script with a report:
+  script without one:
+  reader 2 (its list MUTATIONS holds no entry (4.3))
+  reader with a report:
+  reader without one:
+######## BB03-empty-list-a-part: script 2 (cannot read: $SP/r32/R/clones/emptylist/tests/mutation_check.py: its list MUTATIONS holds no entry)
+  script with a report:
+  script without one:
+  reader 2 (its list MUTATIONS holds no entry (4.3))
+  reader with a report:
+  reader without one:
+######## BB04-empty-list-an-empty-file: script 2 (cannot read: $SP/r32/R/clones/emptylist/tests/mutation_check.py: its list MUTATIONS holds no entry)
+  script with a report:
+  script without one:
+  reader 2 (its list MUTATIONS holds no entry (4.3))
+  reader with a report:
+  reader without one:
+######## BB05-empty-list-words-that-select-nothing: script 2 (cannot read: $SP/r32/R/clones/emptylist/tests/mutation_check.py: its list MUTATIONS holds no entry)
+  script with a report:
+  script without one:
+  reader 2 (its list MUTATIONS holds no entry (4.3))
+  reader with a report:
+  reader without one:
+######## BB06-empty-list-after-the-main: script 2 (cannot read: $SP/r32/R/clones/emptylist2/tests/mutation_check.py: its list MUTATIONS holds no entry)
+  script with a report:
+  script without one:
+  reader 2 (its list MUTATIONS holds no entry (4.3))
+  reader with a report:
+  reader without one:
+######## BC01-state-alone-in-a-directory-with-a-colon-as-the-state-after: script 0
+  script with a report:
+    BC01-state-alone-in-a-directory-with-a-colon-as-the-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): its state after (the --state form of 2026-12-16T08:36:30Z) has the temporary directory /var/t:mp (not /tmp: this state did not look where the check wor
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#2 (2026-12-16T08:36:30Z): a state alone whose temporary directory is not /tmp
+  reader without one:
+######## BC02-trial-in-a-directory-with-colon-space: script 0
+  script with a report:
+  script without one:
+    BC02-trial-in-a-directory-with-colon-space/trial.txt #1 (2026-12-17T12:09:00Z): its state after shows a file of the eight names, /root/x: y/sub/pytest.ini: remove it before the next part
+  reader 0
+  reader with a report:
+  reader without one:
+    trial.txt#1 (2026-12-17T12:09:00Z): the state after shows a file of the eight names: /root/x: y/sub/pytest.ini
+######## BC03-trial-in-a-directory-whose-name-ends-with-a-colon: script 0
+  script with a report:
+  script without one:
+    BC03-trial-in-a-directory-whose-name-ends-with-a-colon/trial.txt #1 (2026-12-17T12:09:00Z): its state after shows a file of the eight names, /root/x:/pytest.ini: remove it before the next part
+  reader 0
+  reader with a report:
+  reader without one:
+    trial.txt#1 (2026-12-17T12:09:00Z): the state after shows a file of the eight names: /root/x:/pytest.ini
+######## BC04-trial-in-a-directory-whose-name-holds-the-note-of-elsewhere: script 0
+  script with a report:
+  script without one:
+    BC04-trial-in-a-directory-whose-name-holds-the-note-of-elsewhere/trial.txt #1 (2026-12-17T12:09:00Z): its state after shows a file of the eight names, /root/x (not /tmp)/pytest.ini: remove it before the next part
+  reader 0
+  reader with a report:
+  reader without one:
+    trial.txt#1 (2026-12-17T12:09:00Z): the state after shows a file of the eight names: /root/x (not /tmp)/pytest.ini
+######## BC05-state-alone-in-a-directory-whose-name-holds-a-note: script 0
+  script with a report:
+    BC05-state-alone-in-a-directory-whose-name-holds-a-note/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): its state after (the --state form of 2026-12-16T08:36:30Z) has the temporary directory /var/x (not /tmp) (not /tmp: this state did not look where the check wor
+  script without one:
+  reader 0
+  reader with a report:
+    part-07-of-29.txt#2 (2026-12-16T08:36:30Z): a state alone whose temporary directory is not /tmp
+  reader without one:
+######## BC06-part-in-a-directory-with-a-colon-and-its-df-not-read: script 1
+  script with a report:
+    BC06-part-in-a-directory-with-a-colon-and-its-df-not-read/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state before: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): a run without a state before
+  reader without one:
+######## BC07-part-in-tmp-colon: script 1
+  script with a report:
+    BC07-part-in-tmp-colon/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): its state before shows a reason of the refusal (a temporary directory that is not /tmp) and it was not started with --start-anyway: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): the state before shows a reason of the refusal and it was not started with the option
+  reader without one:
+######## BC08-trial-in-tmp-given: script 0
+  script with a report:
+  script without one:
+    BC08-trial-in-tmp-given/trial.txt #1 (2026-12-17T12:09:00Z): its state after shows a file of the eight names, /tmp/pytest.ini: remove it before the next part
+  reader 0
+  reader with a report:
+  reader without one:
+    trial.txt#1 (2026-12-17T12:09:00Z): the state after shows a file of the eight names: /tmp/pytest.ini
+######## BD01-helper-with-two-words: script 2 (cannot read: $SP/r32/R/cases/BD01-helper-with-two-words/bad.txt, line 1: a command line that is none of tests/mut)
+  script with a report:
+  script without one:
+  reader 2 (bad.txt#1 (2026-12-16T00:00:00Z): the command line of the script has fewer than three words: '/x/python docs/design/part_trials.py')
+  reader with a report:
+  reader without one:
+######## BD02-one-word: script 2 (cannot read: $SP/r32/R/cases/BD02-one-word/bad.txt, line 1: a command line that is none of tests/mutation_part.py)
+  script with a report:
+  script without one:
+  reader 2 (bad.txt#1 (2026-12-16T00:00:00Z): the command line of the script has fewer than three words: '/x/python')
+  reader with a report:
+  reader without one:
+######## BD03-empty-python-three-words: script 0
+  script with a report:
+  script without one:
+    BD03-empty-python-three-words/ok.txt #1 (2026-12-16T00:00:00Z): it did not start its check: run it again
+  reader 0
+  reader with a report:
+  reader without one:
+    ok.txt#1 (2026-12-16T00:00:00Z): a run that did not start its check
+######## BD04-state-alone-with-two-words: script 2 (cannot read: $SP/r32/R/cases/BD04-state-alone-with-two-words/bad.txt, line 1: a command line that is none of test)
+  script with a report:
+  script without one:
+  reader 2 (bad.txt#1 (2026-12-16T00:00:00Z): the command line of the script has fewer than three words: '/x/python tests/mutation_part.py')
+  reader with a report:
+  reader without one:
+######## BD05-helper-with-three-words: script 0
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+######## BD06-a-later-run-whose-first-line-has-two-words: script 2 (cannot read: $SP/r32/R/cases/BD06-a-later-run-whose-first-line-has-two-words/part-07-of-29.txt, line 218: a comma)
+  script with a report:
+  script without one:
+  reader 2 (part-07-of-29.txt#2 (2026-12-16T08:36:30Z): the command line of the script has fewer than three words: '/x/python docs/design/part_trials.py')
+  reader with a report:
+  reader without one:
+######## BD07-no-words: script 2 (cannot read: $SP/r32/R/cases/BD07-no-words/bad.txt, line 1: a command line that is none of tests/mutation_part.py)
+  script with a report:
+  script without one:
+  reader 2 (bad.txt#1 (2026-12-16T00:00:00Z): the command line of the script has fewer than three words: '')
+  reader with a report:
+  reader without one:
+######## BE01-trial-in-a-directory-with-a-comma-sample-and-this-run: script 0
+  script with a report:
+  script without one:
+    BE01-trial-in-a-directory-with-a-comma-sample-and-this-run/trial.txt #1 (2026-12-17T12:09:00Z): a sample of 2026-12-17T12:20:46Z shows a file of the eight names, /root/a,b/pytest.ini: remove it before the next part
+  reader 0
+  reader with a report:
+  reader without one:
+    trial.txt#1 (2026-12-17T12:09:00Z): a sample shows a file of the eight names: /root/a,b/pytest.ini
+######## BE02-two-files-one-with-a-comma: script 0
+  script with a report:
+  script without one:
+    BE02-two-files-one-with-a-comma/trial.txt #1 (2026-12-17T12:09:00Z): a sample of 2026-12-17T12:20:46Z shows a file of the eight names, /root/a,b/pytest.ini: remove it before the next part
+    BE02-two-files-one-with-a-comma/trial.txt #1 (2026-12-17T12:09:00Z): a sample of 2026-12-17T12:20:46Z shows a file of the eight names, /root/tox.ini: remove it before the next part
+  reader 0
+  reader with a report:
+  reader without one:
+    trial.txt#1 (2026-12-17T12:09:00Z): a sample shows a file of the eight names: /root/a,b/pytest.ini
+    trial.txt#1 (2026-12-17T12:09:00Z): a sample shows a file of the eight names: /root/tox.ini
+######## BE03-a-comma-in-a-state-after: script 0
+  script with a report:
+  script without one:
+    BE03-a-comma-in-a-state-after/trial.txt #1 (2026-12-17T12:09:00Z): its state after shows a file of the eight names, /root/a,b/pytest.ini: remove it before the next part
+  reader 0
+  reader with a report:
+  reader without one:
+    trial.txt#1 (2026-12-17T12:09:00Z): the state after shows a file of the eight names: /root/a,b/pytest.ini
+######## BE04-a-comma-and-a-space-in-a-path: script 2 (cannot read: $SP/r32/R/cases/BE04-a-comma-and-a-space-in-a-path/trial.txt, line 63: no line of tests/mutation_par)
+  script with a report:
+  script without one:
+  reader 0
+  reader with a report:
+  reader without one:
+    trial.txt#1 (2026-12-17T12:09:00Z): a sample shows a file of the eight names: /root/a
+    trial.txt#1 (2026-12-17T12:09:00Z): a sample shows a file of the eight names: b/pytest.ini
+######## BE05-part-sample-shows-a-file-with-a-comma: script 1
+  script with a report:
+  script without one:
+    BE05-part-sample-shows-a-file-with-a-comma/by-name-1.txt #1 (2026-12-17T12:09:00Z): a sample of 2026-12-17T12:20:46Z shows a file of the eight names, /tmp/a,b/pytest.ini: remove it before the next part
+  script again: 'whole-group selection: by="class" in the': its line of 2026-12-17T12:21:01Z does not count: its run is marked: a file that pytest would read (/tmp/a,b/pytest.ini)
+  reader 1
+  reader with a report:
+  reader without one:
+    by-name-1.txt#1 (2026-12-17T12:09:00Z): a sample shows a file of the eight names: /tmp/a,b/pytest.ini
+  reader again: 'whole-group selection: by="class" in the': its line does not count: its run is marked: a file that pytest would read (/tmp/a,b/pytest.ini) (by-name-1.txt#1 (2026-1
+######## BH01-no-state-before-state-after-shows-a-process: script 1
+  script with a report:
+    BH01-no-state-before-state-after-shows-a-process/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state before: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): a run without a state before
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): a process of a check in the state after
+  reader without one:
+######## BH02-no-state-before-no-state-after: script 1
+  script with a report:
+    BH02-no-state-before-no-state-after/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state before: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): a run without a state before
+  reader without one:
+######## BH03-no-state-before-first-line-of-another-split: script 1
+  script with a report:
+    BH03-no-state-before-first-line-of-another-split/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state before: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): a run without a state before
+  reader without one:
+######## BH04-no-state-before-state-after-shows-a-file: script 1
+  script with a report:
+    BH04-no-state-before-state-after-shows-a-file/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state before: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): a run without a state before
+  reader without one:
+######## BH05-no-state-before-control-failed: script 1
+  script with a report:
+    BH05-no-state-before-control-failed/part-07-of-29.txt #1 (2026-12-16T07:24:00Z): no state before: no line of it counts
+  script without one:
+  reader 1
+  reader with a report:
+    part-07-of-29.txt#1 (2026-12-16T07:24:00Z): a run without a state before
+  reader without one:
