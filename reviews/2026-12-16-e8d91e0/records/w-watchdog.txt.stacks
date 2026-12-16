@@ -1,0 +1,21 @@
+Current thread 0x0000ffff85861140 [Thread-1 (watch] (most recent call first):
+  File "$SP/re8/P/repo/docs/design/part_trials.py", line 540 in watchdog
+  File "/root/.local/share/uv/python/cpython-3.15.2-linux-aarch64-gnu/lib/python3.15/threading.py", line 1161 in run
+  File "/root/.local/share/uv/python/cpython-3.15.2-linux-aarch64-gnu/lib/python3.15/threading.py", line 1219 in _bootstrap_inner
+  File "/root/.local/share/uv/python/cpython-3.15.2-linux-aarch64-gnu/lib/python3.15/threading.py", line 1181 in _bootstrap
+
+Thread 0x0000ffff86547440 [python] (most recent call first):
+  File "/root/.local/share/uv/python/cpython-3.15.2-linux-aarch64-gnu/lib/python3.15/selectors.py", line 398 in select
+  File "/root/.local/share/uv/python/cpython-3.15.2-linux-aarch64-gnu/lib/python3.15/subprocess.py", line 291 in _communicate_io_posix
+  File "/root/.local/share/uv/python/cpython-3.15.2-linux-aarch64-gnu/lib/python3.15/subprocess.py", line 2412 in _communicate
+  File "/root/.local/share/uv/python/cpython-3.15.2-linux-aarch64-gnu/lib/python3.15/subprocess.py", line 1395 in communicate
+  File "$SP/re8/P/repo/tests/mutation_part.py", line 821 in _command
+  File "$SP/re8/P/repo/docs/design/part_trials.py", line 470 in command
+  File "$SP/re8/P/repo/tests/mutation_part.py", line 848 in _hidden
+  File "$SP/re8/P/repo/tests/mutation_part.py", line 761 in state
+  File "$SP/re8/P/repo/tests/mutation_part.py", line 1125 in _part
+  File "$SP/re8/P/repo/tests/mutation_part.py", line 544 in _main
+  File "$SP/re8/P/repo/tests/mutation_part.py", line 436 in main
+  File "$SP/re8/P/repo/docs/design/part_trials.py", line 545 in _inject
+  File "$SP/re8/P/repo/docs/design/part_trials.py", line 182 in main
+  File "$SP/re8/P/repo/docs/design/part_trials.py", line 849 in <module>

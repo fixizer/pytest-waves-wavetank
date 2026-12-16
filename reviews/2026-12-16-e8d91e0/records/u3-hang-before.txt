@@ -1,0 +1,31 @@
+2026-12-15T23:30:48Z tests/mutation_part.py, form 4, a part: $SP/x39/venv/bin/python $SP/re8/P/repo/tests/mutation_part.py /root/pytest-waves-review-records/re8/u3-hang-before.txt --nice -10 --cores 4-7 --
+2026-12-15T23:33:49Z state before
+    commit: not read: `git -c core.fsmonitor=false rev-parse HEAD` did not end within 60 s
+    git status --porcelain --untracked-files=all: not read: `git -c core.fsmonitor=false status --porcelain --untracked-files=all` did not end within 60 s
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): not read: `git -c core.fsmonitor=false ls-files -v -z` did not end within 60 s
+    python: $SP/x39/venv/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- ---------------------------------------------------------------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3.1
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   $SP/x39/repo
+    pytest-xdist 3.9.0
+    setuptools   84.2.1
+    variables taken out of the environment: GIT_EDITOR
+    niceness: -10; cores: 4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  4.6G  3.3G  59% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-15T23:33:49Z start refused, exit code 2: a command of the state could not be read: commit: `git -c core.fsmonitor=false rev-parse HEAD` did not end within 60 s; git status --porcelain --untracked-files=all: `git -c core.fsmonitor=false status --porcelain --untracked-files=all` did not end within 60 s; hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): `git -c core.fsmonitor=false ls-files -v -z` did not end within 60 s

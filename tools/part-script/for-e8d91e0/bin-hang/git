@@ -1,0 +1,4 @@
+#!/bin/bash
+# a git that hangs once the file hang-now exists: it stands for a git that does not come back
+if [ -e /root/pytest-waves-review-records/re8/hang-now ]; then exec sleep 611; fi
+exec /usr/bin/git "$@"

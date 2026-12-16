@@ -1,25 +1,28 @@
 # State
 
 Where the reviewer's work stands, for whoever takes it up next. Dates are those of the machine (KST).
-Updated on 2026-12-15 (evening).
+Updated on 2026-12-16.
 
 ## pytest-waves
 
-* `stage-8-whole-group-selection` is at ea6c291, `main` at 903aef4. The latest release is 0.2.1.
+* `stage-8-whole-group-selection` is at e8d91e0, `main` at 903aef4. The latest release is 0.2.1.
 * The full mutation check of stage 8 has not started.
 
 ## The round in progress
 
-* ea6c291 is the implementer's commit for `blocks/2884f2d-followup.txt`. Its review
-  (`reviews/2026-12-15-ea6c291/`) found no error in `src/` or in what the tests do; every item of the block is
-  carried out, a few in part. The two scripts of the check have defects outside the planned path; one rule of
-  the implementer contradicted a rule of the user, which the user decided on 2026-12-15.
-* `blocks/ea6c291-followup.txt` asks for one more commit before the full check. Its 4.1 and 4.2 are the user's
-  decisions of 2026-12-15 (4.2 after a review of each point from three sides: `reviews/2026-12-15-ea6c291/points/`);
-  its 4.3 lists the plain corrections. The record becomes form 4.
-* The reviewer's reader of the records (`tools/records-reader/`) reads the records of ea6c291 ("form 3") and
-  applies the rules of the block of 2884f2d, with 310 cases; the tools for the command of a part are in
-  `tools/part-script/for-ea6c291/`.
+* e8d91e0 is the implementer's commit for `blocks/ea6c291-followup.txt`. Its review
+  (`reviews/2026-12-16-e8d91e0/`) found no error in `src/` or in what the tests do, every item of the block
+  carried out, and no defect on the path that a full check takes; the scripts of the check have defects that
+  need a fault brought about, a command that leaves a process behind, a record changed by hand or a directory
+  chosen for a trial, and the documents two wrong facts in the record of the last round.
+* `blocks/e8d91e0-followup.txt` asks for one more commit before the full check. Its section 4 holds the user's
+  decisions of 2026-12-16 (4.1 to 4.8: the implementer's two questions, a list without an entry refused, the
+  check of a clean tree kept with its rule worded after it, and four points that the audits of the block found);
+  its 4.9 lists the plain corrections. The record stays form 4. The reader's expectations are still those of the
+  rules before these decisions; it is brought to them at the review of the next commit.
+* The reviewer's reader of the records (`tools/records-reader/`) reads the form 4 and applies the rules of the
+  block of ea6c291, with 416 cases (`notes/cases-e8d91e0.txt`); the tools for the command of a part are in
+  `tools/part-script/for-e8d91e0/`.
 
 ## Next
 

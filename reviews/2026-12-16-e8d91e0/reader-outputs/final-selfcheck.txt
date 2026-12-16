@@ -1,0 +1,14 @@
+ok  AD07-two-copies-neither-started: reader 0, expect None 
+ok  AD10-copy-whose-cut-line-is-not-a-beginning: reader 1, expect None 
+ok  AE02a-full-tie-twin-named-a: reader 0, expect None 
+ok  AE02b-full-tie-twin-named-z: reader 0, expect None 
+ok  AE03a-measure-in-one-second-file-aa: reader 1, expect None 
+ok  AE03b-measure-in-one-second-file-zz: reader 1, expect None 
+ok  AH01-stale-in-a-run-without-a-state-before: reader 1, expect None 
+ok  AP04-unsplittable-header: reader 2, expect None bad.txt#1 (2026-12-16T00:00:00Z): the command line of the script cannot be split: No closing quotation
+ok  AQ03-invalid-utf8-in-a-line-that-was-not-cut: reader 2, expect None $SP/re8/R/cases/AQ03-invalid-utf8-in-a-line-that-was-not-cut/by
+ok  AQ04-name-the-list-lacks-in-a-run-without-a-state-before: reader 1, expect None 
+ok  G18-killed-then-survived-with-a-package-more: reader 0, expect None 
+ok  Q02e-the-same-continued-without-the-mark: reader 1, expect None 
+ok  W09b-tempdir-state-alone-then-a-real-state-form: reader 0, expect None 
+bad: 0

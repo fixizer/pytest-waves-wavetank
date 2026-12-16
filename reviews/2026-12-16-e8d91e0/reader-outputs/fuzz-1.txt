@@ -1,0 +1,5 @@
+DIFF  seed-00609: script 1, reader 1
+      COUNTS: 2026-12-17T14:57:01Z SURVIVED 'whole-group selection: the errors of the keyword o': script 'counts', reader 'a sample of its run shows a file of the eight names'
+      TALLY (no line): script 11, reader 12
+      TALLY: script {'SURVIVED': 1, 'killed': 314, 'reported': 0}, reader {'killed': 314, 'reported': 0}
+600 seeds from 600: 1 with a difference

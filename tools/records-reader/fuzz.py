@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Random combinations for the differential test of ea6c291: python -B fuzz.py FIRST_SEED COUNT [--keep] [--default].
+"""Random combinations for the differential test of e8d91e0: python -B fuzz.py FIRST_SEED COUNT [--keep] [--default].
 
 Each seed makes one scenario around one or two entries: their lines in their parts and in up to three later (or
 earlier) runs by name, with random verdicts (killed, two or five of the five tests, none listed, SURVIVED, BROKEN,
@@ -7,7 +7,10 @@ STALE, no line), marks, missing "this run" lines, controls, ends of the run (a n
 differs or is not clean or has an answer that was not read, a kill, a cut-off with or without its state, a failure
 of the script, a record that filled inside the "this run" line of the entry and was marked by the --state form),
 states alone in between (one that is none, a command line alone, a refused start, one written through the helper,
-one outside /tmp), versions, commits, --start-anyway and trials.  The script and the reader, set to the readings
+one outside /tmp), versions, commits, --start-anyway and trials; and, new for e8d91e0, a failure of the script before
+or after the control or after the check ended (with or without its state), a part cut off or ended before its
+control, a late signal line, runs of the helper's part, inject and deadlock, runs by name with 3.8.0 cut off, and
+copies of a record cut at any byte.  The script and the reader, set to the readings
 that the script was found to take (reader.SCRIPT_PROFILE, or the reader's own with --default), have to agree on
 the exit code, on which lines count, on the entries to run again and on the tally; a seed where they do not is
 kept below fuzz/ and printed.
@@ -15,6 +18,7 @@ kept below fuzz/ and printed.
 from __future__ import annotations
 
 import json
+import os
 import random
 import shutil
 import sys
@@ -29,7 +33,7 @@ from gen import (  # noqa: E402
     holder, part, part_name, record_path, state_alone, utc,
 )
 
-FUZZ = HERE / "fuzz"
+FUZZ = HERE / os.environ.get("FUZZDIR", "fuzz")
 UNREAD = {"python -m pip list:": "`python -m pip list` was ended by signal 15"}
 
 
@@ -73,8 +77,10 @@ def run_options(rng: random.Random) -> tuple[dict, str]:
         ("finish", 60), ("differs", 4), ("dirty", 3), ("unread-after", 2), ("kill", 6), ("kill+state", 7), ("cut", 6),
         ("cut-no-state+state", 3), ("failed", 2), ("failed+state", 3), ("kill+between+state", 3), ("kill+helper-state", 1),
         ("kill+elsewhere-state", 1), ("kill+run+state", 1),
+        ("failed-state", 4), ("failed-before", 3), ("cut-before", 4), ("kill-before+state", 2), ("exit2-before", 2),
+        ("late", 3), ("q2", 2), ("q2+state", 1), ("after-exit-failed-state", 2),
     ])
-    env = pick(rng, [(None, 82), ("380", 7), ("more", 4), ("version", 2), ("commit", 3), ("trial", 2)])
+    env = pick(rng, [(None, 82), ("380", 7), ("more", 4), ("version", 2), ("commit", 3), ("trial", 2), ("inject", 1), ("hpart", 1), ("deadlock", 1)])
     if env == "380":
         options.update(python=ENV_380, pip=PIP_380)
     elif env == "more":
@@ -85,6 +91,12 @@ def run_options(rng: random.Random) -> tuple[dict, str]:
         options["commit"] = OTHER_COMMIT
     elif env == "trial":
         options.update(helper="tempdir", given="/root/trial/sub")
+    elif env == "inject":
+        options.update(helper="inject:" + rng.choice(["reader", "betweenloop", "stateafter"]))
+    elif env == "hpart":
+        options.update(helper="part")
+    elif env == "deadlock":
+        options.update(helper="deadlock")
     if rng.random() < 0.06:
         options["anyway"] = True
     if rng.random() < 0.03:
@@ -107,9 +119,39 @@ def finish(rng: random.Random, text_of: object, options: dict, end: str, record:
         kw["end"] = "cut"
     elif end == "cut-no-state+state":
         kw["end"] = "cut-no-state"
+    elif end == "failed-state":
+        kw["end"] = "failed-state"
+    elif end == "failed-before":
+        kw["end"], kw["control"] = "failed-state", False
+    elif end == "cut-before":
+        kw["end"], kw["control"] = "cut", False
+    elif end == "kill-before+state":
+        kw["end"], kw["control"] = "kill", False
+    elif end == "exit2-before":
+        kw["end"], kw["control"] = "exit2", False
+    elif end in ("q2", "q2+state"):
+        kw["end"], kw["control"] = "none", False
+    elif end in ("late", "after-exit-failed-state"):
+        kw["end"] = "none"
     elif end.startswith("failed"):
         kw["end"] = "failed"
     run = text_of(**kw)  # type: ignore[operator]
+    if end == "late":
+        run.check(", ".join(f"{run.entries.count(v)} {v}" for v in ("killed", "SURVIVED", "STALE", "BROKEN")))
+        run.line(f"exit code: {0 if all(v == 'killed' for v in run.entries) else 1}")
+        run.t += 1
+        run.state("after", "after")
+        run.late(rng.choice([1, 2, 15]))
+    elif end == "after-exit-failed-state":
+        run.check(", ".join(f"{run.entries.count(v)} {v}" for v in ("killed", "SURVIVED", "STALE", "BROKEN")))
+        run.line(f"exit code: {0 if all(v == 'killed' for v in run.entries) else 1}")
+        if rng.random() < 0.5:
+            run.failed_state("RuntimeError('after the exit code')")
+        else:
+            run.failed("RuntimeError('in the state after')")
+    elif end in ("q2", "q2+state"):
+        run.line("exit code: 2").line("the check ended otherwise, with exit code 2: tests/mutation_part.py exits with 4")
+        run.failed("RuntimeError('in the state after')")
     text = run.text()
     defaults = {key: value for key, value in options.items() if key in ("python", "pip", "version", "commit", "helper", "given")}
     later = run.end + 20
@@ -133,7 +175,8 @@ def finish(rng: random.Random, text_of: object, options: dict, end: str, record:
     if end == "kill+run+state":
         text += by_name(record, [1], later).text()
         later += 1000
-    if end in ("kill+state", "cut-no-state+state", "failed+state", "kill+between+state", "kill+helper-state", "kill+run+state"):
+    if end in ("kill+state", "cut-no-state+state", "failed+state", "kill+between+state", "kill+helper-state", "kill+run+state",
+               "kill-before+state", "q2+state"):
         text += state_alone(record, later, directories=["/tmp/tmpq3x9l2ab"], **defaults)
     return text
 
@@ -185,6 +228,20 @@ def scenario(seed: int, cases: Cases) -> str:
         start = moment if rng.random() > 0.1 else START[1] - 9000 * (index + 1)
         files[name] = finish(rng, lambda **kw: by_name(record, numbers, start, special=special, **kw), options, end, record)
         moment += 9000
+    if rng.random() < 0.06:  # the entries of the versions with 3.8.0, perhaps cut off, perhaps run again
+        record = record_path("xdist-3.8.0-1.txt")
+        cut_end = rng.choice(["cut", "cut-before", "finish", "kill+state"])
+        options = {"python": ENV_380, "pip": PIP_380}
+        files["xdist-3.8.0-1.txt"] = finish(rng, lambda **kw: by_name(record, [117, 119], moment, **kw), options, cut_end, record)
+        if rng.random() < 0.5:
+            record2 = record_path("xdist-3.8.0-2.txt")
+            files["xdist-3.8.0-2.txt"] = finish(rng, lambda **kw: by_name(record2, [117, 119], moment + rng.choice([-30000, 9000]), **kw),
+                                                dict(options), rng.choice(["finish", "cut"]), record2)
+    if rng.random() < 0.05 and (files or replace):  # a copy of a record, cut at any byte
+        source = rng.choice(sorted(files) + [part_name(k) for k in replace])
+        text = files.get(source) or replace[int(source[5:7])]
+        data = text.encode()
+        files["copy-" + source] = data[: rng.randint(1, len(data))].decode("utf-8", "replace") if False else data[: rng.randint(1, len(data))]
     name = f"seed-{seed:05d}"
     cases.case(name, files, replace=replace, expect=None, rule="random", order=rng.choice(["base-first", "files-first", "reversed"]))
     return name

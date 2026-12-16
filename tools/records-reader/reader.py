@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
-"""The reviewer's own reader of the records of tests/mutation_part.py, form 3 (review of ea6c291).
+"""The reviewer's own reader of the records of tests/mutation_part.py, form 4 (review of e8d91e0).
 
-Written in phase 1 of the review of ea6c291 from the block (2884f2d-followup.txt, items 1.8, 1.10, 2.1 to 2.13,
-3.4 and 4.1 to 4.7), from section 6 of the plan at ea6c291 and from the format that tests/mutation_part.py of
-ea6c291 writes, WITHOUT tests/mutation_records.py.  It is the second opinion of the differential test.  It is the
-reader of the review of 2884f2d (form 2), brought to form 3 and to the rules of 2026-12-15.
+Written in phase 1 of the review of e8d91e0 from the block (ea6c291-followup.txt, section 2, 1.4 to 1.6 for the
+format, and the user's decisions 4.1 and 4.2 with the corrections 4.3), from section 6 of the plan at e8d91e0 and
+from the format that tests/mutation_part.py of e8d91e0 writes, WITHOUT tests/mutation_records.py.  It is the
+second opinion of the differential test.  It is the reader of the review of ea6c291 (form 3), brought to form 4 and
+to the rules of the block of ea6c291 (a part cut off before its control is a part that is cut off; a failure of the
+script before the control is a control that failed, after it a report; a run by name with 3.8.0 that was cut off is
+named; copies whose last line is cut; lines of one second ordered by what the records hold; "did not start" cleared
+by the same command line but for its record; every run of the helper a trial; STALE alone reported, STALE of another
+commit only listed).
 
     python -B reader.py --repo CHECKOUT --tests N [--json] [--choice KEY=VALUE ...] RECORD ...
 
 CHECKOUT is the checkout whose tests/mutation_check.py holds the list and whose HEAD is the commit of the
-check.  The exit code is 0, 1 or 2 as plan line 227 has it.
+check.  The exit code is 0, 1 or 2 as plan line 228 has it.
 
 Where the rules left a choice, the choice is in CHOICES below, with the default that this reader takes and
-the other readings, so that a difference from the script can be traced to a reading.  Phase 2 added the choices
-outputs, before_control, survived_samples and this_run_files, and SCRIPT_PROFILE, the readings that the script of
-ea6c291 takes; diff.py --profile script compares with them, so that only what is not yet explained shows.
+the other readings, so that a difference from the script can be traced to a reading.  SCRIPT_PROFILE holds the
+readings that the script of e8d91e0 is found to take (phase 2); diff.py --profile script compares with them.
 """
 from __future__ import annotations
 
 import calendar
 import importlib.util
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -32,8 +37,8 @@ from pathlib import Path
 #: Every place where the rules left a choice: the key, the default, the other readings, and what it decides.
 CHOICES = {
     # Which lines can be "the first line of an entry, by time, that meets" the rule of the five tests, and a
-    # second line that meets it (2.12 third bullet: never a line of 3.8.0, another pip list or another commit;
-    # 4.3: never a line of a run with the option; 2.7: nor of a trial):
+    # second line that meets it (never a line of 3.8.0, another pip list or another commit, nor of a run with the
+    # option or of a trial):
     #   own       lines of runs of the commit of the check with its versions, not option, not trial
     #   counting  only those lines that would count but for this rule
     "pool": ("own", ("own", "counting")),
@@ -42,50 +47,49 @@ CHOICES = {
     "noline": ("later", ("later", "any")),
     # ... "when its control is ok": ok whatever its number (the plan's words), or ok with the number of the suite.
     "noline_control": ("ok", ("ok", "full")),
-    # An empty file (2.4: holds no run and the script says so): "none" (no run) or "no" (no record, exit 2).
+    # An empty file (holds no run and the script says so): "none" (no run) or "no" (no record, exit 2).
     "empty": ("none", ("none", "no")),
     # What the state after is compared in for "another Python": the whole line (path and version) or the version.
     "python_after": ("line", ("line", "version")),
-    # The measure where no run without words is a candidate (2.12 second bullet, "as now"): the run that started
-    # first among those used in the rules ("rule": not the option, not a trial), or among all that started ("any").
+    # The measure where no run without words is a candidate (plan line 226: "the run that started its check first,
+    # of those with a state before, neither started with the option nor a trial"): "rule", or among all ("any").
     "measure_fallback": ("rule", ("rule", "any")),
-    # An entry with a line SURVIVED or BROKEN is named "until the entry has a later line that counts": for each such
-    # line ("each").
-    "again_ab": ("each", ("each",)),
-    # A line STALE of a run of another commit (listed apart): reports its entry ("reports", plan line 200: only those
-    # of a run with the option and of a trial are only listed) or is only listed ("listed").
-    "stale_other_commit": ("reports", ("reports", "listed")),
-    # An entry whose only lines that count are STALE: the verdict STALE (plan line 200, block 2.1) or no verdict and
-    # reported (plan line 225, "an entry with a line STALE" gets no verdict).  The exit code is 1 either way.
-    "stale_alone": ("verdict", ("verdict", "reported")),
+    # A line STALE of a run of another commit: only listed (plan line 201 at e8d91e0, block 2.6, the user's decision
+    # of 2026-12-15) or it reports its entry ("reports", the letter of ea6c291).
+    "stale_other_commit": ("listed", ("listed", "reports")),
+    # A line STALE of a run whose commit cannot be read (no state before): it reports its entry ("reports", the safe
+    # side: it is not known to be of another commit) or is only listed ("listed").
+    "stale_unknown_commit": ("reports", ("reports", "listed")),
+    # An entry whose only lines that count are STALE: no verdict and reported (plan line 201 at e8d91e0: "alone it
+    # gives its lines the verdict STALE, with which the entry is reported", and line 227), or the verdict STALE.
+    "stale_alone": ("reported", ("reported", "verdict")),
     # Which runs are looked at for a name that the list lacks, among the runs whose commit cannot be read (no state
     # before): looked at ("flag", the safe side) or not ("skip").
     "unknown_no_state": ("flag", ("flag", "skip")),
-    # "the same command" for a run that did not start its check: the arguments of the check ("arguments") or the
-    # whole command line of the script ("line").
-    "same_command": ("arguments", ("arguments", "line")),
-    # Two lines of one entry in the same second (2.12): ordered by the start of their runs, then by the path of the
-    # record and the place in it ("start"), so that the order of the arguments decides nothing.
-    "tie": ("start", ("start", "path")),
+    # "the same command line, but for its record" for a run that did not start its check (2.4): the Python, the
+    # options before -- and the arguments after it of the first line ("header"); the arguments after -- alone
+    # ("arguments", rejected by the user); or the whole command line of the script with its record ("line").
+    "same_command": ("header", ("header", "arguments", "line")),
+    # Two lines of one entry in the same second (2.3): ordered by what the records hold ("content": the start of
+    # their runs, their places in their records, the first lines of their runs) or by the paths ("path", ea6c291).
+    "tie": ("content", ("content", "content-path", "path")),
     # A state alone written through docs/design/part_trials.py, which is "the state after of a trial only", after a
     # run that is no trial: passed over ("skip") or it prevents a later state alone from being taken ("block").
     "helper_state": ("skip", ("skip", "block")),
-    # Whether a run whose command line names docs/design/part_trials.py is a trial (plan line 222: "which it tells by
-    # the command line of the run as well"): any such line ("any"), only that of its tempdir ("tempdir"), or only a
-    # run whose state names the helper's directory ("no", block 2.7).
+    # Whether a run whose command line names docs/design/part_trials.py is a trial (2.5: every run of the helper):
+    # any such line ("any"), only that of its tempdir ("tempdir", ea6c291), or only by its state ("no").
     "trial_by_line": ("any", ("any", "tempdir", "no")),
-    # A "this run" line is whole (plan line 221) with the reasons that the script gives: the reason of a file has to
+    # A "this run" line is whole (plan line 222) with the reasons that the script gives: the reason of a file has to
     # name the files of the line, in the script's order ("strict"), or only has to have the form ("form").
     "this_run_files": ("strict", ("strict", "form")),
-    # A file that is an output of the script itself (plan line 228: left out, and said so): told by its first line,
+    # A file that is an output of the script itself (plan line 230: left out, and said so): told by its first line,
     # "checkout: ..." or "cannot read: ..." ("first"), or not told ("no": it is no record).
     "outputs": ("first", ("first", "no")),
     # A line of an entry before the line of the control (only a changed record holds one): a line that does not count
     # ("line") or no line ("drop").
     "before_control": ("line", ("line", "drop")),
     # A line SURVIVED with its "this run" line: a sample of its run shows a file when the "this run" line or one of the
-    # samples between it and the line before does ("union"), or when its "this run" line does ("this_run"); in a
-    # record that the script wrote the two agree (the line is made from those samples), in a generated one not always.
+    # samples between it and the line before does ("union"), or when its "this run" line does ("this_run").
     "survived_samples": ("union", ("union", "this_run")),
     # Whether the commit of a state that is none (cut, incomplete or with an answer that was not read) is read for
     # "a run of the commit of the check" (it is none, so by the letter it is not read).
@@ -93,12 +97,56 @@ CHOICES = {
     # "until the entry has run again, whatever that line shows" (the rule of the five tests): a later line of a run
     # used in the rules of the commit and versions of the check ("own"), or any later line ("any").
     "ran_again": ("own", ("own", "any")),
+    # Q1: "A control is named until its part has run again with the versions of its run and not with the option"
+    # (plan line 225): cleared by any run again that started its check ("ran", the letter), or only by one whose
+    # control is ok with the number of tests ("good", what the implementer reports its code does).
+    "control_cleared": ("ran", ("ran", "good")),
+    # Q2: a failure of the script after the check ended with an exit code before any line of a control: not reported
+    # ("letter": only "a run whose script failed after the line of its control" is), or reported ("report").
+    "failed_no_control": ("letter", ("letter", "report")),
+    # "a run by name with 3.8.0 that was cut off until a run ... has ended with its exit code": block 2.1 says "a
+    # later run"; plan line 225 says "a run" ("any": an earlier run that ended clears it as well).
+    "x380_later": ("later", ("later", "any")),
+    # Whether a run by name with 3.8.0 whose script failed (a line "tests/mutation_part.py failed") reads as cut off
+    # for that naming ("yes") or not ("no": it ended by a failure, which is a report or a control that failed).
+    "x380_failed": ("no", ("no", "yes")),
+    # Which runs whose script failed after the line of their control are reported: every run used in the rules
+    # ("rules") or only those of the commit of the check ("own").
+    "failed_report_runs": ("rules", ("rules", "own")),
+    # Two runs, neither of which started its check, in two files (or one file given twice), with the same start,
+    # the same command line and lines that are those of the other or their beginning: two runs ("no", the letter:
+    # "a run that started its check stands twice") or the same run given twice, exit code 2 ("yes").
+    "twice_unstarted": ("no", ("no", "yes")),
+    # "With a report to the user: ... a run without a state before" (plan line 224 at e8d91e0): only for a run that
+    # started its check ("check"), or for any run of a part that has no state before ("any").
+    "no_before_report": ("check", ("check", "any")),
+    # A first line whose command line cannot be split (only a changed record holds one): no record ("no-record", 2)
+    # or accepted ("accept").
+    "header_unsplittable": ("no-record", ("no-record", "accept")),
+    # How the files hidden from git status in the checkout are looked for (the rule of a clean tree, 1.4): each
+    # ignored file ("files": the rule) or with --directory, an ignored directory as one entry ("directory").
+    "hidden_way": ("files", ("files", "directory")),
+    # The line of a signal after the end of the check names its exit code, 128 + N: only that form is a line of the
+    # script ("strict"), or any number ("any").
+    "late_number": ("strict", ("strict", "any")),
+    # A control missing because the check ended with an exit code before it, of a run that selects no entry (a --part
+    # that the check refuses, an empty part, words that select nothing): named as a control that failed ("name", the
+    # letter of 2.1), or not named ("skip": such a run holds no entry).
+    "control_noentry": ("name", ("name", "skip")),
+    # A control that failed of a run of another commit: named ("any", the letter) or only those of the commit of the
+    # check ("own").
+    "control_own": ("any", ("any", "own")),
+    # A run without a state before: reported, and the rest of what is to be dealt with for it named as for any run
+    # ("no"), or nothing more ("yes").
+    "no_before_stop": ("no", ("no", "yes")),
 }
 
-#: The readings that the script of ea6c291 was found to take (phase 2), so that only what is not yet explained shows.
+#: The readings that the script of e8d91e0 was found to take (phase 2), so that only what is not yet explained shows.
 SCRIPT_PROFILE: dict[str, str] = {
-    "stale_alone": "reported", "stale_other_commit": "listed", "trial_by_line": "tempdir", "tie": "path",
-    "this_run_files": "form", "before_control": "drop", "survived_samples": "this_run",
+    "before_control": "drop", "this_run_files": "form", "control_cleared": "good", "stale_unknown_commit": "listed",
+    "unknown_no_state": "skip", "hidden_way": "directory", "header_unsplittable": "accept", "tie": "content-path",
+    "late_number": "any", "control_noentry": "skip", "control_own": "own", "no_before_stop": "yes",
+    "survived_samples": "this_run",
 }
 
 FIVE = frozenset(
@@ -119,8 +167,8 @@ NOT_TMP_ALONE = " (not /tmp: this state did not look where the check works)"
 UNREAD = "not read: "
 
 STAMP = re.compile(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) (.*)", re.S)
-HEADER = re.compile(r"tests/mutation_part\.py, form 3, (a part|a state alone): (.*)", re.S)
-OLDER = re.compile(r"tests/mutation_part\.py, (?:a part|a state alone|form (?!3,)\d+, )")
+HEADER = re.compile(r"tests/mutation_part\.py, form 4, (a part|a state alone): (.*)", re.S)
+OLDER = re.compile(r"tests/mutation_part\.py, (?:a part|a state alone|form (?!4,)\d+, )")
 FIRST = re.compile(r"part (\d+)/(\d+): entries (\d+) to (\d+) of the (\d+) selected")
 CONTROL_OK = re.compile(r"ok        control \(no change\): (\d+|\?) tests passed")
 CONTROL_FAILED = "FAILED    control (no change): the tests do not pass as they are"
@@ -155,10 +203,14 @@ CUT_OFF = re.compile(r"cut off by signal (\d+)")
 EXIT = re.compile(r"exit code: (-?\d+)")
 OTHERWISE = re.compile(r"the check ended otherwise, (?:by signal \d+|with exit code -?\d+): tests/mutation_part\.py exits with 4")
 FAILED = "tests/mutation_part.py failed: "
+LATE = re.compile(r"signal (\d+) came after the end of the check: tests/mutation_part\.py exits with (\d+)")
 
 K_COMMIT = "commit:"
 K_STATUS = "git status --porcelain --untracked-files=all:"
-K_HIDDEN = "hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file):"
+K_HIDDEN = (
+    "hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, "
+    "but those below __pycache__/ and src/pytest_waves.egg-info/):"
+)
 K_PYTHON = "python:"
 K_PIP = "python -m pip list:"
 K_TAKEN = "variables taken out of the environment:"
@@ -356,6 +408,7 @@ class Line:
     sample_from: int = 0
     sample_to: int | None = None
     position: int = 0
+    place: int = 0  # its line number in its record (2.3)
     run: "Run | None" = None
     reasons: list[str] = field(default_factory=list)  # why it does not count
     meets: bool = False  # the rule of the five tests
@@ -381,10 +434,17 @@ class Run:
     start: int
     form: str  # "a part", "a state alone", or "" for a run whose command line was cut
     command_line: str
-    raw: list[str] = field(default_factory=list)  # the lines of the run, for "the same run given twice"
-    raw_cut_last: bool = False
+    raw: list[bytes] = field(default_factory=list)  # the lines of the run as bytes, for "the same run given twice"
+    raw_cut_last: bool = False  # its last line was cut (no end, or the mark of a cut)
+    raw_cuts: list[bool] = field(default_factory=list)  # for each line of raw, whether it was cut
+    given: int = 0  # the place of its file among what was given
+    place: int = 0  # the number of its first line in its record
+    key: tuple | None = None  # its command line but for its record (2.4): the Python, the options, the arguments
+    failed_where: str = ""  # where the line of a failure of the script stands: command, control, after-control, after-exit
+    late: int | None = None  # the signal that came after the end of the check
+    header_bad: bool = False  # the command line of the first line cannot be split (choice header_unsplittable)
     argv: list[str] = field(default_factory=list)
-    helper: str = ""  # tempdir, deadlock or ""
+    helper: str = ""  # the command of docs/design/part_trials.py, or ""
     anyway_option: bool = False
     arguments: list[str] | None = None  # of the check, None for a state alone
     label: str | None = None  # of a state alone
@@ -430,7 +490,10 @@ class Run:
     @property
     def is_check(self) -> bool:
         """Whether the run started its check: a part whose command line was written whole and can be split."""
-        return self.form == "a part" and self.refused is None and self.command is not None and not self.command_bad
+        return (
+            self.form == "a part" and self.refused is None and self.command is not None and not self.command_bad
+            and not self.header_bad
+        )
 
     @property
     def in_rules(self) -> bool:
@@ -448,7 +511,7 @@ class Item:
     continued: list[str] = field(default_factory=list)
     cut: bool = False  # the line was cut
     cut_state: bool = False  # a state whose last line was cut
-    raw: list[str] = field(default_factory=list)
+    raw: list[bytes] = field(default_factory=list)
 
 
 def _items(path: str, data: bytes) -> list[Item]:
@@ -472,20 +535,20 @@ def _items(path: str, data: bytes) -> list[Item]:
             if state_open and content.startswith(" "):
                 # a line of the state that was cut (also inside its indentation): the state is none
                 items[-1].cut_state = True
-                items[-1].raw.append(text)
+                items[-1].raw.append(raw)
             else:
-                items.append(Item(number, "", content, cut=True, raw=[text]))
+                items.append(Item(number, "", content, cut=True, raw=[raw]))
             state_open = False
             continue
         if text.startswith("    ") and state_open:
             items[-1].continued.append(text[4:])
-            items[-1].raw.append(text)
+            items[-1].raw.append(raw)
             continue
         found = STAMP.fullmatch(text)
         if found is None:
             raise Unreadable(f"{path}, line {number}: a line in no form of the record: {text[:80]!r}")
         seconds(found[1])
-        item = Item(number, found[1], found[2], raw=[text])
+        item = Item(number, found[1], found[2], raw=[raw])
         items.append(item)
         state_open = found[2].startswith("state ")
     return items
@@ -510,6 +573,7 @@ def _form_of(item: Item) -> str:
         ("exit", lambda t: EXIT.fullmatch(t) is not None),
         ("otherwise", lambda t: OTHERWISE.fullmatch(t) is not None),
         ("failed", lambda t: t.startswith(FAILED)),
+        ("late", lambda t: (found := LATE.fullmatch(t)) is not None and (LATE_ANY[0] or int(found[2]) == 128 + int(found[1]))),
     ):
         if test(text):
             return form
@@ -517,6 +581,7 @@ def _form_of(item: Item) -> str:
 
 
 STRICT_FILES = [True]
+LATE_ANY = [False]
 DROP_BEFORE_CONTROL = [False]
 
 
@@ -537,7 +602,7 @@ def _whole_this_run(text: str) -> bool:
     return -1 not in positions and positions == sorted(set(positions))
 
 
-def read_record(path: str, choices: dict[str, str]) -> list[Run]:
+def read_record(path: str, choices: dict[str, str], given: int = 0) -> list[Run]:
     try:
         data = Path(path).read_bytes()
     except OSError as error:
@@ -559,18 +624,26 @@ def read_record(path: str, choices: dict[str, str]) -> list[Run]:
             raise Unreadable(f"{path}: a record of an older tests/mutation_part.py")
     runs: list[Run] = []
     bodies: list[list[Item]] = []
+
+    def attach(run: Run, item: Item) -> None:
+        """The physical lines of an item, each with whether it was cut, for "the same run given twice"."""
+        for index, piece in enumerate(item.raw):
+            run.raw.append(piece)
+            last = index == len(item.raw) - 1
+            run.raw_cuts.append(item.cut or (last and item.cut_state))
+
     for item in items:
         if item.cut:
             if runs:
                 bodies[-1].append(item)
-                runs[-1].raw.append(item.raw[0])
+                attach(runs[-1], item)
             continue
         form = _form_of(item)
         if form == "header":
             found = HEADER.fullmatch(item.text)
             assert found is not None
-            run = Run(path, len(runs), item.stamp, seconds(item.stamp), found[1], found[2])
-            run.raw.extend(item.raw)
+            run = Run(path, len(runs), item.stamp, seconds(item.stamp), found[1], found[2], given=given, place=item.number)
+            attach(run, item)
             runs.append(run)
             bodies.append([])
             continue
@@ -578,11 +651,11 @@ def read_record(path: str, choices: dict[str, str]) -> list[Run]:
             raise Unreadable(f"{path}, line {item.number}: the record does not begin with the command line of the script")
         item.form = form  # type: ignore[attr-defined]
         bodies[-1].append(item)
-        runs[-1].raw.extend(item.raw)
-    if items and items[-1].cut and not data.endswith(b"\n") and runs:
-        runs[-1].raw_cut_last = True
+        attach(runs[-1], item)
+    for run in runs:
+        run.raw_cut_last = bool(run.raw_cuts) and run.raw_cuts[-1]
     for run, body in zip(runs, bodies):
-        _read_header(run)
+        _read_header(run, choices)
         _read_run(run, body)
     return runs
 
@@ -608,23 +681,51 @@ def _parse_part_arguments(rest: list[str]) -> tuple[bool, list[str] | None, str 
     return anyway, check, None
 
 
-def _read_header(run: Run) -> None:
+#: The commands of docs/design/part_trials.py at e8d91e0 that write a record, with the place of RECORD in their
+#: arguments after the command and how the rest is read: "part" as the command of a part reads it after RECORD
+#: ([OPTION ...] -- [ARGUMENT ...], or --state LABEL), "check" the arguments of the check directly.
+HELPER_COMMANDS = {
+    "tempdir": (1, "part"), "conditions": (1, "part"), "part": (0, "part"), "deadlock": (0, "check"),
+    "inject": (1, "check"), "blockmark": (0, "check"),
+}
+
+
+def _read_header(run: Run, choices: dict[str, str]) -> None:
     try:
         argv = shlex.split(run.command_line)
     except ValueError as error:
-        raise Unreadable(f"{run.where()}: the command line of the script cannot be split: {error}") from error
+        if choices["header_unsplittable"] == "no-record":
+            raise Unreadable(f"{run.where()}: the command line of the script cannot be split: {error}") from error
+        run.header_bad = True
+        return
     run.argv = argv
+    if len(argv) >= 2 and Path(argv[1]).name == "part_trials.py":
+        # A run of the helper: a trial (2.5), whatever its command; what it holds is read as far as it can be.
+        run.helper = argv[2] if len(argv) >= 3 else "?"
+        anyway, check, label = False, None, None
+        found = HELPER_COMMANDS.get(run.helper)
+        if found is not None:
+            skip, how = found
+            rest = argv[4 + skip :]
+            try:
+                if how == "part":
+                    anyway, check, label = _parse_part_arguments(rest)
+                else:
+                    check = rest
+            except ValueError:
+                pass
+        if run.form == "a state alone" and label is None:
+            label = "?"
+        if run.form == "a part" and label is not None:
+            run.anomalies.append("a state alone through the helper written as a part")
+            label = None
+        run.anyway_option, run.arguments, run.label = anyway, check, label
+        return
     try:
-        if len(argv) >= 3 and argv[1].endswith("mutation_part.py"):
+        if len(argv) >= 3 and Path(argv[1]).name == "mutation_part.py":
             if argv[2].startswith("-"):
                 raise ValueError("no record")
             anyway, check, label = _parse_part_arguments(argv[3:])
-        elif len(argv) >= 5 and argv[1].endswith("part_trials.py") and argv[2] == "tempdir":
-            run.helper = "tempdir"
-            anyway, check, label = _parse_part_arguments(argv[5:])
-        elif len(argv) >= 4 and argv[1].endswith("part_trials.py") and argv[2] == "deadlock":
-            run.helper = "deadlock"
-            anyway, check, label = False, argv[4:], None
         else:
             raise ValueError("neither the script nor its helper")
     except ValueError as error:
@@ -632,6 +733,9 @@ def _read_header(run: Run) -> None:
     if (label is None) != (run.form == "a part"):
         raise Unreadable(f"{run.where()}: the command line does not fit {run.form!r}")
     run.anyway_option, run.arguments, run.label = anyway, check, label
+    if label is None:
+        rest = argv[3:]
+        run.key = (argv[0], tuple(rest[: rest.index("--")]), tuple(rest[rest.index("--") + 1 :]))
 
 
 def _check_arguments(arguments: list[str]) -> tuple[tuple[int, int] | None, list[str], bool]:
@@ -731,7 +835,20 @@ def _read_run(run: Run, body: list[Item]) -> None:
         elif form == "otherwise":
             run.otherwise = True
         elif form == "failed":
+            if run.failed is not None:
+                run.anomalies.append("a second line of a failure of the script")
+                continue
             run.failed = text[len(FAILED):]
+            if run.command is None or run.command_bad:
+                run.failed_where = "command"  # before the check started: the run did not start its check
+            elif run.control is None and run.exit_code is None and not run.otherwise:
+                run.failed_where = "control"  # before the line of its control, while the check ran
+            elif run.exit_code is None and not run.otherwise:
+                run.failed_where = "after-control"
+            else:
+                run.failed_where = "after-exit"  # after the check had ended (its state after, or a line after it)
+        elif form == "late":
+            run.late = int(LATE.fullmatch(text)[1])  # type: ignore[index]
         elif form == "check":
             if run.command is None or run.command_bad:
                 run.anomalies.append(f"line {item.number}: a line of the check in a run that did not start its check")
@@ -755,7 +872,7 @@ def _read_run(run: Run, body: list[Item]) -> None:
                 if run.control is not None:
                     run.anomalies.append(f"line {item.number}: a second line of the control")
                     continue
-                last = Line(moment, item.stamp, "ok" if found else "FAILED", "", check, found[1] if found else "", run=run)
+                last = Line(moment, item.stamp, "ok" if found else "FAILED", "", check, found[1] if found else "", run=run, place=item.number)
                 last.sample_from = 0  # the sample at the start
                 run.control = last
                 continue
@@ -771,7 +888,7 @@ def _read_run(run: Run, body: list[Item]) -> None:
                 previous_to = last.sample_to if last is not None and last.sample_to is not None else max(0, len(run.samples) - 1)
                 last = Line(
                     moment, item.stamp, verdict, found[1], check, found[2] if verdict == "killed" else "",
-                    position=len(run.lines), run=run,
+                    position=len(run.lines), run=run, place=item.number,
                 )
                 last.sample_from = previous_to
                 run.lines.append(last)
@@ -811,36 +928,62 @@ class Result:
     anomalies: list[str] = field(default_factory=list)
 
 
-def git(repo: Path, *arguments: str) -> str:
+#: git as the reader runs it: no lock in .git, no hook of the configuration that could hide a change (1.6).
+GIT = ("git", "--no-optional-locks", "-c", "core.fsmonitor=false")
+#: Seconds that a command of git may take (the limit of a command of the state, 1.3).
+LIMIT = 60
+#: How the files hidden from git status are looked for: every ignored file ("files", the rule: no untracked file but
+#: below __pycache__/ and src/pytest_waves.egg-info/), or with --directory as the command of a part does ("directory":
+#: an ignored directory as a whole is one entry, an empty one among them).
+HIDDEN_WAY = ["files"]
+
+
+def git(repo: Path, *arguments: str, errors_matter: bool = False) -> str:
+    environment = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
     try:
-        done = subprocess.run(["git", "--no-optional-locks", *arguments], cwd=repo, capture_output=True, text=True)
+        done = subprocess.run([*GIT, *arguments], cwd=repo, capture_output=True, text=True, env=environment, timeout=LIMIT)
+    except subprocess.TimeoutExpired as error:
+        raise Unreadable(f"git {' '.join(arguments)} did not end within {LIMIT} s") from error
     except OSError as error:
         raise Unreadable(f"git cannot be run: {error}") from error
     if done.returncode != 0:
         raise Unreadable(f"git {' '.join(arguments)}: {done.stderr.strip()}")
+    if errors_matter and done.stderr.strip():
+        raise Unreadable(f"git {' '.join(arguments)} wrote to its error output, so it is not read: {done.stderr.strip()[:200]}")
     return done.stdout
+
+
+def made_by_python(path: str) -> bool:
+    return "__pycache__" in path.split("/")[:-1] or path.startswith("src/pytest_waves.egg-info/")
 
 
 def load_list(repo: Path) -> tuple[list[str], str]:
     head = git(repo, "rev-parse", "HEAD").strip()
-    status = git(repo, "status", "--porcelain", "--untracked-files=all")
+    status = git(repo, "status", "--porcelain", "--untracked-files=all", errors_matter=True)
     if status.strip():
         raise Unreadable(f"the tree of the checkout is not clean: {status.splitlines()[0]}")
     listed = git(repo, "ls-files", "-v", "-z")
     marked = [entry for entry in listed.split("\0") if entry and (entry[:1].islower() or entry[:1] == "S")]
-    every = set(git(repo, "ls-files", "-z", "--others", "--ignored", "--exclude-standard").split("\0"))
-    usual = set(git(repo, "ls-files", "-z", "--others", "--ignored", "--exclude-per-directory=.gitignore").split("\0"))
-    if marked or (every - usual - {""}):
-        raise Unreadable("the tree of the checkout is not clean: a file is hidden from git status")
+    way = ["--directory"] if HIDDEN_WAY[0] == "directory" else []
+    ignored = [
+        path for path in git(repo, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", *way).split("\0")
+        if path and not made_by_python(path)
+    ]
+    if marked or ignored:
+        raise Unreadable("the tree of the checkout is not clean: a file is hidden from git status: " + ", ".join((marked + ignored)[:3]))
     spec = importlib.util.spec_from_file_location("mutation_check_of_the_checkout", repo / "tests" / "mutation_check.py")
     if spec is None or spec.loader is None:
         raise Unreadable(f"no tests/mutation_check.py in {repo}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
+    dont_write = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
     try:
         spec.loader.exec_module(module)
     except Exception as error:  # noqa: BLE001
         raise Unreadable(f"the list cannot be read: {error}") from error
+    finally:
+        sys.dont_write_bytecode = dont_write
     return [mutation.name for mutation in module.MUTATIONS], head
 
 
@@ -873,13 +1016,15 @@ def judge(records: list[str], repo: Path, tests: int, choices: dict[str, str] | 
     choices = {key: default for key, (default, _others) in CHOICES.items()} | (choices or {})
     result = Result()
     try:
+        HIDDEN_WAY[0] = choices["hidden_way"]
         result.names, result.head = load_list(repo)
         runs: list[Run] = []
         STRICT_FILES[0] = choices["this_run_files"] == "strict"
+        LATE_ANY[0] = choices["late_number"] == "any"
         DROP_BEFORE_CONTROL[0] = choices["before_control"] == "drop"
-        for record in records:
+        for given, record in enumerate(records):
             try:
-                found = read_record(record, choices)
+                found = read_record(record, choices, given)
             except OutputOfTheScript:
                 result.anomalies.append(f"{record}: an output of the script, left out")
                 continue
@@ -892,44 +1037,79 @@ def judge(records: list[str], repo: Path, tests: int, choices: dict[str, str] | 
     return result
 
 
-def _same(one: Run, other: Run) -> bool:
-    """The lines of one are those of the other or their beginning."""
-    short, long = (one, other) if len(one.raw) <= len(other.raw) else (other, one)
-    whole = short.raw[:-1] if short.raw_cut_last else short.raw
-    if long.raw[: len(whole)] != whole:
+CUT_BYTES = CUT.encode()
+
+
+def _prefix(short: Run, long: Run) -> bool:
+    """The lines of ``short`` are those of ``long`` or their beginning, its last line perhaps cut (2.2): a beginning
+    of the other's line with the mark of a cut taken off, compared as bytes (a line cut inside a character)."""
+    n = len(short.raw)
+    if n == 0 or n > len(long.raw) or short.raw[: n - 1] != long.raw[: n - 1]:
         return False
-    if short.raw_cut_last:
-        if len(long.raw) <= len(whole):
-            return False
-        return long.raw[len(whole)].startswith(short.raw[-1])
-    return True
+    last, other = short.raw[n - 1], long.raw[n - 1]
+    if last == other:
+        return True
+    if not short.raw_cuts[n - 1]:
+        return False
+    piece = last[: -len(CUT_BYTES)] if last.endswith(CUT_BYTES) else last
+    other = other[: -len(CUT_BYTES)] if other.endswith(CUT_BYTES) else other
+    return other.startswith(piece)
+
+
+def _same(one: Run, other: Run) -> bool:
+    return _prefix(one, other) or _prefix(other, one)
+
+
+def control_state(run: Run, tests: int) -> str:
+    """ok, short (ok without the number of tests), failed, ended (missing: the check ended with an exit code before
+    it), script (missing: the script failed before it) or cut (missing: the part was cut off before it)."""
+    if run.control is not None:
+        if run.control.verdict == "FAILED":
+            return "failed"
+        if run.control.number != str(tests) and run.own:
+            return "short"
+        return "ok"
+    if run.failed is not None and run.failed_where in ("command", "control"):
+        return "script"  # the line of a failure takes precedence (2.1)
+    if run.exit_code is not None or run.otherwise:
+        return "ended"  # [C14]
+    if run.failed is not None:
+        return "script"
+    return "cut"  # a signal, a kill of the group, a restart, or a record that filled (4.1)
 
 
 def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str]) -> None:
     names = result.names
     count = len(names)
     number_of = {name: index + 1 for index, name in enumerate(names)}
-    # The same run given twice: a run that started its check, with the same start and command line.
-    seen: dict[tuple[str, str], list[Run]] = {}
+    # The same run given twice (2.2): the same start and command line, the lines of one those of the other or their
+    # beginning; at two places of one record only when both started their check.
+    groups: dict[tuple[str, str], list[Run]] = {}
     for run in runs:
-        if not run.is_check:
-            continue
-        for other in seen.get((run.stamp, run.command_line), []):
-            if _same(run, other):
-                raise Unreadable(f"the same run is given twice: {other.where()} and {run.where()}")
-        seen.setdefault((run.stamp, run.command_line), []).append(run)
-    # Trials and runs with the option, told by the command line as well (plan line 222).
+        groups.setdefault((run.stamp, run.command_line), []).append(run)
+    for group in groups.values():
+        for index, one in enumerate(group):
+            for other in group[index + 1 :]:
+                started = (one.is_check, other.is_check)
+                if one.given == other.given and not all(started):
+                    continue
+                if one.given != other.given and not any(started) and choices["twice_unstarted"] == "no":
+                    continue
+                if _same(one, other):
+                    raise Unreadable(f"the same run is given twice: {one.where()} and {other.where()}")
+    # Trials and runs with the option, told by the command line as well (2.5).
     for run in runs:
         states = [run.before, *run.states_after]
-        by_line = choices["trial_by_line"] == "any" and bool(run.helper) or choices["trial_by_line"] == "tempdir" and run.helper == "tempdir"
-        run.trial = by_line or any(
-            state is not None and state.note == "given" for state in states
+        by_line = (
+            choices["trial_by_line"] == "any" and bool(run.helper)
+            or choices["trial_by_line"] == "tempdir" and run.helper == "tempdir"
         )
+        run.trial = by_line or any(state is not None and state.note == "given" for state in states)
         run.anyway = run.form == "a part" and (run.anyway_option or bool(run.before is not None and run.before.ok and run.before.anyway))
     # The state after: the first state alone after the run, in its record, that is a state.
-    by_record: dict[str, list[Run]] = {}
+    by_record: dict[tuple[int, str], list[Run]] = {}
     for run in runs:
-        by_record.setdefault(run.record, []).append(run)
+        by_record.setdefault((run.given, run.record), []).append(run)
     for group in by_record.values():
         for index, run in enumerate(group):
             if not run.is_check or (run.after is not None and run.after.ok):
@@ -937,7 +1117,7 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
             for later in group[index + 1 :]:
                 if later.is_check:
                     run.no_state_ever = True
-                    run.blocked_by = later  # type: ignore[attr-defined]
+                    run.blocked_by = later
                     break
                 if later.form != "a state alone" or later.before is None or not later.before.ok or later.gives_state_to is not None:
                     continue
@@ -948,7 +1128,14 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
                     break
                 run.after, run.after_from, later.gives_state_to = later.before, "--state", run
                 break
-    runs = sorted(runs, key=lambda run: (run.start, run.record, run.index))
+    # The order of the runs (2.3): by what the records hold, never by the paths ("tie": "path" is the reading of
+    # ea6c291), and in the end by their bytes, so that the order in which they are given decides nothing.
+    if choices["tie"] == "path":
+        runs = sorted(runs, key=lambda run: (run.start, str(Path(run.record).resolve()), run.index))
+    elif choices["tie"] == "content-path":
+        runs = sorted(runs, key=lambda run: (run.start, run.place, run.command_line, str(Path(run.record).resolve()), run.given, run.index))
+    else:
+        runs = sorted(runs, key=lambda run: (run.start, run.place, run.command_line, run.raw))
     result.runs = runs
     sequence = {id(run): index for index, run in enumerate(runs)}
     # What each run is.
@@ -961,11 +1148,13 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
         if run.form == "a state alone":
             run.kind = "a state alone" + (" (through the helper)" if run.trial else "")
             continue
-        if run.form != "a part":
-            run.kind = "a run whose command line was cut"
+        if run.header_bad:
+            run.kind = "a run whose first line cannot be split"
             continue
-        assert run.arguments is not None
-        run.part, run.words, run.part_refused = _check_arguments(run.arguments)
+        if run.arguments is not None:
+            run.part, run.words, run.part_refused = _check_arguments(run.arguments)
+        else:
+            run.part, run.words, run.part_refused = None, ["?"], False  # a run of the helper not read further
         what = (
             "a run by name" if run.words
             else f"a part {run.part[0]}/{run.part[1]} of the whole list" if run.part
@@ -982,8 +1171,9 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
         else:
             run.kind = what
     checks = [run for run in runs if run.is_check]
-    # The measure of the versions: the run without words that started first, of the commit of the check, not with the
-    # option and no trial; where there is none, the run that started first (2.12).
+    # The measure of the versions: the run without words that started first, of the commit of the check, neither with
+    # the option nor a trial; where there is none, the run that started its check first, of those with a state
+    # before, neither with the option nor a trial.
     candidates = [
         run for run in checks
         if run.in_rules and not run.words and not run.part_refused and run.own and run.before is not None and run.before.ok
@@ -1029,12 +1219,17 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
             run.void.append("its versions cannot be read")
         if not run.own:
             run.void.append("a run of another commit than the checkout's: listed apart")
-        if run.control is None:
-            run.void.append("no control")
-        elif run.control.verdict == "FAILED":
+        situation = control_state(run, tests)
+        if situation == "failed":
             run.void.append("the control failed")
-        elif run.control.number != str(tests) and run.own:
-            run.void.append(f"the control gives {run.control.number} tests, not {tests}")
+        elif situation == "short":
+            run.void.append(f"the control gives {run.control.number} tests, not {tests}")  # type: ignore[union-attr]
+        elif situation == "ended":
+            run.void.append("no control: the check ended with an exit code before it")
+        elif situation == "script":
+            run.void.append("no control: the script failed before it")
+        elif situation == "cut":
+            run.void.append("no control: the part was cut off before it")
         if run.no_state_ever:
             run.void.append("no state after can be written for it any more")
         elif after is None or not after.ok:
@@ -1060,8 +1255,8 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
     def order(line: Line) -> tuple:
         assert line.run is not None
         if choices["tie"] == "path":
-            return (line.time, line.run.record, line.run.index, line.position)
-        return (line.time, sequence[id(line.run)], line.position)
+            return (line.time, str(Path(line.run.record).resolve()), line.run.index, line.position)
+        return (line.time, line.run.start, line.place, line.run.command_line, sequence[id(line.run)], line.position)
 
     def is_mine(run: Run) -> bool:
         return run.in_rules and run.own and run.versions == "check"
@@ -1077,7 +1272,16 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
                 result.anomalies.append(f"{run.where()}: a line of entry {number_of[line.name]}, which the run does not hold")
         if len({line.name for line in run.lines}) != len(run.lines):
             result.anomalies.append(f"{run.where()}: an entry has two lines in one run")
-    stale_runs = lambda run: run.in_rules and (run.own or choices["stale_other_commit"] == "reports")  # noqa: E731
+
+    def stale_runs(run: Run) -> bool:
+        if not run.in_rules:
+            return False
+        if run.own:
+            return True
+        if run.commit is None:
+            return choices["stale_unknown_commit"] == "reports"
+        return choices["stale_other_commit"] == "reports"
+
     for name in [*names, *(name for name in every if name not in number_of)]:
         lines = sorted(every.get(name, []), key=order)
         for line in lines:
@@ -1139,7 +1343,7 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
         for line in mine:
             if line.verdict in ("SURVIVED", "BROKEN") and not later_counting(order(line)):
                 if line in counting and any(order(other) < order(line) for other in counted_ab):
-                    pass  # the run again of plan line 197: it names the entry no more (2.10)
+                    pass  # the run again of plan line 199: it names the entry no more
                 else:
                     again.append(f"a line {line.verdict} ({line.run.where()})")  # type: ignore[union-attr]
             own_reasons = [
@@ -1163,9 +1367,10 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
                 continue
             if run.words:
                 continue
-            if run.control is None or run.control.verdict != "ok":
+            situation = control_state(run, tests)
+            if situation not in ("ok", "short", "cut"):
                 continue  # the part runs again (to be dealt with): its entries are not named one by one
-            if choices["noline_control"] == "full" and run.control.number != str(tests):
+            if situation == "short" and choices["noline_control"] == "full":
                 continue
             held = run.holds is not None and run.holds[0] <= number_of[name] <= run.holds[1]
             if held and all(line.name != name for line in run.lines):
@@ -1174,7 +1379,7 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
                     if choices["noline"] == "later" else bool(counting)
                 )
                 if not cleared:
-                    again.append(f"no line in {run.kind} ({run.where()})")
+                    again.append(f"no line in {run.kind} ({run.where()})" + (" (cut off before its control)" if situation == "cut" else ""))
         if again:
             result.again[name] = again
     # Over all records: what the runs without words hold.
@@ -1192,21 +1397,27 @@ def _judge(result: Result, runs: list[Run], tests: int, choices: dict[str, str])
                 pairs.setdefault((sequence[id(one)], sequence[id(other)]), []).append(number)
     for (one, other), numbers in pairs.items():
         result.twice.append(f"{runs[one].where()} and {runs[other].where()} both hold entries {numbers[0]} to {numbers[-1]}")
-    _dealt_with(result, runs, checks, tests, choices)
+    _dealt_with(result, runs, checks, tests, choices, sequence)
     # The exit code.
     complete = not result.missing
     killed = all(result.verdicts.get(name) == "killed" for name in names)
     result.exit_code = 0 if complete and killed and not result.again and not result.unknown else 1
 
 
-def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, choices: dict[str, str]) -> None:
-    """What is to be dealt with before the next part starts (plan line 223)."""
+def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, choices: dict[str, str],
+                sequence: dict[int, int]) -> None:
+    """What is to be dealt with before the next part starts (plan line 224)."""
+    later = lambda one, other: sequence[id(other)] > sequence[id(one)]  # noqa: E731
     for run in checks:
         where = run.where()
-        if run.in_rules and any(line.verdict == "STALE" for line in run.lines):
+        if run.in_rules and run.own and any(line.verdict == "STALE" for line in run.lines):
             result.with_report.append(f"{where}: a line STALE")
         if not run.in_rules:
             continue
+        if run.before is None or not run.before.ok:
+            result.with_report.append(f"{where}: a run without a state before")
+            if choices["no_before_stop"] == "yes":
+                continue
         differs = next((r for r in run.void if r.startswith("the state after differs")), None)
         if differs is not None:
             result.with_report.append(f"{where}: {differs}")
@@ -1214,14 +1425,39 @@ def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, 
             result.with_report.append(f"{where}: a process of a check in the state after")
         if run.versions == "other":
             result.with_report.append(f"{where}: neither the versions of the measure nor pytest-xdist 3.8.0 alone")
-        if run.control is None or run.control.verdict == "FAILED" or (run.control.number != str(tests) and run.own):
-            again_later = any(
-                other.start > run.start and other is not run and other.in_rules and other.versions == run.versions
-                and (other.part, other.words) == (run.part, run.words)
-                for other in checks
-            )
-            if not again_later:
-                result.without_report.append(f"{where}: the control: {run.control.text if run.control else 'missing'}")
+        situation = control_state(run, tests)
+        # A run whose script failed after the line of its control: reported, and the work stops (2.1).
+        if run.failed is not None and (choices["failed_report_runs"] == "rules" or run.own):
+            if run.control is not None and run.failed_where in ("after-control", "after-exit"):
+                result.with_report.append(f"{where}: its script failed after the line of its control: {run.failed}")
+            elif run.control is None and run.failed_where == "after-exit" and choices["failed_no_control"] == "report":
+                result.with_report.append(f"{where}: its script failed after its check had ended: {run.failed}")
+        selects_nothing = run.part_refused or (run.holds is None and not run.words) or (
+            run.words and not any(any(word in name for word in run.words) for name in result.names))
+        skip_control = (
+            choices["control_noentry"] == "skip" and selects_nothing
+            or choices["control_own"] == "own" and not run.own
+        )
+        if situation in ("failed", "short", "ended", "script") and not skip_control:
+            def cleared_by(other: Run) -> bool:
+                if other is run or not later(run, other) or not other.in_rules or other.versions != run.versions:
+                    return False
+                if (other.part, other.words) != (run.part, run.words):
+                    return False
+                return choices["control_cleared"] == "ran" or control_state(other, tests) == "ok"
+            if not any(cleared_by(other) for other in checks):
+                result.without_report.append(f"{where}: the control ({situation}): find the cause and run the part again")
+        # A run by name with pytest-xdist 3.8.0 that was cut off, before or after its control (2.1).
+        cut = run.exit_code is None and not run.otherwise and (run.failed is None or choices["x380_failed"] == "yes")
+        if run.words and run.versions == "3.8.0" and cut:
+            def ended(other: Run) -> bool:
+                return (
+                    other is not run and other.in_rules and other.own and other.versions == "3.8.0"
+                    and other.arguments == run.arguments and (other.exit_code is not None or other.otherwise)
+                    and (later(run, other) or choices["x380_later"] == "any")
+                )
+            if not any(ended(other) for other in checks):
+                result.without_report.append(f"{where}: a run by name with pytest-xdist 3.8.0 that was cut off: run it again with 3.8.0")
         if run.no_state_ever:
             result.without_report.append(f"{where}: no state after can be written for it any more")
         elif run.after is None or not run.after.ok:
@@ -1229,15 +1465,24 @@ def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, 
     for run in runs:
         if run.form == "a state alone" and run.before is not None and run.before.ok and run.before.note == "not-tmp" and not run.trial:
             result.with_report.append(f"{run.where()}: a state alone whose temporary directory is not /tmp")
-        if run.form == "a part" and not run.is_check and run.refused is None:
-            same = [
-                other for other in runs
-                if other.is_check and other.start >= run.start and (
-                    other.arguments == run.arguments if choices["same_command"] == "arguments" else other.command_line == run.command_line
-                )
-            ]
-            if not same:
-                result.without_report.append(f"{run.where()}: a run that did not start its check")
+        if run.form != "a part" or run.is_check or run.refused is not None or run.header_bad:
+            continue
+        # A run that did not start its check (2.4): named until a run of the same command line but for its record,
+        # neither with the option nor a trial, has started its check; a run with the option or a trial is not named.
+        if run.trial or run.anyway_option:
+            continue
+        if choices["no_before_report"] == "any" and (run.before is None or not run.before.ok):
+            result.with_report.append(f"{run.where()}: a run without a state before")
+
+        def same(other: Run) -> bool:
+            if choices["same_command"] == "arguments":
+                return other.arguments == run.arguments
+            if choices["same_command"] == "line":
+                return other.command_line == run.command_line
+            return other.key is not None and other.key == run.key
+
+        if not any(other.in_rules and later(run, other) and same(other) for other in checks):
+            result.without_report.append(f"{run.where()}: a run that did not start its check")
     # A run that started its check after the last line of a run and before the --state form wrote its state after.
     for run in checks:
         if run.after_from != "--state" or run.after is None:
@@ -1257,11 +1502,6 @@ def _dealt_with(result: Result, runs: list[Run], checks: list[Run], tests: int, 
             states.append((run.gives_state_to, run.before, "after"))
     later_before = lambda moment: [other.before for other in runs if other.form == "a part" and other.before is not None and other.before.ok and other.before.time > moment]  # noqa: E731
     for run, state, which in states:
-        own_directory = (
-            which == "after" and run.form == "a part" and run.before is not None and run.before.ok
-            and len(set(state.directories) - set(run.before.directories)) == 1
-            and (run.cut_off is not None or run.exit_code is None)
-        )
         for kind, things, attribute in (("a file of the eight names", state.files, "files"), ("a directory of a check", state.directories, "directories")):
             for thing in things:
                 if any(thing not in getattr(other, attribute) for other in later_before(state.time)):
@@ -1314,7 +1554,10 @@ def show(result: Result, tests: int) -> str:
         if run.cut_off is not None:
             end.append(f"cut off by signal {run.cut_off}")
         if run.failed is not None:
-            end.append(f"the script failed: {run.failed}")
+            end.append(f"the script failed ({run.failed_where}): {run.failed}")
+        if run.late is not None:
+            end.append(f"signal {run.late} came after the end of the check")
+        end.append(f"control: {control_state(run, tests)}")
         end.append("no state after" if after is None else f"state after from {run.after_from}" + ("" if after.ok else " (none)"))
         say("   ended: " + ", ".join(end))
         if run.void:

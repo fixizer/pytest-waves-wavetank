@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Differential test: tests/mutation_records.py of a checkout (ea6c291) against the reviewer's reader.py.
+"""Differential test: tests/mutation_records.py of a checkout (e8d91e0) against the reviewer's reader.py.
 
     python -B diff.py [--show] [--lists] [--choice KEY=VALUE ...] CHECKOUT TESTS RECORD ...
     python -B diff.py --cases DIRECTORY [NAME ...]      every case of a directory made by gen.py
@@ -111,8 +111,14 @@ def read_script(code: int, output: str, error: str) -> dict:
     }
 
 
-def read_reader(checkout: Path, tests: int, records: list[str], choices: dict[str, str]) -> tuple[dict, reader.Result]:
-    result = reader.judge(records, checkout, tests, choices)
+def read_reader(checkout: Path, tests: int, records: list[str], choices: dict[str, str], env: dict | None = None) -> tuple[dict, reader.Result]:
+    saved = dict(os.environ)
+    os.environ.update(env or {})
+    try:
+        result = reader.judge(records, checkout, tests, choices)
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
     summary = reader.summary(result)
     lines = []
     for run in result.runs:
@@ -197,11 +203,11 @@ def one(checkout: Path, tests: str, records: list[str], choices: dict[str, str],
         lists: bool = False, extra: list[str] | None = None, env: dict | None = None) -> tuple[list[str], int, int]:
     code, output, error = run_script(checkout, tests, records, extra, env)
     script = read_script(code, output, error)
-    if extra is not None or env:
+    if extra is not None:
         mine = {"exit": 2, "error": "the command line of the case (the reader is not given it)", "lines": [], "again": {}, "tally2": {}}
         result = None
     else:
-        mine, result = read_reader(checkout, int(tests), records, choices)
+        mine, result = read_reader(checkout, int(tests), records, choices, env)
     differences = compare(script, mine, lists)
     head = f"{label or ' '.join(Path(record).name for record in records)[:90]}: script {script['exit']}, reader {mine['exit']}"
     print(("SAME  " if not differences else "DIFF  ") + head)

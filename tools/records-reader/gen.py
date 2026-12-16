@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Generator of synthetic records of tests/mutation_part.py in form 3 (ea6c291), for the review of ea6c291.
+"""Generator of synthetic records of tests/mutation_part.py in form 4 (e8d91e0), for the review of e8d91e0.
 
 The text of a state, of a sample and of a "this run" line is built with the format strings of
-tests/mutation_part.py at ea6c291 (the header with its form, the mark "| " in front of every line of the check, the
-keys of a state with "hidden from git status", "variables taken out of the environment" in every state of a part,
-"not read: ..." for a command that failed, the suffix of the temporary directory, "the check ended otherwise", the
-line of a failure of the script, and the mark " <<the line was cut here>>" at the end of a line that was cut); the
-pip list and the df lines are taken from a real record of the implementer's trials of ea6c291
-(records/a-byname.txt).
+tests/mutation_part.py at e8d91e0 (the header with its form 4, the mark "| " in front of every line of the check, the
+keys of a state with the new key of the files hidden from git status, "variables taken out of the environment" in
+every state of a part, "not read: ..." for a command that failed, the suffix of the temporary directory, "the check
+ended otherwise", the line of a failure of the script and its state "after the script failed", the line of a signal
+that came after the end of the check, and the mark " <<the line was cut here>>" at the end of a line that was cut);
+the pip list and the df lines are taken from a real record of the implementer's trials of e8d91e0
+(3409401/records/a-byname.txt).  The helper's command lines (tempdir, deadlock, part, inject, conditions) are those
+of docs/design/part_trials.py at e8d91e0.
 
     from gen import *          # used by cases.py, which writes the cases below cases/
 
@@ -27,18 +29,21 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE / "repo"
 CASES = HERE / "cases"
-REAL = Path("/root/pytest-waves-check/trials/r3/ea6c291/records/a-byname.txt")
+REAL = Path("/root/pytest-waves-check/trials/r4/3409401/records/a-byname.txt")
 
 HEAD = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
 OTHER_COMMIT = "2884f2d0" + "1" * 56
 
-FORM_HEADER = "tests/mutation_part.py, form 3, "
+FORM_HEADER = "tests/mutation_part.py, form 4, "
 MARK = "| "
 CUT = " <<the line was cut here>>"
 GIVEN = " (given by docs/design/part_trials.py tempdir)"
 TAKEN_OUT = "variables taken out of the environment:"
 SET_HERE = "variables of the list that are set in the environment of this command:"
-HIDDEN = "hidden from git status (assume-unchanged, skip-worktree, ignored other than by a .gitignore file):"
+HIDDEN = (
+    "hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, "
+    "but those below __pycache__/ and src/pytest_waves.egg-info/):"
+)
 
 
 def _names(repo: Path) -> list[str]:
@@ -140,10 +145,10 @@ class Run:
             "commit": HEAD, "status": [], "hidden": [], "python": ENV, "version": "3.15.2", "pip": PIP, "unset": [],
             "nice": -10, "cores": "4,5,6,7", "anyway": False, "temporary": "/tmp", "note": "", "files": [], "kills": 0,
             "directories": [], "processes": [], "options": ["--nice", "-10", "--cores", "4-7"], "unread": {},
-            "helper": None, "given": None,
+            "helper": None, "given": None, "script": "tests/mutation_part.py",
         } | defaults
-        if self.defaults["helper"] == "tempdir" and self.defaults["given"]:
-            self.defaults["temporary"] = self.defaults["given"]
+        if self.defaults["helper"] in ("tempdir", "conditions") and self.defaults["given"]:
+            self.defaults["temporary"] = self.defaults["given"] + ("/sub" if self.defaults["helper"] == "conditions" else "")
             self.defaults["note"] = GIVEN
         self.entries: list[str] = []  # the verdicts of the lines written
         self.load, self.memory, self.space = 1.5, 8000, 3700
@@ -161,11 +166,18 @@ class Run:
     def command_line(self) -> list[str]:
         d = self.defaults
         options = [*(["--start-anyway"] if d["anyway"] else []), *d["options"]]
-        if d["helper"] == "tempdir":
+        helper = d["helper"] or ""
+        if helper == "tempdir":
             return [d["python"], "docs/design/part_trials.py", "tempdir", d["given"], self.record, *options, "--", *self.arguments]
-        if d["helper"] == "deadlock":
+        if helper == "conditions":
+            return [d["python"], "docs/design/part_trials.py", "conditions", d["given"], self.record, *options, "--", *self.arguments]
+        if helper == "part":
+            return [d["python"], "docs/design/part_trials.py", "part", self.record, *options, "--", *self.arguments]
+        if helper == "deadlock":
             return [d["python"], "docs/design/part_trials.py", "deadlock", self.record, *self.arguments]
-        return [d["python"], "tests/mutation_part.py", self.record, *options, "--", *self.arguments]
+        if helper.startswith("inject:"):
+            return [d["python"], "docs/design/part_trials.py", "inject", helper[7:], self.record, *self.arguments]
+        return [d["python"], d.get("script", "tests/mutation_part.py"), self.record, *options, "--", *self.arguments]
 
     def header(self) -> "Run":
         return self.line(FORM_HEADER + "a part: " + shlex.join(self.command_line()))
@@ -344,6 +356,17 @@ class Run:
     def failed(self, reason: str = "the record cannot be written: [Errno 28] No space left on device") -> "Run":
         return self.line(f"tests/mutation_part.py failed: {reason}")
 
+    def failed_state(self, reason: str = "RuntimeError('a failure of the script')", **over: object) -> "Run":
+        """A failure that ends the processes and writes the state after (1.5 of the block of ea6c291)."""
+        self.t += 1
+        self.failed(reason)
+        self.t += 1
+        return self.state("after the script failed", "after", **over)
+
+    def late(self, number: int = 15) -> "Run":
+        """The line of a signal that came after the end of the check (1.6)."""
+        return self.line(f"signal {number} came after the end of the check: tests/mutation_part.py exits with {128 + number}")
+
     def text(self) -> str:
         return "\n".join(self.out) + "\n"
 
@@ -358,8 +381,10 @@ def state_alone(record: str, moment: int, label: str = "after the part was cut o
     d = run.defaults
     if d["helper"] == "tempdir":
         command = [d["python"], "docs/design/part_trials.py", "tempdir", d["given"], record, "--state", label]
+    elif d["helper"] == "part":
+        command = [d["python"], "docs/design/part_trials.py", "part", record, "--state", label]
     else:
-        command = [d["python"], "tests/mutation_part.py", record, "--state", label]
+        command = [d["python"], d.get("script", "tests/mutation_part.py"), record, "--state", label]
     run.line(FORM_HEADER + "a state alone: " + shlex.join(command))
     run.state(label, "alone")
     return run.text()
@@ -377,7 +402,7 @@ def started(record: str, arguments: list[str], start: int, before: dict | None =
     return run.command()
 
 
-def part(record: str, k: int, n: int, start: int, special: dict | None = None, control: dict | None = None,
+def part(record: str, k: int, n: int, start: int, special: dict | None = None, control: dict | bool | None = None,
          stop_after: int | None = None, end: str = "finish", after: dict | None = None, before: dict | None = None,
          first: str | None = None, arguments: list[str] | None = None, finish: dict | None = None, **defaults: object) -> Run:
     """Part K/N of the whole list: every entry killed unless ``special`` says otherwise for its number.
@@ -388,7 +413,12 @@ def part(record: str, k: int, n: int, start: int, special: dict | None = None, c
     special = special or {}
     run = started(record, arguments if arguments is not None else ["--part", f"{k}/{n}"], start, before, **defaults)
     low, high = bounds(k, n)
-    run.first(first)
+    if first is not False:
+        run.first(first)
+    if control is False:  # it ends before the line of its control
+        run.t += 100
+        _end(run, end, after, finish)
+        return run
     run.control(**(control or {}))
     if not (control or {}).get("failed"):
         for number in range(low, high + 1):
@@ -426,6 +456,8 @@ def by_name(record: str, numbers: list[int], start: int, special: dict | None = 
     run = started(record, arguments if arguments is not None else words, start, before, **defaults)
     if first is not None:
         run.check(first)
+    if control is False:
+        run.t += 100
     if control is not False:
         run.control(**(control or {}))
         if not (control or {}).get("failed"):
@@ -446,6 +478,10 @@ def _end(run: Run, end: str, after: dict | None, finish: dict | None) -> None:
         run.cut(state=False)
     elif end == "failed":
         run.failed()
+    elif end == "failed-state":
+        run.failed_state(**(after or {}))
+    elif end == "exit2":  # the check ended with an exit code of its own before the rest, and the state after
+        run.finish(exit_code=2, counts=False, **(after or {}))
     elif end not in ("kill", "none"):
         raise ValueError(end)
 

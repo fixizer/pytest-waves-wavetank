@@ -1,0 +1,8 @@
+#!/bin/bash
+# a git that, once the file escape-now exists, leaves a process of another session behind that holds its output and
+# error output, then hangs itself: a command of the state whose pipes outlive its process group
+if [ -e /root/pytest-waves-review-records/re8/escape-now ]; then
+  setsid sleep 612 &
+  exec sleep 613
+fi
+exec /usr/bin/git "$@"
