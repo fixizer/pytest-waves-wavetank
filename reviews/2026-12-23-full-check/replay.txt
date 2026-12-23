@@ -1,0 +1,5 @@
+195 entries 477 recorded tests, 282 distinct
+NOT AS RECORDED {'no': 176, 'n': 4, 'runs': [[1, False, 3, 11.5], [1, False, 3, 11.8]]}
+mutated done 601 s
+plain: runs 60 failed []
+as recorded in every run: 194 of 195 | seconds 1030

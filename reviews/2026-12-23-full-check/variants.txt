@@ -1,0 +1,7 @@
+SURVIVED A 144 without the crash: an extra error for a worker that went down in a run left alone: 0 failed, 355 s
+killed B 40 without the crash: a value put on the report of a crash in a run left alone: 1 failed, 363 s
+    tests/test_parallel.py::test_run_that_is_left_alone_keeps_pytest_xdist_replacing_crashed_workers
+killed E hook of pytest-xdist not optional (pytest_xdist_make_scheduler): 1 failed, 368 s
+    tests/test_registration.py::test_plugin_works_without_pytest_xdist
+SURVIVED F scheduler installed only for --dist load and each: 0 failed, 365 s
+SURVIVED G scheduler not installed for --dist loadgroup: 0 failed, 365 s

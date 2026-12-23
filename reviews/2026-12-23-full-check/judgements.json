@@ -1,0 +1,470 @@
+{
+ "items": [
+  {
+   "entry": 23,
+   "verdict": "real",
+   "why_the_test_fails": "Without the decorator, pytest still registers the method as a plain hook (it collects unmarked pytest_* functions), so test_b2 is still left out: plugin.py:251-254 returns True and the outcomes assertion at test_parallel.py:752 passes. Only the call order changes. sub/conftest.py is registered during collection, after _Run (registered in pytest_configure, plugin.py:105), and pluggy calls the later plain implementation first. So the conftest's pytest_runtest_protocol now runs before that of pytest-waves for test_b2 and writes seen-test_b2. test_parallel.py:753 expects only seen-test_a and seen-test_b1; the output shows 'Left contains one more item: seen-test_b2'.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. There is one worker (-n 1), and a worker runs a test only after it has received the next item or the shutdown command (xdist/remote.py run_one_test), so test_b2 always runs last with nextitem None. The verdict for wave b is never written (fixture verdict_for_b_lost). The 5 replays with the change that are done all failed as recorded, 1.5-1.6 s each.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:129 (section 4 table: pytest_runtest_protocol, tryfirst, workers, 'Not running tests that have no verdict') and :95 (section 3, parallel run, step 5: a test released by the shutdown command is not run and not reported). :265 records that this test was added because no test noticed the loss of tryfirst.",
+   "note": "A single killer is expected: every other test has no runtest hook registered after pytest-waves. That the hook must come before other plugins' hooks is stated only by the word 'tryfirst' in the table and by the record at :265; there is no sentence of its own in sections 2 or 3."
+  },
+  {
+   "entry": 56,
+   "verdict": "real",
+   "why_the_test_fails": "The script calls pytest.main() while it handles a KeyError. In pytest_collection_modifyitems, the implementation 'Failing' raises ValueError inside the wrapper of pytest-waves. With the change, that exception is thrown in at 'result = yield', so the assignment after it is never reached and _pending stays None. The conftest's tryfirst wrapper catches the ValueError. In pytest_collection_finish the pending exception is the KeyError, which is neither None nor _pending, so _whole (plugin.py:181-188) is False and collection is None (plugin.py:210). classify then skips the check of the tests that are not selected (classify.py:132). The partial selection passes: '1 passed', exit code 0. test_whole.py:1981 expects USAGE_ERROR. With the note made on entry, _pending is the KeyError and the check is made.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. It is one sequential run in a subprocess. The 5 replays with the change that are done all failed as recorded, 1.3 s each.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:39 (section 2, whole-group selection: the wrapper notes the exception when it is entered; the case of that wrapper with pytest.main() in an except clause must give exit code 4) and :185 (section 6: the only case that tells the two notes apart). docs/design/pytest-waves-architecture-open-items.md:408 (item 21, decision 15), :456 and :463.",
+   "note": "The documents say themselves that one test alone kills this change (architecture :364 and :368), so the count of 1 is as recorded. The next assertion of the test, the text of the partial-selection error, is not reached under the change."
+  },
+  {
+   "entry": 74,
+   "verdict": "real",
+   "why_the_test_fails": "The node ids leave TestSkip uncollected, so the check collects it in _Collection.children (plugin.py:416), and the conftest's pytest_generate_tests skips that collection. The added line passes the skipped report to pytest_collectreport. pytest's terminal reporter (_pytest/terminal.py:831-835) then adds it to its 'skipped' statistics, and the summary becomes '2 passed, 1 skipped'. test_whole.py:1625 requires ' 2 passed in ' and no 'skipped' in the last line. Both tests still pass (assert_passed holds).",
+   "checks_the_rule": true,
+   "timing_dependent": "no. It is one sequential run. The 5 replays with the change that are done all failed as recorded, 0.8 s each.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:38 (section 2: the collection for the check does not call pytest_collectreport) and :183 (section 6: the summary says '2 passed' and nothing of a skip). Also docs/design/pytest-waves-architecture-open-items.md:425 and :470.",
+   "note": "The rule is seen through its effect on the summary, not by a recorder of the hook. The [parallel] case of the same test runs under the change too but asserts the summary only 'if not run.parallel', so it cannot detect the change; that is why there is one killer. By reading terminal.py:836-837, the change would also raise the 'collected N items' count when the check collects a class that has tests; no test failed on that."
+  },
+  {
+   "entry": 115,
+   "verdict": "real",
+   "why_the_test_fails": "With --waves-plan --no-waves -n 2 the changed condition (plugin.py:100) is false, so dist stays 'load' and pytest-xdist creates its DSession. The output shows 'created: 2/2 workers'. DSession.pytest_collection returns True, so the controller collects nothing. testscollected is set only in DSession.worker_collectionfinish, which runs from DSession's run loop, and that loop never starts: the tryfirst pytest_runtestloop of pytest-waves (plugin.py:625-671) prints the no-plan line and returns True first. So _main in _pytest/main.py returns NO_TESTS_COLLECTED (5), and test_plan.py:162 expects OK. Without the change the run is sequential, collects the 4 tests and ends with 0.",
+   "checks_the_rule": true,
+   "timing_dependent": "The result does not depend on timing: testscollected is 0 whatever the workers do. Only the duration under the change varies. In the replays, 3 runs took 1.5-1.6 s and 2 took 6.0-6.1 s, all 5 failing as recorded. By reading, this fits the 5 s that an execnet worker waits before it interrupts itself when it is ended while starting (gateway_base.py:1239), with pytest-xdist's limit of 10 s for ending workers, below the 20 s limit of conftest. Without the change no worker is started.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:101 (section 3, Options: the plan does not depend on whether pytest-waves is on or off; with pytest-xdist, distribution is turned off, so the run takes the sequential path) and :102; docs/design/pytest-waves-concept.md:309 (section 8.1).",
+   "note": "The failing assertion is the exit code, a direct consequence of the run not taking the sequential path; it does not name the rule. The test has no 'result.workers == []', which would state it directly. That assertion exists only in test_parallel.py:49, for the plan without --no-waves. The other assertions of this test (no test ran, no plan, the notice line) would hold under the change, so the kill rests on the exit code alone. An optional strengthening is to assert there that no worker was started."
+  },
+  {
+   "entry": 130,
+   "verdict": "real",
+   "why_the_test_fails": "With -p no:xdist nothing registers a specification for pytest_configure_node, but _Controller is registered in every process that is not a worker (plugin.py:106-107). Without optionalhook=True, pluginmanager.check_pending(), which pytest calls in perform_collect (_pytest/main.py:874), raises PluginValidationError: \"unknown hook 'pytest_configure_node' in plugin <pytest_waves.plugin._Controller ...>\". The run ends with INTERNAL_ERROR (3), and test_registration.py:42 expects OK. The output names exactly the hook that the entry changes.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. It is a sequential run in the test process, without pytest-xdist. The 5 replays with the change that are done all failed as recorded, 0.6-0.7 s each.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:9 (pytest-xdist is an optional dependency; its hooks are implemented with optionalhook, so the plugin loads without it). docs/design/pytest-waves-architecture-plan.md:171 names the check with -p no:xdist.",
+   "note": "A single killer is expected: test_registration.py is the only test module that runs with -p no:xdist, and with pytest-xdist loaded the hook has a specification. Side remark on the list, not on this kill: the 'not optional' entries cover four of the five optional hooks. pytest_xdist_make_scheduler (plugin.py:463-464) has no such entry. By reading, the same test would kill it, since check_pending looks at every hook without a specification."
+  },
+  {
+   "entry": 145,
+   "verdict": "real",
+   "why_the_test_fails": "The same chain as entry 130, for pytest_testnodedown (plugin.py:552-553). With -p no:xdist the hook has no specification, check_pending() (_pytest/main.py:874) raises PluginValidationError: \"unknown hook 'pytest_testnodedown' in plugin <pytest_waves.plugin._Controller ...>\", the run ends with INTERNAL_ERROR (3), and test_registration.py:42 expects OK. The other pytest-xdist hooks stay optional in this copy, and the message names the changed one.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. It is a sequential run in the test process, without pytest-xdist. The 5 replays with the change that are done all failed as recorded, 0.7 s each.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:9 (pytest-xdist is an optional dependency; its hooks are implemented with optionalhook, so the plugin loads without it). docs/design/pytest-waves-architecture-plan.md:171.",
+   "note": "Entries 130 and 145 are killed by the same assertion of the same test, but the error message tells them apart, so each kill belongs to its own change."
+  },
+  {
+   "entry": 172,
+   "verdict": "real",
+   "why_the_test_fails": "With the change, add_report (scheduler.py:182-183) notes test_fail in _stopped although its group does not stop. When test_crash ends its worker, crash_item (scheduler.py:252) finds _stopped[group] == test_fail, not test_crash, and returns None as if the stop had skipped test_crash. So _Controller.pytest_testnodedown (plugin.py:566-570) reports an error for the worker, and remove_node returns None, so pytest-xdist makes no crash report. The output shows 'worker gw0 went down with no test running on it'. test_crash then has only its passed setup report (outcome '') in place of 'failed', and test_parallel.py:1299 fails on exactly that difference.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. There is one group, so one worker has both tests and the other gets the shutdown command; which worker it is does not matter. The start and the setup report of test_crash are written to the pipe and flushed before os._exit (execnet gateway_base.py:540-544), and the controller handles one worker's events in order. The 5 replays with the change that are done all failed as recorded, 1.5-1.7 s each.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:72 (section 2, Scheduler: only a later test of a stopping group is no crash item) and :52 (the scheduler notes the first failed test of each group that stops); docs/design/pytest-waves-concept.md:191 (section 5.5: the test that was running is reported as failed).",
+   "note": "The earlier assertion on the exit code (TESTS_FAILED) holds under the change as well, so the kill rests on the outcomes. The assertions after it, no error for the worker and the 'crashed while running' line, would also fail by reading, since the output shows the error and lacks that line."
+  },
+  {
+   "entry": 180,
+   "verdict": "real",
+   "why_the_test_fails": "test_fail makes wave a fail, so wave b gets the verdict blocked, and the worker that waits with test_b1 is sent test_b2 and skips test_b1. The conftest ends that worker in pytest_runtest_logfinish of test_b1, after its reports and before its completion event, so test_b1 is still the first pending item and has started. With the change, crash_item (scheduler.py:250) no longer asks whether the wave is blocked; the current wave is already b, so it returns test_b1. pytest-xdist then reports test_b1 as crashed ('worker gw1 crashed while running test_2.py::test_b1'), and the outcome is 'skipped, failed' where test_parallel.py:1223 expects 'skipped'.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. Both workers are known before schedule runs, so the first gets test_fail and the second test_b1, whichever they are. test_b1 cannot run before the verdict, because its next item is sent only after it. The worker ends itself at a fixed point, in logfinish, always before the completion event. The 5 replays with the change that are done all failed as recorded, 1.6-2.2 s each.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:72 (section 2, Scheduler: a blocked wave has not started although its tests start, so its test is no crash item), :75 and :99 (an error is reported for the worker instead); docs/design/pytest-waves-concept.md:191 (section 5.5). Architecture :283 says that the blocked-wave case of the crash tests kills this entry.",
+   "note": "The assertion on the exit code holds under the change as well, so the kill rests on the outcomes. The next assertion, the error for the worker, would also fail by reading, since the output shows no such error. Name and change agree."
+  },
+  {
+   "entry": 38,
+   "verdict": "real",
+   "why_the_test_fails": "The change moves `report.waves = ...` in the wrapper `_Controller.pytest_handlecrashitem` (plugin.py:548-550) behind the `yield`, so pluggy runs the non-wrapper implementations first. pytest-xdist calls the hook with a fresh TestReport that has no attribute `waves` (xdist/dsession.py:458-472). The conftest handler \"asks for a rerun\" (test_parallel.py:1504-1525) writes `getattr(report, 'waves', None)` to the file `found` from inside the hook, so it now writes null. All earlier assertions (exit code, outcomes, attributes at logreport) pass, because the wrapper still sets the attribute before pytest_runtest_logreport (dsession.py:473). Only test_parallel.py:1559 fails: `json.loads(found) == CRASHED`, None against {'wave': 'a', 'group': {'kind': 'name', 'key': 'crashing'}, 'skip': None}. The output shows exactly this.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. The handler runs synchronously in the controller while it handles the crash, and `found` is written once. Which worker gets test_crash does not matter. The setup report of test_crash is written and flushed to the pipe before os._exit.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:59 (set in a wrapper of pytest_handlecrashitem, before it yields) and :207 (the stand-in for pytest-rerunfailures finds the attribute); open items, item 19, line 358 (sets the attribute before the implementations that are not wrappers)",
+   "note": "One killing test is expected: architecture.md:336 already records that this change is killed by the stand-in for pytest-rerunfailures alone. The other crash tests look at the attribute only at or after pytest_runtest_logreport, where it is set in time in both versions. Replay: the same test failed in 5 of 5 runs."
+  },
+  {
+   "entry": 60,
+   "verdict": "real",
+   "why_the_test_fails": "Script main_in_except.py calls pytest.main() while it handles a KeyError. First collection (conftest FIRST_IS_NOT_WHOLE): the wrapper of pytest-waves notes the KeyError (plugin.py:178), then the conftest's outer tryfirst wrapper raises RuntimeError after its yield. pytest_collection_finish runs with the RuntimeError pending, so `_whole` is False and `collection` is None (plugin.py:210). The changed code then skips `self._pending = None` (plugin.py:211) and the KeyError stays noted. Second collection (test_m.py::test_a test_other.py): pytest_collectstart re-raises the same KeyError object with a bare `raise`. pytest_collection_modifyitems is never called, and pytest_collection_finish runs from the `finally` of perform_collect (_pytest/main.py) with that KeyError pending. `pending is self._pending` (plugin.py:185) is now True, so the collection counts as whole, the partial selection is checked, and a UsageError replaces the KeyError. The exit code is 4 instead of 3, and test_whole.py:2100 `result.ret == INTERNAL_ERROR` fails. stderr shows \"group 'test_m.py' of wave 'main' allows no partial selection ... leaves out test_m.py::test_b\", so the next assertion (no partial selection reported) would fail too.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. One sequential subprocess, no workers and no waiting.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:39 (the note is reset once it is read, at pytest_collection_finish) and :185 (the case where the first collection is not whole, which a note reset only where the check is made would take as whole); open items, item 21, decisions 15 (line 408) and 24 (line 417), and line 466",
+   "note": "The two neighbouring tests survive for a clear reason: in the parameter [a configuration error] and in test_note_of_a_whole_collection_is_not_kept_for_a_later_collection_of_the_session the first collection is whole, so `collection` is not None and the changed code still resets the note. This parameter was written for exactly this change. Replay: 5 of 5."
+  },
+  {
+   "entry": 97,
+   "verdict": "real",
+   "why_the_test_fails": "The change removes the condition `continue_on_collection_errors` from pytest_runtestloop (plugin.py:648-654). In a sequential run without the option, pytest-waves' tryfirst implementation now calls `_stop_after_collection_errors` (plugin.py:674-698) before pytest's own implementation can stop the run. That function writes the line \"pytest-waves runs no test: a test that failed to collect has no known wave\" and raises session.Interrupted with pytest's own message. Exit code 2, no test run, the collection error and \"Interrupted: 1 error during collection\" are all as before, so those assertions pass. test_collection_errors.py:90 `(REASON in stdout.lines) is (run.parallel or bool(option))` fails with True against False. The output shows the line in a run without the option.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. A sequential run in the test process.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:88 (without the option pytest stops the run itself and pytest-waves leaves the stop to pytest) and :174 (a line says why, except in a sequential run without the option, which is pytest's own stop); open items, item 18, line 315",
+   "note": "The extra line is the only visible effect of the change in this case; exit code, message and the tests run stay the same. So one assertion in one parameter carries the whole detection. It is enough, and it is deterministic. Open item 18 says the wording of the line is not promised: a later rewording in only the code would make this assertion pass vacuously in this parameter, but the parameters with the option and the parallel ones would then fail. Replay: 5 of 5."
+  },
+  {
+   "entry": 116,
+   "verdict": "real",
+   "why_the_test_fails": "The change drops the default in `config.getoption('dist', 'no')` (plugin.py:100). With `-p no:xdist` the option `dist` does not exist, so with --waves-plan the call raises ValueError \"no option named 'dist'\" in pytest_configure, and pytest ends with an internal error before collection. No plan is printed, so test_registration.py:45 `list(run('--waves-plan', '-p', 'no:xdist').plan) == ['first', 'second']` fails with []. The traceback in the output ends at plugin.py line 100 with that ValueError. The first run of the test (without --waves-plan) passes, because `config.getoption('waves_plan') and ...` stops before the changed call.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. A sequential run in the test process that ends in pytest_configure.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:9 (pytest-xdist is an optional dependency) with :101 (--waves-plan prints the plan; with pytest-xdist, distribution is turned off in the configuration phase). No sentence in the documents names the missing option itself; that is in the comment at plugin.py:96-99 and in the comment of the test.",
+   "note": "This is the only test that runs with -p no:xdist, and its second run is the only one that combines it with --waves-plan, so one killing test is expected. The assertion looks only at the plan, not at the exit code: it is a direct consequence of the broken rule, but an assertion on the exit code would say more clearly what went wrong. -p no:xdist stands in for an environment without pytest-xdist; the package stays installed. Replay: 5 of 5."
+  },
+  {
+   "entry": 131,
+   "verdict": "real",
+   "why_the_test_fails": "The change makes `_Controller.pytest_xdist_node_collection_finished` (plugin.py:484-485) a hook implementation that is not optional. With `-p no:xdist` the hook specifications of pytest-xdist are not registered. `_Controller` is registered in every process that is not a worker (plugin.py:107), and Session.perform_collect calls pluginmanager.check_pending() (_pytest/main.py:874), which raises PluginValidationError. The run ends with exit code 3, and test_registration.py:42 `result.ret == ExitCode.OK` fails. The output names the changed hook: \"unknown hook 'pytest_xdist_node_collection_finished' in plugin <pytest_waves.plugin._Controller ...>\".",
+   "checks_the_rule": true,
+   "timing_dependent": "no. A sequential run in the test process that ends in the collection.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:9 (the pytest-xdist hooks are implemented as optional hooks, so the plugin loads without pytest-xdist)",
+   "note": "In every other test pytest-xdist is loaded and defines the hook, so only this test can see the change. The error message names the hook of this entry, so the failure cannot come from another of the optional hooks. Replay: 5 of 5."
+  },
+  {
+   "entry": 147,
+   "verdict": "real",
+   "why_the_test_fails": "The change compares sorted lists in WaveScheduling.add_node_collection (scheduler.py:143). In the parameter [another order] the conftest reverses the items of gw1, so the two workers send the same three node ids in opposite orders. The sorted lists are equal, so no UsageError is raised, schedule() runs, the one group goes to one worker and the run ends \"3 passed\" with exit code 0. test_parallel.py:496 `result.ret == USAGE_ERROR` fails with OK against 4. The output shows this. The parameter [a test missing] still raises, because the sorted lists differ there.",
+   "checks_the_rule": true,
+   "timing_dependent": "With the change: no. The sorted lists are equal whichever worker sends first, so the run always passes and the first assertion always fails. Without the change: yes, in one way. If the list of gw1 (which sleeps 1 s before it) arrives before that of gw0, the parameter [another order] fails although the code is right (see note).",
+   "rule_source": "docs/design/pytest-waves-concept.md:225 (all workers collected the same list of tests; if not, no test runs and an error is reported); docs/design/pytest-waves-architecture.md:70 (a test list that differs from that of the first worker ends the run with pytest.UsageError)",
+   "note": "Two points. (1) A weakness of the test, not of the kill: test_parallel.py:501-504 means to accept either worker as the first, by swapping + and - in the expected line. For [another order] that is wrong. difflib.unified_diff of [1,2,3] to [3,2,1] contains '+test_3', but of [3,2,1] to [1,2,3] it gives +test_1, +test_2, ' test_3', -test_2, -test_1, so the expected '-test_a.py::test_3' is not there (I ran difflib on these lists). The unchanged code would therefore fail this parameter if gw0 were more than about 1 s slower than gw1. That is unlikely on this machine, but such a failure would be a false kill for any other entry. In this entry the run fails earlier, at the exit code, so the verdict does not rest on it. (2) The documents say \"the same list of tests\" and never name the order; the reason the order matters (tests are sent by index) is only in the docstring of the scheduler (scheduler.py:62-63). Replay: 5 of 5."
+  },
+  {
+   "entry": 173,
+   "verdict": "real",
+   "why_the_test_fails": "The change drops `counts_as_failure(report)` in WaveScheduling.add_report (scheduler.py:182), so the first report of any test in a stopping group is noted as the group's first failure. In the parameter the module group has stop_on_failure=True and test_pass runs first, so `_stopped[group]` becomes test_1.py::test_pass at its setup report, and setdefault keeps it. test_fail then fails in its call and its fixture teardown ends the worker with os._exit(1). For the lost worker, crash_item finds test_fail as the first unfinished item, started and in the current wave, but `_stopped.get(group) != test_fail` (scheduler.py:252), so it returns None. pytest_testnodedown then reports an error for the worker (plugin.py:566-570), and pytest-xdist gets no crash item from remove_node (dsession.py:257-262), so it makes no crash report. test_fail has the outcome 'failed' instead of 'failed, failed', and test_parallel.py:1299 `result.outcomes == outcomes` fails. The output shows \"ERROR gw0 - worker gw0 went down with no test running on it\", so the next two assertions would fail as well.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. All events come from one worker over one channel in order, and each send is flushed before the next step, so the reports of test_pass, its completion and the call report of test_fail reach the controller before the end of the channel. The project has one group, so the other worker gets no test. Which of the two workers takes the group does not matter.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:52 (the scheduler notes the first failed test of each such group) and :72 (the test that stopped its group stays the crash item if its worker goes down in its teardown), test at :205; concept §5.5 (concept.md:189-191); open items, items 10 (line 153) and 17 (lines 277 and 283)",
+   "note": "The leading test_pass is what makes the test see this change; without it the first report of the group would be that of test_fail and the entry would survive. The comment at test_parallel.py:1236-1238 says so. The same test also kills entry 184 by the same assertion but by a different path. Replay: 5 of 5."
+  },
+  {
+   "entry": 184,
+   "verdict": "real",
+   "why_the_test_fails": "The change replaces `self._stopped.get(group, test) != test` in crash_item (scheduler.py:252) by `group in self._stopped`, so no test of a stopped group is ever a crash item, not even the one that stopped it. In the parameter the call report of test_fail puts its group into `_stopped` with test_fail itself (scheduler.py:182-183, unchanged). The worker then ends in the teardown of test_fail. crash_item now returns None for test_fail, pytest_testnodedown reports an error for the worker (plugin.py:566-570), and pytest-xdist makes no crash report (dsession.py:257-262). test_fail has the outcome 'failed' instead of 'failed, failed', and test_parallel.py:1299 `result.outcomes == outcomes` fails. The output shows \"ERROR gw0 - worker gw0 went down with no test running on it\", although test_fail was running.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. The same order of events on one channel as in entry 173: the call report of test_fail is sent before its teardown begins, and os._exit comes in that teardown.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:72 (the test that stopped its group was running, so it stays the crash item if its worker goes down in its teardown), test at :205; concept §5.5 (concept.md:189-191); open items, items 10 (line 153) and 17 (lines 277 and 283)",
+   "note": "The other tests of crashes in stopping groups have a crash in a later, skipped test, for which both versions return None, or in a group that is not in `_stopped`; so this parameter is the only one that can tell the two apart. Replay: 5 of 5."
+  },
+  {
+   "entry": 40,
+   "verdict": "side reason",
+   "why_the_test_fails": "The change removes the guard at plugin.py:548. In a run left alone, pytest_xdist_make_scheduler returned None (plugin.py:477-478), so self._scheduler is still None. When pytest-xdist handles the crash of test_1, dsession.py handle_crashitem calls pytest_handlecrashitem, and plugin.py:549 raises AttributeError ('NoneType' object has no attribute 'classification'). The controller ends with INTERNALERROR before handle_crashitem calls pytest_runtest_logreport, so the 'failed' report of the crash is never made. test_1 keeps only its setup report (outcome ''), and the assertion on result.outcomes at test_parallel.py:1967 fails ({'test_1': ''} != {'test_1': 'failed'}). No attribute is ever put on a report.",
+   "checks_the_rule": false,
+   "timing_dependent": "no. The AttributeError comes at the crash whatever the other worker has done; whether test_2 was reported before it only changes what else is missing. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:207 (last sentence: no attribute on the report of a crash in a run that is left alone), :231 (stage 7 row) and :55; README.md:88",
+   "note": "This hides no gap. The kill is deterministic and follows from the changed line, but the entry name is misleading: the change cannot put an attribute on the report, it crashes the controller. What the kill shows is the wider rule that a run left alone keeps pytest-xdist's crash handling (architecture:203). The named rule is checked by the last two lines of the same test (test_parallel.py:1970-1971: the '???' report is there and every attribute is None), which this change never reaches. By reading, they would catch a change that really sets a value. To have the check prove that, the entry could set a literal value when there is no scheduler, or it could be renamed."
+  },
+  {
+   "entry": 61,
+   "verdict": "real",
+   "why_the_test_fails": "In the first collection (test_typo.py) the wrapper notes the caller's KeyError (plugin.py:178). classify then raises UsageError for the undeclared wave 'mian' (classify.py:170). With the reset moved after classify (plugin.py:211-212) it is skipped, so the note survives; the conftest catches the error and collects again. In the second collection, pytest_collectstart re-raises the same KeyError for test_other.py, so the wrapper is not entered, and pytest calls pytest_collection_finish in its finally (_pytest/main.py:878-882). _whole (plugin.py:183-188) finds that the pending exception is self._pending and takes the collection as whole. classify raises the partial-selection error (classify.py:144), which replaces the KeyError. The run ends with exit code 4 where 3 is due (test_whole.py:2100), and the output shows the error 'allows no partial selection ... leaves out test_m.py::test_b'.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. One subprocess runs sequentially with no workers. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:39 ('The note is reset once it is read ... a later collection in which the wrapper is never entered does not find the note of an earlier one'); open items item 21, decisions 15 and 24 (pytest-waves-architecture-open-items.md:417, :466-467, :482)",
+   "note": "The other case of the test, 'not whole', rightly passes under this change: classify returns normally there, so the late reset still happens. Only a first collection that ends in a configuration error can tell the two orders apart. The second assertion (no_partial_selection_reported) would fail as well."
+  },
+  {
+   "entry": 101,
+   "verdict": "real",
+   "why_the_test_fails": "The change calls _stop_after_collection_errors at the end of pytest-waves' tryfirst pytest_collection_finish (after plugin.py:226). With --continue-on-collection-errors and one failed module, session.testsfailed is 1, so plugin.py:698 raises Interrupted inside the hook call. The later implementations of the hook are not called: neither the conftest's, which touches 'collection_finished', nor the terminal's, which prints 'collected N items / M errors' (_pytest/terminal.py:936-937). The exit code is still INTERRUPTED, so the first assertion passes. The next one, that 'collection_finished' exists (test_collection_errors.py:166), fails. In the output the reason line follows the header directly, with no 'collected' line.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. It is a sequential run in one process. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:174 ('the stop comes after the end of collection, after the end-of-collection hooks of other plugins and, in a sequential run, after pytest's line on the collected tests'); pytest-waves-architecture-open-items.md:319, and :335, where exactly this change is a rejected alternative",
+   "note": "The assertion on the 'collected 2 items / 1 error' line, later in the test, would fail too, so both halves of the rule are covered. The [parallel] case is rightly unaffected, since the change applies only where self.worker is None and the controller collects nothing."
+  },
+  {
+   "entry": 123,
+   "verdict": "real",
+   "why_the_test_fails": "Only gw1 collects test_only_here, which -k drops, so only gw1 finds the partial selection. It writes the error to classification-1.json (plugin.py:219) and carries on. The changed line (plugin.py:504) reads file 0 for every worker, so it gets gw0's valid classification, or None if gw0 has not written yet, and never raises gw1's error. The test lists are equal, so the scheduler starts and both tests run: '2 passed', exit code 0 instead of 4. The assertion on result.ret (test_parallel.py:184) fails.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. Numbers follow the order in which pytest-xdist sets the workers up (workermanage.py setup_nodes, one after the other), so gw1 is always number 1. If gw1's event comes first, file 0 is absent or valid, and either way no error is raised. Without the change, the error is raised in gw1's own event, before schedule can run. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md §3, Parallel run, steps 2 and 3 ('When the controller receives a worker's collection-finished event, it reads the classification and ends the run if there is a configuration error'), and :80 (the files are told apart by the worker's number)",
+   "note": "The [gw0] case cannot see this change, since the error is then in file 0. The [gw1] case is the only one that can, which explains the single kill."
+  },
+  {
+   "entry": 134,
+   "verdict": "real",
+   "why_the_test_fails": "With --dist each, the changed condition at plugin.py:477 makes pytest_xdist_make_scheduler return None, so pytest-xdist uses its EachScheduling and sends all 9 tests to both workers. No WaveScheduling exists, so no verdict is ever written (scheduler.py:340-346). The workers still have a classification, so pytest_runtest_setup fails each test that has a next item with 'wave ... has no verdict' (plugin.py:281-284), and each worker's last test is left out (plugin.py:251-254). That gives 16 errors (2 x 8) and exit code 1, and the assertion result.ret == OK (test_parallel.py:282) fails.",
+   "checks_the_rule": true,
+   "timing_dependent": "no for the kill: without the scheduler no verdict can exist, whatever the order of the workers. The test's later assertions compare wall-clock times of tests on different workers, but the barrier enforces that order, and the kill comes before them. 5 of 5 replays failed.",
+   "rule_source": "README.md:73 ('--dist and the xdist_group marker have no effect'); docs/design/pytest-waves-concept.md:223; docs/design/pytest-waves-architecture.md:91 (the scheduler is installed if waves is declared) and :188 ('whatever --dist says'); open items :81",
+   "note": "The failing assertion is the exit code, a direct consequence. The later assertions on outcomes and on one worker per group would fail too, since 'each' runs every test twice. Coverage is thin: only 'load' and 'each' are tried with waves declared, so a change that skips the scheduler only for loadscope, loadfile, loadgroup or worksteal would pass every test (found by searching tests/ for --dist)."
+  },
+  {
+   "entry": 152,
+   "verdict": "real",
+   "why_the_test_fails": "_plan (scheduler.py:291) keys the units by the group with its kind emptied, so the file group (main, file, test_m.py) and the module group (main, module, test_m.py) become one unit of three tests. _take_group hands that unit to one worker, and the other gets no group and is shut down (scheduler.py:376-380). So test_m.py::check and test_m.py::test_1 run on the same worker, and the assertion that their workers differ (test_files.py:167) fails with 'gw0' != 'gw0'. The assertions before it, on outcomes and on report.waves, pass, because the worker's own classification is unchanged.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. With the change there is one unit, so the workers are always the same. Without it, schedule runs only once both workers have sent their lists, and _send gives every worker a first test before any gets a second (scheduler.py:354-356), so the two groups always go to different workers. The assertion does not depend on which worker is first. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:175 ('in a parallel run with two workers the two groups go to different workers'); docs/design/pytest-waves-concept.md:138 (a group is its wave, its kind and its key; the group of a file is not that of the module with the same path)",
+   "note": "The only visible effect of this change is which worker runs the tests, and the parallel case of this test is the only one that looks at that for two groups with the same key."
+  },
+  {
+   "entry": 174,
+   "verdict": "real",
+   "why_the_test_fails": "When test_1 fails, the changed add_report (scheduler.py:182-183) notes the stop for every group with wave 'main' and key 'test_m.py', so for the file group as well as the module group. The worker, whose own stop is unchanged, still runs the check, which ends the process with os._exit. crash_item then finds test_1 as the first failure of the check's group (scheduler.py:252) and returns None. pytest_testnodedown therefore reports 'worker gw0 went down with no test running on it' (plugin.py:566-570), and pytest-xdist gets no crash item from remove_node. The check keeps only its setup report, and the assertion on result.outcomes (test_parallel.py:1360) fails: {'check': ''} != {'check': 'failed'}.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. There is one worker (-n 1), and its events are handled in the order sent. execnet writes and flushes each event before the worker goes on, so the start and the setup report of the check arrive before the end of the worker; the '' outcome in the output confirms it. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:205 (a crash in a file group after the module group of the same path stopped gives that test as the crash item, 'the stop of a group does not reach the group of another kind with the same key'); docs/design/pytest-waves-concept.md:197 and :138",
+   "note": "The following assertion, collection_errors == [], would fail too. The same test and assertion kill entry 185, the other half of the rule (noting the stop against looking it up)."
+  },
+  {
+   "entry": 185,
+   "verdict": "real",
+   "why_the_test_fails": "The stop is noted for the module group only, as it should be, but the changed lookup in crash_item (scheduler.py:252) searches _stopped for any group with the same wave and key. For the crashed check, in the file group test_m.py, it finds the module group's first failure, test_1. That is not the check, so crash_item returns None. pytest_testnodedown reports an error for gw0 (plugin.py:566-570), and pytest-xdist reports no crash item as failed. The assertion on result.outcomes (test_parallel.py:1360) fails: {'check': ''} != {'check': 'failed'}. The output shows 'worker gw0 went down with no test running on it'.",
+   "checks_the_rule": true,
+   "timing_dependent": "no. There is one worker, and its events are handled in the order sent, as for entry 174. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:205 and :72 (the crash item is withheld only for a later test of a stopping group whose own first failed test is another one); docs/design/pytest-waves-concept.md:197 and :138",
+   "note": "It has the same symptom as entry 174 through a different line, and both kills are genuine. The test needs a module that stopped and then a crash in the file group of the same path on one worker, and it is the only test that builds this."
+  },
+  {
+   "entry": 41,
+   "verdict": "real",
+   "why_the_test_fails": "The change drops optionalhook=True from _Controller.pytest_handlecrashitem (plugin.py:529-530). _Controller is registered in every non-worker process (plugin.py:106-107), so also in the test's run with -p no:xdist (test_registration.py:40), where no plugin declares that hook. pytest calls pluginmanager.check_pending() in perform_collect. It raises PluginValidationError \"unknown hook 'pytest_handlecrashitem' in plugin <pytest_waves.plugin._Controller ...>\" (in the output), pytest ends with INTERNAL_ERROR, and `result.ret == ExitCode.OK` fails at test_registration.py:42. With pytest-xdist loaded the hook is declared and nothing changes, which is why no other test fails.",
+   "checks_the_rule": true,
+   "timing_dependent": "no (sequential, in-process run; 5 of 5 replays failed the same way)",
+   "rule_source": "docs/design/pytest-waves-architecture.md:9 (pytest-xdist hooks are optional hooks, so the plugin loads without pytest-xdist); docs/design/pytest-waves-architecture-plan.md:171",
+   "note": "The assertion looks only at the exit code. The output names exactly the changed hook, so the cause is certain."
+  },
+  {
+   "entry": 63,
+   "verdict": "real",
+   "why_the_test_fails": "The added pytest_sessionstart sets _Run._pending to the KeyError that the script calling pytest.main() is handling (test_whole.py:1933-1943). The conftest re-raises that same KeyError in pytest_collectstart of test_other.py (test_whole.py:1987-1994). The collection therefore ends before pytest_collection_modifyitems, and the wrapper (plugin.py:159-179) is never entered to overwrite the note. pytest calls pytest_collection_finish in its finally clause with the KeyError pending. In _whole (plugin.py:183-188) `pending is self._pending` is now true, where self._pending should be None. The incomplete collection is taken as whole, classify gets the collection (plugin.py:210-212), and the partial selection of test_m.py raises UsageError. The run ends with exit code 4 and the message \"allows no partial selection ... leaves out test_m.py::test_b\" (in the output), so `ret == INTERNAL_ERROR` fails at test_whole.py:2020.",
+   "checks_the_rule": true,
+   "timing_dependent": "no (sequential subprocess, fixed order of hooks; 5 of 5 replays)",
+   "rule_source": "docs/design/pytest-waves-architecture.md:39 (\"where the wrapper was never entered, it noted none\"; a bare re-raise in pytest_collectstart gives exit code 3); docs/design/pytest-waves-architecture-open-items.md:456 and :463 (note at session start rejected: 4 where pytest gives 3)",
+   "note": "The next assertion (test_whole.py:2021, no partial selection reported) would fail as well. The note at session start only matters in the first collection of a session, because pytest_collection_finish resets it (plugin.py:211). So the tests that collect twice cannot see this change, and one killing test is what to expect. The entry is slightly weaker than the rejected alternative in open-items:463, which gave 4 for both bare re-raises."
+  },
+  {
+   "entry": 102,
+   "verdict": "real",
+   "why_the_test_fails": "In a worker, run.sequential is False because it has no wave state (plugin.py:228-236), but run.classification is set. With the change, the tryfirst pytest_runtestloop (plugin.py:647-654) also runs _stop_after_collection_errors in the workers when --continue-on-collection-errors is given. gw0 has sent its list and raises session.Interrupted, so it exits with status 2. pytest-xdist treats that as errordown 'keyboard-interrupt' (dsession.py:216-219). _Controller.pytest_testnodedown then reports an error for gw0 (plugin.py:566-570), the run is shut down, and gw1 ends the same way. result.collection_errors is ['test_broken.py', 'gw0', 'test_broken.py', 'gw1'] instead of the two errors that pytest-xdist alone gives, so the assertion at test_parallel.py:591 fails. The output shows both \"worker gwN went down with no test running on it: keyboard-interrupt\" errors.",
+   "checks_the_rule": true,
+   "timing_dependent": "With the change: yes, by design. gw0 must have gone down before gw1's test list completes the lists, and the conftest's 2 s sleep in gw1 (test_parallel.py:572-581) secures that. If gw0 were more than about 2 s late, the change could survive, so timing could hide the change but not cause a false kill. Without the change: no, because the stop comes only after both lists, and each worker's error report precedes its own list. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:193 (\"with the option, the workers do not stop the run themselves\"), also :71 and :321; open item 18 (open-items.md:320-321)",
+   "note": "The entry acts only with --continue-on-collection-errors (plugin.py:651), so the 'without the option' case cannot detect it. The parallel tests of test_collection_errors.py run under the same change without holding a worker back and passed. There the scheduler's stop evidently came before the first worker's exit was handled, so detection rests on this one test and its 2 s delay. The exit-code assertion (line 590) passes under the change; line 591 is what detects it."
+  },
+  {
+   "entry": 124,
+   "verdict": "real",
+   "why_the_test_fails": "The change makes node.workerinput['waves_worker'] the worker id (plugin.py:460). The test starts a worker with id 'a/b' (test_channel.py:232). In that worker write_classification builds the file name 'classification-a/b.json' (channel.py:108-110), and _write opens '.../classification-a/b.json.tmp' in a directory that does not exist. The FileNotFoundError is in the output, with the traceback through plugin.py:223 and channel.py:128. The worker has an internal error, the controller ends with INTERNAL_ERROR, and `result.ret == ExitCode.OK` fails at test_channel.py:234. All other tests use ids such as gw0, which are valid and unique file names, so nothing else notices.",
+   "checks_the_rule": true,
+   "timing_dependent": "no: worker a/b always fails to write and never sends its test list, so the run cannot end well whichever worker is first (5 of 5 replays)",
+   "rule_source": "docs/design/pytest-waves-architecture.md:80 (files told apart by a number; worker ids are not used in file names); open item 2 (open-items.md, \"Names of the classification files\" and the rejected alternative at :46)",
+   "note": "The second assertion (test_channel.py:235, both classifications readable) would fail too. The recorded failure is exactly the one that the rejected alternative at open-items.md:46 describes."
+  },
+  {
+   "entry": 140,
+   "verdict": "real",
+   "why_the_test_fails": "With `if True:` in place of `if config.getini(\"waves\"):` (plugin.py:108), pytest_configure sets maxworkerrestart to \"0\" in a run without a declaration of waves. pytest-xdist reads it when it creates DSession (dsession.py:61, 578-591). When test_1 ends its worker, worker_errordown finds the limit of 0 reached and calls triggershutdown instead of _clone_node (dsession.py:264-280). No third worker is configured, result.workers is ['gw0', 'gw1'], and `len(result.workers) == 3` fails at test_parallel.py:1968. The output has \"worker gw0 crashed and worker restarting disabled\".",
+   "checks_the_rule": true,
+   "timing_dependent": "no: the two tests go to one worker each, the crashed worker stays active until its errordown is handled, and the replacement is counted at pytest_configure_node, before it does anything (5 of 5 replays)",
+   "rule_source": "docs/design/pytest-waves-architecture.md:91 (limit set to 0 if `waves` is declared) and :276; docs/design/pytest-waves-concept.md:109 (§4) and :328 (§8.3)",
+   "note": "The outcomes assertion before it (line 1967) passes under the change, so the worker count is the only line that detects it. Architecture:276 says that without this test no test would notice the limit being set in every parallel run, which fits a single killer."
+  },
+  {
+   "entry": 155,
+   "verdict": "real",
+   "why_the_test_fails": "The test's plugin kills the parked worker when the end of test_last is handled, waits for its flag and then clears _down (test_parallel.py:1717-1728, 1762-1775). The scheduler still takes the worker as waiting, passes the barrier in mark_test_complete, and in _send_one sends it test_b1_next (scheduler.py:381-383). The worker's process is dead, so execnet raises OSError(\"cannot send (already closed?)\"). Without the try/except it goes out through _send, mark_test_complete and DSession.loop_once. The run ends with INTERNAL_ERROR, and `ret == TESTS_FAILED` fails at test_parallel.py:1934. The traceback in the output passes through _send_one's node.send_runtest_some([item]) in the changed scheduler.py.",
+   "checks_the_rule": true,
+   "timing_dependent": "no in practice: the plugin waits (up to 10 s) for the flag before the send, and the errordown event is queued behind the event being handled. The send fails either on the closed end (ValueError turned into OSError, as in the output) or on the broken pipe, and both are OSError. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:77 (a send that fails with OSError is taken as the worker having gone down) and :281; open item 1",
+   "note": "The moment is brought about by fault injection (the cleared _down flag), as architecture:281 records, but the OSError itself is a real one. The other case, 'shutdown command', cannot detect the change: WorkerController.shutdown catches OSError itself (workermanage.py:384-390). One killing test is therefore expected."
+  },
+  {
+   "entry": 175,
+   "verdict": "real",
+   "why_the_test_fails": "In the scheduler's add_report (scheduler.py:182-183) the change overwrites the noted first failure. test_1 fails and stops the group 'chain'. The worker skips test_2, whose teardown report fails with the module fixture's RuntimeError, so _stopped[group] becomes test_2 instead of staying test_1. The conftest ends the worker in pytest_runtest_logfinish of test_2, after its reports and before its completion event. crash_item then takes test_2, which has started and whose wave runs, and the check `self._stopped.get(group, test) != test` (scheduler.py:252) no longer excludes it. pytest-xdist reports test_2 as the crashed test. The outcome is 'skipped, error, failed' instead of 'skipped, error', and `result.outcomes == outcomes` fails at test_parallel.py:1223. The output shows \"worker 'gw0' crashed while running 'test_m1.py::test_2'\".",
+   "checks_the_rule": true,
+   "timing_dependent": "no: the reports are written and flushed to the pipe before os._exit, and the controller handles one worker's events in order. The other worker gets no test. 5 of 5 replays failed.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:72 (crash item: not a later test of a stopping group whose first failed test is another one) and :205 (\"the first failure of the group stays the one that the scheduler notes\"); open items 10 (open-items.md:153) and 17 (:277-278)",
+   "note": "The next assertion (line 1224, an error for the worker) would fail as well, because a crash item suppresses that error. The same change on the worker side (plugin.py:338) is a separate entry, \"worker notes the last failure of a stopping group, not the first\"."
+  },
+  {
+   "entry": 190,
+   "verdict": "real",
+   "why_the_test_fails": "The test replaces os.replace with a function that raises OSError (test_channel.py:81-85) and expects write_classification to raise it. With the change, Channel._write (channel.py:121-129) writes straight to the final name and never calls os.replace. Nothing raises, and `with pytest.raises(OSError)` fails at test_channel.py:87 with \"DID NOT RAISE OSError\" (the whole output).",
+   "checks_the_rule": true,
+   "timing_dependent": "no (a unit test in one process with no worker; 5 of 5 replays)",
+   "rule_source": "docs/design/pytest-waves-architecture.md:79 (each file is written only once, under a temporary name that is then renamed); docstring of Channel._write (channel.py:122-126)",
+   "note": "The line that fails checks the mechanism (the name is given through os.replace), not the property that the file is complete or absent under its name. The assertion that states that property (line 90, read_classification(0) is None) is not reached. It would fail too, since the changed code has already written the complete file under its final name, so the kill does not rest on the mechanism alone. Weak point: a correct version that used os.rename would fail this test as well, which is a possible false alarm and not a hidden change. Only this unit test covers the rule, because the controller reads a file only after the worker's event, so no functional run can see a half-written one."
+  },
+  {
+   "entry": 54,
+   "verdict": "real",
+   "why_the_test_fails": "The project's conftest sets session.shouldstop in pytest_collection_modifyitems. No exception is pending and session.shouldfail is unset. With the shouldstop line gone from _Run._whole (plugin.py:184-188), _whole returns True, so pytest_collection_finish (plugin.py:210-212) passes the collection to classify. classify finds test_m.py::test_b left out of the group that has no_partial_selection=True and raises UsageError. The replay output shows that error on stderr: \"group 'test_m.py' of wave 'main' allows no partial selection ... leaves out test_m.py::test_b\". The first assertion, test_whole.py:1883 (no such error is reported), fails. The later comparison with the run without the keyword would fail too. Failed 5 of 5 replays.",
+   "checks_the_rule": true,
+   "timing_dependent": "no (sequential, in process)",
+   "rule_source": "docs/design/pytest-waves-architecture.md:39 (the check is made only if session.shouldfail and session.shouldstop are unset; \"A plugin that sets session.shouldstop during the collection has the check not made as well\"), :185 (the test); open items, item 21 decision 15 (pytest-waves-architecture-open-items.md:408)",
+   "note": "The assertion names the rule directly. The helper no_partial_selection_reported returns True when nothing was reported, so its name can be misread. Only the sequential run is tested, as architecture:185 says."
+  },
+  {
+   "entry": 64,
+   "verdict": "real",
+   "why_the_test_fails": "pytest.main() runs in an except clause that handles a KeyError. The wrapper of pytest-waves notes that KeyError on entry (plugin.py:178). The conftest's tryfirst wrapper is outside it and raises a new KeyError after its yield. pytest calls pytest_collection_finish in the finally of perform_collect (_pytest/main.py:878-882) with the new KeyError pending. By identity (plugin.py:185) it is not the noted one, so the collection is not whole. Compared by type, both are KeyError, so _whole is True, classify raises the partial selection error, and it replaces the KeyError. The run ends with exit code 4 instead of 3. test_whole.py:2121 (ret == INTERNAL_ERROR) fails, and the output shows the partial selection error on stderr, so line 2122 would fail as well. Failed 5 of 5 replays.",
+   "checks_the_rule": true,
+   "timing_dependent": "no (one sequential run in a subprocess, no waits)",
+   "rule_source": "docs/design/pytest-waves-architecture.md:39 (\"also when pytest.main() is called in an except clause and the wrapper raises a new exception of the type that the caller handles, since the pending exception is compared with the note by identity\"); open item 21, decision 15",
+   "note": ""
+  },
+  {
+   "entry": 105,
+   "verdict": "real",
+   "why_the_test_fails": "Only gw1 fails to import test_maybe.py, so the two test lists differ. pytest-xdist calls pytest_xdist_node_collection_finished (xdist/dsession.py:304) before it gives that worker's list to the scheduler (dsession.py:310). At the second worker's event _collections holds 1 list == 2 - 1, so the added code calls _stop_after_collection_errors (plugin.py:674-698). It finds session.testsfailed = 1 and raises session.Interrupted, before add_node_collection can compare the lists (scheduler.py:141-144). The run ends with exit code 2. test_parallel.py:541 (ret == USAGE_ERROR) fails with INTERRUPTED. The output shows the line \"pytest-waves runs no test: ...\" and \"Interrupted: 1 error during collection\", and no error for different lists. Failed 5 of 5 replays.",
+   "checks_the_rule": true,
+   "timing_dependent": "No. The failed collection report of gw1 is sent before its own collectionfinish, so it is counted before the second event whichever worker is second. Without the change the comparison raises in either order.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:71 (lists that differ end the run first; compared later \"lists that differ would be hidden\"), :192 (the test); open items, item 18 (pytest-waves-architecture-open-items.md:322, and :336, which rejects exactly this design)",
+   "note": "The first failing assertion is the exit code; the following ones (one error, \"different tests\") state the rule more directly and would fail too. The independence from the order holds for -n 2, which the test uses. Open items:336 records that with -n 3 this design ended with 2 or 4 depending on which worker was last."
+  },
+  {
+   "entry": 128,
+   "verdict": "real",
+   "why_the_test_fails": "The second worker has no Python, so makegateway raises FileNotFoundError inside pytest_sessionstart (xdist/workermanage.py:110). The first worker had already made the channel in pytest_configure_node (plugin.py:452-456). In wrap_session, initstate stays 1, so pytest_sessionfinish is not called, but config._ensure_unconfigure() is, which runs the cleanups. With the removal moved to a pytest_sessionfinish hook, it never runs and the directory stays. test_channel.py:380 (assert not directory.exists()) fails with \"assert not True\" on the pytest-waves-* directory. The exit code assertion before it passed, and the traceback in the output is the intended FileNotFoundError for /no/such/python. Failed 5 of 5 replays.",
+   "checks_the_rule": true,
+   "timing_dependent": "No with the change: nothing ever removes the directory. Without it, the first worker may still be alive while rmtree(ignore_errors=True) runs. It could leave the directory behind only by writing its classification in the instant between the listing and the rmdir, and it cannot recreate a removed directory (channel.py _write makes none). That is a negligible risk of a false failure, not of a false pass.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:82 (\"The directory is removed even in a run that fails while starting its workers and therefore never calls the session-finish hooks\"), :202; open item 2 (pytest-waves-architecture-open-items.md:41)",
+   "note": "The replacement removes the channel in normal runs just as the cleanup does (trylast, after pytest-xdist has ended the workers), so it isolates exactly this case, which explains the single killer. Each run with this change leaves a pytest-waves-* directory in the temporary directory."
+  },
+  {
+   "entry": 144,
+   "verdict": "real",
+   "why_the_test_fails": "The run has no waves declared, so _Controller._scheduler is None (plugin.py:477-478). gw0 ends itself in test_1. pytest-xdist calls pytest_testnodedown with an error (xdist/dsession.py:254) before it asks its scheduler for the crash item and before it starts a replacement. Without the guard, plugin.py:566 evaluates None.crash_item(node) and raises AttributeError. It leaves worker_errordown, so handle_crashitem (dsession.py:262) and _clone_node (:280) are never reached, and the run ends with an internal error. test_parallel.py:1967 (outcomes == test_1 failed, test_2 passed) fails because test_1 has only its setup report: {'test_a.py::test_1': ''}. The output ends with \"AttributeError: 'NoneType' object has no attribute 'crash_item'\". Failed 5 of 5 replays.",
+   "checks_the_rule": true,
+   "timing_dependent": "No. The crash report is made only after the hook that raises, so test_1 can never be 'failed', whatever test_2 or the other worker does.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:203 (\"A run that is left alone keeps pytest-xdist's own distribution, and pytest-xdist still starts a worker in place of one that crashed\"), :276; docs/design/pytest-waves-concept.md:109 (leaving a run alone is the same as turning pytest-waves off)",
+   "note": "Real for the change as listed, but the kill comes from the changed code dereferencing None, not from the behaviour that the entry's name describes (\"handled as in one it does\", that is, an extra error reported for the worker). By reading, not run: a None-safe variant that does what the name says would survive, e.g. `if error is None or (self._scheduler is not None and self._scheduler.crash_item(node) is not None): return`. It would add a failed collection report \"worker gw0 went down with no test running on it\" to a run that is left alone. This test asserts only the outcomes, the number of workers and the attributes of the test reports, not result.collection_errors, and the exit code is 1 either way (and not asserted). It is the only test in tests/ with a crash in a run without waves. Adding `assert result.collection_errors == []` to the test, and an entry for that variant, would close the gap."
+  },
+  {
+   "entry": 159,
+   "verdict": "real",
+   "why_the_test_fails": "There are four workers and two groups. In the first pass of _send, one worker gets test_a and one parks on test_b. For the other two _take_group gives nothing and `sent` is empty, so with the change _send_one (scheduler.py:378-380) returns without node.shutdown(). They get the shutdown command only once tests_finished is true, and that needs test_a to end. test_a waits up to 10 s for two \"ended-*\" notes, which workers write in pytest_sessionfinish. The notes cannot come, so test_a fails with \"the workers without a group have not ended\", test_b is skipped as blocked, and the run ends with exit code 1. test_parallel.py:463 (ret == OK) fails. The output shows that inner message and 11.26 s. Failed 5 of 5 replays (about 12.3 s each).",
+   "checks_the_rule": true,
+   "timing_dependent": "With the change, no: it is a circular wait, so the 10 s deadline always runs out. Without it, the test relies on two idle workers ending within 10 s and on the whole run staying under the 20 s limit of conftest.py. Only an extremely loaded machine could make it fail falsely. Which worker gets which group does not matter.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:67 (\"A worker for which no group is left receives the shutdown command at once\"), :190 (\"the surplus workers finish first\"), :254",
+   "note": "The outer assertion is only the exit code. The rule itself is stated by the inner test's assertion message, which the output shows as the cause."
+  },
+  {
+   "entry": 178,
+   "verdict": "real",
+   "why_the_test_fails": "The controller plugin kills the parked worker when the end of test_last is handled and waits until its flag says it is shutting down. Then it lets mark_test_complete run. Wave a has no unfinished test left, and _pass_finished_waves (scheduler.py:308-313) asks _stopping. Without the any(...) part, only \"every worker is shutting down\" counts, and the first worker, which holds test_b2, is not. So wave b gets its verdict and becomes current, and _send_one finds no group left for the first worker and sends it the shutdown command. test_b2 is released with a verdict and runs. test_parallel.py:1831 (outcomes == {test_last: passed}) fails because test_b2 passed as well. The exit code assertion before it holds either way, through the error for gw1. The output shows exactly this: '.', gw1 down, '.', 2 passed, 1 error. Failed 5 of 5 replays.",
+   "checks_the_rule": true,
+   "timing_dependent": "No. The plugin forces the order: it holds the controller's loop until the flag is set, and the errordown event is queued behind the event being handled. The worker that takes test_last also always takes test_b2, and its report comes before its own end. Without the change the only wait is the plugin's 10 s deadline for the killed worker's channel to close.",
+   "rule_source": "docs/design/pytest-waves-architecture.md:76 (\"The scheduler writes no more verdicts once every worker it has is shutting down, or once a parked worker is\"), :274; open item 1; concept §5.4, §5.5",
+   "note": "The output contradicts a statement in the documents. architecture.md:76 (marked verified by running) and the docstring of _stopping (scheduler.py:329-331) say that without this sign the parked test, which never ran, \"would be reported as the crash item\". With the sign removed it was not: gw1 got \"went down with no test running on it\", because crash_item requires that the test has started (scheduler.py:247-248). What remains without the sign is that the next wave starts, and that is what the test detects. Both sentences look out of date since the started condition was added; the kill is not affected."
+  },
+  {
+   "entry": 323,
+   "verdict": "real",
+   "why_the_test_fails": "With -x, o2/test_y.py is the last collector and fails to import, so session.shouldfail is set and no exception is pending when pytest_collection_finish runs. _whole is False and `collection` is None (plugin.py:210). With the change, classify gets () instead of self._collection.files() (plugin.py:212), so the loop that compares the paths of files with one node id has nothing to compare and raises nothing. pytest then ends the run itself. test_node_ids.py:368 fails in assert_error at :117 (ret == USAGE_ERROR) with (INTERRUPTED, [], {}): exit code 2, no configuration error. The output shows \"stopping after 1 failures\" and \"Interrupted: 1 error during collection\". Failed 5 of 5 replays.",
+   "checks_the_rule": true,
+   "timing_dependent": "no (sequential, in process, order given by the arguments)",
+   "rule_source": "docs/design/pytest-waves-architecture-open-items.md:594 (item 25, decision 2: \"It is checked on every collection, whole or not, from the files that reported until the collection ended\"), :619 (the same case: exit code 4 with the check, 2 without); docs/design/pytest-waves-architecture.md:31",
+   "note": "The first failing assertion is the exit code, but the message also shows an empty error list, and the next assertion compares the whole error text."
+  }
+ ],
+ "refutations": [
+  {
+   "checked": [
+    23,
+    38,
+    40,
+    41,
+    54,
+    56,
+    60,
+    61,
+    63,
+    64,
+    74,
+    97,
+    101,
+    102,
+    105,
+    115,
+    116,
+    123,
+    124,
+    128,
+    130,
+    131,
+    134,
+    140,
+    144,
+    145,
+    147,
+    152,
+    155,
+    159,
+    172,
+    173,
+    174,
+    175,
+    178,
+    180,
+    184,
+    185,
+    190,
+    323
+   ],
+   "refuted": [
+    {
+     "entry": 144,
+     "reason": "The verdict 'real' does not hold by the question's own definition; it should be 'side reason'. The kill is deterministic, so this is not about chance. But the test fails because the changed code dereferences None and crashes the controller, not because a run left alone gets pytest-waves' handling of a lost worker. The same pattern was judged 'side reason' for entry 40. Here it matters more. For entry 40, the later assertions of the test do check the named rule. For entry 144, no assertion does. A change that really does what the entry's name says, reporting an error for the worker in a run left alone, would pass every test. This last point is from reading, not from a run. The judge's own note says the same, which contradicts the verdict.",
+     "evidence": "Changed line plugin.py:566: with _scheduler None, `None.crash_item(node)` raises. replay/mut-144.txt ends with \"AttributeError: 'NoneType' object has no attribute 'crash_item'\", raised at xdist/dsession.py:254, before remove_node (:257), handle_crashitem (:262) and _clone_node (:280). Test_parallel.py:1967 therefore fails only because the '???' report is never made.\n\nVariant that breaks the named rule without crashing: `if error is None or (self._scheduler is not None and self._scheduler.crash_item(node) is not None): return`. Order of events with it:\n1. errordown of gw0 leads to a failed CollectReport 'gw0' (plugin.py:568-570).\n2. pytest-xdist goes on: LoadScheduling.remove_node returns test_1, the crash report is made, and _clone_node starts gw2.\n3. All assertions hold: 1967 (outcomes come from test reports only, conftest.py:155-162), 1968 (3 workers), 1970-1971 (attributes of test reports only, conftest.py:165-172).\n\nThe test asserts neither result.collection_errors nor result.ret. The exit code would be 1 either way.\n\nIt is the only test with a crash in a run left alone: among the places in tests/*.py that end a worker (os._exit, SIGKILL), only test_parallel.py:1956 has the ini '[pytest]' (:1945). mutation_check.py:1140-1145 is the only entry for this rule. `assert result.collection_errors == []` in that test, with an entry for the variant, would close the gap."
+    }
+   ],
+   "comments": "Result for the lens (chance and timing): I looked at all 40 and found no kill that was luck. For each entry I followed the order of events through the test, scheduler.py, plugin.py, xdist 3.9.0 (dsession.py, workermanage.py, remote.py, load.py, each.py) and execnet's gateway_base.py. I ran no test. The recorded replays agree: replay/mutated.json shows 5 of 5 failures for each of the 40. In the 29 control runs of the parts, all 592 tests passed.\n\nWhy the parallel kills do not depend on order:\n- **Crash tests (172, 173, 174, 175, 180, 184, 185, 38, 40, 140, 144):** each worker's events reach the controller's queue in the order sent. Every send is flushed before the worker goes on (gateway_base.py:540-544), so the start and the reports always arrive before the errordown event. Which worker gets the group does not matter.\n- **178 and 155:** the errordown event is queued before `_down` is set (workermanage.py:417-418), and the plugin waits for that flag. So it is always handled after the end of test_last.\n- **155, one addition:** if the send to the dead worker did succeed, the test would still fail, at test_parallel.py:1936 (send_errors empty). No order lets the changed code pass.\n- **159:** a circular wait. No order lets test_a pass under the change.\n- **123:** the classification is always valid when schedule runs, because gw0's file exists by the time gw0's own event is handled. The run therefore always passes under the change, and line 184 always fails.\n- **105:** gw1's failed report is counted before the second list, whichever worker is second.\n- **115:** testscollected stays 0 in the controller whatever the workers do. Only the duration varies.\n\nCorrections and confirmations that do not change a verdict:\n1. **Entry 102, timing statement is inexact.** The judge says the change could survive 'if gw0 were more than about 2 s late'. It survives only if gw0 is late by about 2 s, so that both lists arrive before the first worker's workerfinished event is handled. If gw0 is later than that, gw1 stops itself first, dsession.py:216-219 and plugin.py:566-570 report 'gw1', and line 591 fails all the same. The window for a missed detection is narrow, and nothing here causes a false kill.\n2. **Entry 147, the judge's note is confirmed.** I ran difflib on the lists. From [3,2,1] to [1,2,3] it gives '+1 +2 (3 unchanged) -2 -1', so the expected '-test_a.py::test_3' is missing. The unchanged code would fail [another order] at test_parallel.py:504 if gw1's list arrived first, that is, if gw0 were more than 1 s slower. Among the 40 killing tests this is the only realistic way I found to fail without a change. It did not cause this kill, which fails at line 496. In the records this case is listed only for the two entries about comparing test lists; the records list at most four failing tests per entry.\n3. **Entry 128:** the race the judge names (rmtree against the first worker writing its file) is negligible. The second worker's Popen fails at once, while the first worker is still importing pytest.\n4. **Entry 40:** I could not refute 'side reason'. The AttributeError comes at plugin.py:549. The named rule is checked by lines 1970-1971, which the change never reaches.\n\nOutside the 40, but found with this lens: **entry 176** ('verdicts written after pytest-xdist has shut the workers down') is recorded with 4 killing tests. In both replays only 3 failed (replay.log, 'NOT AS RECORDED'). The missing one is test_waiting_test_is_not_reported_when_exitfirst_stops_the_run (test_parallel.py:769). It has no conftest that waits before the verdict is read, so under the change it depends on whether the released worker reads before or after the late verdict is written; the comment at test_parallel.py:782-786 describes this chance. The other three tests failed in both replays, so the entry's kill stands. Without the change no verdict is written, so that test cannot fail by this race."
+  },
+  {
+   "checked": [
+    23,
+    56,
+    74,
+    115,
+    130,
+    145,
+    172,
+    180,
+    38,
+    60,
+    97,
+    116,
+    131,
+    147,
+    173,
+    184,
+    40,
+    61,
+    101,
+    123,
+    134,
+    152,
+    174,
+    185,
+    41,
+    63,
+    102,
+    124,
+    140,
+    155,
+    175,
+    190,
+    54,
+    64,
+    105,
+    128,
+    144,
+    159,
+    178,
+    323
+   ],
+   "refuted": [
+    {
+     "entry": 144,
+     "reason": "The verdict should be 'side reason', as for entry 40, not 'real'. The entry is named 'worker that went down in a run that pytest-waves does not distribute handled as in one it does'. In a run that pytest-waves distributes, that handling reports an extra error for the worker. The change never does that. It removes the None guard, so the plugin raises AttributeError inside pytest_testnodedown and the controller ends with an internal error. The test fails because pytest-xdist's crash handling was cut off, not because a run left alone was handled like a distributed one. A None-safe change that does what the name says passes every assertion of this test (by reading, not run), and no other test reaches that situation. So the kill hides a change that the tests do not detect. The judge's own note says this, yet the verdict is 'real'. Judge 3 gave 'side reason' to entry 40 for the same test, the same assertion and the same kind of None dereference.",
+     "evidence": "1. What happens under the change: test_1 ends gw0. xdist/dsession.py:254 (worker_errordown) calls pytest_testnodedown, and the changed plugin.py:566 evaluates None.crash_item. chk/replay/mut-144.txt:98-101 shows 'AttributeError: 'NoneType' object has no attribute 'crash_item''. sched.remove_node, handle_crashitem (dsession.py:262) and _clone_node are never reached, so test_1 keeps outcome '' and tests/test_parallel.py:1967 fails. No error for the worker is ever reported (plugin.py:568-570 is not reached).\n\n2. A change that does what the name says: `if error is None or (self._scheduler is not None and self._scheduler.crash_item(node) is not None): return`. plugin.py:568-570 then reports CollectReport('gw0', 'failed', 'worker gw0 went down with no test running on it ...'), which is false because test_1 was running.\n- pytest only adds an error and raises testsfailed by 1 (_pytest/terminal.py:831-833, _pytest/main.py pytest_runtest_logreport = pytest_collectreport; maxfail is not set).\n- pytest-xdist then goes on as usual: remove_node gives test_1, the crash is reported as failed, and a third worker starts.\n- Every assertion of the test holds: outcomes (:1967), 3 workers (:1968), the '???' report (:1970), and all attributes None (:1971; tests/conftest.py builds `attributes` from test reports only).\n- The false error would show only in result.collection_errors or collection_attributes, which this test does not assert. It does not assert result.ret either.\n\n3. No other test covers it. A run without a declaration of waves, `makeini(\"[pytest]\")`, occurs in tests/test_channel.py:215, test_plan.py:169 and test_parallel.py:757 and :1945, and only the last has a worker that goes down. The other os._exit and os.kill cases in test_parallel.py run with waves declared.\n\n4. To close the gap: assert `result.collection_errors == []` in this test, and make the entry the None-safe change above."
+    }
+   ],
+   "comments": "I looked at all 40: the change, the output of the test alone under the change, the test's source, the changed code and the cited document lines. I ran no tests. Only entry 144 is refuted. For the other 39 I found no crash, message or name mismatch that takes the kill away from the rule.\n\n**Entry 40:** the verdict 'side reason' stands. The change crashes at plugin.py:549 (mut-040.txt:110-113) and never puts an attribute on the report. Unlike 144, it hides no gap: a change that really sets a value when there is no scheduler fails at test_parallel.py:1971.\n\n**Other kills through an exception or internal error:** 41, 116, 124, 130, 131, 145, 155. In each the exception is the direct form of the broken rule:\n- An unknown hook without pytest-xdist, with the message naming the changed hook (41, 130, 131, 145).\n- A missing option (116).\n- A worker id used as a file name (124; open item 2 at open-items.md:46 records this same failure).\n- An OSError that is not caught (155).\n\n**Points that do not change a verdict:**\n- **190:** the judge's sentence that the kill 'does not rest on the mechanism alone' is wrong. Under the change nothing fails, so the later assertion (test_channel.py:90) would fail only because a complete file is under its final name, which the rule allows. Both assertions therefore detect only that os.replace was not called. The kill is still real, because the entry's name and architecture.md:79 both state the renaming itself as the rule.\n- **115:** this is the most indirect kill. Everything the test says about the plan holds under the change. Only exit code 5 instead of 0 shows it, because the controller of pytest-xdist collects nothing. That follows from the broken rule, so it is real. `assert result.workers == []` would state the rule directly.\n- **178:** the judge's remark about the documents is right. With the sign removed, the output shows the error for gw1 and no crash item, because scheduler.py:247-248 requires that the test has started. So the statement in architecture.md:76 and in the docstring at scheduler.py:329-331, that the parked test 'would be reported as the crash item', no longer holds. The next wave starting is what remains, and that is what the test detects.\n- **147:** I confirmed with difflib that the expected line for 'another order' is wrong when gw1's list arrives first: the diff from [3,2,1] to [1,2,3] has ' test_3', not '-test_3'. That is a possible false failure of the unchanged code. It is not the reason for this kill, which happens earlier, at the exit code.\n- **Mutation list:** there is no 'not optional' entry for pytest_xdist_make_scheduler (plugin.py:463). tests/mutation_check.py has only the other four (lines 426, 1053, 1059, 1147)."
+  }
+ ]
+}

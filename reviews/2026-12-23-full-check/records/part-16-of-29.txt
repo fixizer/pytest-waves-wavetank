@@ -1,0 +1,490 @@
+2026-12-21T09:50:24Z tests/mutation_part.py, form 4, a part: /root/pytest-waves-check/full-322bc21/env/bin/python tests/mutation_part.py /root/pytest-waves-check/full-322bc21/records/part-16-of-29.txt --nice -10 --cores 4-7 -- --part 16/29
+2026-12-21T09:50:24Z state before
+    commit: 322bc2164f1b398ee27ce7bf34f93cf132079c7ee5b9a3796d64969f5e1688d6
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): none
+    python: /root/pytest-waves-check/full-322bc21/env/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- -------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   /root/pytest-waves-check/full-322bc21/clone
+    pytest-xdist 3.9.0
+    variables taken out of the environment: GIT_EDITOR
+    niceness: -10; cores: 4,5,6,7
+    started with --start-anyway: no
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  9.0M  7.8G   1% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
+2026-12-21T09:50:24Z command: /root/pytest-waves-check/full-322bc21/env/bin/python /root/pytest-waves-check/full-322bc21/clone/tests/mutation_check.py --part 16/29
+2026-12-21T09:50:24Z sample: load 1.54, waited for a processor 23.4 s, memory available 14953 MB, out-of-memory kills 0, temporary directory 7970 MB free, configuration files: none
+2026-12-21T09:50:24Z | part 16/29: entries 169 to 179 of the 326 selected
+2026-12-21T09:50:39Z sample: load 1.56, waited for a processor 23.5 s, memory available 14840 MB, out-of-memory kills 0, temporary directory 7969 MB free, configuration files: none
+2026-12-21T09:50:54Z sample: load 1.58, waited for a processor 23.5 s, memory available 14830 MB, out-of-memory kills 0, temporary directory 7969 MB free, configuration files: none
+2026-12-21T09:51:09Z sample: load 1.52, waited for a processor 23.5 s, memory available 14854 MB, out-of-memory kills 0, temporary directory 7968 MB free, configuration files: none
+2026-12-21T09:51:24Z sample: load 1.48, waited for a processor 23.5 s, memory available 14823 MB, out-of-memory kills 0, temporary directory 7967 MB free, configuration files: none
+2026-12-21T09:51:39Z sample: load 1.45, waited for a processor 23.5 s, memory available 14882 MB, out-of-memory kills 0, temporary directory 7967 MB free, configuration files: none
+2026-12-21T09:51:54Z sample: load 1.50, waited for a processor 23.5 s, memory available 14821 MB, out-of-memory kills 0, temporary directory 7966 MB free, configuration files: none
+2026-12-21T09:52:09Z sample: load 1.54, waited for a processor 23.5 s, memory available 14821 MB, out-of-memory kills 0, temporary directory 7965 MB free, configuration files: none
+2026-12-21T09:52:24Z sample: load 1.49, waited for a processor 23.5 s, memory available 14819 MB, out-of-memory kills 0, temporary directory 7964 MB free, configuration files: none
+2026-12-21T09:52:39Z sample: load 1.68, waited for a processor 23.5 s, memory available 14879 MB, out-of-memory kills 0, temporary directory 7963 MB free, configuration files: none
+2026-12-21T09:52:54Z sample: load 1.31, waited for a processor 23.5 s, memory available 14833 MB, out-of-memory kills 0, temporary directory 7963 MB free, configuration files: none
+2026-12-21T09:53:09Z sample: load 1.10, waited for a processor 23.6 s, memory available 14831 MB, out-of-memory kills 0, temporary directory 7963 MB free, configuration files: none
+2026-12-21T09:53:24Z sample: load 1.08, waited for a processor 23.6 s, memory available 14832 MB, out-of-memory kills 0, temporary directory 7962 MB free, configuration files: none
+2026-12-21T09:53:39Z sample: load 1.12, waited for a processor 23.6 s, memory available 14853 MB, out-of-memory kills 0, temporary directory 7962 MB free, configuration files: none
+2026-12-21T09:53:54Z sample: load 1.25, waited for a processor 23.6 s, memory available 14887 MB, out-of-memory kills 0, temporary directory 7961 MB free, configuration files: none
+2026-12-21T09:54:09Z sample: load 1.34, waited for a processor 23.6 s, memory available 14830 MB, out-of-memory kills 0, temporary directory 7960 MB free, configuration files: none
+2026-12-21T09:54:24Z sample: load 1.42, waited for a processor 23.6 s, memory available 14874 MB, out-of-memory kills 0, temporary directory 7959 MB free, configuration files: none
+2026-12-21T09:54:39Z sample: load 1.48, waited for a processor 23.6 s, memory available 14840 MB, out-of-memory kills 0, temporary directory 7959 MB free, configuration files: none
+2026-12-21T09:54:54Z sample: load 1.60, waited for a processor 23.6 s, memory available 14828 MB, out-of-memory kills 0, temporary directory 7959 MB free, configuration files: none
+2026-12-21T09:55:09Z sample: load 1.62, waited for a processor 23.6 s, memory available 14883 MB, out-of-memory kills 0, temporary directory 7958 MB free, configuration files: none
+2026-12-21T09:55:24Z sample: load 1.86, waited for a processor 23.6 s, memory available 14882 MB, out-of-memory kills 0, temporary directory 7957 MB free, configuration files: none
+2026-12-21T09:55:39Z sample: load 1.89, waited for a processor 23.6 s, memory available 14863 MB, out-of-memory kills 0, temporary directory 7957 MB free, configuration files: none
+2026-12-21T09:55:54Z sample: load 1.85, waited for a processor 23.6 s, memory available 14837 MB, out-of-memory kills 0, temporary directory 7956 MB free, configuration files: none
+2026-12-21T09:56:09Z sample: load 1.73, waited for a processor 23.7 s, memory available 14822 MB, out-of-memory kills 0, temporary directory 7955 MB free, configuration files: none
+2026-12-21T09:56:24Z sample: load 1.72, waited for a processor 23.7 s, memory available 14844 MB, out-of-memory kills 0, temporary directory 7955 MB free, configuration files: none
+2026-12-21T09:56:39Z sample: load 1.70, waited for a processor 23.7 s, memory available 14877 MB, out-of-memory kills 0, temporary directory 7954 MB free, configuration files: none
+2026-12-21T09:56:54Z sample: load 1.70, waited for a processor 23.7 s, memory available 14873 MB, out-of-memory kills 0, temporary directory 7954 MB free, configuration files: none
+2026-12-21T09:57:09Z sample: load 1.62, waited for a processor 23.7 s, memory available 14844 MB, out-of-memory kills 0, temporary directory 7953 MB free, configuration files: none
+2026-12-21T09:57:12Z | ok        control (no change): 592 tests passed
+2026-12-21T09:57:12Z sample: load 1.62, waited for a processor 23.7 s, memory available 14943 MB, out-of-memory kills 0, temporary directory 7953 MB free, configuration files: none
+2026-12-21T09:57:13Z this run: 408 s, 29 samples at most 15.1 s apart, load at most 1.89, waited for a processor 0.2 s, memory available at least 14819 MB, out-of-memory kills 0, temporary directory at least 7953 MB free, configuration files: none
+2026-12-21T09:57:24Z sample: load 1.56, waited for a processor 23.7 s, memory available 14891 MB, out-of-memory kills 0, temporary directory 7952 MB free, configuration files: none
+2026-12-21T09:57:39Z sample: load 1.50, waited for a processor 23.7 s, memory available 14832 MB, out-of-memory kills 0, temporary directory 7951 MB free, configuration files: none
+2026-12-21T09:57:54Z sample: load 1.39, waited for a processor 23.7 s, memory available 14873 MB, out-of-memory kills 0, temporary directory 7951 MB free, configuration files: none
+2026-12-21T09:58:09Z sample: load 1.45, waited for a processor 23.7 s, memory available 14819 MB, out-of-memory kills 0, temporary directory 7950 MB free, configuration files: none
+2026-12-21T09:58:24Z sample: load 1.51, waited for a processor 23.7 s, memory available 14830 MB, out-of-memory kills 0, temporary directory 7949 MB free, configuration files: none
+2026-12-21T09:58:39Z sample: load 1.55, waited for a processor 23.7 s, memory available 14841 MB, out-of-memory kills 0, temporary directory 7948 MB free, configuration files: none
+2026-12-21T09:58:54Z sample: load 1.49, waited for a processor 23.7 s, memory available 14820 MB, out-of-memory kills 0, temporary directory 7947 MB free, configuration files: none
+2026-12-21T09:59:09Z sample: load 1.53, waited for a processor 23.7 s, memory available 14813 MB, out-of-memory kills 0, temporary directory 7946 MB free, configuration files: none
+2026-12-21T09:59:24Z sample: load 1.71, waited for a processor 23.7 s, memory available 14809 MB, out-of-memory kills 0, temporary directory 7946 MB free, configuration files: none
+2026-12-21T09:59:39Z sample: load 1.63, waited for a processor 23.8 s, memory available 14810 MB, out-of-memory kills 0, temporary directory 7945 MB free, configuration files: none
+2026-12-21T09:59:54Z sample: load 1.35, waited for a processor 23.8 s, memory available 14810 MB, out-of-memory kills 0, temporary directory 7945 MB free, configuration files: none
+2026-12-21T10:00:09Z sample: load 1.42, waited for a processor 23.8 s, memory available 14826 MB, out-of-memory kills 0, temporary directory 7945 MB free, configuration files: none
+2026-12-21T10:00:24Z sample: load 1.40, waited for a processor 23.8 s, memory available 14801 MB, out-of-memory kills 0, temporary directory 7943 MB free, configuration files: none
+2026-12-21T10:00:39Z sample: load 1.45, waited for a processor 23.8 s, memory available 14806 MB, out-of-memory kills 0, temporary directory 7942 MB free, configuration files: none
+2026-12-21T10:00:54Z sample: load 1.49, waited for a processor 23.8 s, memory available 14815 MB, out-of-memory kills 0, temporary directory 7942 MB free, configuration files: none
+2026-12-21T10:01:09Z sample: load 1.61, waited for a processor 23.8 s, memory available 14817 MB, out-of-memory kills 0, temporary directory 7941 MB free, configuration files: none
+2026-12-21T10:01:24Z sample: load 1.55, waited for a processor 23.8 s, memory available 14834 MB, out-of-memory kills 0, temporary directory 7941 MB free, configuration files: none
+2026-12-21T10:01:39Z sample: load 1.57, waited for a processor 23.8 s, memory available 14839 MB, out-of-memory kills 0, temporary directory 7940 MB free, configuration files: none
+2026-12-21T10:01:54Z sample: load 1.67, waited for a processor 23.8 s, memory available 14839 MB, out-of-memory kills 0, temporary directory 7939 MB free, configuration files: none
+2026-12-21T10:02:09Z sample: load 1.82, waited for a processor 23.8 s, memory available 14860 MB, out-of-memory kills 0, temporary directory 7938 MB free, configuration files: none
+2026-12-21T10:02:24Z sample: load 1.86, waited for a processor 23.8 s, memory available 14802 MB, out-of-memory kills 0, temporary directory 7938 MB free, configuration files: none
+2026-12-21T10:02:39Z sample: load 1.82, waited for a processor 23.8 s, memory available 14858 MB, out-of-memory kills 0, temporary directory 7937 MB free, configuration files: none
+2026-12-21T10:02:54Z sample: load 1.86, waited for a processor 23.9 s, memory available 14826 MB, out-of-memory kills 0, temporary directory 7936 MB free, configuration files: none
+2026-12-21T10:03:06Z | killed    verdict written for the next wave: tests failed: 136
+2026-12-21T10:03:06Z sample: load 1.87, waited for a processor 23.9 s, memory available 14924 MB, out-of-memory kills 0, temporary directory 7936 MB free, configuration files: none
+2026-12-21T10:03:06Z |             tests/test_channel.py::test_name_of_a_wave_need_not_be_fit_for_the_name_of_a_file
+2026-12-21T10:03:06Z |             tests/test_collection_errors.py::test_blocking_wave_whose_only_module_fails_to_import_runs_nothing[without the option-parallel]
+2026-12-21T10:03:06Z |             tests/test_collection_errors.py::test_blocking_wave_whose_only_module_fails_to_import_runs_nothing[with it-parallel]
+2026-12-21T10:03:06Z |             tests/test_collection_errors.py::test_module_skipped_during_collection_does_not_stop_the_run[parallel]
+2026-12-21T10:03:06Z |             ...
+2026-12-21T10:03:07Z this run: 354 s, 25 samples at most 15.1 s apart, load at most 1.87, waited for a processor 0.2 s, memory available at least 14801 MB, out-of-memory kills 0, temporary directory at least 7936 MB free, configuration files: none
+2026-12-21T10:03:09Z sample: load 2.04, waited for a processor 23.9 s, memory available 14844 MB, out-of-memory kills 0, temporary directory 7935 MB free, configuration files: none
+2026-12-21T10:03:24Z sample: load 1.89, waited for a processor 23.9 s, memory available 14862 MB, out-of-memory kills 0, temporary directory 7935 MB free, configuration files: none
+2026-12-21T10:03:39Z sample: load 1.84, waited for a processor 23.9 s, memory available 14860 MB, out-of-memory kills 0, temporary directory 7934 MB free, configuration files: none
+2026-12-21T10:03:54Z sample: load 1.88, waited for a processor 23.9 s, memory available 14834 MB, out-of-memory kills 0, temporary directory 7933 MB free, configuration files: none
+2026-12-21T10:04:09Z sample: load 1.83, waited for a processor 23.9 s, memory available 14845 MB, out-of-memory kills 0, temporary directory 7932 MB free, configuration files: none
+2026-12-21T10:04:24Z sample: load 1.87, waited for a processor 23.9 s, memory available 14842 MB, out-of-memory kills 0, temporary directory 7932 MB free, configuration files: none
+2026-12-21T10:04:39Z sample: load 1.90, waited for a processor 23.9 s, memory available 14841 MB, out-of-memory kills 0, temporary directory 7931 MB free, configuration files: none
+2026-12-21T10:04:54Z sample: load 1.84, waited for a processor 23.9 s, memory available 14794 MB, out-of-memory kills 0, temporary directory 7930 MB free, configuration files: none
+2026-12-21T10:05:09Z sample: load 1.88, waited for a processor 23.9 s, memory available 14844 MB, out-of-memory kills 0, temporary directory 7929 MB free, configuration files: none
+2026-12-21T10:05:24Z sample: load 1.76, waited for a processor 23.9 s, memory available 14793 MB, out-of-memory kills 0, temporary directory 7928 MB free, configuration files: none
+2026-12-21T10:05:39Z sample: load 1.51, waited for a processor 23.9 s, memory available 14738 MB, out-of-memory kills 0, temporary directory 7928 MB free, configuration files: none
+2026-12-21T10:05:54Z sample: load 1.32, waited for a processor 24.0 s, memory available 14797 MB, out-of-memory kills 0, temporary directory 7928 MB free, configuration files: none
+2026-12-21T10:06:09Z sample: load 1.18, waited for a processor 24.0 s, memory available 14818 MB, out-of-memory kills 0, temporary directory 7928 MB free, configuration files: none
+2026-12-21T10:06:24Z sample: load 0.99, waited for a processor 24.0 s, memory available 14817 MB, out-of-memory kills 0, temporary directory 7927 MB free, configuration files: none
+2026-12-21T10:06:39Z sample: load 1.00, waited for a processor 24.0 s, memory available 14817 MB, out-of-memory kills 0, temporary directory 7926 MB free, configuration files: none
+2026-12-21T10:06:54Z sample: load 1.22, waited for a processor 24.0 s, memory available 14787 MB, out-of-memory kills 0, temporary directory 7925 MB free, configuration files: none
+2026-12-21T10:07:09Z sample: load 1.32, waited for a processor 24.0 s, memory available 14811 MB, out-of-memory kills 0, temporary directory 7925 MB free, configuration files: none
+2026-12-21T10:07:24Z sample: load 1.47, waited for a processor 24.0 s, memory available 14801 MB, out-of-memory kills 0, temporary directory 7924 MB free, configuration files: none
+2026-12-21T10:07:39Z sample: load 1.45, waited for a processor 24.0 s, memory available 14841 MB, out-of-memory kills 0, temporary directory 7924 MB free, configuration files: none
+2026-12-21T10:07:54Z sample: load 1.50, waited for a processor 24.0 s, memory available 14802 MB, out-of-memory kills 0, temporary directory 7924 MB free, configuration files: none
+2026-12-21T10:08:09Z sample: load 1.53, waited for a processor 24.0 s, memory available 14793 MB, out-of-memory kills 0, temporary directory 7923 MB free, configuration files: none
+2026-12-21T10:08:24Z sample: load 1.55, waited for a processor 24.0 s, memory available 14798 MB, out-of-memory kills 0, temporary directory 7922 MB free, configuration files: none
+2026-12-21T10:08:39Z sample: load 1.51, waited for a processor 24.0 s, memory available 14820 MB, out-of-memory kills 0, temporary directory 7921 MB free, configuration files: none
+2026-12-21T10:08:54Z sample: load 1.54, waited for a processor 24.0 s, memory available 14837 MB, out-of-memory kills 0, temporary directory 7921 MB free, configuration files: none
+2026-12-21T10:09:09Z sample: load 1.42, waited for a processor 24.0 s, memory available 14821 MB, out-of-memory kills 0, temporary directory 7920 MB free, configuration files: none
+2026-12-21T10:09:24Z sample: load 1.48, waited for a processor 24.0 s, memory available 14806 MB, out-of-memory kills 0, temporary directory 7920 MB free, configuration files: none
+2026-12-21T10:09:39Z sample: load 1.53, waited for a processor 24.0 s, memory available 14770 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T10:09:54Z sample: load 1.55, waited for a processor 24.0 s, memory available 14796 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T10:10:00Z | killed    report counted for the first wave, not for the wave of its test: tests failed: 2
+2026-12-21T10:10:00Z sample: load 1.59, waited for a processor 24.0 s, memory available 14898 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:10:00Z |             tests/test_failure.py::test_reason_names_the_failed_wave_that_caused_the_block[parallel]
+2026-12-21T10:10:00Z |             tests/test_reports.py::test_setup_report_of_a_blocked_test_carries_the_wave_that_caused_the_block[parallel]
+2026-12-21T10:10:01Z this run: 414 s, 30 samples at most 15.1 s apart, load at most 2.04, waited for a processor 0.2 s, memory available at least 14738 MB, out-of-memory kills 0, temporary directory at least 7918 MB free, configuration files: none
+2026-12-21T10:10:09Z sample: load 1.65, waited for a processor 24.1 s, memory available 14805 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:10:24Z sample: load 1.66, waited for a processor 24.1 s, memory available 14774 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T10:10:39Z sample: load 1.73, waited for a processor 24.1 s, memory available 14820 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T10:10:54Z sample: load 1.72, waited for a processor 24.1 s, memory available 14786 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:11:09Z sample: load 1.79, waited for a processor 24.1 s, memory available 14772 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:11:24Z sample: load 1.69, waited for a processor 24.1 s, memory available 14789 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:11:39Z sample: load 1.69, waited for a processor 24.1 s, memory available 14770 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T10:11:54Z sample: load 1.76, waited for a processor 24.1 s, memory available 14777 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T10:12:09Z sample: load 1.81, waited for a processor 24.1 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:12:24Z sample: load 1.64, waited for a processor 24.1 s, memory available 14764 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:12:39Z sample: load 1.70, waited for a processor 24.1 s, memory available 14821 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:12:54Z sample: load 1.40, waited for a processor 24.2 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:13:09Z sample: load 1.17, waited for a processor 24.2 s, memory available 14792 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T10:13:24Z sample: load 1.28, waited for a processor 24.2 s, memory available 14775 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T10:13:39Z sample: load 1.36, waited for a processor 24.2 s, memory available 14792 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:13:54Z sample: load 1.36, waited for a processor 24.2 s, memory available 14760 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:14:09Z sample: load 1.35, waited for a processor 24.2 s, memory available 14783 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:14:24Z sample: load 1.34, waited for a processor 24.2 s, memory available 14789 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:14:39Z sample: load 1.48, waited for a processor 24.2 s, memory available 14808 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:14:54Z sample: load 1.60, waited for a processor 24.2 s, memory available 14791 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:15:09Z sample: load 1.61, waited for a processor 24.2 s, memory available 14762 MB, out-of-memory kills 0, temporary directory 7905 MB free, configuration files: none
+2026-12-21T10:15:24Z sample: load 1.62, waited for a processor 24.2 s, memory available 14783 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:15:39Z sample: load 1.55, waited for a processor 24.2 s, memory available 14785 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:15:54Z sample: load 1.65, waited for a processor 24.2 s, memory available 14792 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:16:09Z sample: load 1.66, waited for a processor 24.2 s, memory available 14750 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:16:24Z sample: load 1.59, waited for a processor 24.2 s, memory available 14754 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:16:39Z sample: load 1.53, waited for a processor 24.2 s, memory available 14751 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:16:49Z | killed    scheduler does not count the reports of a stopping group for its wave: tests failed: 2
+2026-12-21T10:16:49Z sample: load 1.45, waited for a processor 24.2 s, memory available 14895 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:16:49Z |             tests/test_parallel.py::test_values_reach_the_controller_as_in_a_sequential_run_and_are_plain_json
+2026-12-21T10:16:49Z |             tests/test_stop.py::test_failure_in_a_group_that_stops_fails_its_wave[parallel]
+2026-12-21T10:16:50Z this run: 410 s, 29 samples at most 15.1 s apart, load at most 1.81, waited for a processor 0.2 s, memory available at least 14750 MB, out-of-memory kills 0, temporary directory at least 7902 MB free, configuration files: none
+2026-12-21T10:16:54Z sample: load 1.49, waited for a processor 24.2 s, memory available 14858 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:17:09Z sample: load 1.61, waited for a processor 24.2 s, memory available 14774 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T10:17:24Z sample: load 1.69, waited for a processor 24.2 s, memory available 14775 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T10:17:39Z sample: load 1.69, waited for a processor 24.3 s, memory available 14800 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T10:17:54Z sample: load 1.76, waited for a processor 24.3 s, memory available 14826 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:18:09Z sample: load 1.75, waited for a processor 24.3 s, memory available 14773 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:18:24Z sample: load 1.80, waited for a processor 24.3 s, memory available 14795 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T10:18:39Z sample: load 1.63, waited for a processor 24.3 s, memory available 14824 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T10:18:54Z sample: load 1.65, waited for a processor 24.3 s, memory available 14748 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T10:19:09Z sample: load 1.49, waited for a processor 24.3 s, memory available 14820 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:19:24Z sample: load 1.31, waited for a processor 24.4 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:19:39Z sample: load 1.18, waited for a processor 24.4 s, memory available 14792 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:19:54Z sample: load 1.13, waited for a processor 24.4 s, memory available 14792 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T10:20:09Z sample: load 1.10, waited for a processor 24.4 s, memory available 14744 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T10:20:24Z sample: load 1.23, waited for a processor 24.4 s, memory available 14759 MB, out-of-memory kills 0, temporary directory 7909 MB free, configuration files: none
+2026-12-21T10:20:39Z sample: load 1.33, waited for a processor 24.4 s, memory available 14814 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:20:54Z sample: load 1.33, waited for a processor 24.4 s, memory available 14811 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:21:09Z sample: load 1.48, waited for a processor 24.4 s, memory available 14773 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:21:24Z sample: load 1.52, waited for a processor 24.4 s, memory available 14783 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:21:39Z sample: load 1.54, waited for a processor 24.4 s, memory available 14814 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:21:54Z sample: load 1.57, waited for a processor 24.4 s, memory available 14798 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:22:09Z sample: load 1.59, waited for a processor 24.4 s, memory available 14755 MB, out-of-memory kills 0, temporary directory 7905 MB free, configuration files: none
+2026-12-21T10:22:24Z sample: load 1.68, waited for a processor 24.4 s, memory available 14754 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:22:39Z sample: load 1.68, waited for a processor 24.4 s, memory available 14777 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:22:54Z sample: load 1.60, waited for a processor 24.4 s, memory available 14809 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:23:09Z sample: load 1.55, waited for a processor 24.4 s, memory available 14761 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:23:24Z sample: load 1.49, waited for a processor 24.4 s, memory available 14762 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:23:39Z sample: load 1.53, waited for a processor 24.4 s, memory available 14829 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:23:39Z | killed    scheduler notes the failures of groups that do not stop: tests failed: 1
+2026-12-21T10:23:39Z sample: load 1.53, waited for a processor 24.4 s, memory available 14899 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T10:23:39Z |             tests/test_parallel.py::test_worker_crash_after_a_failure_of_its_group_fails_the_test_it_was_running[in a group that does not stop]
+2026-12-21T10:23:40Z this run: 410 s, 30 samples at most 15.1 s apart, load at most 1.80, waited for a processor 0.2 s, memory available at least 14744 MB, out-of-memory kills 0, temporary directory at least 7902 MB free, configuration files: none
+2026-12-21T10:23:54Z sample: load 1.48, waited for a processor 24.5 s, memory available 14777 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:24:09Z sample: load 1.44, waited for a processor 24.5 s, memory available 14806 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T10:24:24Z sample: load 1.57, waited for a processor 24.5 s, memory available 14820 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T10:24:39Z sample: load 1.44, waited for a processor 24.5 s, memory available 14774 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:24:54Z sample: load 1.42, waited for a processor 24.5 s, memory available 14772 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:25:09Z sample: load 1.55, waited for a processor 24.5 s, memory available 14772 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:25:24Z sample: load 1.51, waited for a processor 24.5 s, memory available 14820 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T10:25:39Z sample: load 1.55, waited for a processor 24.5 s, memory available 14826 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T10:25:54Z sample: load 1.57, waited for a processor 24.5 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:26:09Z sample: load 1.53, waited for a processor 24.6 s, memory available 14797 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:26:24Z sample: load 1.56, waited for a processor 24.6 s, memory available 14764 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:26:39Z sample: load 1.36, waited for a processor 24.6 s, memory available 14776 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:26:54Z sample: load 1.29, waited for a processor 24.6 s, memory available 14804 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T10:27:09Z sample: load 1.38, waited for a processor 24.6 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7909 MB free, configuration files: none
+2026-12-21T10:27:24Z sample: load 1.53, waited for a processor 24.6 s, memory available 14818 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:27:39Z sample: load 1.56, waited for a processor 24.6 s, memory available 14805 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:27:54Z sample: load 1.57, waited for a processor 24.6 s, memory available 14771 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:28:09Z sample: load 1.59, waited for a processor 24.6 s, memory available 14759 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:28:24Z sample: load 1.53, waited for a processor 24.6 s, memory available 14768 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:28:39Z sample: load 1.63, waited for a processor 24.6 s, memory available 14813 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:28:54Z sample: load 1.65, waited for a processor 24.6 s, memory available 14767 MB, out-of-memory kills 0, temporary directory 7905 MB free, configuration files: none
+2026-12-21T10:29:09Z sample: load 1.57, waited for a processor 24.6 s, memory available 14756 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:29:24Z sample: load 1.67, waited for a processor 24.6 s, memory available 14803 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:29:39Z sample: load 1.74, waited for a processor 24.6 s, memory available 14811 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:29:54Z sample: load 1.66, waited for a processor 24.6 s, memory available 14793 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:30:09Z sample: load 1.66, waited for a processor 24.7 s, memory available 14773 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:30:24Z sample: load 1.65, waited for a processor 24.7 s, memory available 14796 MB, out-of-memory kills 0, temporary directory 7901 MB free, configuration files: none
+2026-12-21T10:30:28Z | killed    scheduler takes any report of a stopping group for its failure: tests failed: 1
+2026-12-21T10:30:28Z sample: load 1.65, waited for a processor 24.7 s, memory available 14896 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T10:30:28Z |             tests/test_parallel.py::test_worker_crash_after_a_failure_of_its_group_fails_the_test_it_was_running[in the teardown of the test that stopped its group]
+2026-12-21T10:30:29Z this run: 409 s, 29 samples at most 15.1 s apart, load at most 1.74, waited for a processor 0.2 s, memory available at least 14756 MB, out-of-memory kills 0, temporary directory at least 7901 MB free, configuration files: none
+2026-12-21T10:30:39Z sample: load 1.74, waited for a processor 24.7 s, memory available 14822 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:30:54Z sample: load 1.57, waited for a processor 24.7 s, memory available 14788 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T10:31:09Z sample: load 1.52, waited for a processor 24.7 s, memory available 14775 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T10:31:24Z sample: load 1.48, waited for a processor 24.7 s, memory available 14784 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:31:39Z sample: load 1.51, waited for a processor 24.7 s, memory available 14787 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:31:54Z sample: load 1.62, waited for a processor 24.7 s, memory available 14768 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:32:09Z sample: load 1.56, waited for a processor 24.7 s, memory available 14815 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T10:32:24Z sample: load 1.59, waited for a processor 24.7 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T10:32:39Z sample: load 1.67, waited for a processor 24.7 s, memory available 14798 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:32:54Z sample: load 1.51, waited for a processor 24.7 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:33:09Z sample: load 1.24, waited for a processor 24.8 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:33:24Z sample: load 1.33, waited for a processor 24.8 s, memory available 14792 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:33:39Z sample: load 1.12, waited for a processor 24.8 s, memory available 14804 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T10:33:54Z sample: load 1.17, waited for a processor 24.8 s, memory available 14788 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T10:34:09Z sample: load 1.13, waited for a processor 24.8 s, memory available 14782 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:34:24Z sample: load 1.26, waited for a processor 24.8 s, memory available 14805 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:34:39Z sample: load 1.34, waited for a processor 24.8 s, memory available 14767 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:34:54Z sample: load 1.41, waited for a processor 24.8 s, memory available 14815 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:35:09Z sample: load 1.47, waited for a processor 24.8 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:35:24Z sample: load 1.52, waited for a processor 24.8 s, memory available 14810 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:35:39Z sample: load 1.71, waited for a processor 24.8 s, memory available 14755 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:35:54Z sample: load 1.69, waited for a processor 24.8 s, memory available 14786 MB, out-of-memory kills 0, temporary directory 7905 MB free, configuration files: none
+2026-12-21T10:36:09Z sample: load 1.61, waited for a processor 24.8 s, memory available 14791 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:36:24Z sample: load 1.70, waited for a processor 24.8 s, memory available 14756 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:36:39Z sample: load 1.69, waited for a processor 24.8 s, memory available 14784 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:36:54Z sample: load 1.61, waited for a processor 24.8 s, memory available 14753 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:37:09Z sample: load 1.54, waited for a processor 24.9 s, memory available 14772 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:37:20Z | killed    scheduler notes a stop for every group of the same wave and key, such as the file group of a module's check (open item 23): tests failed: 1
+2026-12-21T10:37:20Z sample: load 1.54, waited for a processor 24.9 s, memory available 14899 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T10:37:20Z |             tests/test_parallel.py::test_worker_crash_in_a_file_group_after_the_module_of_its_path_stopped_fails_the_test_it_was_running
+2026-12-21T10:37:21Z this run: 411 s, 29 samples at most 15.1 s apart, load at most 1.74, waited for a processor 0.2 s, memory available at least 14753 MB, out-of-memory kills 0, temporary directory at least 7902 MB free, configuration files: none
+2026-12-21T10:37:24Z sample: load 1.58, waited for a processor 24.9 s, memory available 14859 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:37:39Z sample: load 1.53, waited for a processor 24.9 s, memory available 14793 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:37:54Z sample: load 1.55, waited for a processor 24.9 s, memory available 14836 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T10:38:09Z sample: load 1.57, waited for a processor 24.9 s, memory available 14804 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T10:38:24Z sample: load 1.51, waited for a processor 24.9 s, memory available 14797 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:38:39Z sample: load 1.62, waited for a processor 24.9 s, memory available 14830 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:38:54Z sample: load 1.63, waited for a processor 24.9 s, memory available 14799 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T10:39:09Z sample: load 1.64, waited for a processor 24.9 s, memory available 14799 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T10:39:24Z sample: load 1.73, waited for a processor 24.9 s, memory available 14767 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T10:39:39Z sample: load 1.41, waited for a processor 24.9 s, memory available 14823 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:39:54Z sample: load 1.61, waited for a processor 25.0 s, memory available 14764 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:40:09Z sample: load 1.48, waited for a processor 25.0 s, memory available 14804 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:40:24Z sample: load 1.15, waited for a processor 25.0 s, memory available 14794 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:40:39Z sample: load 1.20, waited for a processor 25.0 s, memory available 14748 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T10:40:54Z sample: load 1.23, waited for a processor 25.0 s, memory available 14773 MB, out-of-memory kills 0, temporary directory 7909 MB free, configuration files: none
+2026-12-21T10:41:09Z sample: load 1.40, waited for a processor 25.0 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:41:24Z sample: load 1.47, waited for a processor 25.0 s, memory available 14775 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:41:39Z sample: load 1.67, waited for a processor 25.0 s, memory available 14764 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:41:54Z sample: load 1.90, waited for a processor 25.0 s, memory available 14761 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:42:09Z sample: load 1.84, waited for a processor 25.0 s, memory available 14792 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:42:24Z sample: load 1.88, waited for a processor 25.0 s, memory available 14764 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:42:39Z sample: load 1.83, waited for a processor 25.0 s, memory available 14789 MB, out-of-memory kills 0, temporary directory 7905 MB free, configuration files: none
+2026-12-21T10:42:54Z sample: load 1.78, waited for a processor 25.0 s, memory available 14813 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:43:09Z sample: load 1.76, waited for a processor 25.0 s, memory available 14771 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:43:24Z sample: load 1.66, waited for a processor 25.0 s, memory available 14785 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:43:39Z sample: load 1.52, waited for a processor 25.0 s, memory available 14812 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:43:54Z sample: load 1.40, waited for a processor 25.0 s, memory available 14808 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:44:09Z sample: load 1.39, waited for a processor 25.0 s, memory available 14809 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:44:10Z | killed    scheduler notes the last failure of a stopping group, not the first: tests failed: 1
+2026-12-21T10:44:10Z sample: load 1.35, waited for a processor 25.0 s, memory available 14903 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T10:44:10Z |             tests/test_parallel.py::test_worker_that_goes_down_without_a_crash_item_gets_an_error[a test that the stop skips, with an error in its teardown]
+2026-12-21T10:44:11Z this run: 410 s, 30 samples at most 15.1 s apart, load at most 1.90, waited for a processor 0.2 s, memory available at least 14748 MB, out-of-memory kills 0, temporary directory at least 7902 MB free, configuration files: none
+2026-12-21T10:44:24Z sample: load 1.45, waited for a processor 25.0 s, memory available 14826 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:44:39Z sample: load 1.50, waited for a processor 25.1 s, memory available 14780 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T10:44:54Z sample: load 1.61, waited for a processor 25.1 s, memory available 14790 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T10:45:09Z sample: load 1.70, waited for a processor 25.1 s, memory available 14834 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:45:24Z sample: load 1.69, waited for a processor 25.1 s, memory available 14786 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:45:39Z sample: load 1.69, waited for a processor 25.1 s, memory available 14812 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:45:54Z sample: load 1.60, waited for a processor 25.1 s, memory available 14779 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T10:46:09Z sample: load 1.69, waited for a processor 25.1 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T10:46:24Z sample: load 1.69, waited for a processor 25.1 s, memory available 14785 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:46:39Z sample: load 1.45, waited for a processor 25.1 s, memory available 14762 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:46:54Z sample: load 1.34, waited for a processor 25.2 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:47:09Z sample: load 1.27, waited for a processor 25.2 s, memory available 14794 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T10:47:24Z sample: load 1.28, waited for a processor 25.2 s, memory available 14766 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T10:47:39Z sample: load 1.30, waited for a processor 25.2 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7909 MB free, configuration files: none
+2026-12-21T10:47:54Z sample: load 1.37, waited for a processor 25.2 s, memory available 14759 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:48:09Z sample: load 1.44, waited for a processor 25.2 s, memory available 14793 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T10:48:24Z sample: load 1.57, waited for a processor 25.2 s, memory available 14779 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:48:39Z sample: load 1.52, waited for a processor 25.2 s, memory available 14811 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:48:54Z sample: load 1.55, waited for a processor 25.2 s, memory available 14816 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T10:49:09Z sample: load 1.65, waited for a processor 25.2 s, memory available 14758 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T10:49:24Z sample: load 1.66, waited for a processor 25.2 s, memory available 14812 MB, out-of-memory kills 0, temporary directory 7905 MB free, configuration files: none
+2026-12-21T10:49:39Z sample: load 1.66, waited for a processor 25.2 s, memory available 14768 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:49:54Z sample: load 1.73, waited for a processor 25.2 s, memory available 14811 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T10:50:09Z sample: load 1.64, waited for a processor 25.2 s, memory available 14807 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:50:24Z sample: load 1.56, waited for a processor 25.2 s, memory available 14804 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T10:50:39Z sample: load 1.51, waited for a processor 25.2 s, memory available 14762 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:50:54Z sample: load 1.62, waited for a processor 25.2 s, memory available 14727 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T10:51:04Z | killed    verdicts written after pytest-xdist has shut the workers down: tests failed: 4
+2026-12-21T10:51:04Z sample: load 1.52, waited for a processor 25.2 s, memory available 14899 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T10:51:04Z |             tests/test_parallel.py::test_waiting_test_is_not_reported_when_exitfirst_stops_the_run
+2026-12-21T10:51:04Z |             tests/test_parallel.py::test_waiting_test_is_not_reported_when_its_wave_ends_after_exitfirst_stops_the_run
+2026-12-21T10:51:04Z |             tests/test_parallel.py::test_worker_that_goes_down_without_a_crash_item_gets_an_error[no item left]
+2026-12-21T10:51:04Z |             tests/test_parallel.py::test_parked_worker_that_went_down_keeps_the_next_wave_from_starting_before_the_controller_handles_it
+2026-12-21T10:51:05Z this run: 414 s, 29 samples at most 15.1 s apart, load at most 1.73, waited for a processor 0.2 s, memory available at least 14727 MB, out-of-memory kills 0, temporary directory at least 7902 MB free, configuration files: none
+2026-12-21T10:51:09Z sample: load 1.48, waited for a processor 25.2 s, memory available 14807 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:51:24Z sample: load 1.15, waited for a processor 25.3 s, memory available 14807 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:51:39Z sample: load 0.90, waited for a processor 25.3 s, memory available 14803 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:51:54Z sample: load 0.83, waited for a processor 25.3 s, memory available 14801 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:52:09Z sample: load 0.65, waited for a processor 25.3 s, memory available 14803 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:52:24Z sample: load 0.50, waited for a processor 25.3 s, memory available 14768 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:52:39Z sample: load 0.54, waited for a processor 25.3 s, memory available 14794 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:52:54Z sample: load 0.50, waited for a processor 25.4 s, memory available 14788 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:53:09Z sample: load 0.52, waited for a processor 25.4 s, memory available 14775 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:53:24Z sample: load 0.57, waited for a processor 25.4 s, memory available 14772 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:53:39Z sample: load 0.44, waited for a processor 25.5 s, memory available 14775 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T10:53:54Z sample: load 0.56, waited for a processor 25.5 s, memory available 14772 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T10:54:09Z sample: load 0.43, waited for a processor 25.5 s, memory available 14792 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T10:54:24Z sample: load 0.64, waited for a processor 25.5 s, memory available 14784 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T10:54:39Z sample: load 0.79, waited for a processor 25.5 s, memory available 14813 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:54:54Z sample: load 0.75, waited for a processor 25.5 s, memory available 14771 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:55:09Z sample: load 0.75, waited for a processor 25.5 s, memory available 14800 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:55:24Z sample: load 0.72, waited for a processor 25.5 s, memory available 14771 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:55:39Z sample: load 0.63, waited for a processor 25.6 s, memory available 14770 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:55:54Z sample: load 0.49, waited for a processor 25.6 s, memory available 14826 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:56:09Z sample: load 0.51, waited for a processor 25.6 s, memory available 14768 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T10:56:24Z sample: load 0.47, waited for a processor 25.6 s, memory available 14772 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:56:39Z sample: load 0.61, waited for a processor 25.6 s, memory available 14762 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:56:54Z sample: load 0.47, waited for a processor 25.6 s, memory available 14761 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:57:09Z sample: load 0.37, waited for a processor 25.7 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:57:24Z sample: load 0.29, waited for a processor 25.7 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:57:39Z sample: load 0.22, waited for a processor 25.7 s, memory available 14764 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:57:54Z sample: load 0.17, waited for a processor 25.7 s, memory available 14764 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:58:09Z sample: load 0.13, waited for a processor 25.7 s, memory available 14762 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:58:24Z sample: load 0.10, waited for a processor 25.7 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:58:39Z sample: load 0.16, waited for a processor 25.8 s, memory available 14767 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:58:54Z sample: load 0.20, waited for a processor 25.8 s, memory available 14767 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T10:59:09Z sample: load 0.47, waited for a processor 25.8 s, memory available 14772 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T10:59:24Z sample: load 0.81, waited for a processor 25.8 s, memory available 14794 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T10:59:39Z sample: load 1.07, waited for a processor 25.8 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T10:59:54Z sample: load 0.91, waited for a processor 25.8 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T11:00:09Z sample: load 1.07, waited for a processor 25.8 s, memory available 14795 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:00:24Z sample: load 0.83, waited for a processor 25.8 s, memory available 14762 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:00:39Z sample: load 0.65, waited for a processor 25.9 s, memory available 14759 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:00:54Z sample: load 0.50, waited for a processor 25.9 s, memory available 14759 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:01:09Z sample: load 0.39, waited for a processor 25.9 s, memory available 14759 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:01:24Z sample: load 0.30, waited for a processor 25.9 s, memory available 14759 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:01:39Z sample: load 0.24, waited for a processor 25.9 s, memory available 14701 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:01:54Z sample: load 0.18, waited for a processor 26.0 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:02:09Z sample: load 0.30, waited for a processor 26.0 s, memory available 14762 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:02:24Z sample: load 0.38, waited for a processor 26.1 s, memory available 14789 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:02:39Z sample: load 0.58, waited for a processor 26.1 s, memory available 14757 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T11:02:54Z sample: load 0.45, waited for a processor 26.1 s, memory available 14787 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T11:03:09Z sample: load 0.56, waited for a processor 26.1 s, memory available 14759 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T11:03:24Z sample: load 0.44, waited for a processor 26.1 s, memory available 14815 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T11:03:39Z sample: load 0.48, waited for a processor 26.1 s, memory available 14755 MB, out-of-memory kills 0, temporary directory 7909 MB free, configuration files: none
+2026-12-21T11:03:54Z sample: load 0.37, waited for a processor 26.1 s, memory available 14757 MB, out-of-memory kills 0, temporary directory 7909 MB free, configuration files: none
+2026-12-21T11:04:09Z sample: load 0.29, waited for a processor 26.2 s, memory available 14756 MB, out-of-memory kills 0, temporary directory 7909 MB free, configuration files: none
+2026-12-21T11:04:24Z sample: load 0.37, waited for a processor 26.2 s, memory available 14757 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T11:04:39Z sample: load 0.29, waited for a processor 26.2 s, memory available 14756 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T11:04:54Z sample: load 0.23, waited for a processor 26.2 s, memory available 14756 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T11:05:09Z sample: load 0.32, waited for a processor 26.2 s, memory available 14756 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T11:05:24Z sample: load 0.25, waited for a processor 26.2 s, memory available 14756 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T11:05:39Z sample: load 0.49, waited for a processor 26.2 s, memory available 14814 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T11:05:54Z sample: load 0.68, waited for a processor 26.2 s, memory available 14812 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T11:06:09Z sample: load 0.83, waited for a processor 26.2 s, memory available 14756 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T11:06:24Z sample: load 1.01, waited for a processor 26.2 s, memory available 14810 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T11:06:39Z sample: load 1.16, waited for a processor 26.3 s, memory available 14778 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T11:06:54Z sample: load 1.35, waited for a processor 26.3 s, memory available 14792 MB, out-of-memory kills 0, temporary directory 7905 MB free, configuration files: none
+2026-12-21T11:07:09Z sample: load 1.42, waited for a processor 26.3 s, memory available 14798 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T11:07:24Z sample: load 1.40, waited for a processor 26.3 s, memory available 14795 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T11:07:39Z sample: load 1.53, waited for a processor 26.3 s, memory available 14783 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T11:07:54Z sample: load 1.64, waited for a processor 26.3 s, memory available 14758 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T11:08:09Z sample: load 1.56, waited for a processor 26.3 s, memory available 14780 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T11:08:24Z sample: load 1.59, waited for a processor 26.3 s, memory available 14772 MB, out-of-memory kills 0, temporary directory 7901 MB free, configuration files: none
+2026-12-21T11:08:29Z | killed    run taken for one that ends as soon as one worker is shutting down: tests failed: 32
+2026-12-21T11:08:29Z sample: load 1.62, waited for a processor 26.3 s, memory available 14894 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T11:08:29Z |             tests/test_channel.py::test_classification_of_a_worker_is_in_the_channel_when_its_collection_is_finished
+2026-12-21T11:08:29Z |             tests/test_channel.py::test_id_of_a_worker_need_not_be_fit_for_the_name_of_a_file
+2026-12-21T11:08:29Z |             tests/test_channel.py::test_name_of_a_wave_need_not_be_fit_for_the_name_of_a_file
+2026-12-21T11:08:29Z |             tests/test_channel.py::test_parallel_run_makes_one_channel_for_all_workers
+2026-12-21T11:08:29Z |             ...
+2026-12-21T11:08:30Z this run: 1045 s, 72 samples at most 15.1 s apart, load at most 1.64, waited for a processor 1.0 s, memory available at least 14701 MB, out-of-memory kills 0, temporary directory at least 7901 MB free, configuration files: none
+2026-12-21T11:08:39Z sample: load 1.76, waited for a processor 26.3 s, memory available 14800 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T11:08:54Z sample: load 1.59, waited for a processor 26.3 s, memory available 14804 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T11:09:09Z sample: load 1.68, waited for a processor 26.3 s, memory available 14777 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T11:09:24Z sample: load 1.53, waited for a processor 26.3 s, memory available 14778 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T11:09:39Z sample: load 1.64, waited for a processor 26.3 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T11:09:54Z sample: load 1.57, waited for a processor 26.3 s, memory available 14809 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T11:10:09Z sample: load 1.59, waited for a processor 26.3 s, memory available 14818 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T11:10:24Z sample: load 1.68, waited for a processor 26.3 s, memory available 14764 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T11:10:39Z sample: load 1.68, waited for a processor 26.3 s, memory available 14755 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:10:54Z sample: load 1.37, waited for a processor 26.3 s, memory available 14755 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:11:09Z sample: load 1.21, waited for a processor 26.4 s, memory available 14753 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:11:24Z sample: load 1.18, waited for a processor 26.4 s, memory available 14758 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:11:39Z sample: load 1.07, waited for a processor 26.4 s, memory available 14811 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T11:11:54Z sample: load 1.20, waited for a processor 26.4 s, memory available 14755 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T11:12:09Z sample: load 1.24, waited for a processor 26.4 s, memory available 14752 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T11:12:24Z sample: load 1.41, waited for a processor 26.4 s, memory available 14806 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T11:12:39Z sample: load 1.46, waited for a processor 26.4 s, memory available 14750 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T11:12:54Z sample: load 1.51, waited for a processor 26.4 s, memory available 14748 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T11:13:09Z sample: load 1.55, waited for a processor 26.4 s, memory available 14804 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T11:13:24Z sample: load 1.58, waited for a processor 26.4 s, memory available 14764 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T11:13:39Z sample: load 1.59, waited for a processor 26.4 s, memory available 14761 MB, out-of-memory kills 0, temporary directory 7905 MB free, configuration files: none
+2026-12-21T11:13:54Z sample: load 1.68, waited for a processor 26.5 s, memory available 14768 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T11:14:09Z sample: load 1.75, waited for a processor 26.5 s, memory available 14746 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T11:14:24Z sample: load 1.73, waited for a processor 26.5 s, memory available 14750 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T11:14:39Z sample: load 1.73, waited for a processor 26.5 s, memory available 14791 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T11:14:54Z sample: load 1.71, waited for a processor 26.5 s, memory available 14739 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T11:15:09Z sample: load 1.70, waited for a processor 26.5 s, memory available 14763 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T11:15:15Z | killed    parked worker that went down not taken for a sign that the run ends: tests failed: 1
+2026-12-21T11:15:15Z sample: load 1.64, waited for a processor 26.5 s, memory available 14888 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T11:15:15Z |             tests/test_parallel.py::test_parked_worker_that_went_down_keeps_the_next_wave_from_starting_before_the_controller_handles_it
+2026-12-21T11:15:16Z this run: 406 s, 29 samples at most 15.1 s apart, load at most 1.76, waited for a processor 0.2 s, memory available at least 14739 MB, out-of-memory kills 0, temporary directory at least 7902 MB free, configuration files: none
+2026-12-21T11:15:24Z sample: load 1.62, waited for a processor 26.5 s, memory available 14843 MB, out-of-memory kills 0, temporary directory 7918 MB free, configuration files: none
+2026-12-21T11:15:39Z sample: load 1.71, waited for a processor 26.5 s, memory available 14815 MB, out-of-memory kills 0, temporary directory 7917 MB free, configuration files: none
+2026-12-21T11:15:54Z sample: load 1.63, waited for a processor 26.5 s, memory available 14766 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T11:16:09Z sample: load 1.64, waited for a processor 26.5 s, memory available 14767 MB, out-of-memory kills 0, temporary directory 7916 MB free, configuration files: none
+2026-12-21T11:16:24Z sample: load 1.64, waited for a processor 26.5 s, memory available 14765 MB, out-of-memory kills 0, temporary directory 7915 MB free, configuration files: none
+2026-12-21T11:16:39Z sample: load 1.65, waited for a processor 26.5 s, memory available 14774 MB, out-of-memory kills 0, temporary directory 7914 MB free, configuration files: none
+2026-12-21T11:16:54Z sample: load 1.65, waited for a processor 26.5 s, memory available 14766 MB, out-of-memory kills 0, temporary directory 7913 MB free, configuration files: none
+2026-12-21T11:17:09Z sample: load 1.73, waited for a processor 26.5 s, memory available 14775 MB, out-of-memory kills 0, temporary directory 7912 MB free, configuration files: none
+2026-12-21T11:17:24Z sample: load 1.79, waited for a processor 26.5 s, memory available 14754 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:17:39Z sample: load 1.46, waited for a processor 26.6 s, memory available 14755 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:17:54Z sample: load 1.14, waited for a processor 26.6 s, memory available 14755 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:18:09Z sample: load 1.13, waited for a processor 26.6 s, memory available 14754 MB, out-of-memory kills 0, temporary directory 7911 MB free, configuration files: none
+2026-12-21T11:18:24Z sample: load 0.95, waited for a processor 26.6 s, memory available 14781 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T11:18:39Z sample: load 1.12, waited for a processor 26.6 s, memory available 14785 MB, out-of-memory kills 0, temporary directory 7910 MB free, configuration files: none
+2026-12-21T11:18:54Z sample: load 1.24, waited for a processor 26.6 s, memory available 14754 MB, out-of-memory kills 0, temporary directory 7909 MB free, configuration files: none
+2026-12-21T11:19:09Z sample: load 1.41, waited for a processor 26.6 s, memory available 14753 MB, out-of-memory kills 0, temporary directory 7908 MB free, configuration files: none
+2026-12-21T11:19:24Z sample: load 1.47, waited for a processor 26.6 s, memory available 14779 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T11:19:39Z sample: load 1.59, waited for a processor 26.6 s, memory available 14807 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T11:19:54Z sample: load 1.46, waited for a processor 26.6 s, memory available 14779 MB, out-of-memory kills 0, temporary directory 7907 MB free, configuration files: none
+2026-12-21T11:20:09Z sample: load 1.58, waited for a processor 26.6 s, memory available 14756 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T11:20:24Z sample: load 1.59, waited for a processor 26.6 s, memory available 14755 MB, out-of-memory kills 0, temporary directory 7906 MB free, configuration files: none
+2026-12-21T11:20:39Z sample: load 1.60, waited for a processor 26.6 s, memory available 14748 MB, out-of-memory kills 0, temporary directory 7905 MB free, configuration files: none
+2026-12-21T11:20:54Z sample: load 1.69, waited for a processor 26.7 s, memory available 14749 MB, out-of-memory kills 0, temporary directory 7904 MB free, configuration files: none
+2026-12-21T11:21:09Z sample: load 1.62, waited for a processor 26.7 s, memory available 14802 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T11:21:24Z sample: load 1.63, waited for a processor 26.7 s, memory available 14767 MB, out-of-memory kills 0, temporary directory 7903 MB free, configuration files: none
+2026-12-21T11:21:39Z sample: load 1.65, waited for a processor 26.7 s, memory available 14743 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T11:21:54Z sample: load 1.66, waited for a processor 26.7 s, memory available 14740 MB, out-of-memory kills 0, temporary directory 7902 MB free, configuration files: none
+2026-12-21T11:22:08Z | killed    crash item not returned: tests failed: 10
+2026-12-21T11:22:08Z sample: load 1.73, waited for a processor 26.7 s, memory available 14890 MB, out-of-memory kills 0, temporary directory 7919 MB free, configuration files: none
+2026-12-21T11:22:08Z |             tests/test_parallel.py::test_worker_crash_fails_the_test_it_was_running_and_ends_the_run[call]
+2026-12-21T11:22:08Z |             tests/test_parallel.py::test_worker_crash_fails_the_test_it_was_running_and_ends_the_run[setup]
+2026-12-21T11:22:08Z |             tests/test_parallel.py::test_worker_crash_after_a_failure_of_its_group_fails_the_test_it_was_running[in the teardown of the test that stopped its group]
+2026-12-21T11:22:08Z |             tests/test_parallel.py::test_worker_crash_after_a_failure_of_its_group_fails_the_test_it_was_running[in a group that does not stop]
+2026-12-21T11:22:08Z |             ...
+2026-12-21T11:22:08Z this run: 413 s, 29 samples at most 15.1 s apart, load at most 1.79, waited for a processor 0.2 s, memory available at least 14740 MB, out-of-memory kills 0, temporary directory at least 7902 MB free, configuration files: none
+2026-12-21T11:22:08Z | 11 killed, 0 SURVIVED, 0 STALE, 0 BROKEN
+2026-12-21T11:22:08Z exit code: 0
+2026-12-21T11:22:09Z state after
+    commit: 322bc2164f1b398ee27ce7bf34f93cf132079c7ee5b9a3796d64969f5e1688d6
+    git status --porcelain --untracked-files=all: empty
+    hidden from git status (files marked assume-unchanged or skip-worktree, and untracked files that git ignores, but those below __pycache__/ and src/pytest_waves.egg-info/): none
+    python: /root/pytest-waves-check/full-322bc21/env/bin/python 3.15.2
+    python -m pip list:
+    Package      Version Editable project location
+    ------------ ------- -------------------------------------------
+    execnet      2.1.2
+    iniconfig    2.3.1
+    packaging    26.4
+    pip          26.3
+    pluggy       1.7.0
+    Pygments     2.21.0
+    pytest       9.2.0
+    pytest-waves 0.2.1   /root/pytest-waves-check/full-322bc21/clone
+    pytest-xdist 3.9.0
+    variables taken out of the environment: GIT_EDITOR
+    temporary directory: /tmp
+    files that pytest would read as its configuration, there and above: none
+    df -h /tmp:
+    Filesystem      Size  Used Avail Use% Mounted on
+    tmpfs           7.8G  9.0M  7.8G   1% /tmp
+    out-of-memory kills (oom_kill in /proc/vmstat): 0
+    directories of a check in the temporary directory: none
+    processes of a check, of its runs or of tests/mutation_part.py: none
