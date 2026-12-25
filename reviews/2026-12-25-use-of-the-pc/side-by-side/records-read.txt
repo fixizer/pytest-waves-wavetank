@@ -1,0 +1,68 @@
+checkout: 4f30207347f7838b6dabd23ba162b79be9f3bd237d3b4d287d11e62e783f54c4, the commit of the check; its list has 4 entries; the suite has 30 tests
+records: $SIDE/records/n2-a.txt, $SIDE/records/n2-b.txt
+the measure of the versions, the run without words that started first: $SIDE/records/n2-a.txt #1 (2026-12-25T12:17:16Z), Python 3.15.2, pytest-xdist 3.9.0
+
+THE RUNS, in the order in which they started
+  $SIDE/records/n2-a.txt #1 (2026-12-25T12:17:16Z): part 1/2 of the whole list
+    state before [2026-12-25T12:17:16Z]: commit 4f30207347f7 (the commit of the check); tree clean; Python $SIDE/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-25T12:17:49Z]: commit 4f30207347f7 (the commit of the check); tree clean; Python $SIDE/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 1/2; versions: the versions of the check
+    first line of the check: part 1/2: entries 1 to 2 of the 4 selected
+    control: ok        control (no change): 30 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 10 s, 2 samples at most 10.4 s apart, load at most 22.28, waited for a processor 1.0 s, memory available at least 60960 MB, out-of-memory kills 0, temporary directory at least 4094 MB free, configuration files: none; DOES NOT COUNT: a load of 16 or more
+    ended: exit code 0; last line 2026-12-25T12:17:49Z
+    2026-12-25T12:17:36Z killed 'blocked test skipped after other setup hooks (runtest_setup without tryfirst)' (2 failing: tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[sequential], tests/test_failure.py::test_blocked_test_is_skipped_before_the_setup_hooks_of_its_directory[parallel]): does not count: its run is marked: a load of 16 or more
+    2026-12-25T12:17:49Z killed 'blocked tests not skipped' (18 failing): does not count: its run is marked: a load of 16 or more
+  $SIDE/records/n2-b.txt #1 (2026-12-25T12:17:16Z): part 2/2 of the whole list
+    state before [2026-12-25T12:17:16Z]: commit 4f30207347f7 (the commit of the check); tree clean; Python $SIDE/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    state after [2026-12-25T12:17:48Z]: commit 4f30207347f7 (the commit of the check); tree clean; Python $SIDE/env/bin/python 3.15.2; pytest-xdist 3.9.0; temporary directory /tmp; files 0; directories 0; processes 0
+    arguments of the check: --part 2/2; versions: the versions of the check
+    first line of the check: part 2/2: entries 3 to 4 of the 4 selected
+    control: ok        control (no change): 30 tests passed (its control reports every test of the suite as passed)
+    the run of the control: 10 s, 2 samples at most 10.2 s apart, load at most 22.28, waited for a processor 1.0 s, memory available at least 60891 MB, out-of-memory kills 0, temporary directory at least 4094 MB free, configuration files: none; DOES NOT COUNT: a load of 16 or more
+    ended: exit code 0; last line 2026-12-25T12:17:48Z
+    2026-12-25T12:17:35Z killed 'reports not counted' (9 failing): does not count: its run is marked: a load of 16 or more
+    2026-12-25T12:17:47Z killed 'worker runs the tests of a blocked wave' (9 failing): does not count: its run is marked: a load of 16 or more
+
+TO BE DEALT WITH BEFORE THE NEXT PART STARTS
+  with a report to the user:
+    none
+  without one:
+    none
+
+TO RUN AGAIN BY NAME (plan section 6), each with its rule
+    1 'blocked test skipped after other setup hooks (runtest_setup without tryfirst)': its line of 2026-12-25T12:17:36Z does not count: its run is marked: a load of 16 or more
+    2 'blocked tests not skipped': its line of 2026-12-25T12:17:49Z does not count: its run is marked: a load of 16 or more
+    3 'reports not counted': its line of 2026-12-25T12:17:35Z does not count: its run is marked: a load of 16 or more
+    4 'worker runs the tests of a blocked wave': its line of 2026-12-25T12:17:47Z does not count: its run is marked: a load of 16 or more
+
+OVER ALL RECORDS
+  the runs without words of the commit of the check, with its versions, neither started with --start-anyway nor a trial, hold every entry of the list
+  names of the list without a line that counts: 4: 1 to 4
+  verdicts: none; reported without a verdict: 0; without a line that counts: 4
+
+LINES "NOT AGAIN" (plan section 6): no test that failed in the first run of the entry failed in the second look at it; the report of the check names the entries whose line counts
+  none
+
+RUNS OF ANOTHER COMMIT, listed apart without a verdict: their lines hold only by the rule of plan section 6 for a later commit (tests/mutation_list.py against that commit, and the tests judged by hand)
+  none
+
+RUNS WITH PYTEST-XDIST 3.8.0, listed apart: they do not count for a verdict
+  none
+
+RUNS STARTED WITH --START-ANYWAY AND TRIALS, listed and used in no rule
+  none
+
+FOR EACH PART (architecture section 7): the commit, the start and the end (UTC), the entries, the verdicts
+  $SIDE/records/n2-a.txt #1 (2026-12-25T12:17:16Z): part 1/2 of the whole list, commit 4f30207347f7, 2026-12-25T12:17:16Z to 2026-12-25T12:17:49Z, entries 1 to 2, 2 killed; the versions of the check
+  $SIDE/records/n2-b.txt #1 (2026-12-25T12:17:16Z): part 2/2 of the whole list, commit 4f30207347f7, 2026-12-25T12:17:16Z to 2026-12-25T12:17:48Z, entries 3 to 4, 2 killed; the versions of the check
+
+NOT CHECKED HERE
+  whether a test that failed under an entry, or what it uses from tests/conftest.py or from its own module, changed since a line of an earlier commit (the third condition of plan section 6 for a later commit): judged by hand
+  what the limits of a run do not catch: a condition shorter than the 15 seconds between two samples, and load on other cores (plan section 6)
+  that the commit of the check is the reviewed one, and that the versions of the measure are those of CI's latest job
+  that "worker ends with the configuration error itself" and "worker writes the configuration error into the channel and ends with it as well" have their lines with pytest-xdist 3.8.0 (plan section 6)
+  that an entry that survived has its line with pytest-xdist 3.8.0 (plan section 6)
+  that a line of pytest's output that reads like a line of the check is none
+
+exit code 1: not every entry has the verdict killed; entries are to run again by name

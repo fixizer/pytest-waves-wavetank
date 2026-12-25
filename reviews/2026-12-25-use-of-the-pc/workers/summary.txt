@@ -1,0 +1,6 @@
+23:04:19 -n 16 on 0-31 nice -10: exit 0, 76.9 s; 1571 passed in 76.66s (0:01:16); load at most 18.21; running at most 35
+23:08:19 -n 4 on 16,18,20,22 nice -10: exit 0, 239.8 s; 1571 passed in 239.58s (0:03:59); load at most 16.83; running at most 11
+23:09:36 -n 24 on 0-31 nice -10: exit 0, 76.8 s; 1571 passed in 76.55s (0:01:16); load at most 29.44; running at most 51
+23:10:57 -n 32 on 0-31 nice -10: exit 0, 80.9 s; 1571 passed in 80.66s (0:01:20); load at most 45.19; running at most 60
+23:12:31 -n 8 on 16-31 nice -10: exit 0, 93.3 s; 1571 passed in 93.08s (0:01:33); load at most 43.10; running at most 17
+23:13:57 -n 12 on 8-31 nice -10: exit 0, 86.4 s; 1571 passed in 86.12s (0:01:26); load at most 20.22; running at most 28

@@ -1,13 +1,14 @@
 # State
 
 Where the reviewer's work stands, for whoever takes it up next. Dates are those of the machine (KST).
-Updated on 2026-12-23.
+Updated on 2026-12-25.
 
 ## pytest-waves
 
 * `stage-8-whole-group-selection` is at 322bc21, `main` at 903aef4. The latest release is 0.2.1.
 * The full mutation check of 322bc21 passed on 2026-12-23 (326 killed). Its verdicts end with the next change of
   `src/`, which is due (below).
+* Since 2026-12-24 the work runs in WSL2 on a PC with 32 processors (before: a board with 8).
 
 ## The round in progress
 
@@ -15,11 +16,19 @@ Updated on 2026-12-23.
 * `blocks/322bc21-after-check.txt` asks the implementer for one round: the bugs, tests and entries for all gaps, a
   mutation check that runs the suite with `-n 4` and looks at each kill a second time, the points of the review of
   322bc21, and the documents. Its section 7 has the user's decisions of 2026-12-23. No 0.2.2: the fixes come with 0.3.0.
+* The implementer has four local commits (504b70f, 9bf4a23, aa11c70, 86f3cea) and is finishing a fifth. None is pushed.
+* `blocks/322bc21-after-check-handover.txt` (2026-12-25) puts the review and the user's decisions before the long runs: the
+  implementer hands over the fifth commit with the points to decide.
+* `reviews/2026-12-25-use-of-the-pc/`: how the mutation check can use more of the PC. One part with 16 workers in place of
+  4 takes a third of the time; several parts side by side need far more changes and weaken the second look. The number of
+  workers and the limit of the load are the user's to decide.
 
 ## Next
 
-1. The implementer's round; its review in full depth: the bugs (more inputs than the block names), each new test
-   against its change, the new ways of the mutation check, the documents, the record of the trials against its logs.
+1. The hand-over; the review of the five commits in full depth: the bugs (more inputs than the block names), each new test
+   against its change, the new ways of the mutation check, the documents, the record of the trials against its logs. Then a
+   recommendation for each point, and the user's decisions. Then the long runs of the round on its last commit, its
+   documents, the push and the report.
 2. The full check on the commit after it, on the user's go; its records are committed (`docs/design/mutation-records/`).
    Reading it: both readers, and every entry that one test alone killed.
 3. Then main on the user's go, and 0.3.0, whose upload only the user approves.
