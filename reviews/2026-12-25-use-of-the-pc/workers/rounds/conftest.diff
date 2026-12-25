@@ -1,0 +1,7 @@
+275a276,277
+>     import os as _os, time as _time
+>     _start = _time.monotonic()
+279a282,284
+>         if _os.environ.get("RUN_TIMES"):
+>             with open(_os.environ["RUN_TIMES"], "a") as _file:
+>                 _file.write(f"{_time.monotonic() - _start:.3f} {_os.environ.get('PYTEST_CURRENT_TEST', '?')}\n")

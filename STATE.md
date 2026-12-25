@@ -19,9 +19,9 @@ Updated on 2026-12-25.
 * The implementer has four local commits (504b70f, 9bf4a23, aa11c70, 86f3cea) and is finishing a fifth. None is pushed.
 * `blocks/322bc21-after-check-handover.txt` (2026-12-25) puts the review and the user's decisions before the long runs: the
   implementer hands over the fifth commit with the points to decide.
-* `reviews/2026-12-25-use-of-the-pc/`: how the mutation check can use more of the PC. One part with 16 workers in place of
-  4 takes a third of the time; several parts side by side need far more changes and weaken the second look. The number of
-  workers and the limit of the load are the user's to decide.
+* `reviews/2026-12-25-use-of-the-pc/`: how the mutation check can take less time. On the PC, one part with 8 workers in
+  place of 4 takes two fifths of the time; several parts side by side need far more changes and weaken the second look.
+  Proposed instead: one part on each of up to 20 servers of GitHub, after a small trial. All of it is the user's to decide.
 
 ## Next
 

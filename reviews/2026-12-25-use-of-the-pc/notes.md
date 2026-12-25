@@ -37,6 +37,55 @@ today one processor for each worker.) More than 16 workers bring nothing, and th
 is the limit of a single run that a test starts; these tests start several. The processors are virtual: Windows
 decides which core runs them, so half of them is not half of the cores.
 
-The load in `workers/summary.txt` is the 1-minute average, which still holds what ran before. What the load is when run
-follows run, and whether tests fail by chance, is measured next: rounds without a pause, with the time of every single run
-that a test starts.
+The load in `workers/summary.txt` is the 1-minute average, which still holds what ran before.
+
+## Rounds with 8 workers
+
+`workers/rounds/` is the same with 8 workers, five runs without a pause, with the time of every single run that a test
+starts (`conftest.diff`). The implementer's runs were going on beside them, so the PC was not quiet:
+
+| End (KST) | Time of the suite | Highest 1-minute load of the PC | Longest single run |
+| --- | --- | --- | --- |
+| 23:16 | 132.6 s | 30.3 | 4.4 s |
+| 23:18 | 118.7 s | 30.0 | 3.4 s |
+| 23:21 | 192.1 s | 39.5 | 4.1 s |
+| 23:23 | 101.4 s | 31.6 | 3.5 s |
+| 23:24 | 115.0 s | 23.1 | 3.5 s |
+
+Every run passed all 1,571 tests, and none of the 2,978 single runs of each took more than 5 seconds, where the limit is
+20. The load is that of the whole PC, so it does not tell the load of the 8 workers alone. It passed the limit of
+`tests/mutation_part.py` (16) in each round: a part with 8 workers needs the PC for itself as well.
+
+## Several servers
+
+The user asked next whether the work can be spread over several servers. What follows is the reviewer's proposal. Nothing
+of it is decided, and no part has run on such a server yet.
+
+GitHub's servers, which run the CI of the project, would each run one part at a time:
+
+* The rule that a machine runs one part at a time holds without namespaces, since each server is a machine of its own.
+  The second look runs with nothing beside it, and `-n 4` and the limit of the load can stay.
+* Speed: the 592 tests of 322bc21, one after the other, took 140.1 s (Python 3.11) and 163.1 s (Python 3.15) there (CI
+  run 49720336419), and 154.0 s on the PC beside other runs. With `-n 4` they took 66.5 s on the PC; on a server this is
+  not measured. A server has four virtual processors, so the estimates below allow it up to 1.6 times the time of the PC.
+* By GitHub's documents, these servers are free for a public repository, 20 jobs run at once on the Free plan, and a job
+  may take 6 hours: https://docs.github.com/en/actions/reference/limits and
+  https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+
+| Way | 864 entries | The 588 new or changed entries by name |
+| --- | --- | --- |
+| PC, 4 workers (today) | about 60 h | about 40 h |
+| PC, 8 workers | about 25 h | about 16 h |
+| 20 servers, 4 workers each | about 4 to 6 h | about 3 to 4 h |
+
+All of these are estimates from the times of the suite. What spreading the check would need:
+
+* The commit has to be on GitHub, so the stage's branch would be pushed before the check. Today it is pushed after it.
+* `tests/mutation_records.py` orders all runs by their start and lets a later state answer for an earlier one, as on one
+  machine. With several machines each record is to be read by itself as well, or the script has to tell them apart.
+* The work stops when `tests/mutation_part.py` fails, since the same script runs every part. Parts that run at the same
+  time would have to be stopped as well.
+* A workflow file, and other sentences in the documents, among them "CI does not run the mutation check".
+
+A small trial comes first: whether the scripts run there unchanged, the time with `-n 4`, and how even the speed of the
+servers is, since a single run has a limit of 20 seconds.
