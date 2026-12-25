@@ -2,8 +2,8 @@
 
 The user asked on 2026-12-25 whether the work can use as much of the PC as possible (WSL2, Ryzen 9 5950X, 16 cores, 32
 processors). The longest runs are those of the mutation check: today one part at a time, with `-n 4` on four processors.
-Nothing here is decided: the number of workers is the user's decision of 2026-12-23 (7.5 of
-`blocks/322bc21-after-check.txt`, `-n 4`), and so is the limit of the load.
+The number of workers was the user's decision of 2026-12-23 (7.5 of `blocks/322bc21-after-check.txt`, `-n 4`), and so was
+the limit of the load. What the user decided after these measurements stands at the end.
 
 Two ways were tried:
 
@@ -141,3 +141,8 @@ What a check on several machines needs:
 * When `tests/mutation_part.py` fails on one machine, no machine starts another part until the cause is found.
 * The commit gets to the boards over ssh, so nothing is pushed before the check.
 * For `-n 8` on the PC alone, a number of workers that the command gives, since `WORKERS` is one constant for all machines.
+
+The user decided on 2026-12-26: the three boards and the PC share the check, one part at a time on each machine, and the
+procedure of plan section 6 gets that rule. The boards run with `-n 4`, the PC with `-n 8`, through an option for the
+number of workers with the default 4. This changes the decision 7.5 of 2026-12-23 for the PC. Rejected: `-n 4` on all
+machines (24 to 26 h), the boards alone (50 to 54 h). It goes to the implementer in the block after the hand-over.

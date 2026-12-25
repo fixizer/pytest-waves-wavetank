@@ -22,7 +22,8 @@ Updated on 2026-12-26.
 * `reviews/2026-12-25-use-of-the-pc/`: how the mutation check can take less time. On the PC, one part with 8 workers in
   place of 4 takes two fifths of the time; several parts side by side need far more changes and weaken the second look.
   The user proposed three boards and the PC, one part on each machine (2026-12-25); the boards are set up and measured.
-  GitHub's servers are on hold. The number of workers and the changes of the procedure are the user's to decide.
+  GitHub's servers are on hold. Decided on 2026-12-26: one part at a time on each machine, the boards with `-n 4`, the PC
+  with `-n 8` through an option of the script; for the block after the hand-over.
 
 ## Next
 
