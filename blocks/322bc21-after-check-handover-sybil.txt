@@ -1,0 +1,52 @@
+An addition to the hand-over of the fifth commit (D3): in its present state, runs with sybil end with an internal error
+
+This adds to blocks/322bc21-after-check-handover.txt (below: the hand-over block), which stands but for one point of its 2.2 (2.6 here). This addition is the reviewer's; the user has decided nothing in it.
+
+1. What goes wrong
+
+- 1.1 On your states tree75 and tree76 (r6/wsl/n6; both have the same classify.py), a run that selects an example of sybil 10.2.0 ends with pytest's internal error (exit code 3). It is so in every run in which pytest-waves takes part, also in a project that does not use no_partial_selection, and with -n 2, unless a marker gives the example a named group or a group by function. With --no-waves the run passes, and so it does on 0.2.1, 322bc21, 504b70f and 86f3cea. The fault came in with pass9/code25.py (your state tree27), for the change of point 6 of your draft of the points (r6/report/decisions.md), a file that a plugin collects inside another file. Tried with Python 3.13.5 and pytest 9.2.0:
+
+    # pytest.ini
+    [pytest]
+    waves = main
+    waves_default = main
+
+    # conftest.py
+    from sybil import Sybil
+    from sybil.parsers.doctest import DocTestParser
+    pytest_collect_file = Sybil(parsers=[DocTestParser()], patterns=["*.py"]).pytest()
+
+    # test_m.py
+    def test_one():
+        """
+        >>> 1 + 1
+        2
+        """
+
+    def test_two(): pass
+
+  AttributeError: 'NoneType' object has no attribute 'path', in _outermost (src/pytest_waves/classify.py, line 276 of tree75).
+
+- 1.2 Why: SybilItem overrides getparent (sybil/integration/pytest.py). It answers for pytest.Module, with its parent, and for pytest.Session, and gives None for every other class. So node.getparent(pytest.File) in _outermost is None for a test whose parent is a pytest.File.
+
+- 1.3 On 0.2.1 and 322bc21 the examples of a test module are in the group of the module, and from 504b70f to 86f3cea in the file group, as open item 23 has it. That stays.
+
+2. What to do
+
+- 2.1 Put it right before you commit D3. It is a run "that ends with an internal error, but not with --no-waves", and one that a known plugin brings about (2.1 of the hand-over block, "Two kinds you still put right"). If D3 is committed already, make it anew, with the checks of 2.6 in place of 2.2 there, and run 6.1 on the new one; stop a 6.1 that runs on the old one.
+
+- 2.2 The change that I tried on a copy of tree75, and recommend: _outermost takes the nearest pytest.File from node.listchain() and not from node.getparent(pytest.File). With it the project above passes, also with -n 2, and so do two projects with no_partial_selection, by module and by class: whole runs, the file alone, each test left out, each test alone, and -k. A weaker repair, in which _outermost gives None where getparent gives no file, passes the project above as well, but gives a wrong group below a directory with "::" in its name: there the example of a::b/test_n.py is in "file group a" (tried), the fault that the changelog lists as fixed.
+
+- 2.3 A test, with a conftest that stands in for sybil by a test whose getparent answers as in 1.2. It checks the groups: the example is in the file group with the node id of its file as the key, also below a directory with "::" in its name, and the functions of the module are in the module's group. And an entry of the mutation check that puts getparent back. That one dies by the internal error, which is here the fault itself; let its text say so.
+
+- 2.4 I read the other calls of getparent in src/ with sybil in mind, and each gives what it should: its tests are in no class and have a file. Change none of them, unless you find one that is wrong with a plugin that you know. Of the plugins in my three environments (more than 100), sybil is the only one whose nodes override getparent.
+
+- 2.5 The documents. In section 4 of the architecture document, the row of Node.listchain and Node.getparent: for the kind and the key of a group, the closest pytest.File comes from listchain, since a node of a plugin can answer getparent in its own way, as with sybil 10.2.0. In the open items list, the same reason with its date in item 28, at "From decision 3: the collector is the outermost `pytest.Module` or `pytest.File` above the test that has the path of its file". No commit had the internal error, so it is not listed among the bugs, as you have it with a str as a path; the note says as well that on 322bc21 the same override put such a test in the group of the module (1.3). And a dated note in item 9, in the bullet "Assumptions exercised by the tests of item 23", at the words that getparent(pytest.Module) finds none above the item of such a pytest.File: for an example of sybil it gives the file. The words of the row on the closest pytest.File are D3's own, and the sentence of 2026-12-08 stays as it is, with the note beside it. So no statement that the user approved changes, and these need no decision; list them in 3.1.
+
+- 2.6 What runs again. For a node that does not override getparent, listchain gives the same file (_pytest/nodes.py), and I found no test, no random project and no case of your table with a node that overrides it. So the sweep of the whole list, the random projects, the comparison of the commands and the table count as they ran, or as they end, on tree75 and tree76. One that has not started runs on the form with this change. In this I depart from 2.2 of the hand-over block, which has all checks on the last form of the code. On the form with this change run: the new entry and each entry that you adapt, with the crash scan; the three test files in the three environments; tools/compile_all.py; tests/mutation_list.py; the three document scripts. If you put it right in another way than 2.2 has it, run all that 2.2 of the hand-over block names.
+
+- 2.7 In the report of the hand-over, name the fault in 3.1, with the state in which it came in (tree27), and this repair under point 6 in 3.2 and 3.3: if the user decides against that change, the repair and its entry go with it. The test stays, since it holds the rule of item 23 for such a plugin, which 322bc21 did not keep (1.3).
+
+3. What I tried beside it
+
+The same runs on tree75, or on the copy with that change, in small projects with one plugin each, by module and by class: --doctest-modules, unittest, pytest_generate_tests, cases of stacked parametrize decorators with one node id, pytest-describe 3.2.0, xdoctest 1.3.2, pytest-doctestplus 1.7.1, pytest-markdown-docs 0.9.2, pytest-ruff 0.5, pytest-mypy 1.1.0, pytest-asyncio 1.5.0, anyio 4.16.0 with two backends, pytest-trio 0.8.0, pytest-twisted 1.14.3, pytest-bdd 9.0.1 (by module), pytest-randomly 5.1.0, pytest-repeat 0.9.4, pytest-lazy-fixtures 1.4.1, pytest-order 1.5.0, pytest-dependency 0.6.1, pytest-rerunfailures 16.7, hypothesis 6.179.0, pytest-django 4.14.0 (by module), pytest-factoryboy 2.8.1, nbval 0.11.0, tavern 4.0.3, pytest-robotframework 4.7.0, pytest-checkdocs 2.14.0, pytest-retry 1.7.0 and the doctests of IPython 9.19.1. All give what they should. With xdoctest, pytest-doctestplus, pytest-markdown-docs and the doctests of IPython, examples in a module whose pytestmark has the keyword end with the error that the tests of the group do not agree, as README line 60 says. Nothing is to be done for these.
