@@ -1,0 +1,28 @@
+One file a board: first the runs with the new Python as uv installs it, then those after its standard library was compiled.
+
+== board 1
+00:11:48 -n 4 on 4-7: exit 0, 193.0 s; 592 passed in 192.10s (0:03:12); longest test 11.24s; load at most 6.39; 46 degrees at most; clock 2256 MHz in the middle, 2256 at least; 1 MB written to nvme0n1
+00:14:26 -n 8 on 0-7: exit 0, 157.5 s; 592 passed in 156.55s (0:02:36); longest test 17.51s; load at most 12.21; 49 degrees at most; clock 1800 MHz in the middle, 1800 at least; 0 MB written to nvme0n1
+00:17:03 -n 6 on 0-7: exit 0, 157.2 s; 592 passed in 156.26s (0:02:36); longest test 13.41s; load at most 10.75; 50 degrees at most; clock 1800 MHz in the middle, 1800 at least; 0 MB written to nvme0n1
+00:20:17 -n 4 on 4-7: exit 0, 193.3 s; 592 passed in 192.32s (0:03:12); longest test 11.24s; load at most 9.55; 49 degrees at most; clock 2256 MHz in the middle, 2256 at least; 0 MB written to nvme0n1
+-- after compileall
+00:24:16 -n 4 on 4-7: exit 0, 146.5 s; 592 passed in 145.78s (0:02:25); longest test 7.99s; load at most 6.42; 46 degrees at most; clock 2256 MHz in the middle, 2256 at least; 19 MB written to nvme0n1
+00:26:18 -n 8 on 0-7: exit 0, 121.5 s; 592 passed in 120.80s (0:02:00); longest test 14.29s; load at most 11.56; 49 degrees at most; clock 1800 MHz in the middle, 1800 at least; 0 MB written to nvme0n1
+
+== board 2
+00:11:47 -n 4 on 4-7: exit 0, 191.9 s; 592 passed in 190.99s (0:03:10); longest test 9.60s; load at most 7.34; 50 degrees at most; clock 2256 MHz in the middle, 2256 at least; 1 MB written to mmcblk1
+00:14:24 -n 6 on 0-7: exit 0, 156.7 s; 592 passed in 155.70s (0:02:35); longest test 13.62s; load at most 9.25; 55 degrees at most; clock 1800 MHz in the middle, 1800 at least; 0 MB written to mmcblk1
+00:17:15 -n 4 on 0-7: exit 0, 171.1 s; 592 passed in 170.13s (0:02:50); longest test 8.94s; load at most 8.57; 55 degrees at most; clock 1800 MHz in the middle, 1800 at least; 0 MB written to mmcblk1
+00:20:27 -n 4 on 4-7: exit 0, 191.9 s; 592 passed in 190.96s (0:03:10); longest test 10.45s; load at most 7.33; 53 degrees at most; clock 2256 MHz in the middle, 2256 at least; 0 MB written to mmcblk1
+-- after compileall
+00:24:17 -n 4 on 4-7: exit 0, 146.9 s; 592 passed in 146.20s (0:02:26); longest test 7.55s; load at most 6.26; 49 degrees at most; clock 2256 MHz in the middle, 2256 at least; 22 MB written to mmcblk1
+00:26:18 -n 6 on 0-7: exit 0, 121.0 s; 592 passed in 120.24s (0:02:00); longest test 9.00s; load at most 8.93; 54 degrees at most; clock 1800 MHz in the middle, 1800 at least; 0 MB written to mmcblk1
+
+== board 3
+00:11:46 -n 4 on 4-7: exit 0, 191.0 s; 592 passed in 190.09s (0:03:10); longest test 10.22s; load at most 6.66; 44 degrees at most; clock 2304 MHz in the middle, 2304 at least; 1 MB written to mmcblk1
+00:14:35 -n 4 on 0-7: exit 0, 169.0 s; 592 passed in 168.06s (0:02:48); longest test 8.76s; load at most 6.84; 46 degrees at most; clock 1800 MHz in the middle, 1800 at least; 0 MB written to mmcblk1
+00:17:13 -n 8 on 0-7: exit 0, 157.3 s; 592 passed in 156.40s (0:02:36); longest test 18.65s; load at most 12.47; 48 degrees at most; clock 1800 MHz in the middle, 1800 at least; 0 MB written to mmcblk1
+00:20:24 -n 4 on 4-7: exit 0, 191.3 s; 592 passed in 190.39s (0:03:10); longest test 10.14s; load at most 11.46; 45 degrees at most; clock 2304 MHz in the middle, 2304 at least; 0 MB written to mmcblk1
+-- after compileall
+00:24:16 -n 4 on 4-7: exit 0, 146.1 s; 592 passed in 145.44s (0:02:25); longest test 7.31s; load at most 6.32; 43 degrees at most; clock 2304 MHz in the middle, 2304 at least; 3 MB written to mmcblk1
+00:26:28 -n 4 on 0-7: exit 0, 132.0 s; 592 passed in 131.37s (0:02:11); longest test 7.05s; load at most 6.33; 45 degrees at most; clock 1800 MHz in the middle, 1800 at least; 0 MB written to mmcblk1

@@ -58,8 +58,8 @@ Every run passed all 1,571 tests, and none of the 2,978 single runs of each took
 
 ## Several servers
 
-The user asked next whether the work can be spread over several servers. What follows is the reviewer's proposal. Nothing
-of it is decided, and no part has run on such a server yet.
+The user asked next whether the work can be spread over several servers. What follows was the reviewer's proposal. It is
+on hold: the user has three boards for it (below), and no trial on GitHub's servers was made.
 
 GitHub's servers, which run the CI of the project, would each run one part at a time:
 
@@ -89,3 +89,55 @@ All of these are estimates from the times of the suite. What spreading the check
 
 A small trial comes first: whether the scripts run there unchanged, the time with `-n 4`, and how even the speed of the
 servers is, since a single run has a limit of 20 seconds.
+
+## Three boards and the PC
+
+On the night of 2026-12-25 the user proposed to split the check over the PC and three boards (Orange Pi 5 Plus with
+16 GB, four slow and four fast cores, Armbian on Debian 13; two of them run from an SD card). One of them is the machine
+of the check of 322bc21. `boards/` has the scripts and the times. Each board got a folder of its own with Python 3.15.2,
+pytest 9.2.0, pytest-xdist 3.9.0 and a clone at 322bc21.
+
+The 592 tests of 322bc21, at niceness -10, on all three boards at the same time (every run passed all tests):
+
+| Workers | Cores | Time | Longest test |
+| --- | --- | --- | --- |
+| 4 | the four fast ones | 146.1, 146.5, 146.9 s | 7.3 to 8.0 s |
+| 4 | all eight | 132.0 s | 7.1 s |
+| 6 | all eight | 121.0 s | 9.0 s |
+| 8 | all eight | 121.5 s | 14.3 s |
+
+* A Python that uv has just installed has no compiled standard library (184 of 694 files after the set-up), and the runs of
+  the check write no bytecode, so every run compiled `pdb`, `unittest`, `asyncio` and others again. The first runs took 191
+  to 193 s for that reason, a third more. `python -m compileall` on the standard library, once, puts it right. A set-up of
+  the check on a new machine needs this step.
+* The boards are even (0.5 % apart), stay below 56 degrees and keep the full clock of their fast cores.
+* `/tmp` is in memory on all of them, and a run writes 0 MB to the card. With the temporary directory on a disk, a run of
+  these 592 tests writes 30 MB in 4,180 files (measured on the PC).
+
+On the PC, four workers get faster with more processors, without a change of `-n 4`: the 592 tests take 42.4 s on 16-31
+and 42.7 s on 16-23, where they took 66.5 s and, in a busier moment, 111.9 s on four processors. The 1,571 tests take
+188.2 s on 16-31 beside the implementer's runs (`workers/summary-4-workers-16-processors.txt`), 239.8 s on four
+processors, 93.3 s with 8 workers.
+
+Estimates from these times, with a control run in each part. The 1,571 tests did not run on a board; they are taken as 4.0
+to 4.4 times the 592 tests (on the PC 4.4 times, beside other runs).
+
+| Way | 864 entries | The 588 new or changed entries by name |
+| --- | --- | --- |
+| Boards and PC, `-n 4` everywhere | 24 to 26 h | 16 to 18 h |
+| Boards with `-n 4`, PC with `-n 8` | about 17 h | about 12 h |
+| Boards with `-n 6`, PC with `-n 8` | about 17 h | about 11 h |
+| Boards alone, `-n 4` | 50 to 54 h | 34 to 37 h |
+| PC alone, `-n 8` | about 26 h | about 17 h |
+
+What a check on several machines needs:
+
+* One part at a time on each machine, and nothing else heavy beside it. Each kill gets its second look on the machine of
+  its part.
+* The same versions, and the clone at the same path on every machine: `pip list` names the path, and
+  `tests/mutation_records.py` compares it between the runs.
+* The records of each machine read by themselves after each part, since a later state answers for an earlier one only on
+  the same machine, and all of them together at the end. The clocks have to agree; those of the boards are synchronized.
+* When `tests/mutation_part.py` fails on one machine, no machine starts another part until the cause is found.
+* The commit gets to the boards over ssh, so nothing is pushed before the check.
+* For `-n 8` on the PC alone, a number of workers that the command gives, since `WORKERS` is one constant for all machines.

@@ -1,7 +1,7 @@
 # State
 
 Where the reviewer's work stands, for whoever takes it up next. Dates are those of the machine (KST).
-Updated on 2026-12-25.
+Updated on 2026-12-26.
 
 ## pytest-waves
 
@@ -21,7 +21,8 @@ Updated on 2026-12-25.
   implementer hands over the fifth commit with the points to decide.
 * `reviews/2026-12-25-use-of-the-pc/`: how the mutation check can take less time. On the PC, one part with 8 workers in
   place of 4 takes two fifths of the time; several parts side by side need far more changes and weaken the second look.
-  Proposed instead: one part on each of up to 20 servers of GitHub, after a small trial. All of it is the user's to decide.
+  The user proposed three boards and the PC, one part on each machine (2026-12-25); the boards are set up and measured.
+  GitHub's servers are on hold. The number of workers and the changes of the procedure are the user's to decide.
 
 ## Next
 
