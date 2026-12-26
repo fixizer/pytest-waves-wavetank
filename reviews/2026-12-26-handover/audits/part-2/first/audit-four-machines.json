@@ -1,0 +1,204 @@
+{
+ "findings": [
+  {
+   "id": "B1",
+   "place": "4.3 (with 2.4, second and sixth point, and 2.5)",
+   "problem": "4.3 does not say that it changes a decision of the user. By the user's decision of 2026-12-16 all work stops when tests/mutation_part.py itself fails, since the same script runs every part. By 2.4 only the machine where it fails stops, and the others go on until somebody looks from the PC. The same goes for a line STALE and for a state after that differs (\"stop and report\"). 2.9 has line 202 in its list, so the implementer would rewrite the decision without the user having been asked. 4.3 also leaves out what its choice costs: for hours a machine can go on with lines that do not count.",
+   "evidence": "Plan line 202: \"... is reported to the user, and the work stops until the cause is found, since the same script runs every part ... (the user's decision of 2026-12-16 ...)\"; of a line STALE: \"the work stops at it\"; line 219: \"stop and report\". Block 2.4: \"The other machines go on.\"; 2.5: a look \"at least every two hours\". The proposal on which the user decided for four machines said the opposite (reviews/2026-12-25-use-of-the-pc/notes.md, line 141): \"When `tests/mutation_part.py` fails on one machine, no machine starts another part until the cause is found.\" While the PC is down nobody can look, and it went down on 2026-12-25 and again on 2026-12-26 at about 11:17 (work/rev/message/relay-1.txt).",
+   "severity": "blocks",
+   "certainty": "certain",
+   "words": "- 4.3 OPEN(queue) What plan line 221 asks of \"whoever starts the parts\" before each next part, the script of 2.4 does on each machine, over the records of that machine, and it stops that machine for what tests/mutation_records.py names to be dealt with before the next part. The marked lines, the rule of the five tests and the survivors stop nothing; they are looked at whenever somebody looks, at least every two hours, and until then a machine can go on with lines that do not count. This changes the user's decision of 2026-12-16 (plan line 202), by which the work stops until the cause is found when tests/mutation_part.py itself fails, since the same script runs every part. With it, as with a line STALE and a state after that differs (lines 202 and 219), the machine where it happens stops at once and the others at the next look from the PC: up to two hours later, and later still while the PC is down, the network is gone or no session runs. What they ran meanwhile counts unless the cause, once found, says otherwise. And tests/mutation_records.py and the script read beside a running part, with `python -B`, which plan line 210 allows between two parts only. Rejected: as until now, a look by an agent before every part, with which every machine waits for a session that can end; and that each machine asks the others before every part, with which it waits for the network."
+  },
+  {
+   "id": "B2",
+   "place": "2.4, sixth point (the look): \"When something is to be reported to the user, it stops all machines.\"",
+   "problem": "The word \"new\" is missing, and nothing says how a report is ever done with. tests/mutation_records.py never takes back what it names with a report, so after the first report every later look stops all machines again, also when the user has decided and nothing new has come. And no rule says how the entries of such a part run again: they are in no list to run again by name. No trial of 2.10 would show either.",
+   "evidence": "Run twice on two false machines (the real tests/mutation_part.py, tests/mutation_records.py with both patches and the prototype; a stand-in for the runs of the tests). The clone of board-1 was edited during a part and put back. look: \"with a report to the user: board-1:... its state after differs from its state before\", all stopped, exit code 3. After `start --dealt-with` both machines ran. The next look, with nothing new to report, printed \"something is to be reported to the user, so no machine starts another part: pc: starts nothing more, board-1: starts nothing more\", exit code 3, and both logs ended with \"stopped: by the file stop\". \"TO RUN AGAIN BY NAME\" did not have the entries of that part. Code: no `report.append` of tests/mutation_records.py (lines 1417 to 1531) has a condition that a later run could clear; mutation_machines.py lines 383 to 386.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "When tests/mutation_records.py names something \"with a report to the user\" that was not there when the machines were last told to go on, it stops all machines. A start with the word writes down on the PC what was named then. tests/mutation_records.py goes on naming it to the end of the check, so a later look says of it that it was dealt with, stops nothing for it and leaves it out of its exit code. An entry that is reported without a verdict (lines that differ, a second line of the five tests) is told and stops nothing. A part of which no line counts for such a report runs again as a further line with a record of its own, since no list names its entries."
+  },
+  {
+   "id": "B3",
+   "place": "2.3, 2.4, 2.5, 2.6, 2.7 and 2.10, and section 4 (a point 4.5 is missing)",
+   "problem": "Section 2 changes more rules that are decisions of the user or that they confirmed, and asks them about none of them. By the head of the block, what is not called the user's decision is the reviewer's, while the plan marks these as the user's. By CLAUDE.md (\"contradicting a settled rule is not done this way: stop and ask\") the implementer would have to stop at each.",
+   "evidence": "(a) 2.3 against plan line 219, \"a run that started its check, in any record given, ... (the user's decision of 2026-12-15 ...)\", and line 225, \"until a later state before no longer shows it\". (b) 2.4 and 2.5 against lines 201 and 211, the limit of two hours and \"it is not detached\"; both stood in the plan at 696098a, whose procedure the user confirmed on 2026-12-14 (line 209). (c) 2.4 against line 221 (the user's decision of 2026-12-14), \"what it printed is kept beside them\", and line 230, \"It runs after each part on the records so far\": a machine reads its own records only, and the prototype keeps none of these readings (lines 139 to 152; line 370 writes over the last one at every look). (d) 2.6 against line 210, two environments for the check. (e) 2.10 against line 238, the first case of trial (b), one of the trials decided on 2026-12-14 (line 235). (f) 2.7, `--cores 0-7`, against lines 209 and 211, \"at a higher priority on the fast cores\" (2026-12-12). By the project memory the user decided these cores on 2026-12-26, but neither part of the block says so, nor that it changes the older decision.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "New in section 4: \"- 4.5 OPEN(rules that four machines change) These rules of plan section 6, decided or confirmed by the user, change as well, each only as far as it says. (a) What a state shows is cleared by a later part of the same machine alone, and only a run of the same machine counts as one that started its check before the --state form; line 219 has 'in any record given' (2026-12-15), line 225 any later part. (b) A part has no limit of two hours any more and is detached, in the process group of its machine's list; lines 201 and 211 (confirmed on 2026-12-14). A part that hangs is then ended by whoever looks. (c) After each part a machine reads its own records only, not all so far; all are read together at each look; lines 221 and 230 (2026-12-14). (d) The second environment, with pytest-xdist 3.8.0, is on the PC alone; line 210. (e) The first case of trial (b), the time limit of the environment, goes; line 238. Rejected: as until now, with which each machine waits for the others, for a connection or for a session of an agent.\" In 2.4, at the end of the second point: \"What this reading printed is kept on the machine beside the records and gathered with them (plan lines 221 and 230).\" In 2.7, after the command: \"(the cores are the user's decision of 2026-12-26 as well; they take the place of 'on the fast cores', decided on 2026-12-12, in plan lines 209 and 211)\"."
+  },
+  {
+   "id": "B4",
+   "place": "4.4",
+   "problem": "The question leaves out what the user needs for it, and the rule has three gaps. (1) The check has not passed before that run, and nothing would say so: tests/mutation_records.py does not know the rule and can end with exit code 0, and the look only prints the entry. (2) \"Most runs of that machine\" moves with the machine: when Windows works through most of the night, no run is twice as long as most. (3) When the second run is slow because Windows still works, its time is taken for the entry's own. Not said either: the price, what the rule cannot see, and that the user leaves the PC alone meanwhile, which the earlier audit asked for (audit-1b.md, 3).",
+   "evidence": "Plan line 197 says when the check has passed, lines 226 and 228 what the script names and what it does not check; none has this rule. Prototype lines 398 to 414 compare with the median of the runs so far, and line 386 leaves the result out of the exit code. Price: in the records of 322bc21, 12 of 326 entries had more than a fifth of the tests failing. Their second look runs in one process, where the suite takes 519 s, so it alone is longer than a run of 94 s. That is 1 entry in 27, about 20 of the PC's 585, sent back only for that: one to two hours. Not seen: 16 busy threads of Windows make a computation take 1.8 times as long (worker report, line 377), which is below twice. Plan line 232 speaks of other sessions, not of the user's own use of the PC.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "- 4.4 OPEN(long runs) An entry of the PC whose run took more than twice as long as most runs of that machine, or as a run on the quiet PC (2.8), runs once more by name, since work of Windows slows the tests down and shows in no figure of the record. The check has not passed before that run. The look names the entry until it is done, since tests/mutation_records.py does not know the rule and can end with exit code 0 without it (plan lines 197, 226 and 228 get it). When the entry takes as long again while the control of that run takes no longer than on the quiet PC, the time is the entry's own, and nothing more follows; when the control is slow too, the run is made again later. By the records of 322bc21 about 20 entries of the PC run again only because their second look is long, one to two hours. A slowdown below twice is not seen (16 busy threads of Windows: 1.8 times). While the check runs the user leaves the PC alone: no games or builds in Windows, no sleep, no update of Windows (plan line 232 gets this). Rejected: only looking at such a run."
+  },
+  {
+   "id": "B5",
+   "place": "2.4, third point: \"only with a word that it has been dealt with\"",
+   "problem": "The word passes over everything that is named, also over what can and must be cleared at once: a run without a state after. The plan wants that state written before anything else. After a restart, when /tmp is empty and nothing else refuses, a start with the word goes on without it, and the state that is written later brings a report that stays to the end of the check.",
+   "evidence": "Run: a false board was killed during its part and came back. `start --dealt-with board-1` began its next part at once (log: \"started with --dealt-with: ... no state after: write it before anything else\"). After the --state form the look said \"with a report to the user: ... part-6-of-6.txt ... started its check before the --state form wrote the state after of this run\", and stopped both machines. Plan line 213: \"before anything else is done\"; line 219 has the report. Prototype lines 96 to 100.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "Add to the third point: \"The word does not pass over a run without a state after: the --state form clears that at once, and plan line 213 wants it written 'before anything else is done'. A start of that machine is refused until it is written.\""
+  },
+  {
+   "id": "B6",
+   "place": "2.4, fifth point (\"Before the first part, all machines are compared\")",
+   "problem": "The comparison is asked for before the first part only, and it is not said against what a machine is compared that is started alone or again. A wrong version on one board can then void the runs of all the others, since the run that started first is the measure. The board's own reading cannot find it, since there it is its own measure. And the prototype reads \"a clean tree\" with `git status` alone, so a file that git hides lets the other machines start.",
+   "evidence": "Run 1: Pygments on board-1 made 9.9.9, then `start board-1`: \"board-1: as it has to be\", and both its parts ran with exit code 0. Then all four parts of the PC got \"its Python or pip list is neither that of the measure nor differs from it in pytest-xdist 3.8.0 only: no line of it counts\", with 1 to 4 and 7 to 10 missing. Prototype line 303 compares only with the first of the machines named; the measure is in plan line 227. Run 2: a file in the clone of board-1 that .git/info/exclude hides: \"board-1: as it has to be\", the PC started, and board-1 stopped at once, \"the tree of this checkout is not clean (ignored x.local)\". Prototype line 179; plan line 210 counts such a file.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "- Before the first part, all machines are compared, and none starts when one is not as it has to be: the commit of the check with a clean tree as tests/mutation_part.py reads it, with the files that git status does not show (plan line 210), every entry applies once, the Python and the whole `pip list` are the same everywhere, and the clocks agree within 10 seconds, since the lines of an entry on two machines are ordered by their times. The PC writes down the versions. Every later start, also of one machine alone and after a restart, compares each machine that it starts with what was written down and with the clock of the PC. Then a machine that does not answer or is not as it has to be keeps only itself from starting."
+  },
+  {
+   "id": "B7",
+   "place": "2.4, sixth point: \"What is done with a record is done on its machine and not with the copy, so it is named by its machine.\"",
+   "problem": "As the prototype does it, this puts the name of the machine inside the path of the command that is printed for the --state form. Given as it stands, the command writes its state into a new file in the clone and ends with exit code 0. That makes the tree not clean, so the part in progress and the queue are lost, and the record still has no state.",
+   "evidence": "Run: the look printed \"CHECK/env/bin/python tests/mutation_part.py pc:CHECK/records/part-1-of-6.txt --state 'after the part was cut off'\". Given in CHECK/clone it ended with exit code 0, `git status` showed `?? pc:/...`, and the queue stopped: \"the records cannot be read: ... the tree of this checkout is not clean\". Prototype lines 357 and 358 replace the path everywhere in the output.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "What is done with a record is done on its machine and not with the copy, so it is named by its machine. A command that is to be given there (the --state form) is printed as it works there, with the machine in front of it and not inside the path: \"on board-2, in CHECK/clone: CHECK/env/bin/python tests/mutation_part.py CHECK/records/part-005-of-107.txt --state 'after the part was cut off'\"."
+  },
+  {
+   "id": "B8",
+   "place": "2.4, sixth point (\"what runs\"), and \"two starts at the same time\" in 2.10",
+   "problem": "The prototype knows the part that runs by the last line of the log. A start beside a running queue writes another line there, and from then on the look names the running part as cut off and its entries as to run again. That is the normal way after a report: all machines are told to stop, one still runs its part, and all are started again. Together with B7 it voids a good part.",
+   "evidence": "Run: `start --dealt-with` while the PC's part 4 ran; the log ended with \"the queue of this machine runs already\". The next look: \"without one: pc:CHECK/records/part-4-of-6.txt ...: no state after: write it before anything else\", and entries 7 and 8 under \"TO RUN AGAIN BY NAME\". Prototype lines 192 to 197 and 221 to 222. The trial `twice` of trials.md does not tell of a look while the parts still ran.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "Whether a part runs, and which, is told by what its queue holds or writes for that alone (its lock, a file with the name of the record), not by the last line of a log. A start for a machine whose queue still runs takes back the command to stop, if one was given, says that the queue runs, and compares and writes nothing else there."
+  },
+  {
+   "id": "B9",
+   "place": "2.6 and 2.10, with 2.1, and 2.4, first point",
+   "problem": "The trials need a narrowed clone, an environment and records of their own on the boards. 2.1 and 2.6 allow one directory there, CHECK, and a record cannot lie below /tmp. So the trials would run in CHECK itself, and what they leave goes into the check: the prototype keeps a list that it finds, without a word. The earlier audit asked for a directory of their own (audit-1b.md, 5).",
+   "evidence": "2.1: \"On the boards write only into the new directory CHECK of 2.6 and into /tmp\". Plan line 211 refuses a RECORD below /tmp; line 235: \"Each runs from a clone of its own\". Run: with a list of 6 parts left on both machines, a start whose FILE had 4 parts ran `part-3-of-6.txt env --part 3/6` from the old list, exit code 0, and queue.txt still held the six parts (prototype lines 188 to 190).",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "2.6: \"The new directory holds two: CHECK for the check alone, and beside it one for the trials of 2.10, with a clone, environments, lists and records of its own, so that nothing of a trial lies in CHECK when the check starts; 2.1 holds for both.\" 2.4, first point: \"When a list lies on a machine whose parts are not those that this check gives it, the start is refused and says so; further lines are no difference.\""
+  },
+  {
+   "id": "B10",
+   "place": "2.4, sixth point: \"it gathers the records\"",
+   "problem": "It is not said what becomes of a copy whose record is gone. The prototype deletes it, so the first look after a board has lost its card or was set up anew destroys the only records of its finished parts.",
+   "evidence": "Run: board-1 finished two parts and the look gathered both; then its records were removed, as with a new card. The next look left gathered/board-1/ empty and said \"missing 5 to 6, 11 to 12\". Prototype lines 389 to 393. Two boards run from an SD card (2.1), and a part there takes 90 minutes (2.8).",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "it gathers the records and takes no copy away: a record that a machine no longer has, or has shorter than the copy on the PC, stays on the PC as it was and is told, since the copy may be the only one left; it reads all of them together and says ..."
+  },
+  {
+   "id": "B11",
+   "place": "2.4, sixth point (what the look says) and fourth point (the runs with pytest-xdist 3.8.0)",
+   "problem": "The check can look finished without a single run with pytest-xdist 3.8.0. Nobody is told to put the two entries of plan line 204 into a list, the exit code of tests/mutation_records.py does not depend on them, and the look leaves out the part of the output that says so.",
+   "evidence": "Run: all parts ended, every entry killed. The look ended with exit code 0 (its docstring: \"when the check has passed\") and printed nothing of 3.8.0. The full output of the same reading has, below the place where the look cuts it (prototype line 382), \"RUNS WITH PYTEST-XDIST 3.8.0 ... none\" and \"NOT CHECKED HERE\", with \"that \"worker ends with the configuration error itself\" and ... have their lines with pytest-xdist 3.8.0\" and \"that an entry that survived has its line with pytest-xdist 3.8.0\". Plan line 228: \"It says each time what it does not check\".",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "Sixth point: \"... what runs again by name and the verdicts, and what tests/mutation_records.py says that it does not check (plan line 228), since its exit code 0 says nothing of the runs with pytest-xdist 3.8.0.\" Fourth point: \"The two entries of plan line 204 stand with pytest-xdist 3.8.0 in the list of the PC from the start, after its parts, and the check has not ended before they and every survivor have that line.\""
+  },
+  {
+   "id": "B12",
+   "place": "2.10, the lists of trials",
+   "problem": "The lists lack the cases in which the prototype went wrong here (B2, B5 to B11), two cases that trials.md has and the block does not (cores that a machine lacks, the look that waits), the cases of tests/mutation_records.py for what 2.2 and 2.3 change, and a trial that stands in no line of plan section 6 yet. The list for the board does not follow its own criterion.",
+   "evidence": "Not in 2.10: something reported and going on after it, marked and surviving lines, a restart of the PC (all three asked for in audit-1b.md, 14), and a failed control. Plan line 263 lists the cases of tests/mutation_records.py; none has `--workers` or two directories. The trial of 3.7 of the block in force (`ways` and `elsewhere`, docs/design/part_trials.py lines 6, 7, 355 and 372) is in none of the plan lines 235 to 263 at D3, though it is the one that shows the second look, before which `--workers` changes the run. Trials (i) (a cut-off and a normal end beside such a process), (k) (which processes are listed) and (w) (signals) belong to \"those that end or watch processes\" too and are missing for the board. 2.7 and 3.4 say \"one whole part of the real list runs on the quiet PC and one on a board\", not that it is the same part.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "Add to 2.10: \"On false machines besides: something that is reported (an edit of a board's clone during a part, put back afterwards), with all machines stopped by the look, started again with the word, and a second look that stops nothing; a start while a machine still runs its part, and a look after it; the command for the --state form given as the look prints it; a start with the word while a run has no state after (refused); a survivor, a marked line and a line of the five tests, which stop nothing and are told, and an entry whose lines differ on two machines; a control that fails, and its part again; a run that takes too long (4.4); a look that waits, called after a queue had stopped; cores that a machine does not have, where no record comes into being; one machine started alone with another `pip list`; a file that git status does not show; a machine set up anew without its records; the PC itself going down; and a list left from an earlier start. With a real ssh to a closed port of the PC: no address and no name in the output. The cases of tests/mutation_records.py (plan line 263) get `--workers`, and two directories in which a state, a --state form and a control of one say nothing of the other. The trial of 3.7 of the block in force (`ways` and `elsewhere`), which stands in no line of plan section 6 yet, runs with --workers 8 and on the board with --workers 4. On the board also (i), (k) and (w).\" And in 2.7 and 3.4: \"the same whole part of the real list on the quiet PC and on a board, and their verdicts, failing tests and times are compared\"."
+  },
+  {
+   "id": "B13",
+   "place": "2.4, last point: \"No output of it has an address or a host name.\"",
+   "problem": "The prototype does not keep this rule. It replaces only words of the ssh command that hold \".\", \"@\" or \":\". A host name without a dot, and an address that only ssh's own configuration or the name service knows, are printed as ssh says them. These outputs get quoted in hand-overs and in a public repository.",
+   "evidence": "Run against a closed port of this PC only. With an alias of an ssh configuration file as the ssh command, the look printed \"ssh: connect to host 127.0.0.1 port 1: Connection refused\", which is the HostName behind the alias. With `root@localhost` it printed \"connect to host localhost port 1\". Prototype lines 266 to 268. trials.md has no real ssh that fails.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "- No output of it has an address or a host name, also none that only ssh knows: what ssh says is not passed on, only the machine, the exit code and in which way it failed (no route, refused, no answer, no permission)."
+  },
+  {
+   "id": "B14",
+   "place": "2.4, sixth point: \"It can wait and answer when there is something new.\", with 2.5",
+   "problem": "It is not said what is new nor how long it may wait. The prototype is silent about what was there at its first look, so a machine that had stopped before the call stands still unseen until the time is up. And a wait of two hours, which 2.5 suggests, never answers: a background command of an agent is ended after two hours, and the look prints only at its end.",
+   "evidence": "Run: board-1 had stopped before the call; `look --wait 2` answered after 121 s, with \"board-1: HAS STOPPED\". Prototype lines 362 to 368 (what counts as new) and 372 to 386 (all output at the end). Plan line 211 has the limit of two hours of a background command.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "It can wait: it answers at once when a queue has stopped or something is named (to be dealt with, to run again by name, or reported) of which the last look has not told, and after 100 minutes at the latest, since a background command of an agent ends after two hours and would then have said nothing."
+  },
+  {
+   "id": "B15",
+   "place": "2.5, and 2.4, sixth point (\"what runs, how far it is\")",
+   "problem": "Until now the limit of two hours ended a part that hangs. Without it nothing does, and the look does not tell such a part from one that works. And after a restart of the PC \"whoever waits\" is gone with it, so nobody looks \"at once\".",
+   "evidence": "tests/mutation_check.py, `_run`: `subprocess.run(command, cwd=REPO, env=_environment(source), capture_output=True, text=True)`, without a time limit; the 20 seconds of tests/conftest.py hold for the inner runs only. Run with an entry that never ended: the look said \"board-1: runs; 1 of 2 begun; ...Z part-3-of-6.txt starts\", exit code 1, as for a healthy part. audit-1b.md, 7, named it already.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "2.4: \"... what runs, since when, and when the check last wrote a line; it names a part whose check has written none for twice the longest run of that machine so far, since a run of the check has no time limit of its own and until now the two hours ended a part that hangs\". 2.5: \"... and at once after a restart of the PC, which ends its queue and no other, and every session of an agent: the user then starts a session, and is told so before the check begins\"."
+  },
+  {
+   "id": "B16",
+   "place": "2.4, sixth point: \"nothing of it is given to another\"",
+   "problem": "As it stands, the check can never end when a board is gone for good, since nobody else runs its parts. The docstring of the prototype says the opposite.",
+   "evidence": "Plan line 229: exit code 0 only when \"the runs without words ... hold every entry of the list\". Prototype docstring, lines 30 and 31: \"lines are added, or moved to another machine, by hand\".",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "A machine that does not answer is told, and the script gives nothing of it to another by itself. When a machine is gone for good, that is reported to the user. After the user's word its lines without a record on the PC, and the part that ran, go by hand into the lists of the others, that part under a new name (\"part-052-of-107-again.txt\"); the records that were gathered from it stay."
+  },
+  {
+   "id": "B17",
+   "place": "2.3 (\"cleared by a later state of the same directory alone\") and 2.4, fourth point (\"A part that did not start its check runs again on the same machine\")",
+   "problem": "Not every later state clears: only the state before of a later part does, not the --state form. So what the last part of a machine left stays named to the end of the check (audit-1b.md, 16, has it). And a part whose control failed has to run again on the same machine as well, since the queue of a machine reads its own records only.",
+   "evidence": "tests/mutation_records.py line 1403 takes only states before of \"a part\"; plan line 225: \"until a later state before no longer shows it\". Run: the control of part 3 failed on board-1 and the part ran again on the PC. The look then said \"without one: none\", but board-1 did not start: \"stopped: to be dealt with: ... its control failed ... run the part again\". Besides, records-by-machine.patch compares the directory as its path is written, so one directory given in two ways counts as two machines (audit-1b.md, 16).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "2.3: \"... is told for each machine by itself and cleared by the state before of a later part of the same directory alone (the directory itself, however its path is written). The --state form clears nothing, so what the last part of a machine left stays named; it is removed, and the report of the check says so.\" 2.4: \"A part that did not start its check, or whose control failed, runs again on the same machine: plan line 223 compares the whole command, and the queue of a machine reads its own records only and would go on naming the control.\""
+  },
+  {
+   "id": "B18",
+   "place": "4.3 and 2.9 (plan lines 210 and 216)",
+   "problem": "4.3 asks the exception to plan line 210 for tests/mutation_records.py and the script only. `start` also runs tests/mutation_list.py, `git status` and `pip list` in the clone, beside a part when that machine still runs. And the run of the five tests needs a moment \"between two parts\", which a queue that goes on by itself does not have.",
+   "evidence": "Plan line 210: \"`tests/mutation_list.py`, `tests/mutation_records.py` and the run of the five tests against a copy ... between two parts and never beside one\" (the user's decision of 2026-12-14); line 216 for the five tests. Prototype lines 171 to 182; in the run of B8 this comparison ran in the PC's clone while its part 4 ran.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add to 4.3, before \"Rejected\": \"Nothing else of line 210 changes: a start compares only machines whose queue does not run, and for the run of the five tests against a copy (line 216) the machine is told to stop, the run is made once its part has ended, and the machine is started again.\""
+  },
+  {
+   "id": "B19",
+   "place": "2.9, the list of plan lines and what each rule holds for",
+   "problem": "Lines are missing whose sentences the block changes, and so is a word on where a stop holds.",
+   "evidence": "197 (when the check has passed), 226 (what runs again by name) and 228 (what the script does not check), all three by 4.4. 200 and 204, the runs \"in the second environment of the check\", which is on the PC alone now. 214, a file is removed \"before the next part starts\", now on its machine. 215, the first line \"by time\", which across machines needs the clocks. The sentence on which rules hold for each machine and which for all leaves out the stops (202, 219) and over which records the reading after each part goes (221, 230).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"(lines 179, 193 to 195, 197, 200 to 202, 204, 207, 209 to 217, 219, 221 to 223, 225 to 228, 230 to 234, and the trials from 235 on)\" and, after \"one wall clock)\": \", over which records the reading after each part goes (lines 221 and 230), and where a stop holds, for the machine or for all (lines 202 and 219)\""
+  },
+  {
+   "id": "B20",
+   "place": "2.4, second and sixth point (a look that cannot read, and failures of the script)",
+   "problem": "The block says what a machine does when its records cannot be read, but not what the look does then, and it asks for no exit codes. In the prototype such a look stops all machines, also for an edit of the PC's clone alone, and a failure of the script ends with exit code 1, the code of a check that has not passed yet.",
+   "evidence": "Runs: README.md of the PC's clone changed during a look: \"the records cannot be read ...\", and board-1, which had nothing to do with it, stopped after its part as well. A FILE without `workers` for board-1: the PC was started, then `KeyError: 'workers'`, exit code 1. A full disk on the PC during a look: `OSError: [Errno 28] No space left on device`, exit code 1. Prototype lines 315 to 320, 360 to 361 and 395; docstring lines 52 to 54.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add to the sixth point: \"A look that cannot read the records says which machine it is (its clone is not clean, a file of it is no record) and stops that one alone. That case and a failure of the script itself have exit codes of their own, neither of them that of a check that has not passed yet. The file with the machines is checked as a whole before anything is started.\""
+  },
+  {
+   "id": "B21",
+   "place": "2.4, fourth point: \"A run whose record exists is not started again.\"",
+   "problem": "A further line whose record name stands in the list already never runs, and the machine says that it has run every line.",
+   "evidence": "Run: `part-3-of-6.txt env --part 3/6` added once more, as for a part that has to run again. Log: \"ended: every line of queue.txt has its record\", exit code 0; look: \"board-1: has run every line; 3 of 3 begun\". Prototype line 104.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add after that sentence: \"A record name that stands twice in a list stops the machine and is told, as a line that is not understood: the second of the two would never run.\""
+  },
+  {
+   "id": "B22",
+   "place": "2.9: \"the records will have about 4.5 MB\"",
+   "problem": "With the split of 2.5 and the times of 2.8 it is about 5 MB, before any run by name.",
+   "evidence": "The three rehearsal records (REVIEW/boards/) have 59.7 to 60.1 KB each for 7 runs in about 4,050 s: 12.47 bytes a second for the samples, 2.6 KB for the states, about 1 KB a run. 42 parts of 5,410 s and 65 of 1,120 s, with 10 runs each, give 5.08 MB.",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "the records will have about 5 MB"
+  }
+ ],
+ "checked": "I read plan section 6 (lines 193 to 263 in full), section 2 with 4.3 and 4.4, the prototype and both patches line by line, trials.md, notes.md, the rehearsal records and both earlier audits. I ran about 20 trials on two false machines, with the real tests/mutation_part.py, tests/mutation_records.py with both patches and mutation_machines.py; only the runs of the tests were replaced by a stand-in. Right by these runs: each part runs once and on its machine. The others go on when one is refused, cut off or stopped. A board that restarts is told and goes on after the --state form. SIGTERM to the process group of a queue ends the part, which writes its own state, and no code of the parts leaves that group but the commands of the state. A second start beside a running queue starts nothing twice. A package that changes between two parts stops that machine after the part in progress. An edit of a clone voids the part and is reported. A survivor stops nothing, is named with 3.9.0 and 3.8.0, and is reported when its lines on two machines differ. A failed control stops its machine only. The patched reader keeps the machines apart as 2.3 says, but for B17. Figures that hold: 107 parts as 65 and 3 times 14, about 9 entries each; 90 minutes a part on a board and 19 on the PC; about 21 hours for both kinds of machine; the times of 2.8; the loads 7.2 and 13.2; and a seventh for the bytecode. The compiled standard library of the boards' Python was made by the review's setup.sh, so 2.6 asks for no write into the reviewer's folder there. The plan lines that section 2 names exist and say what the block says of them. The rule for a part that did not start (line 223), trial (h) and the docstring \"do not detach it\" are named rightly. My scripts for repeating the trials are in $W/agents/audit-p2-b (lib.sh, standin.py, q/); both false machines are down, and nothing outside that folder was changed.",
+ "notReached": "The real boards and a real ssh to them. A real crash of the PC or of a board, with what its disk loses. A part of the real list with --workers 8 or 4: the stand-in runs no tests, so my trials say nothing of times or verdicts of real tests. A start and a look with all the records of a full check (about 5 MB). A clock that is off. Two looks at the same time. The cases of tests/mutation_records.py for --workers, which I only read. The lettered trials of the plan themselves, which I read and did not run. Sections 1 and 3 and points 4.1 and 4.2 of the second part, and the first part, but for where they touch section 2. I did not check whether the numbers of B4 (entries with a long second look) hold for the list of D3; they come from the records of 322bc21."
+}

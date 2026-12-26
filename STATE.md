@@ -5,7 +5,8 @@ Updated on 2026-12-26.
 
 ## pytest-waves
 
-* `stage-8-whole-group-selection` is at 322bc21, `main` at 903aef4. The latest release is 0.2.1.
+* `stage-8-whole-group-selection` is at 1de9813 (pushed on 2026-12-26: the five commits of the hand-over and the small one that the
+  first part of the block asked for; CI 51917598328, 10 of 10 jobs), `main` at 903aef4. The latest release is 0.2.1.
 * The full mutation check of 322bc21 passed on 2026-12-23 (326 killed). Its verdicts end with the next change of
   `src/`, which is due (below).
 * Since 2026-12-24 the work runs in WSL2 on a PC with 32 processors (before: a board with 8).
@@ -23,10 +24,10 @@ Updated on 2026-12-26.
 * `reviews/2026-12-26-handover/`: the review of the five commits (eleven findings), what was recommended for each point, and
   what the user decided the same day.
 * The rest of the round is asked for in two parts. `blocks/bb9cd80-after-handover.txt`: a small commit and the push of the stage
-  branch, so that CI runs on Windows early; then the decisions, the findings and the limits.
-  `blocks/bb9cd80-after-handover-2.txt` follows it, when the user has answered what it leaves open: the code of points 7 to 9
-  (`reviews/2026-12-26-handover/point-7/`), and what the full check on four machines needs
-  (`reviews/2026-12-26-handover/machines/`; `reviews/2026-12-25-use-of-the-pc/` has how that was decided).
+  branch, so that CI runs on Windows early (done); then the decisions, the findings and the limits (the implementer is at it).
+  `blocks/bb9cd80-after-handover-2.txt` follows it: the code of points 7 to 9 (`reviews/2026-12-26-handover/point-7/`), what the
+  full check on four machines needs (`reviews/2026-12-26-handover/machines/`; `reviews/2026-12-25-use-of-the-pc/` has how that was
+  decided), and the hand-over to the review. The user decided what was open in it the same day (`points.md` there, at its end).
 
 ## Next
 

@@ -1,5 +1,5 @@
-"""A report of something that is no test: a check after a test (WHERE=after), before the first (WHERE=before), or, of the
-process of the test, within its protocol after pytest_runtest_logfinish (WHERE=late)."""
+"""A report of something that is no test: a check when a test starts (WHERE=before), when it has ended (WHERE=after), or
+after the last test, where none runs (WHERE=end)."""
 import os
 import pytest
 
@@ -31,6 +31,13 @@ def pytest_runtest_logfinish(nodeid):
     if WHERE == "after" and not DONE and not _worker(CONFIG):
         DONE.append(1)
         _report(CONFIG)
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtestloop(session):
+    result = yield
+    if WHERE == "end" and not _worker(CONFIG):
+        _report(CONFIG)
+    return result
 
 def pytest_runtest_logstart(nodeid):
     if WHERE == "before" and not DONE and not _worker(CONFIG):

@@ -9,8 +9,10 @@ The implementer handed over five local commits (504b70f, 9bf4a23, aa11c70, 86f3c
 * `notes.md`: what the reviewer ran, with the numbers.
 * `readers/`: the task of the eight readers and their reports.
 * `projects/`: the small projects behind the findings; below.
-* `point-7/`: the repair of points 7, 8 and 9 as it was tried: `repair.patch` against bb9cd80, 36 small projects,
-  `cases.py`, which runs them in 73 cases, and `expected.txt`, what they give before and after.
+* `point-7/`: the repair of points 7, 8 and 9 as it was tried: `repair.patch` against bb9cd80, 52 small projects,
+  `cases.py`, which runs them in 111 cases, `expected.txt`, what they give before and after, and `breaches/`, 67 changes that
+  each break one rule of the repair, with the cases that notice each (`results.txt`), and `random/hooks.py`, random projects in
+  which a hook changes the tests, against a model of the rules.
 * `scripts/`: the measurement of selections that a plugin makes without telling pytest. It needs the implementer's scripts of
   the table (`tab.py` and the files of cases), which stay on the machine of the project.
 * `runs/`: the lines of the runs with other versions.

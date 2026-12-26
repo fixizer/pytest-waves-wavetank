@@ -13,3 +13,10 @@ def pytest_collection_finish(session):
         items.append(pytest.Function.from_parent(items[-1].parent, name="test_new", callobj=lambda: None))
     elif WHAT == "replace":
         items[-1] = pytest.Function.from_parent(items[-1].parent, name="test_c[x]", callobj=items[-1].obj)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_testnodedown(node, error):
+    """With LIKE_380: pytest-xdist 3.8.0 takes a worker that ends with a configuration error for one that ended normally."""
+    if error is None and "LIKE_380" in os.environ:
+        node.workeroutput["exitstatus"] = 0

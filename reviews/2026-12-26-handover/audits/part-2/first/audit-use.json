@@ -1,0 +1,204 @@
+{
+ "findings": [
+  {
+   "id": "C1",
+   "place": "1.3 (with 1.2 and 1.8)",
+   "problem": "\"Otherwise the run ends with the error of 1.1 when the item starts\" does not say how a worker does that, and the trial only raises the error in the worker. With pytest-xdist 3.8.0, the lowest supported version, such a run then ends with an internal error of pytest-xdist or, where another worker is parked on a later wave, does not end at all. None of the 40 cases reaches the rule, so 1.8 (\"from expected.txt each kind of case\") names no test that would show it.",
+   "evidence": "Runs with the trial ($W/p7/o/src), projects below $W/agents/audit-p2-c/proj/. start (while the first test runs, a hook puts an unclassified test in the place of the last): one process exit 4 after \"2 passed\"; -n with 3.9.0 exit 4; with 3.8.0 exit 3, \"RuntimeError: Unexpectedly no active workers available\". start2 (the same with a second wave in another module, -n 2): 3.9.0 exit 4; 3.8.0 no end (ended by timeout after 40 s and again after 60 s); with --no-waves 3 passed. start-inner (a plugin runs a test of its own through the hook): 3.8.0 exit 3, AssertionError. With a copy (fix/) that puts the text of the error into config.workeroutput before it raises: exit 4 with the right error in all of these with both versions. The 40 cases with 3.8.0 end as expected.txt says, so they do not show it. Architecture line 32: \"the workers do not raise the error but send it through the channel\"; line 92, on return code 4: \"3.8.0 takes it for a normal exit, with the endings above (no end in the first layout of open item 27)\".",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "In place of \"Otherwise the run ends with the error of 1.1 when the item starts.\": \"Otherwise the run ends with the error of 1.1 when the item starts, before anything of it runs. A worker hands the error to the controller first, through `config.workeroutput` as in 1.2, and then ends: pytest-xdist 3.8.0 takes a worker that ends with a usage error for one that ended normally, so with the trial, which only raises the error, such a run ends with an internal error of pytest-xdist or, where another worker is parked on a later wave, does not end. No project of REVIEW/point-7 reaches this: it gets a test of its own in both ways, also with pytest-xdist 3.8.0 (while the first test runs, a hook puts another test in the place of the next one, with a second wave in another module).\""
+  },
+  {
+   "id": "C2",
+   "place": "4.1 (the question)",
+   "problem": "The user is asked only about a test that a hook \"only moves\". Left out are: that 1.1 makes an error also of a test that only gets another node id, and of a move inside one wave or one group, where nothing is harmed; the price (runs that pass today end with exit code 4, --collect-only and --waves-plan too); a middle way for moves; and, of the rejected limit, that with -n the tests of one group can run in two workers. An answer to the text as it stands would not cover what 1.1 builds.",
+   "evidence": "Decided was \"a configuration error for a test that came into the run after pytest-waves had read the tests\" (worker-reports/worker-report-handover-bb9cd80.md:183; points.md:123), with the price told for anyio alone (:186). audit-1a, point 14, asked for the question on renamed and moved tests. expected.txt: after-rename in one process, D3 exit 0 \"3 passed\", new exit 4; after-replace-co and after-replace-plan, exit 0 to 4. My run moved-in-group (one wave, one module, a pytest_collection_finish hook sorts two tests): D3 exit 0, \"2 passed\", in one process and with -n 2, --collect-only and --waves-plan as well; the trial exit 4 in all four, with \"so a wave could run before an earlier one\", which is not so there. My run moved-groups-last (one wave, two modules, the hook trylast, -n 2) on D3: exit 0, \"5 passed\", test_b1 in gw1 but test_b2 and test_b3 in gw0. Items line 598 shows how an accepted price was put to the user before.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "\"4.1 OPEN(moved, renamed, concept) The error of 1.1 holds also for a test to which a hook only gives another node id before the first test runs, and for one that a hook only moves, also within its wave or its group; decided is so far the error for a test that came into the run (first part, 2.2). The price: such a run, which passes today, ends with exit code 4, in one process and with -n, with --collect-only and --waves-plan as well, until the hook does the same in `pytest_collection_modifyitems` (in the review's 99 projects none did). The other ways: for a move, an error only where a later wave would run before an earlier one or the tests of a group would no longer run together; or recording both as limits, where a hook that sorts the tests anew at the end of the collection has a later wave run before an earlier one, and with -n leaves a test out (REVIEW/point-7/projects/swap/) or runs the tests of one group in two workers, all without a word.\""
+  },
+  {
+   "id": "C3",
+   "place": "4.1 (words for concept §7.1, line 263)",
+   "problem": "Three things in the words that the user would confirm are not so: \"before any test runs\" (by 1.3 the error can come when an item starts, after other tests); \"or the waves no longer run in their order\" (a move inside one group of the only wave is the error as well); and \"give a test another node id\", said of any moment after the collection, which by 1.3 is no error once the tests run (schemathesis does it in its documented use, and that run has to go on).",
+   "evidence": "1.3: \"Otherwise the run ends with the error of 1.1 when the item starts\"; run start with the trial, one process: exit 4 after \"2 passed\". Run moved-in-group with the trial: exit 4 with one wave and one group. expected.txt, stays and schem: the node id changes while a test runs, new exit 1 with the right outcomes and no configuration error.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "\"Two selected tests with the same node id that belong to different groups or waves are a configuration error as well, since pytest-waves could not tell which of the two a result belongs to. Between the end of the collection, where pytest-waves puts the tests in order, and the first test, a hook can still add a test to the run, give a test another node id or change the order. Then the wave of a test is not known, or the tests no longer run in the order that pytest-waves gave them, on which the waves and the groups rest, so such a run ends with a configuration error before its first test runs. A test that a hook puts into the run only while tests run is the same error, and the run ends before that test. A node id that changes while tests run is no error, since pytest-waves knows the tests by then.\""
+  },
+  {
+   "id": "C4",
+   "place": "4.3 (with 2.4, second and sixth point, and 2.5)",
+   "problem": "\"The other machines go on\" changes a decision of the user, and 4.3 does not say so: after a line \"tests/mutation_part.py failed\" or STALE on one machine the others start further parts until somebody looks, which 2.5 allows to be two hours later.",
+   "evidence": "Plan line 202: every such line \"is reported to the user, and the work stops until the cause is found, since the same script runs every part\" (\"the user's decision of 2026-12-16\"), and for STALE \"the work stops at it\". The review's own notes, reviews/2026-12-25-use-of-the-pc/notes.md: \"When `tests/mutation_part.py` fails on one machine, no machine starts another part until the cause is found.\" The prototype stops the others only in `look`. 2.9 lists line 202 among the lines to change; 4.3 names only plan line 221, the marked lines, the five tests, the survivors and line 210.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "Add to 4.3: \"When a run on one machine shows something that is to be reported to the user, a line \"tests/mutation_part.py failed\" or STALE among it, that machine stops at once and the others at the next look; while a session is there, a look waits all the time (it looks every minute), so that all stop then. Until now \"the work stops until the cause is found, since the same script runs every part\" (plan line 202, the user's decision of 2026-12-16). Rejected: a stop of all machines by the one itself, which would need a connection between them.\""
+  },
+  {
+   "id": "C5",
+   "place": "2.4 (first point) and 2.10, not in 4.3",
+   "problem": "The detached queue changes a rule of the procedure that the user confirmed, and dropping the first case of trial (b) changes a trial that is the user's decision. 2.4 says that plan line 211 changes, but section 4 does not ask for it, so the block takes the decision.",
+   "evidence": "Plan line 209: \"the user confirmed the whole procedure as it then stood, on 2026-12-14\"; the plan of 696098a, which was confirmed, already had \"is not detached (no setsid, no nohup), so that the stop reaches every process of the part\", now in line 211; line 235: \"How the command of a part is tried (the user's decision of 2026-12-14)\".",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "Add to 4.3: \"The queue, and with it each part, runs detached, in a session of its own, so that it outlives the session of an agent; plan line 211 has \"it is not detached (no setsid, no nohup), so that the stop reaches every process of the part\", in the procedure that the user confirmed on 2026-12-14. A stop is then a SIGTERM to the process group of the queue, and the case of trial (b) that cuts a part off by the time limit of the environment goes, since no part has one any more.\""
+  },
+  {
+   "id": "C6",
+   "place": "3.4 (with 3.3)",
+   "problem": "Of the block in force 5.1 (the result of the check of 322bc21), 5.5 (the record of the round, decisions 7.5 and 7.6, the heading), the histories of H9, 8, and 6.1 have no place in the order. A change of src/ that the review asks for needs 1.11 and 3.2 again, which is not said. The list of 4.4 is put into the commit of the documents, though it belongs to the report (it has paths of this machine). And 6.5 has no \"entries by name\": they are in 6.2.",
+   "evidence": "Block in force 4.4: \"give with your report a list of these facts\"; 6.5: \"the list of 4.4\"; 6.2: \"Every new and every changed entry by name\". First part 3.6: the histories \"wait for the documents of the second part (5.5 of the block in force)\", which the second part never names. The sentence that held 6.1 to the last commit, section 4 of the hand-over block (\"On the last commit that changes src/, a test or a script run 6.1, 6.3 and 6.2\"), is replaced by these two parts. A search of architecture and plan at D3 for \"41 h\", \"358 runs\" and \"2026-12-23\" finds nothing, so 5.1 and 5.5 are not done; the worker's report, line 9, says so as well.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "\"3.4 After the review: what it asks for, and where that changes src/, 1.11 and 3.2 once more; all of 2.10 on the last commit that changes a script; one whole part, the same one, on the PC and on a board, with its verdicts and failing tests compared; the figures (3.4 of the block in force). Then the commit of the documents: the texts that wait in your checkout, 5.1 and 5.5 of the block in force with the trials of 2.10 and what the two parts decide, and the histories in the introductions (H9, 8; first part, 3.6), each fact from its record or log. On a clone of that commit 6.1 of the block in force, with the run of 1.2 of the first part (1.4 there). Then the push, CI, and the report of 6.5 of the block in force, with the list of its 4.4 in the report and not in the commit, and the sweep (first part, 2.7) in place of the entries by name of its 6.2.\""
+  },
+  {
+   "id": "C7",
+   "place": "2.5 (with 2.9, plan line 232)",
+   "problem": "Nothing asks the user to keep the PC up and quiet for the 21 to 25 hours, and \"at once after a restart of the PC\" has nobody who does it, since a restart ends the session of the agent as well. The PC has 65 of the 107 parts and would stand still until somebody happens to open a session.",
+   "evidence": "`journalctl --list-boots`: the last two stretches of the PC lasted 21 h 44 min (to 2026-12-25 18:26:42) and 16 h 32 min (to 2026-12-26 11:06:22, up again at 11:17:16, during this review), neither as long as the check. audit-1b, point 3, asked that plan line 232 says no sleep and no updates; it has no answer here. Plan line 232 speaks of \"other sessions\" only.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "Add to 2.5: \"The PC has to stay up and quiet for all that time: before the start the user is asked for that (no sleep, no restart for an update of Windows, no heavy work on Windows), and plan line 232 says so. A restart ends the session of the agent as well, so what to do after it (a look, the --state form, the start of the PC's queue) stands in the project memory before the first part starts, and the user is told to open a session again.\""
+  },
+  {
+   "id": "C8",
+   "place": "2.6 (with 2.1 and 2.10)",
+   "problem": "The trials and the whole parts of 2.7 have no directory. 2.1 allows only CHECK and /tmp on a board, records may not lie below /tmp, and CHECK is the new directory of the check that nothing else uses. In the prototype a queue.txt that is there is kept, so what a trial leaves would be taken for the check's. Where the file with the addresses lies is not said (/tmp is emptied by a restart), and pip writes outside of the two allowed places.",
+   "evidence": "Plan line 210: \"a new directory CHECK for the check (`venv` keeps what a directory that exists holds)\" and \"Nothing else uses the clone, the environments ... until the last part has ended\"; line 235: \"Each runs from a clone of its own with a clean tree, never from a checkout that is used for anything else\"; line 211: the script refuses a record below /tmp. machines/mutation_machines.py:188: `if not (check / \"queue.txt\").exists():`. pip's default cache is /root/.cache/pip. audit-1b, points 1 and 5.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "2.6: \"one new directory with one path on every machine, and in it two that are never used for each other: one for the trials of 2.10 and the whole parts of 2.7, and CHECK, which is made new when the check starts (plan line 210 names what goes in), since a list or records that a trial left would be taken for those of the check\". 2.1: \"On the boards write only into the one new directory of 2.6 and into /tmp (pip with --no-cache-dir, since its cache lies below /root/.cache)\", and \"The file with the addresses lies outside of the repository and not below /tmp, which a restart of the PC empties.\""
+  },
+  {
+   "id": "C9",
+   "place": "2.4 and 4.3",
+   "problem": "The run of the five tests against a copy is allowed only between two parts. A queue that starts one part after another leaves no such moment, and 4.3 frees only tests/mutation_records.py and the script itself.",
+   "evidence": "Plan line 210: `tests/mutation_list.py`, `tests/mutation_records.py` \"and the run of the five tests against a copy (Stray files) run in the clone ... between two parts and never beside one\"; line 216: \"between two parts\". audit-1b, point 11.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add to 2.4: \"The run of the five tests against a copy (plan lines 210 and 216) stays between two parts: the machine is told to stop, the run is made there when its part has ended, and the machine is started again.\""
+  },
+  {
+   "id": "C10",
+   "place": "4.4",
+   "problem": "The question leaves out what the user needs to judge it: the time of a run holds its second look, which has no -n, so entries with very many failing tests are named every time; a slowdown below twice is not seen; and it is not said on which machine the run is made again, nor what keeps such an entry from being forgotten.",
+   "evidence": "The suite takes 519 s in one process on the PC (first part, 1.1), so a fifth of it takes about 104 s, as long as the first run with -n 8 (93 to 94 s, 2.8). In the records of the last check 14 of 326 entries had a fifth or more of the 592 tests failing, 6 a quarter or more. 16 busy threads of Windows made a fixed computation 1.8 times as long (worker's report, line 377: 10 ms to a median of 18). tests/mutation_records.py names no such entry; `_times` of the prototype names it at every look, also after its second run.",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "\"4.4 OPEN(long runs) An entry of the PC whose run took more than twice as long as most runs of that machine runs once more by name, on the PC, since work of Windows slows the tests down and shows in no figure of the record; when that run takes as long, the time is the entry's own, and nothing more follows. The time of a run has the second look in it, so an entry under which about a fifth of the tests or more fail is named each time (14 of 326 in the last check). A look names such an entry until it has its second run, and the check is not over before. A slowdown of less than twice, as 16 busy threads of Windows make it (1.8 times), is not seen. Rejected: only looking at such a run.\""
+  },
+  {
+   "id": "C11",
+   "place": "1.10 (README lines 62 to 64)",
+   "problem": "Two new errors change the public text, and the block gives neither the words nor says that the user is shown them, while the words of the concept are asked for and those of README lines 43 and 60 were confirmed one by one. \"Stop the run during collection\" in line 62 is no longer so for the error of 1.1, and line 64 says that a configuration error comes instead of a collection error, which 1.2 makes untrue for it.",
+   "evidence": "First part 2.8 (README words confirmed by the user). README line 62: \"Configuration errors stop the run during collection: ... or two files with the same node id (next item).\" Line 64: \"A configuration error ends the run with its own error instead\", whose exception in brackets is the user's decision (items line 166). 1.2: \"With collection errors the run ends as now, exit code 2, in both ways.\"",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "To be confirmed with 4.1. Line 62: \"Configuration errors stop the run during collection, the last one of this list only when the tests begin to run: ..., two files with the same node id, two selected tests with the same node id in different groups or waves (next item), or a test that a hook adds to the run, moves or gives another node id after `pytest_collection_modifyitems` and before the first test.\" Line 63, at its end: \"Two selected tests with the same node id are a configuration error as well unless they are in one group of one wave; the error names the node id and both groups: rename one of the two, or give both one wave and one group.\" Line 64: \"A test that a hook adds, moves or renames after the collection is looked for only when the tests begin to run, so a collection error comes before it.\""
+  },
+  {
+   "id": "C12",
+   "place": "3.3 (with 3.1 and 3.4)",
+   "problem": "All of 2.10 stands after the review, and the checks of 5.2 of the first part run neither the new script nor tests/mutation_records.py, so the review would get scripts of 2.2 to 2.5 that nobody has run. And \"which tests of H8 went\" has only half of what the first part asks for.",
+   "evidence": "3.4: \"After the review: ... all of 2.10 on the last commit that changes a script\". First part 5.2: the checks of 2.2 of the hand-over block (suites, sweep, list, document scripts), \"Before a commit of sections 2 to 4\". Block in force, head: \"Push when 6.1 to 6.3 are done, the trials on the last commit of the round\". First part 3.5: \"name in the hand-over which went and which stay as they are\".",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "Add before 3.3: \"Before that, on the last commit of 2.2 to 2.5, the trials on false machines and the cases for tests/mutation_records.py of 2.10, so that the review reads scripts that have run; the others come after the review (3.4).\" And in 3.3: \"which tests of H8 went and which stay as they are (first part, 3.5)\"."
+  },
+  {
+   "id": "C13",
+   "place": "2.10 (new trials)",
+   "problem": "Rules of 2.4, 2.2 and 2.3 have no trial: something with a report to the user that stops all machines, and the start after it; what stops nothing (a marked line, a survivor, a run by name, a long run). And tests/mutation_records.py changes in 2.2 and 2.3 without a case for either.",
+   "evidence": "The table of machines/trials.md has none of these. Plan line 235: \"the trials of `tests/mutation_list.py` and `tests/mutation_records.py` run again when those scripts change\"; line 263 has cases for each earlier change, \"each read with the script of the commit and with that of the commit before it\". audit-1b, point 14, asked for them.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add to the false machines: \"a line \"tests/mutation_part.py failed\" or exit code 4 on one machine while the others have parts left (that machine stops, the look stops all, and each goes on after the word that it has been dealt with); a marked line, a line SURVIVED, an entry that runs again by name and a run more than twice as long as most (nothing stops, and the look names each);\". And: \"The trials of tests/mutation_records.py (plan line 263) get cases for 2.2 and 2.3, each read with the script of D3 and with the new one: a control that failed and ran again with another number of workers; a run by name with pytest-xdist 3.8.0 that was cut off and ran again so; a --workers that the check refuses; a stray file, a directory of a check and a tree that is not clean on one machine, followed by a state of another machine and then by one of its own; and a run of another machine between the end of a cut-off run and its --state form.\""
+  },
+  {
+   "id": "C14",
+   "place": "1.12",
+   "problem": "Three endings that expected.txt and runs show stay out of the limits: a failed report of something that is no test counts in one process and not with -n; a plugin with a run loop before ours is not compared at all; and with -n a test taken out after the worker has sent its list ends the run with an internal error, though 1.1 says \"That tests have gone is no error\".",
+   "evidence": "expected.txt, outside-after and outside-before, new: one process \"1 failed, 1 passed, 1 skipped\", -n 2 \"1 failed, 2 passed\", and the report has `report.waves` in one way only, while README line 88 says \"The values are the same with and without pytest-xdist\". Run ownloop (a tryfirst run loop in a conftest, reversed order): D3 and trial exit 1, \"1 failed, 1 passed\", test_b of the later wave ran before setup without a word; pytest-robotframework has such a loop (worker's report, line 401; audit-1a, point 14). Run gone-after (a trylast pytest_collection_finish takes a test out): one process exit 0, -n 1 and -n 2 exit 3 with an internal error of pytest-xdist, with --no-waves as well, on D3 and with the trial.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add: \"a failed report of something that is no test, which a plugin of the controller makes: in one process it counts for the test that runs and can block the later waves, with -n for none (project outside); a plugin with a run loop of its own that comes before ours, such as pytest-robotframework: the comparison of 1.1 is not made there, so a moved test passes without a word; and, with -n, a test that a hook takes out after the worker has sent its list, which ends the run with an internal error of pytest-xdist, with --no-waves as well.\""
+  },
+  {
+   "id": "C15",
+   "place": "1.7",
+   "problem": "The message says what to do for anyio and for a moved test, but not for a test that any other hook adds or renames, so its user would read advice on a plugin that the project may not have.",
+   "evidence": "1.7: \"with anyio, the marker in the test file or `anyio_mode = auto`; for a moved test, the change belongs into `pytest_collection_modifyitems`\". Run early with the trial (add, rename and move in a trylast `pytest_collection_modifyitems`): exit 0 in one process and with -n 2, so the same advice is right for all three. audit-1a, point 14.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"and what to do: with anyio, the marker in the test file or `anyio_mode = auto`; for every other hook that adds, renames or moves a test, the change belongs into `pytest_collection_modifyitems`, which comes before pytest-waves reads the tests.\""
+  },
+  {
+   "id": "C16",
+   "place": "4.2",
+   "problem": "The question names no alternative and not what the sentences get wrong, though the open items have both. And \"stay as they are\" collides with other changes of the same lines: README line 60 (first part, 2.8), README line 63 (1.10) and concept §7.1 (4.1).",
+   "evidence": "Items line 551: \"the alternative is to name the class in both\"; line 678: \"The alternative is to say \"in the run\" in both\". 2.8 of the first part changes README line 60; 1.10 lists README line 63; 4.1 adds to concept §7.1.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"4.2 OPEN(point 11, 3) Two statements stay though a rare case contradicts them: that pytest-waves tells tests and groups apart by their node ids (README line 63, concept §7.1), which does not hold for the check of `no_partial_selection`; and that `by=\"class\"` gives a test that another plugin collects without a module its file group (README line 60, concept §4.3), which does not hold for a class that a plugin makes in no module (no such plugin is known). Rejected: \"in the run\" in the first two, and the class named in the other two. What 2.8 of the first part, 1.10 and 4.1 change in the same lines stands. Items lines 551 and 678 say so in place of \"For the user to confirm\" and \"is for the user to decide\".\""
+  },
+  {
+   "id": "C17",
+   "place": "2.10 (first sentence)",
+   "problem": "The reason is wrong: 4.2 of the block in force changes the helper docs/design/part_trials.py, not tests/mutation_part.py, whose code has not changed in this round. A reader would look for a change of the script, or write into architecture §7 that there was one.",
+   "evidence": "Block in force 4.2: \"The helper: `inject` gets the points ...; `conditions` hands on the command\". The syntax tree of tests/mutation_part.py without its docstring is the same at 322bc21 and at bb9cd80. Plan line 235: the trials run again \"whenever the code of `tests/mutation_part.py` changes\".",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"tests/mutation_check.py and the helper change in this round (3.5 and 4.2 of the block in force; of tests/mutation_part.py only the docstring), so every trial of plan section 6 runs on the commit that changes them last, ...\""
+  },
+  {
+   "id": "C18",
+   "place": "1.10 (items lines 357, 603 and 706)",
+   "problem": "These three lines are asked for twice: the first part already gives each its note, and \"besides those of the first part\" reads as if these were other lines. What is left to do there now is not said.",
+   "evidence": "First part, 2.3 (items line 603), 2.5 (items line 357) and \"Where they go\" (items line 706, among those of 2.1 to 2.6), with \"only the decision goes in now, with a word that the code follows in this round\".",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"items lines 357, 603 and 706, where the first part has put the decision with a word that the code follows: that word goes, and what was built is said there;\""
+  },
+  {
+   "id": "C19",
+   "place": "4 (head)",
+   "problem": "It is not said where the four decisions of this section are recorded, as the first part says it for its own; the decisions of 4.3 and 4.4 are easily left in the text of the procedure without a date and a rejected alternative.",
+   "evidence": "First part, section 2, \"Where they go\". CLAUDE.md, \"When changing the documents\", 4: rejected alternatives are kept in the open items list, those about the process in the plan document.",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "\"Where they go: 4.1 and 4.2 into open item 28, 4.3 and 4.4 into plan section 6 beside 2.7 and 2.9 of the first part, each with its date and its rejected alternatives.\""
+  },
+  {
+   "id": "C20",
+   "place": "2.1",
+   "problem": "On board-1 something of the user's runs besides the backup that 2.1 names. The check takes all eight cores at niceness -10 for about 21 hours, so that work gets slow, and it can mark runs for the load. Neither is said, and the user is not told.",
+   "evidence": "The project memory file that 2.1 names, and the review's own look at the board (boards/look-101.txt, the busiest processes). 2.7: `--nice -10 --cores 0-7` on a board.",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "\"On board-1 something of the user's runs as well (the project memory names it; it is not named in anything that is committed or published): do not stop it. The user is told before the start that it will be slow while the check runs, and when it marks runs for the load, report that.\""
+  },
+  {
+   "id": "C21",
+   "place": "1.8 (with 1.6)",
+   "problem": "The tests are taken \"from expected.txt each kind of case\", but none of the 23 projects has two tests with one node id in two groups, so the new public error of point 9 is the one rule without a named test; 1.9 even takes such pairs out of the four tests that have them.",
+   "evidence": "cases.py and projects/: same-id has another object with the same node id in the same group and ends as on D3. My run two-ids, with pytest alone (stacked `parametrize`, ids \"a-b\"/\"a\" and \"c\"/\"b-c\", which give test_a[a-b-c] twice; the wave marker on the one parameter): D3 exit 0 \"4 passed\" in both ways, the trial exit 4 with the error in one process, with -n 2 and with --waves-plan; both in one wave, and the file twice with --keep-duplicates, pass on both.",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "Add to 1.8: \"1.6 has no project there, so it gets tests of its own, in both ways: two cases with one node id (stacked `parametrize`) in two groups of one wave, and in one group name in two waves: the error, which names the node id and, for both groups, the kind, the key and the wave; both in one group of one wave, also the same file twice with --keep-duplicates: the run is as before; and two files with one node id, whose error comes first.\""
+  },
+  {
+   "id": "C22",
+   "place": "2.4 (second and sixth point)",
+   "problem": "What tests/mutation_records.py printed after each part is to be kept beside the records; 2.4 does not say it, and the prototype keeps only the output of the last look and, of the readings before each part, only what stopped the queue. Later nobody can see on what a machine went on.",
+   "evidence": "Plan line 221: \"and what it printed is kept beside them\"; line 230: \"It runs after each part ... What the script prints over the records is kept beside them\". mutation_machines.py: `_named` drops the output, and `_look_at_all` writes gathered/mutation-records-output.txt anew at each look.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add to the second point of 2.4: \"What it printed is kept on the machine, one file for each reading (plan lines 221 and 230); that of the last look, over all records, beside the gathered ones.\""
+  }
+ ],
+ "checked": "Found right: every item number of the four blocks, every line number and every quotation of the second part (plan lines 179 to 235, the architecture lines of 1.10, items lines 357, 551, 603, 678 and 706, concept lines 185 and 263, README lines 62 to 64, CLAUDE.md line 25, tests/mutation_check.py:5192, 6146 and 6175, tests/test_whole.py:4836, 4896 and 4911 and the fourth test, xdist/remote.py:304, \"do not detach it\" in tests/mutation_part.py, the ten jobs of CI) exist and say what the text says, but for what is reported. The first part was changed at 12:41 while I worked; I read the changes, and what I cite from it still stands there. There are 23 projects and 40 cases; I ran all 40 on D3 and on the trial with pytest-xdist 3.9.0 and 3.8.0, and they end as expected.txt says, but for the place of one log line in outside-before with -n 2. The 12 tests of 1.9 pass on D3 and all fail with the trial. The numbers of 2.5, 2.7 and 2.8 fit each other (107 = 65 + 3 x 14 parts, about 19 and 90 minutes, 21 to 25 hours), the trial letters of 2.10 are those of 3.5 of the block in force that end or watch processes, the PC has cores 0 to 31, and the Python of the PC is 3.15.2. The advice for anyio works in one process and with -n. The directory for each machine in 2.3 changes only names that the plan calls the implementer's. The decisions at the end of points.md keep their meaning (point 8 is more code than \"the two-line fix\", with the same effect). The points of audit-1a (1 to 13, 15 and most of 14) and of audit-1b (1, 2, 4, 6 to 10, 12, 13, 15 and most of the rest) have their answers, but for what is reported above. Privacy: a search of the text, of the first part and of point-7, machines and workers-option (89 files), and of the rest of the review folder, for addresses, host names, e-mail, account names, session paths, keys and names of AI models found only 192.0.2.1, 127.0.0.1, the made-up hosts of the false machines, paths below /root/pytest-waves-*, the public account name of the repository and the file name CLAUDE.md.",
+ "notReached": "I connected to no other machine and made no run of the script on several machines or on the false ones; I read the prototype, its trials.md and the two patches, and ran none of them. No mutation run, no trial of --workers, no whole suite. My own small projects ran with Python 3.15.2 and pytest 9.2.0 only, not with pytest 9.0.0, Python 3.11 or the development versions; of real plugins only anyio, pytest-rerunfailures and schemathesis ran, through the cases of point 7 (pytest-robotframework is taken from the implementer's report). The times of 2.8 are the review's; I checked that they fit each other and did not measure them. Whether plan section 6 has further lines that several machines change, beyond those that 2.9 lists, I did not search line by line; 2.9 leaves that to the implementer's search."
+}

@@ -20,7 +20,6 @@ def pytest_runtest_protocol(item):
     return (yield)
 
 
-@pytest.fixture(autouse=True)
-def shown_name(request):
-    if os.environ["WHERE"] == "fixture":
-        shown(request.node)
+def pytest_runtest_setup(item):
+    if os.environ["WHERE"] == "setup":
+        shown(item)

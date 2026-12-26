@@ -1,14 +1,18 @@
 import pytest
 
-@pytest.fixture(autouse=True)
-def shown_name(request):
-    node = request.node
-    if node.function.__doc__:
-        new = f"{node.nodeid} - {node.function.__doc__}"
-        if hasattr(node, "_id"):
-            node._id = node._id.parse(new)
-        else:
-            node._nodeid = new
+
+def put(node, nodeid):
+    if hasattr(node, "_id"):
+        node._id = node._id.parse(nodeid)
+    else:
+        node._nodeid = nodeid
+
+
+def pytest_runtest_setup(item):
+    """Shows the docstring of the test in its node id, for good."""
+    if item.function.__doc__:
+        put(item, f"{item.nodeid} - {item.function.__doc__}")
+
 
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_protocol(item):

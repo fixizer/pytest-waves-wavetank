@@ -47,3 +47,39 @@ With the same narrowed check, over ssh, one part at a time on each machine, `--n
 * A part of the real check on the PC with `--workers 8`, with the length that is planned.
 * A machine that goes down for real, with its disk: the false one keeps its files whatever was not yet written.
 * How long `start` and `look` take with all the records of a check (about 4.5 MB).
+
+## Where it does not do what the block asks
+
+`blocks/bb9cd80-after-handover-2.txt`, 2.3 and 2.4, was written after an audit had run the prototype. It differs in these points:
+
+* `look` stops every machine when something is to be reported to the user, each time again, also after that was dealt with, and
+  when it cannot read the records; the block has it change nothing, and has `stop` as a step of its own.
+* `start --dealt-with` passes over a run without a state after, so that the `--state` form comes too late.
+* A later `start` compares only the machines that it names with each other. Nothing is written down to compare with, and the tree
+  is read with `git status` alone, which does not show an ignored file.
+* The command for the `--state` form is printed with the name of the machine inside the path. Given as it stands, it writes a new
+  file into the clone.
+* Which part runs is read from the last line of `queue.log`. A `start` beside a queue that runs writes another line there, and
+  `look` then names the part in progress as cut off.
+* A list that an earlier check left on a machine is taken as it is.
+* The file with the machines is not checked as a whole before something starts: with a machine that has no `workers` the script
+  ends with a KeyError after it has started those named before it.
+* One machine that is not as it has to be keeps all machines that a later `start` names from starting.
+* A `start` compares also a machine whose queue runs, and when something differs there, a command to stop stays.
+* The second environment, with pytest-xdist 3.8.0, is compared with nothing, and the two entries that run with it stand in no list.
+* The copies are made anew at every `look`: a record that is gone from its machine is gone from the PC as well. The lists are not
+  gathered, so what a machine that is gone had yet to run is not known.
+* A line of a list whose run was refused is not named: its record exists, so it does not run again, and only "missing" tells it.
+* What `tests/mutation_records.py` says that it does not check is left out, as is what it printed before each part.
+* What ssh says is passed on; a name or an address that only the configuration of ssh knows is not taken out of it.
+* `look --wait` tells only what is new since it was called, and says nothing before its end.
+* A part that hangs reads like one that works.
+* When a queue is killed alone, its part runs on, and `look` reads the record of that part as one without a state after.
+* A record name that stands twice in a list is not noticed; the second line never runs.
+* A failure of the script ends with exit code 1, as a check that has not passed yet, and records that cannot be read with the code
+  of a check in which something is to be done.
+* It names long runs itself, by the times of the machine so far; the block puts that rule into `tests/mutation_records.py`.
+* `start --dealt-with` holds for whatever is named at that moment, also for what no look has told yet, and there is no such word for
+  a machine that is gone.
+* A part most of whose lines do not count is not named, and its machine goes on.
+* The clock of the PC is taken as right, also when the PC itself was down.

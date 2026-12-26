@@ -1,7 +1,11 @@
 What cases.py gives (LOGS=1 WIDTH=100): D3 is bb9cd80, new is bb9cd80 with repair.patch.  Python 3.15.2, pytest 9.2.0, pytest-xdist 3.9.0;
 schemathesis 4.36.5 with Python 3.13, anyio 4.16.0, pytest-rerunfailures 16.7.  "ran" names the bodies that left a file, where the project does so;
-the lines below a run are what a plugin saw of report.waves (wave/kind of the skip).  "one" is one process, "n2" is -n 2.
-With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another internal error of pytest-xdist there).
+the lines below a run are what a plugin saw of report.waves (wave/kind of the skip); with -n their order can differ.  "one" is one process,
+"n1" is -n 1 and "n2" is -n 2.  A case whose name ends in like-380 takes a worker that ended with the error for one that ended normally, as
+pytest-xdist 3.8.0 does.
+With pytest-xdist 3.8.0 "new" gives the same.  With gone-after-no-waves and -n 2 the internal error of pytest-xdist can be another one, with
+both versions.  With pytest 9.0.0 (and Python 3.11.15, pytest-xdist 3.8.0) it gives the same with the values 0, 1 and 2 of PYTHONHASHSEED,
+but for the cases that need a plugin.
 
 ## first-rename
   D3   one  exit 0  3 passed  | ran test_b, test_c
@@ -53,6 +57,18 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
   D3   n2   exit 0  3 tests collected
   new  one  exit 4  3 tests collected  | ERROR: test_m.py::test_c[x]: a hook put this test into the run, or gave it this node id, after pytes
   new  n2   exit 4  3 tests collected  | ERROR: test_m.py::test_c[x]: a hook put this test into the run, or gave it this node id, after pytes
+## first-rename-n1
+  D3   n1   exit 3  no tests ran  | INTERNALERROR> KeyError: 'test_m.py::test_c[x]'
+  new  n1   exit 4  no tests ran  | ERROR: test_m.py::test_c[x]: a hook put this test into the run, or gave it this node id, after pytes
+## first-add-n1
+  D3   n1   exit 3  no tests ran  | INTERNALERROR> KeyError: 'test_m.py::test_new'
+  new  n1   exit 4  no tests ran  | ERROR: test_m.py::test_new: a hook put this test into the run, or gave it this node id, after pytest
+## first-replace-n1
+  D3   n1   exit 3  no tests ran  | INTERNALERROR> KeyError: 'test_m.py::test_c[x]'
+  new  n1   exit 4  no tests ran  | ERROR: test_m.py::test_c[x]: a hook put this test into the run, or gave it this node id, after pytes
+## after-rename-like-380
+  D3   n2   exit 3  2 passed  | ran test_b, test_c  | INTERNALERROR> KeyError: 'test_m.py::test_c[x]'
+  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_c[x]: a hook put this test into the run, or gave it this node id, after pytes
 ## sub
   D3   one  exit 0  3 passed  | ran test_b, test_c
   D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: 'sub/test_m.py::test_c[x]'
@@ -92,6 +108,16 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
   new  n2   exit 1  1 failed, 1 skipped, 1 rerun
              test_m.py::test_a - creates the database rerun setup/-
              test_m.py::test_a - creates the database failed setup/-
+## session-shown
+  D3   one  exit 1  1 failed, 1 passed  | ran b
+  D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: 'test_m.py::test_a - shown'
+  new  one  exit 1  1 failed, 1 skipped
+  new  n2   exit 1  1 failed, 1 skipped
+## session-shown-anew
+  D3   one  exit 1  1 failed, 1 passed  | ran b
+  D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: 'test_m.py::test_a - shown'
+  new  one  exit 1  1 failed, 1 skipped
+  new  n2   exit 1  1 failed, 1 skipped
 ## wrap-setup
   D3   one  exit 1  1 failed, 1 passed  | ran test_b
   D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: 'test_m.py::test_a - creates the database'
@@ -102,6 +128,58 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
   D3   n2   exit 3  no tests ran  | ran test_b  | INTERNALERROR> KeyError: 'test_m.py::test_a - creates the database'
   new  one  exit 1  1 failed, 1 skipped
   new  n2   exit 1  1 failed, 1 skipped
+## below-rename
+  D3   one  exit 1  1 failed, 1 passed  | ran b
+             sub/test_m.py::test_a - creates the database setup passed no attribute
+             sub/test_m.py::test_a - creates the database call failed no attribute
+             sub/test_m.py::test_a - creates the database teardown passed no attribute
+             sub/test_m.py::test_b setup passed main/-
+             sub/test_m.py::test_b call passed main/-
+             sub/test_m.py::test_b teardown passed main/-
+  D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: 'sub/test_m.py::test_a - creates the database'
+             sub/test_m.py::test_a - creates the database setup passed no attribute
+             sub/test_m.py::test_a - creates the database call failed no attribute
+             sub/test_m.py::test_a - creates the database teardown passed no attribute
+  new  one  exit 1  1 failed, 1 skipped
+             sub/test_m.py::test_a - creates the database setup passed setup/-
+             sub/test_m.py::test_a - creates the database call failed setup/-
+             sub/test_m.py::test_a - creates the database teardown passed setup/-
+             sub/test_m.py::test_b setup skipped main/blocked
+             sub/test_m.py::test_b teardown passed main/-
+  new  n2   exit 1  1 failed, 1 skipped
+             sub/test_m.py::test_a - creates the database setup passed setup/-
+             sub/test_m.py::test_a - creates the database call failed setup/-
+             sub/test_m.py::test_a - creates the database teardown passed setup/-
+             sub/test_m.py::test_b setup skipped main/blocked
+             sub/test_m.py::test_b teardown passed main/-
+## below-report
+  D3   one  exit 1  2 passed, 1 error  | ran b
+             sub/test_m.py::test_a - creates the database setup passed no attribute
+             sub/test_m.py::test_a - creates the database call passed no attribute
+             sub/test_m.py::test_a - creates the database teardown passed no attribute
+             sub/test_m.py::test_a - creates the database teardown failed no attribute
+             sub/test_m.py::test_b setup passed main/-
+             sub/test_m.py::test_b call passed main/-
+             sub/test_m.py::test_b teardown passed main/-
+  D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: 'sub/test_m.py::test_a - creates the database'
+             sub/test_m.py::test_a - creates the database setup passed no attribute
+             sub/test_m.py::test_a - creates the database call passed no attribute
+             sub/test_m.py::test_a - creates the database teardown passed no attribute
+             sub/test_m.py::test_a - creates the database teardown failed no attribute
+  new  one  exit 1  1 passed, 1 skipped, 1 error
+             sub/test_m.py::test_a - creates the database setup passed setup/-
+             sub/test_m.py::test_a - creates the database call passed setup/-
+             sub/test_m.py::test_a - creates the database teardown passed setup/-
+             sub/test_m.py::test_a - creates the database teardown failed setup/-
+             sub/test_m.py::test_b setup skipped main/blocked
+             sub/test_m.py::test_b teardown passed main/-
+  new  n2   exit 1  1 passed, 1 skipped, 1 error
+             sub/test_m.py::test_a - creates the database setup passed setup/-
+             sub/test_m.py::test_a - creates the database call passed setup/-
+             sub/test_m.py::test_a - creates the database teardown passed setup/-
+             sub/test_m.py::test_a - creates the database teardown failed setup/-
+             sub/test_m.py::test_b setup skipped main/blocked
+             sub/test_m.py::test_b teardown passed main/-
 ## outside-after
   D3   one  exit 1  1 failed, 2 passed
              test_m.py::test_a setup passed setup/-
@@ -115,12 +193,13 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
              test_m.py::test_a setup passed setup/-
              test_m.py::test_a call passed setup/-
              test_m.py::test_a teardown passed setup/-
-  new  one  exit 1  1 failed, 1 passed, 1 skipped
+  new  one  exit 1  1 failed, 2 passed
              test_m.py::test_a setup passed setup/-
              test_m.py::test_a call passed setup/-
              test_m.py::test_a teardown passed setup/-
-             services::check call failed setup/-
-             test_m.py::test_b setup skipped main/blocked
+             services::check call failed no attribute
+             test_m.py::test_b setup passed main/-
+             test_m.py::test_b call passed main/-
              test_m.py::test_b teardown passed main/-
   new  n2   exit 1  1 failed, 2 passed
              test_m.py::test_a setup passed setup/-
@@ -143,12 +222,13 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
              test_m.py::test_a setup passed setup/-
              test_m.py::test_a call passed setup/-
              test_m.py::test_a teardown passed setup/-
-  new  one  exit 1  1 failed, 1 passed, 1 skipped
-             services::check call failed setup/-
+  new  one  exit 1  1 failed, 2 passed
+             services::check call failed no attribute
              test_m.py::test_a setup passed setup/-
              test_m.py::test_a call passed setup/-
              test_m.py::test_a teardown passed setup/-
-             test_m.py::test_b setup skipped main/blocked
+             test_m.py::test_b setup passed main/-
+             test_m.py::test_b call passed main/-
              test_m.py::test_b teardown passed main/-
   new  n2   exit 1  1 failed, 2 passed
              services::check call failed no attribute
@@ -158,16 +238,62 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
              test_m.py::test_b setup passed main/-
              test_m.py::test_b call passed main/-
              test_m.py::test_b teardown passed main/-
+## outside-end
+  D3   one  exit 1  1 failed, 2 passed
+             test_m.py::test_a setup passed setup/-
+             test_m.py::test_a call passed setup/-
+             test_m.py::test_a teardown passed setup/-
+             test_m.py::test_b setup passed main/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_b teardown passed main/-
+             services::check call failed no attribute
+  D3   n2   exit 3  1 failed, 2 passed  | INTERNALERROR> KeyError: 'services::check'
+             test_m.py::test_a setup passed setup/-
+             test_m.py::test_a call passed setup/-
+             test_m.py::test_a teardown passed setup/-
+             test_m.py::test_b setup passed main/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_b teardown passed main/-
+  new  one  exit 1  1 failed, 2 passed
+             test_m.py::test_a setup passed setup/-
+             test_m.py::test_a call passed setup/-
+             test_m.py::test_a teardown passed setup/-
+             test_m.py::test_b setup passed main/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_b teardown passed main/-
+             services::check call failed no attribute
+  new  n2   exit 1  1 failed, 2 passed
+             test_m.py::test_a setup passed setup/-
+             test_m.py::test_a call passed setup/-
+             test_m.py::test_a teardown passed setup/-
+             test_m.py::test_b setup passed main/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_b teardown passed main/-
+             services::check call failed no attribute
 ## outside-worker
   D3   one  exit 1  1 failed, 2 passed
-  D3   n2   exit 3  1 passed  | INTERNALERROR> AssertionError: ('test_m.py::test_a', <WorkerController gw1>)
-  new  one  exit 1  1 failed, 1 passed, 1 skipped
-  new  n2   exit 3  1 passed  | INTERNALERROR> AssertionError: ('test_m.py::test_a', <WorkerController gw1>)
+  D3   n2   exit 3  1 passed  | INTERNALERROR> AssertionError: ('test_m.py::test_a', <WorkerController gw0>)
+  new  one  exit 1  1 failed, 2 passed
+  new  n2   exit 3  1 passed  | INTERNALERROR> AssertionError: ('test_m.py::test_a', <WorkerController gw0>)
+## early-report
+  D3   n1   exit 3  1 passed  | INTERNALERROR> AttributeError: 'NoneType' object has no attribute 'groups'
+  D3   n2   exit 3  1 passed  | INTERNALERROR> AttributeError: 'NoneType' object has no attribute 'groups'
+  new  n1   exit 0  3 passed  | ran a, b
+  new  n2   exit 0  4 passed  | ran a, b
 ## crashname
   D3   one  exit 7  ?
   D3   n2   exit 3  1 failed  | INTERNALERROR> KeyError: 'test_m.py::test_a (crashed)'
   new  one  exit 7  ?
   new  n2   exit 1  1 failed
+## crash-shown
+  D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: 'test_m.py::test_a - shown'
+  new  n2   exit 1  1 failed
+## crash-shown-setup
+  D3   n2   exit 1  1 error
+  new  n2   exit 1  1 error
+## parked
+  D3   n2   exit 3  1 failed  | ran b  | INTERNALERROR> KeyError: 'test_m.py::test_b - shown'
+  new  n2   exit 2  1 failed
 ## turned
   D3   one  exit 1  1 passed, 1 skipped
   D3   n2   exit 0  1 passed, 1 skipped
@@ -215,6 +341,23 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
              setup setup/-
              call setup/-
              teardown setup/-
+## report-id
+  D3   one  exit 1  1 failed, 1 passed  | ran b
+  new  one  exit 1  1 failed, 1 skipped
+## report-id-anew
+  D3   one  exit 1  1 failed, 1 passed  | ran b
+  new  one  exit 1  1 failed, 1 passed  | ran b
+## report-of-other
+  D3   one  exit 1  1 failed, 3 passed  | ran c
+             test_m.py::test_a passed setup/-
+             test_m.py::test_b passed main/-
+             test_m.py::test_c failed no attribute
+             test_m.py::test_c passed late/-
+  new  one  exit 1  1 failed, 3 passed  | ran c
+             test_m.py::test_a passed setup/-
+             test_m.py::test_b passed main/-
+             test_m.py::test_c failed late/-
+             test_m.py::test_c passed late/-
 ## late
   D3   one  exit 1  2 passed, 1 error
   D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: 'test_m.py::test_a - creates the database'
@@ -238,8 +381,8 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
 ## swap
   D3   one  exit 1  1 failed, 1 passed  | ran test_b
   D3   n2   exit 1  1 failed
-  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: a hook put this test in a place that is not its group's, after pytest-wave
-  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a: a hook put this test in a place that is not its group's, after pytest-wave
+  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
+  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
 ## moved-in-group
   D3   one  exit 0  5 passed  | ran test_a-one, test_b-one
   D3   n2   exit 0  5 passed  | ran test_a-gw0, test_b-gw1
@@ -248,8 +391,8 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
 ## moved-groups
   D3   one  exit 0  5 passed  | ran test_a-one, test_b-one
   D3   n2   exit 0  5 passed  | ran test_a-gw1, test_b-gw0, test_b-gw1
-  new  one  exit 4  no tests ran  | ERROR: test_a.py::test_a2: a hook put this test in a place that is not its group's, after pytest-wav
-  new  n2   exit 4  no tests ran  | ERROR: test_a.py::test_a2: a hook put this test in a place that is not its group's, after pytest-wav
+  new  one  exit 4  no tests ran  | ERROR: test_a.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
+  new  n2   exit 4  no tests ran  | ERROR: test_a.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
 ## moved-last-in-group
   D3   one  exit 0  5 passed  | ran test_a-one, test_b-one
   D3   n2   exit 0  5 passed  | ran test_a-gw0, test_b-gw1
@@ -258,13 +401,13 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
 ## moved-last-groups
   D3   one  exit 0  5 passed  | ran test_a-one, test_b-one
   D3   n2   exit 0  5 passed  | ran test_a-gw1, test_b-gw0, test_b-gw1
-  new  one  exit 4  no tests ran  | ERROR: test_a.py::test_a2: a hook put this test in a place that is not its group's, after pytest-wav
-  new  n2   exit 4  no tests ran  | ERROR: test_a.py::test_a2: a hook put this test in a place that is not its group's, after pytest-wav
+  new  one  exit 4  no tests ran  | ERROR: test_a.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
+  new  n2   exit 4  no tests ran  | ERROR: test_a.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
 ## moved-last-all
   D3   one  exit 0  5 passed  | ran test_a-one, test_b-one
   D3   n2   exit 0  5 passed  | ran test_a-gw1, test_b-gw0, test_b-gw1
-  new  one  exit 4  no tests ran  | ERROR: test_a.py::test_a1: a hook put this test in a place that is not its group's, after pytest-wav
-  new  n2   exit 4  no tests ran  | ERROR: test_a.py::test_a1: a hook put this test in a place that is not its group's, after pytest-wav
+  new  one  exit 4  no tests ran  | ERROR: test_a.py::test_a1: this test is not in a place of its group: after pytest-waves had put the 
+  new  n2   exit 4  no tests ran  | ERROR: test_a.py::test_a1: this test is not in a place of its group: after pytest-waves had put the 
 ## early-rename
   D3   one  exit 0  3 passed  | ran test_b, test_c
   D3   n2   exit 0  3 passed  | ran test_b, test_c
@@ -285,6 +428,16 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
   D3   n2   exit 1  1 failed, 1 skipped
   new  one  exit 1  1 failed, 1 skipped
   new  n2   exit 1  1 failed, 1 skipped
+## same-id-shown
+  D3   one  exit 1  2 failed, 2 passed  | ran b, second
+  D3   n2   exit 3  no tests ran  | ran second  | INTERNALERROR> KeyError: 'test_s.py::test_first - shown'
+  new  one  exit 1  2 failed, 2 skipped
+  new  n2   exit 1  2 failed, 2 skipped
+## same-id-shown-later
+  D3   one  exit 1  2 failed, 2 passed  | ran b, second
+  D3   n2   exit 3  no tests ran  | ran second  | INTERNALERROR> KeyError: 'test_s.py::test_first - shown'
+  new  one  exit 1  2 failed, 2 skipped
+  new  n2   exit 1  2 failed, 2 skipped
 ## two-ids-wave
   D3   one  exit 0  4 passed
   D3   n2   exit 0  4 passed
@@ -315,11 +468,85 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
   D3   n2   exit 3  1 passed  | INTERNALERROR> AssertionError: ('test_a.py::test_a', <WorkerController gw0>)
   new  one  exit 4  1 passed  | ERROR: test_a.py::test_own: a hook put this test into the run, or gave it this node id, after pytest
   new  n2   exit 4  1 passed  | ERROR: test_a.py::test_own: a hook put this test into the run, or gave it this node id, after pytest
+## start-like-380
+  D3   n2   exit 3  2 passed  | ran test_b, test_c  | INTERNALERROR> KeyError: 'test_m.py::test_c[late]'
+  new  n2   exit 4  2 passed  | ran test_b  | ERROR: test_m.py::test_c[late]: a hook put this test into the run, or gave it this node id, after py
+## start-waves-like-380
+  D3   n2   exit 3  1 passed  | ran test_b  | INTERNALERROR> KeyError: 'test_a.py::test_b[late]'
+  new  n2   exit 4  1 passed  | ERROR: test_a.py::test_b[late]: a hook put this test into the run, or gave it this node id, after py
+## start-inner-like-380
+  D3   n2   exit 3  1 passed  | INTERNALERROR> AssertionError: ('test_a.py::test_a', <WorkerController gw0>)
+  new  n2   exit 4  1 passed  | ERROR: test_a.py::test_own: a hook put this test into the run, or gave it this node id, after pytest
+## copy
+  D3   one  exit 1  1 failed, 2 passed, 1 skipped  | ran a2, b
+  D3   n1   exit 3  1 passed  | ran a2, b  | INTERNALERROR> KeyError: 'test_m.py::test_b[again]'
+  D3   n2   exit 3  1 passed  | ran b  | INTERNALERROR> KeyError: 'test_m.py::test_b[again]'
+  new  one  exit 4  1 passed  | ERROR: test_m.py::test_b[again]: a hook put this test into the run, or gave it this node id, after p
+  new  n1   exit 4  1 passed  | ERROR: test_m.py::test_b[again]: a hook put this test into the run, or gave it this node id, after p
+  new  n2   exit 4  1 passed  | ERROR: test_m.py::test_b[again]: a hook put this test into the run, or gave it this node id, after p
+## inner
+  D3   one  exit 1  1 failed, 4 passed  | ran a2, b
+  new  one  exit 1  1 failed, 2 passed, 2 skipped
 ## own-loop
   D3   one  exit 1  1 failed, 1 passed  | ran test_b
   D3   n2   exit 5  no tests ran
-  new  one  exit 1  1 failed, 1 passed  | ran test_b
+  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
   new  n2   exit 5  no tests ran
+## own-loop-catches
+  D3   one  exit 1  1 failed, 1 passed  | ran test_b
+  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
+## own-loop-names
+  D3   one  exit 1  2 failed, 4 passed  | ran b, c
+  new  one  exit 1  2 failed, 4 skipped
+## loop-move
+  D3   one  exit 0  5 passed  | ran a1, a2, b1, b2, c
+  D3   n1   exit 1  3 passed, 2 errors  | ran a1, a2, b1
+  D3   n2   exit 1  3 passed, 2 errors  | ran a1, a2, b1
+  new  one  exit 4  no tests ran  | ERROR: sub/test_b.py::test_b2: this test is not in a place of its group: after pytest-waves had put 
+  new  n1   exit 4  no tests ran  | ERROR: sub/test_b.py::test_b2: this test is not in a place of its group: after pytest-waves had put 
+  new  n2   exit 4  no tests ran  | ERROR: sub/test_b.py::test_b2: this test is not in a place of its group: after pytest-waves had put 
+## loop-in-group
+  D3   one  exit 0  5 passed  | ran a1, a2, b1, b2, c
+  D3   n1   exit 0  5 passed  | ran a1, a2, b1, b2, c
+  D3   n2   exit 0  5 passed  | ran a1, a2, b1, b2, c
+  new  one  exit 0  5 passed  | ran a1, a2, b1, b2, c
+  new  n1   exit 0  5 passed  | ran a1, a2, b1, b2, c
+  new  n2   exit 0  5 passed  | ran a1, a2, b1, b2, c
+## loop-rename
+  D3   one  exit 0  5 passed  | ran a1, a2, b1, b2, c
+  D3   n1   exit 3  4 passed  | ran a1, a2, b1, b2, c  | INTERNALERROR> KeyError: 'sub/test_c.py::test_c[x]'
+  D3   n2   exit 3  4 passed  | ran a1, a2, b1, b2, c  | INTERNALERROR> KeyError: 'sub/test_c.py::test_c[x]'
+  new  one  exit 0  5 passed  | ran a1, a2, b1, b2, c
+  new  n1   exit 0  5 passed  | ran a1, a2, b1, b2, c
+  new  n2   exit 0  5 passed  | ran a1, a2, b1, b2, c
+## loop-rename-first
+  D3   one  exit 0  5 passed  | ran a1, a2, b1, b2, c
+  D3   n1   exit 3  no tests ran  | ran a1, a2  | INTERNALERROR> KeyError: 'sub/test_a.py::test_a1[x]'
+  D3   n2   exit 3  no tests ran  | ran a1, a2  | INTERNALERROR> KeyError: 'sub/test_a.py::test_a1[x]'
+  new  one  exit 0  5 passed  | ran a1, a2, b1, b2, c
+  new  n1   exit 0  5 passed  | ran a1, a2, b1, b2, c
+  new  n2   exit 0  5 passed  | ran a1, a2, b1, b2, c
+## loop-take
+  D3   one  exit 1  1 failed, 4 passed  | ran a1, a2, b1, b2, c
+  D3   n1   exit 1  4 passed, 1 error  | ran a2, b1, b2, c
+  D3   n2   exit 1  4 passed, 1 error  | ran a2, b1, b2, c
+  new  one  exit 1  1 failed, 1 passed, 3 skipped  | ran a1, a2
+  new  n1   exit 1  1 failed, 1 passed, 3 skipped  | ran a1, a2
+  new  n2   exit 1  1 failed, 1 passed, 3 skipped  | ran a1, a2
+## loop-anew
+  D3   one  exit 1  1 failed, 4 passed  | ran a1, a2, b1, b2, c
+  D3   n1   exit 3  no tests ran  | ran a1, a2  | INTERNALERROR> KeyError: 'sub/test_a.py::test_a1 - shown'
+  D3   n2   exit 3  no tests ran  | ran a1, a2  | INTERNALERROR> KeyError: 'sub/test_a.py::test_a1 - shown'
+  new  one  exit 1  1 failed, 1 passed, 3 skipped  | ran a1, a2
+  new  n1   exit 1  1 failed, 1 passed, 3 skipped  | ran a1, a2
+  new  n2   exit 1  1 failed, 1 passed, 3 skipped  | ran a1, a2
+## loop-add
+  D3   one  exit 0  6 passed  | ran a1, a2, b1, b2, c
+  D3   n1   exit 0  5 passed  | ran a1, a2, b1, b2, c
+  D3   n2   exit 0  5 passed  | ran a1, a2, b1, b2, c
+  new  one  exit 4  no tests ran  | ERROR: sub/test_c.py::test_new: a hook put this test into the run, or gave it this node id, after py
+  new  n1   exit 4  no tests ran  | ERROR: sub/test_c.py::test_new: a hook put this test into the run, or gave it this node id, after py
+  new  n2   exit 4  no tests ran  | ERROR: sub/test_c.py::test_new: a hook put this test into the run, or gave it this node id, after py
 ## own-after
   D3   one  exit 0  4 passed  | ran a2, b, own
   D3   n2   exit 3  1 passed  | INTERNALERROR> AssertionError: ('test_m.py::test_a', <WorkerController gw0>)
@@ -335,6 +562,9 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
   D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: <WorkerController gw0>
   new  one  exit 4  no tests ran  | ERROR: test_m.py::test_own: a hook put this test into the run, or gave it this node id, after pytest
   new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_own: a hook put this test into the run, or gave it this node id, after pytest
+## own-after-like-380
+  D3   n2   exit 3  1 passed  | INTERNALERROR> AssertionError: ('test_m.py::test_a', <WorkerController gw0>)
+  new  n2   exit 4  1 passed  | ERROR: test_m.py::test_own: a hook put this test into the run, or gave it this node id, after pytest
 ## own-no-waves
   D3   one  exit 0  4 passed  | ran a2, b, own
   D3   n2   exit 3  2 passed  | ran a2  | INTERNALERROR> RuntimeError: Unexpectedly no active workers available
@@ -342,25 +572,75 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
   new  n2   exit 3  2 passed  | ran a2  | INTERNALERROR> RuntimeError: Unexpectedly no active workers available
 ## other-id
   D3   one  exit 1  1 failed, 1 passed, 1 skipped  | ran b
+             test_m.py::test_b call failed main/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_c setup skipped late/blocked
   D3   n2   exit 1  1 failed, 1 passed, 1 skipped  | ran b
+             test_m.py::test_b call failed main/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_c setup skipped late/blocked
   new  one  exit 1  1 failed, 2 skipped
+             test_m.py::test_b call failed setup/-
+             test_m.py::test_b setup skipped main/blocked
+             test_m.py::test_c setup skipped late/blocked
   new  n2   exit 1  1 failed, 2 skipped
+             test_m.py::test_b call failed setup/-
+             test_m.py::test_b setup skipped main/blocked
+             test_m.py::test_c setup skipped late/blocked
 ## other-id-late
   D3   one  exit 1  1 failed, 2 passed  | ran b, c
+             test_m.py::test_c call failed late/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_c call passed late/-
   D3   n2   exit 1  1 failed, 2 passed  | ran b, c
+             test_m.py::test_c call failed late/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_c call passed late/-
   new  one  exit 1  1 failed, 2 skipped
+             test_m.py::test_c call failed setup/-
+             test_m.py::test_b setup skipped main/blocked
+             test_m.py::test_c setup skipped late/blocked
   new  n2   exit 1  1 failed, 2 skipped
+             test_m.py::test_c call failed setup/-
+             test_m.py::test_b setup skipped main/blocked
+             test_m.py::test_c setup skipped late/blocked
 ## other-id-back
   D3   one  exit 1  1 failed, 1 passed, 1 skipped  | ran b
+             test_m.py::test_b call failed main/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_c setup skipped late/blocked
   D3   n2   exit 1  1 failed, 1 passed, 1 skipped  | ran b
+             test_m.py::test_b call failed main/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_c setup skipped late/blocked
   new  one  exit 1  1 failed, 2 skipped
+             test_m.py::test_b call failed setup/-
+             test_m.py::test_b setup skipped main/blocked
+             test_m.py::test_c setup skipped late/blocked
   new  n2   exit 1  1 failed, 2 skipped
+             test_m.py::test_b call failed setup/-
+             test_m.py::test_b setup skipped main/blocked
+             test_m.py::test_c setup skipped late/blocked
+## other-id-back-later
+  D3   one  exit 1  1 failed, 1 passed, 1 skipped  | ran b
+             test_m.py::test_b call failed main/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_c setup skipped late/blocked
+  new  one  exit 1  1 failed, 1 passed, 1 skipped  | ran b
+             test_m.py::test_b call failed setup/-
+             test_m.py::test_b call passed main/-
+             test_m.py::test_c setup skipped late/blocked
+## attempts
+  D3   one  exit 1  1 failed, 1 passed, 1 skipped, 1 rerun
+  D3   n2   exit 1  1 failed, 1 passed, 1 skipped, 1 rerun
+  new  one  exit 1  1 failed, 1 passed, 1 skipped, 1 rerun
+  new  n2   exit 1  1 failed, 1 passed, 1 skipped, 1 rerun
 ## copies
   D3   one  exit 1  1 failed, 3 passed, 1 skipped, 2 rerun
   D3   n2   exit 1  1 failed, 3 passed, 1 skipped, 2 rerun
   new  one  exit 1  1 failed, 3 passed, 1 skipped, 2 rerun
   new  n2   exit 1  1 failed, 3 passed, 1 skipped, 2 rerun
-## copies-fixture
+## copies-setup
   D3   one  exit 1  1 failed, 4 passed, 2 rerun  | ran b
   D3   n2   exit 3  no tests ran  | INTERNALERROR> KeyError: 'test_m.py::test_a[3-1-2] - creates'
   new  one  exit 1  1 failed, 3 passed, 1 skipped, 2 rerun
@@ -373,33 +653,47 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
 ## repeated-each
   D3   one  exit 0  4 passed  | ran test_a, test_b
   D3   n2   exit 0  2 passed  | ran test_a
-  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_b: a hook put this test in a place that is not its group's, after pytest-wave
-  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_b: a hook put this test in a place that is not its group's, after pytest-wave
+  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_b: this test is not in a place of its group: after pytest-waves had put the t
+  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_b: this test is not in a place of its group: after pytest-waves had put the t
 ## repeated-run
   D3   one  exit 0  4 passed  | ran test_a, test_b
   D3   n2   exit 0  2 passed  | ran test_a, test_b
-  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: a hook put this test in a place that is not its group's, after pytest-wave
-  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a: a hook put this test in a place that is not its group's, after pytest-wave
+  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
+  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
 ## repeated-run-waves
   D3   one  exit 0  4 passed  | ran test_a, test_b
   D3   n2   exit 0  2 passed  | ran test_a, test_b
-  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: a hook put this test in a place that is not its group's, after pytest-wave
-  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a: a hook put this test in a place that is not its group's, after pytest-wave
+  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
+  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
 ## repeated-last-run
   D3   one  exit 0  4 passed  | ran test_a, test_b
   D3   n2   exit 0  2 passed  | ran test_a, test_b
-  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: a hook put this test in a place that is not its group's, after pytest-wave
-  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a: a hook put this test in a place that is not its group's, after pytest-wave
+  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
+  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a: this test is not in a place of its group: after pytest-waves had put the t
 ## neighbour
   D3   one  exit 0  4 passed  | ran b1, b2
   D3   n2   exit 0  4 passed  | ran b1, b2
-  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a2: a hook put this test in a place that is not its group's, after pytest-wav
-  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a2: a hook put this test in a place that is not its group's, after pytest-wav
+  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
+  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
 ## neighbour-last
   D3   one  exit 0  4 passed  | ran b1, b2
   D3   n2   exit 0  4 passed  | ran b1, b2
-  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a2: a hook put this test in a place that is not its group's, after pytest-wav
-  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a2: a hook put this test in a place that is not its group's, after pytest-wav
+  new  one  exit 4  no tests ran  | ERROR: test_m.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
+  new  n2   exit 4  no tests ran  | ERROR: test_m.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
+## take-gone
+  D3   one  exit 0  4 passed  | ran a1, b1, b2, c
+  D3   n1   exit 3  3 passed  | ran a1, b1, b2  | INTERNALERROR> RuntimeError: Unexpectedly no active workers available
+  D3   n2   exit 3  1 passed  | ran a1  | INTERNALERROR> KeyError: <WorkerController gw1>
+  new  one  exit 4  no tests ran  | ERROR: test_a.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
+  new  n1   exit 4  no tests ran  | ERROR: test_a.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
+  new  n2   exit 4  no tests ran  | ERROR: test_a.py::test_a2: this test is not in a place of its group: after pytest-waves had put the 
+## gone-first
+  D3   one  exit 0  4 passed  | ran a2, b1, b2, c
+  D3   n1   exit 0  4 passed  | ran a2, b1, b2, c
+  D3   n2   exit 0  4 passed  | ran a2, b1, b2, c
+  new  one  exit 0  4 passed  | ran a2, b1, b2, c
+  new  n1   exit 0  4 passed  | ran a2, b1, b2, c
+  new  n2   exit 0  4 passed  | ran a2, b1, b2, c
 ## gone-after
   D3   one  exit 0  3 passed  | ran test_a, test_c, test_d
   D3   n2   exit 3  2 passed  | ran test_a, test_c  | INTERNALERROR> RuntimeError: Unexpectedly no active workers available
@@ -410,6 +704,9 @@ With pytest-xdist 3.8.0 "new" gives the same (gone-after ends with another inter
   D3   n2   exit 3  2 passed  | ran test_a, test_c  | INTERNALERROR> RuntimeError: Unexpectedly no active workers available
   new  one  exit 0  3 passed  | ran test_a, test_c, test_d
   new  n2   exit 3  2 passed  | ran test_a, test_c  | INTERNALERROR> RuntimeError: Unexpectedly no active workers available
+## collects-twice
+  D3   one  exit 1  1 failed, 1 skipped
+  new  one  exit 1  1 failed, 1 skipped
 ## nowaves
   D3   one  exit 0  2 passed
   D3   n2   exit 0  1 passed

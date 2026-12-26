@@ -138,3 +138,31 @@ All as recommended:
 
 Decided the same day, before the hand-over: the mutation check runs on four machines, one part at a time on each; the boards
 with `-n 4`, the PC with `-n 8` through an option (`reviews/2026-12-25-use-of-the-pc/notes.md`).
+
+## Later the same day, for the second part of the block
+
+All as recommended:
+
+1. The configuration error of point 7 holds also for a test to which a hook only gives another node id before the first test, and for
+   one that a hook puts in a place that was not its group's. Inside its group a test may change places. Rejected: limits, with which
+   such a hook has a later wave run before an earlier one, and with `-n` leaves tests out or runs a module on two workers, without a
+   word. The words for the README and the concept document are in 4.1 of the second part. The user saw the sentence of the README
+   as "A test that a hook adds, gives another node id or moves out of its group ... is a configuration error as well"; the review
+   made it narrower afterwards, since a test may take the node id of another test of its group before the first test, and any node
+   id once tests run, and since a new test that a hook adds while tests run is reported only when it starts. "Before the first
+   test" takes in the hooks of the run loop for a test that is added or moved (the review's reading). 
+   For the node id alone the user decided at about 22:00 that it ends where the run loop begins: from then on the repair knows a
+   test whatever its node id is, so such a run is right, and pytest-loop 1.0.13 gives each test another node id right before it
+   starts it. Rejected: the error until the first test for the node id too, with which every run of pytest-loop with `--seconds`
+   would end with it.
+2. Point 11, third part: the statements that pytest-waves tells tests and groups apart by their node ids (README line 63, concept
+   §7.1), and that `by="class"` gives a test that another plugin collects without a module its file group (README line 60, concept
+   §4.3), stay as they are. Rejected: completing them.
+3. Each machine works through its list of the full check by itself; the others are stopped when somebody looks. It changes rules of
+   2026-12-12, -14, -15 and -16, which 4.3 of the second part lists, the cores among them (all eight of a board, 16 of the PC's 32
+   processors). Rejected: a look by an agent before every part.
+4. Four more rules of the full check (asked at about 21:00, after the audit of the script for the four machines had found that they
+   change what the plan records as the user's; the end of 4.3 of the second part). The parts with an entry of `scheduler.py` come
+   first on each machine and not before all others. An entry whose run took more than twice as long as the shortest control of its
+   machine runs once more. While the PC works through its list, no session runs a test there. When more than half of the lines of a
+   part are marked, whoever looks stops that machine and reports it. Rejected: leaving the rules as they were.

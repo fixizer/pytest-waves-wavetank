@@ -65,25 +65,63 @@ No run differs between the two ways, on any version.
 
 `handover/points.py` with all letters, on 0.2.1, 322bc21, 86f3cea and D3: as the hand-over has it.
 
-`point-7/`: the repair of points 7, 8 and 9 as it was tried (`repair.patch`, against bb9cd80), and 73 cases in 36 small projects
-(`cases.py`; `expected.txt` has what each gives before and after). An earlier trial made the two changes as the hand-over
-describes them; the audit of the first draft of the block found that a worker then still runs the body of a test whose wave is
-not known, also in a blocked wave, that hooks which act before the worker sends its list end in a KeyError, that a node id
-which a fixture changes for good is lost, and that `report.waves` set in the plain hook comes too late for some conftest files
-and too early for others. The audits of the second part found more in the next trial: with pytest-xdist 3.8.0 a run whose
-worker meets an unknown test only when it starts did not end or ended with an internal error (`start`, `start-waves`,
-`start-inner`); a move inside a group was an error; a failure counted for a test of a later wave when a fixture gave the failing
-test its node id (`other-id`); and with -n the rerun of a second test with the same node id took back the failure of the first
-(`copies-protocol`). `repair.patch` answers these. With it, on Python 3.15.2, pytest 9.2.0 and pytest-xdist 3.9.0:
+`point-7/`: the repair of points 7, 8 and 9 as it was tried (`repair.patch`, against bb9cd80), and 111 cases in 52 small projects
+(`cases.py`; `expected.txt` has what each gives before and after). It is the seventh form; each audit of the block, and
+`random/hooks.py` for the sixth, found what the form before it got wrong:
 
-* The suite of bb9cd80: 1,763 passed, 12 failed, all expected: two tests of `tests/test_state.py` call `Failures.add` with two
-  arguments, and ten cases of four tests of `tests/test_whole.py` have two tests with one node id in two groups.
-* The projects with real plugins, 61 with 585 runs and 38 with 306 runs: the same as bb9cd80.
-* Random projects: 150 of `whole.py`, 150 of `whole2.py`, 120 runs of `series.py`, and with the trial before it 300, 300 and 240:
-  none otherwise than the model.
-* The 73 cases also with pytest-xdist 3.8.0, its development version, the development version of pytest and pytest 9.0.0: the
-  same, but for the counts of failed subtests, which pytest 10 words in another way, and for the cases in which a fixture gives a
-  test another node id with pytest 9.0.0, where pytest itself ends that test with an error; the later waves are blocked there too.
+1. The two changes as the hand-over describes them: a worker still runs the body of a test whose wave is not known, also in a
+   blocked wave (`blocked`), hooks that act before the worker sends its list end in a KeyError (`first-*`), a node id that a
+   fixture changes for good is lost (`stays`), and `report.waves` set in the plain hook comes too late for some conftest files and
+   too early for others (`anew`, `turned`).
+2. With pytest-xdist 3.8.0 a run whose worker meets an unknown test only when it starts did not end or ended with an internal
+   error (`start`, `start-waves`, `start-inner`), a move inside a group was an error (`moved-in-group`), a failure counted for a
+   test of a later wave when a fixture gave the failing test its node id (`other-id`), and with -n the rerun of a second test with
+   the same node id took back the failure of the first (`copies-protocol`).
+3. A test without a note that got another node id while it ran was lost (`same-id-shown`), a copy of an item counted as the item
+   (`copy`), and eight rules of the text had no case that showed them.
+   In one process a failed report of something that is no test counted for the test that ran (`outside`; so in form 2).
+4. A hook of the run loop that comes after that of pytest-waves could still add, move or rename a test without a word (`loop-*`,
+   `own-loop`); a test that took the node id of a test of another group was no error when that one was gone (`take-gone`); an object
+   that a hook had put in the place of a test was unknown when the setup of another test had renamed it (`session-shown-anew`); and
+   a report that a plugin makes in the controller before the lists of the workers are there ended the run with an internal error, as
+   on bb9cd80 (`early-report`).
+5. It compared the tests once more when the first one started, that one by the node id it was classified under, since a wrapper
+   around could have changed it already. So a hook of the run loop that gave only the first test another node id was not seen
+   (`loop-rename-first`); and what a conftest below the root reported after a test that had another node id by then counted for
+   nothing in one process (`below-report`).
+6. Its hooks around each test and each report are registered when the collection is over, and so stand outside of those of all
+   plugins and conftest files. But its second comparison, at the start of the first test, went by the node ids of that moment. So a
+   run loop of a plugin's own that gives each test another node id right before it starts it ended the run with an error, though
+   the notes of the first comparison were enough to run it rightly (`own-loop-names`, `loop-rename`). A real plugin does so:
+   pytest-loop 1.0.13 with `--seconds`, the only release from October 2024 to December 2026, with pytest 9.0.0 (with 9.2.0 it ends
+   with an error of its own; its releases since 2026-12-14 rename nothing).
+7. The present form. From the second comparison on, a test that has a note is known by it. pytest-loop 1.0.13 with a first wave that
+   fails: bb9cd80 "4 failed, 8 passed" (nothing blocked), form 6 the error, this one "4 failed, 8 skipped". With -n it ends with an
+   internal error of pytest-xdist, with `--no-waves` as well.
+
+With it, on Python 3.15.2, pytest 9.2.0 and pytest-xdist 3.9.0:
+
+* The suite of bb9cd80: 1,763 passed and 12 failed, all expected: two tests of `tests/test_state.py` call `Failures.add` with two
+  arguments, and ten cases of four tests of `tests/test_whole.py` have two tests with one node id in two groups. On the lowest
+  versions (Python 3.11.15, pytest 9.0.0, pytest-xdist 3.8.0): the same 12 fail.
+* The projects with real plugins, 61 with 585 runs and 38 with 306 runs: the same as with bb9cd80 (above), so nothing
+  but the disagreement of the doctest plugins that README line 60 states; pytest-cases does not load with this pytest, without
+  pytest-waves either.
+* Random projects of the reviewer: 150 of `whole.py`, 150 of `whole2.py` and 120 of `series.py`, none otherwise than the model.
+* `random/hooks.py` (new): random projects in which a hook adds, moves, copies, replaces, renames or removes tests after
+  pytest-waves has put them in order and before the first test, and in which a hook may rename every test while it runs, against a
+  model of the rules: 600 runs, and 400 on the lowest versions, none otherwise than
+  the model (of 48 runs of bb9cd80, to see that the model tells: 38).
+* The cases with other versions: with pytest-xdist 3.8.0, with its development version, with the development version of
+  pytest, and on the lowest versions with three values of PYTHONHASHSEED they give the same. The three last ran without the cases
+  that need pytest-rerunfailures or anyio; pytest 10 words a failed subtest in another way.
+* `breaches/`: 67 changes that each break one rule of it. The cases notice every one of them (`breaches/results.txt`). That is what
+  makes a case necessary; three conditions that no case could show went out of the repair.
+* The scenarios of an earlier auditor of section 1 (229 runs), with form 6 and with this one: they differ only where they should. The
+  last auditor attacked this form with about 160 runs (`audits/part-2/fifth-section-1.md`) and found none that it gets wrong.
+
+A test whose node id a *fixture* changes fails in pytest 9.0.0 itself or not, by the seed of Python's hashes, since pytest finds a
+test there by the hash of its node id. So the projects change node ids in hooks.
 
 The check of the order (a hook that changes the tests after pytest-waves has put them in order): before it, one process runs `main`
 before `setup`, and `-n 2` leaves a test out (project `swap`), runs one module on two workers (`moved-last-groups`) or leaves out
@@ -123,6 +161,9 @@ with `-n 8`.
 | a board | `-n 4` on all eight cores | 573.6, 573.2 and 569.7 s | 494.0, 495.8 and 496.5 s |
 | the PC, quiet | `-n 8` on 16 of its 32 processors | 106.6, 106.5 and 105.2 s | 94.0 and 93.4 s |
 
+At 1de9813, whose tests write no bytecode in the runs that they start, it is the same: on two boards 572.7 and 571.1 s in a new
+environment, 496.5 and 495.4 s for the run that writes bytecode, 492.0 to 495.9 s in the two runs after it.
+
 What makes the difference: pytest rewrites the tests and the modules of pytest-xdist when it loads them, and keeps what it made
 as bytecode only where Python may write bytecode. The check forbids it, so in a new clone and environment every run does it
 anew, each of its processes and each run inside a test. The load was at most 13.2 on the PC and 7.0 on a board.
@@ -133,7 +174,8 @@ to 593 s an entry, the second look included (2 to 60 failing tests); load at mos
 7.8 GB of `/tmp` free. `tests/mutation_records.py` read the three records together, also while the parts ran.
 
 **What a second look costs on average**: in the check of 322bc21 an entry had 14.9 failing tests in the mean, 2.5 % of its suite
-(median 4, at most 261). On D3 that is about 50 s on a board and 20 s on the PC, beside the run of the whole suite.
+(median 4, at most 261). From the mean time of a test that would be about 50 s on a board; the rehearsal shows less: its 18 entries
+took 2 s more than the controls in the mean (2 to 8 failing tests), and the one with 60 failing tests 15 s more.
 
 **The reader with the records of several machines** (`machines/records-by-machine.patch`): the reader of bb9cd80 takes what a
 later state no longer shows for cleaned, whatever machine that state is of. With the records of a trial, a directory that a
