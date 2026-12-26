@@ -1,0 +1,88 @@
+Report of whole3: tests/test_whole.py lines 4951-7450 (I read 4830-7530), tree at bb9cd80.
+
+SPD = $SP. My copies with one rule broken are in SPD/agents/whole3/mut/NAME. SPD/review is unchanged.
+
+## 1. Findings
+
+**F1. A test fails with CI's lowest versions. Confirmed. It is outside my range, but it turns CI red at the push.**
+`tests/test_whole.py:8455`, `test_what_a_hook_gives_in_a_copy_of_a_file_of_the_file_itself_counts_there[sequential]`.
+- **Cause:** the second and the third `conftest.py` have the same size (721 bytes): `gives("TestK", "test_1", "test_2")`, then `gives("test_2", "*made", "test_1")`. They are written within one second. pytest 9.0.0 accepts its cached bytecode by whole-second mtime and size alone (`_pytest/assertion/rewrite.py:377-399`), so the third run uses the second conftest.
+- **Result:** line 8487 fails with 5 tests passed where 6 are expected.
+- **Why it can go unseen:** pytest 9.2.0 compares a hash of the source, and the mutation check sets `PYTHONDONTWRITEBYTECODE=1`. CI runs a plain `python -m pytest` (`.github/workflows/tests.yml:99`), so both "lowest" jobs are exposed.
+- **Runs** (Python 3.11.15, pytest 9.0.0, pytest-xdist 3.8.0):
+  - Sequential with bytecode: 12 of 13 failed.
+  - Parallel with bytecode: 3 of 3 passed.
+  - Without bytecode: both modes passed.
+- **Command:** `cd SPD/review && env -u PYTEST_ADDOPTS -u PYTHONDONTWRITEBYTECODE PYTHONPYCACHEPREFIX=<own dir> PYTHONPATH=SPD/review/src TMPDIR=<own dir> /root/pytest-waves-check/r6/env311/bin/python -m pytest -p no:cacheprovider --no-waves -q "tests/test_whole.py::<name>[sequential]"`
+- **Same cause, silent, at line 1315** (`test_classes_of_one_node_id_in_two_files_are_one_group_without_a_copy_of_either_file`): `test_a.py` keeps 49 bytes when `'test_m.py'` becomes `'test_n.py'`. With pytest 9.0.0 the second round repeats the first: a `--collect-only` that I added shows `<Module test_m.py>` after `test_n.py` was written.
+- **Are there more?** I executed the test bodies of all test files with stubs in place of the pytest runs, and looked for files rewritten between two runs with equal size. Only these two came up.
+  - The stubs could not execute 39 cases. I ran 30 of them on the lowest versions with bytecode and they passed, but a silent repeat like the one at 1315 would not show there.
+  - Unchecked are 9 cases in `test_parallel.py`: `test_wave_starts_when_the_earlier_wave_...` (6), `test_parked_test_...` (2), `test_report_of_a_worker_crash_...given_with_p...` (1).
+- **Remedy tried:** an autouse fixture in `tests/conftest.py` that sets `sys.dont_write_bytecode = True` and the environment variable `PYTHONDONTWRITEBYTECODE=1`. The test then passed 4 of 4.
+
+**F2. (b) Two tests assert the error for a run that has every test of the group, and the command in that error ends with the same error. Confirmed.**
+- Open item 28 (line 715): "The measure is the tests: a group has those that the whole run and a run of its file alone have of it with `--no-waves`." README:43 speaks of "a run that selects some but not all of its tests" and of an error that says "how to run the whole group".
+- The list in item 28 under "A run that has every test is the error" (line 717) has neither shape. Architecture §6 states both as rules (lines 223 and 219), so the documents disagree with each other and the tests pin one side. That matters because the question is open for the user.
+
+1. `:6891 test_module_that_a_hook_has_the_session_collect_at_the_end_...[test_1]`, assertion at 6914.
+   - With `--no-waves`, `pytest` runs test_1, test_2 and the added test_1. With the waves, the error says that `test_m.py::test_2` is left out, though the run has it. `pytest test_m.py` gives the same error.
+   - The same hook with `module.collect()` in place of `session.genitems(module)` passes with 3 tests. That is what item 28 (line 671) says of a hook that takes `pytest.Module` beside a project's module class: "The tests of both count by their node ids, so a run of all of them passes (tried)".
+   - Reproduction: SPD/agents/whole3/proj_added, with `HOW=collect` or `HOW=genitems`.
+2. `:6534 test_class_in_no_file_is_checked_where_a_hook_gives_one_test_of_it_in_the_report_of_a_file`.
+   - With `--no-waves` the whole run has `test_n` and `.::Suite::test_1`. In none of the runs I made is there a `.::Suite::test_2`.
+   - `pytest`, `pytest .` and `pytest test_n.py` all end with "leaves out .::Suite::test_2 ... as with: pytest .".
+   - Reproduction: SPD/agents/whole3/proj_nofile.
+
+**F3. (c) `:5423 test_groups_are_read_again_until_nothing_more_is_collected` pins, by exact equality, a command that a recorded limit says misses the test. Confirmed.**
+- It asserts `left_out("test_m.py", ["test_m.py::last"], "test_m.py")`. In that project `pytest test_m.py` passes with `test_a` alone.
+- Item 28, Limits: "Some tests stay missed, limits recorded without a test: one that a hook gives in the report of a collector outside of its module ... as where the run has the path of the module alone, also where the error gives it".
+- Three sibling tests in the same position leave the command out of their assertion: `..._in_the_report_of_another_module_...`, `..._of_a_file_inside_its_own_...` and `..._of_a_class_of_another_module_...`.
+
+**F4. (a) `:6201 test_test_to_which_a_hook_gives_another_name_is_one_test` never checks that its hook changed anything. Confirmed.**
+- It asserts only 3 passes. With the loop of the hook emptied it still passes.
+- The hook sets private attributes of pytest (`_id` in 9.2.0, `_nodeid` in 9.0.0). A release that renames them again would leave the test green and testing nothing.
+- Today it does reach its rule: with the place taken from the current name (`mut/placenow`) it fails on both versions.
+- This added assertion passes on both versions: `set(result.outcomes) == {"test_m.py::test_a", "test_n.py::test_c", "test_m.py::test_b[é]"}`.
+
+**F5. (a) `:7014 test_directory_that_the_session_collected_for_a_file_beside_it_counts_where_its_tests_are_in_the_run[kept.txt]` passes whether or not the directory counts. Confirmed.**
+- It passes with `_came.update(...)` removed, with `_in_the_run` always true, and with each of the 12 entries of the mutation list on what the session collects.
+- Reason: where no report counts, `_with_given` takes the module itself, whose report has the test all the same.
+- The rule is tested by the next test (`:7080`, both cases fail with `mut/nevercame`). `[anew.txt]` does detect breaks.
+
+**F6. (e) `:6464 test_what_a_hook_gives_of_a_module_in_the_report_of_another_directory_is_not_all_of_it` has 2 redundant cases in each mode.** From reading:
+- For "a collector with the path of the module" and "a file with the path of the module", the ids "beside" and "beside, as the parent" are the same project.
+- AROUND only sets the parent of `checks`, and these two use nothing of it but `checks.path`.
+
+**F7. (c), minor: the documents disagree on whether `:5033 test_object_of_a_class_whose_tests_a_hook_gives_in_its_place_is_not_read_for_the_check` tests a limit or a rule.**
+- It asserts that `-k one` passes without the class's second test.
+- Item 28 has this under "Limits". Architecture §2 (line 44) and §6 (line 215) have it as a rule. If it is a limit, CLAUDE.md says "do not assert it in a test".
+
+**Answer to "would it pass if the hook were never called?"**
+I renamed every hook that a test writes into a conftest (sequential cases only). 15 of 97 functions still pass:
+- every case: 4964, 5291, 5620, 5639, 5788, 5977, 6201, 6263, 6316, 6589, 7014, 7080
+- some cases: 5569 ("its tests", "a function and a class", "a function and the tests of a class"), 5776 ("in its place"), 6891 ("none")
+
+Most are so by design, since the result must be the same as without the hook. Each fails today with a matching rule broken, except 7014 [kept.txt] (F5). Only 6201 depends on private attributes.
+
+## 2. Coverage
+
+**Read completely:**
+- all 99 test functions of my range with their helpers
+- README, architecture §2 (Classification, Whole-group selection) and the §6 rows on them
+- open items 21 (whole-group part) and 28
+- `classify.py`, `_Collection`, `tests/conftest.py`
+
+Apart from the findings, I found no test that contradicts these documents.
+
+**Tried:**
+- **Tests that assert only passes** (5033, 5368, 5596, 5608, 5620, 5776, 5788, 5963, 5977, 6110, 6201, 6293, 6316, 7326): each fails with a rule it claims broken. The same holds for the claims of 4964, 5102 (3 orders), 5146, 5291, 5423, 5639, 5900, 6038, 6123, 6159, 6263, 6589, 6891 [none] and 7080.
+- **Lowest versions, bytecode written:** all 175 sequential cases of my range pass, and 25 parallel cases.
+- **Commands in the errors:** I ran the command of all 195 partial-selection errors that the sequential cases assert. All run the tests left out, except:
+  - F2 and F3
+  - errors that the project makes on purpose
+  - the `--keep-duplicates` numbering of 5102
+  - commands that the tests leave out of their assertion, for limits that item 28 records
+- **Against `--no-waves`:** I compared each asserted error and each asserted pass with the whole run and the run of the file alone. Only F2 and F7 came up.
+- **Time:** `:5117` with its 1100 tests takes 3.2 s for both runs in parallel, on a loaded machine (limit 20 s for each run).
+
+**Not covered:** Windows (by reading only, nothing suspicious), and the other parallel cases on the lowest versions.

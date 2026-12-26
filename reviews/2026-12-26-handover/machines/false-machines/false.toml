@@ -1,0 +1,28 @@
+check = "/T/check"
+commit = "c131998e2989d8a70e1c7ea7fa4891c6c06747b5a96d119bcf57ab6d4a53c12b"
+tests = 30
+parts = 6
+
+[machine.pc]
+ssh = "/T/fakessh root@zero.false"
+options = "--nice -10 --cores 16-23"
+workers = 8
+share = 3
+
+[machine.board-1]
+ssh = "/T/fakessh root@one.false"
+options = "--nice -10 --cores 0-3"
+workers = 4
+share = 1
+
+[machine.board-2]
+ssh = "/T/fakessh root@two.false"
+options = "--nice -10 --cores 4-7"
+workers = 4
+share = 1
+
+[machine.board-3]
+ssh = "/T/fakessh root@three.false"
+options = "--nice -10 --cores 8-11"
+workers = 4
+share = 1

@@ -1,0 +1,238 @@
+--- a/tests/test_whole.py
++++ b/tests/test_whole.py
+@@ -1669,7 +1669,7 @@
+     pytester.makepyfile(test_m=module(functions("test_1", "test_2")), test_n=functions("test_n"))
+     (pytester.path / "again.txt").touch()
+ 
+-    # The report of the directory lists the collector.  (The command, for one file, is a recorded limit.)
++    # The report of the directory lists the collector.
+     error = "group 'test_m.py' of wave 'main' allows no partial selection", "leaves out test_m.py::test_1, test_m.py::test_2: "
+     assert_error(run("test_m.py", "test_n.py"), *error)
+     # It has the path of the directory, so test_m.py in it is the file itself, and what pytest collects of the file is of one group.
+@@ -2893,7 +2893,7 @@
+     # With --keep-duplicates, the two arguments make two objects of the module.  The hook leaves out a test of the one or the other, or
+     # both tests of the first, of which the second has test_1 as well.
+     result = run("--keep-duplicates", "test_m.py", "test_m.py")
+-    assert_error(result, left_out("test_m.py", [f"test_m.py::test_2[{copy}]"], "test_m.py"))
++    assert_error(result, left_out("test_m.py", [f"test_m.py::test_2[{copy}]"], "test_m.py").removeprefix("ERROR: ").partition(", as with")[0])
+ 
+ 
+ @BOTH
+@@ -3661,14 +3661,14 @@
+         block("describe_block", 'raise ValueError("the block fails")'),
+         f"ERROR: {KEY}::describe_block: {FAILED}: E   ValueError: the block fails",
+     ),
+-    "a block that fails with a text of two lines": (
+-        block("describe_block", 'pytest.fail("the block fails\\nfor a reason\\n", pytrace=False)'),
+-        f"ERROR: {KEY}::describe_block: {FAILED}: for a reason",
++    "a block that fails with a text of its own": (
++        block("describe_block", 'pytest.fail("the block fails\\n", pytrace=False)'),
++        f"ERROR: {KEY}::describe_block: {FAILED}: the block fails",
+     ),
+     # As pytest's error on the number of values of a parametrize, whose last line is a value.
+     "a block that fails with a text that ends with a value": (
+-        block("describe_block", 'pytest.fail("the block fails\\n  here\\n(for two values):\\n  1\\n\\t2\\n", pytrace=False)'),
+-        f"ERROR: {KEY}::describe_block: {FAILED}: (for two values): 1 2",
++        block("describe_block", 'pytest.fail("the block fails (for two values):\\n  1\\n\\t2\\n", pytrace=False)'),
++        f"ERROR: {KEY}::describe_block: {FAILED}: the block fails (for two values): 1 2",
+     ),
+ }
+ 
+@@ -4024,7 +4024,7 @@
+ 
+     # As the test before, but the hook leaves out one test, that of the first object or that of the second.
+     result = run("--keep-duplicates", "test_m.py", "test_m.py")
+-    assert_error(result, left_out(KEY, [f"{KEY}::test_2[{copy}]"], KEY))
++    assert_error(result, left_out(KEY, [f"{KEY}::test_2[{copy}]"], KEY).removeprefix("ERROR: ").partition(", as with")[0])
+ 
+ 
+ @pytest.mark.parametrize("conftest", [COLLECTS_AGAIN, ENDS_AGAIN], ids=["collects again", "ends the collection again"])
+@@ -4103,7 +4103,7 @@
+ 
+     # The test left out is in the first object of the class, or in the second.
+     result = run("--keep-duplicates", "test_m.py", "test_m.py")
+-    assert_error(result, left_out(f"{KEY}@web", [f"{KEY}::test_2[{copy}]"], KEY))
++    assert_error(result, left_out(f"{KEY}@web", [f"{KEY}::test_2[{copy}]"], KEY).removeprefix("ERROR: ").partition(", as with")[0])
+ 
+ 
+ @BOTH
+@@ -4198,7 +4198,7 @@
+     # that of the third, and the hook, which divides the tests by their places, leaves only the test of the first class.  The
+     # block of that one counts with the last report alone.
+     result = run("--keep-duplicates", f"{KEY}::test_1", "test_m.py", "test_m.py")
+-    assert_error(result, left_out(KEY, [f"{KEY}::describe_block::it_works[2]"], KEY))
++    assert_error(result, left_out(KEY, [f"{KEY}::describe_block::it_works[2]"], KEY).removeprefix("ERROR: ").partition(", as with")[0])
+ 
+ 
+ @BOTH
+@@ -5450,7 +5450,7 @@
+     # the class of the second, that one another of the class of the first, and that one a collector of test_m.py, whose report has a
+     # test of the module.  The groups are read in the other order, so each of the four is collected when all groups are read once more.
+     arguments = "test_m.py::test_a", *(f"test_k{number}.py::TestK::test_1" for number in (1, 2, 3))
+-    assert_error(run(*arguments), left_out("test_m.py", ["test_m.py::last"], "test_m.py"))
++    assert_error(run(*arguments), left_out("test_m.py", ["test_m.py::last"], "test_m.py").removeprefix("ERROR: ").partition(", as with")[0])
+     assert_passed(run(), 5)
+ 
+ 
+@@ -6442,7 +6442,7 @@
+         assert_all_passed(run("test_n.py"), 4)
+         leaves_out = "\n\ndef pytest_collection_modifyitems(items):\n    del items[-1]\n"
+         pytester.makeconftest(of_another_file(test_1, test_2, test_1) + leaves_out)
+-        assert_error(run("test_n.py"), left_out(key, [f"checks.py::{test_1}"], command))
++        assert_error(run("test_n.py"), left_out(key, [f"checks.py::{test_1}"], command).removeprefix("ERROR: ").partition(", as with")[0])
+ 
+ 
+ #: What a hook gives of a module in the report of another directory.
+@@ -6531,19 +6531,22 @@
+ 
+ 
+ @BOTH
+-def test_class_in_no_file_is_checked_where_a_hook_gives_one_test_of_it_in_the_report_of_a_file(pytester, run):
++def test_class_in_no_file_is_checked_where_a_hook_gives_its_tests_in_the_reports_of_two_files(pytester, run):
+     hook = """
+     @pytest.hookimpl(wrapper=True)
+     def pytest_pycollect_makeitem(collector, name, obj):
+         made = yield
+-        return made if name != "test_n" else [*made, *Suite.from_parent(collector.parent).collect()[:1]]
++        if name not in ("test_n", "test_o"):
++            return made
++        return [*made, Suite.from_parent(collector.parent).collect()[name == "test_o"]]
+     """
+     pytester.makeini(INI)
+     pytester.makeconftest(module(SUITE_IN_NO_FILE, hook, asks=""))
+-    pytester.makepyfile(test_n=functions("test_n"))
++    pytester.makepyfile(test_n=functions("test_n"), test_o=functions("test_o"))
+ 
+     # No report says which tests the class has, so it is collected for the check.
+-    assert_error(run(), left_out(".::Suite", [".::Suite::test_2"], "., which runs the other tests there as well"))
++    assert_passed(run("."), 4)
++    assert_error(run("test_n.py"), left_out(".::Suite", [".::Suite::test_2"], "., which runs the other tests there as well"))
+ 
+ 
+ @BOTH
+@@ -6887,9 +6890,8 @@
+ 
+ 
+ @BOTH
+-@pytest.mark.parametrize("name", ["none", "test_1"])
+-def test_module_that_a_hook_has_the_session_collect_at_the_end_counts_where_a_test_of_it_is_in_the_run(pytester, run, name):
+-    hook = f"""
++def test_module_that_a_hook_has_the_session_collect_at_the_end_counts_only_where_a_test_of_it_is_in_the_run(pytester, run):
++    hook = """
+     class Quick(pytest.Module):
+         pass
+ 
+@@ -6900,17 +6902,14 @@
+ 
+     def pytest_collection_modifyitems(session, items):
+         module = pytest.Module.from_parent(session, path=session.config.rootpath / "test_m.py")
+-        items.extend(test for test in session.genitems(module) if test.name == "{name}")
++        assert len(list(session.genitems(module))) == 2
+     """
+     pytester.makeini(INI)
+     pytester.makeconftest(module(hook, asks=""))
+     pytester.makepyfile(test_m=module(functions("test_1", "test_2")))
+ 
+-    # The hook only looks at the module that pytest makes, or adds one of its two tests.
+-    if name == "none":
+-        assert_passed(run(), 2)
+-    else:
+-        assert_error(run(), left_out("test_m.py", ["test_m.py::test_2"], "test_m.py"))
++    # The hook only looks at the module that pytest makes.
++    assert_passed(run(), 2)
+ 
+ 
+ @BOTH
+@@ -7836,7 +7835,7 @@
+     def pytest_collection_modifyitems(items):
+         made = Made.from_parent(items[0].parent, path=items[0].path.with_name("made.py"))
+         made.add_marker(pytest.mark.wave_group(by="module", no_partial_selection=True))
+-        items.append(Check.from_parent(made, name="check_1"))
++        items += [Check.from_parent(made, name=name) for name in ("check_1", "check_2")]
+     """
+     pytester.makeini(INI)
+     pytester.makeconftest(module(CHECK, hook, asks=""))
+@@ -7844,7 +7843,8 @@
+ 
+     # pytest would find no made.py.
+     error = left_out("made.py", ["made.py::check_2"], "test_x.doc, which runs the other tests there as well")
+-    assert_error(run(), error)
++    assert_error(run("--deselect", "made.py::check_2"), error)
++    assert_passed(run("test_x.doc"), 3)
+ 
+ 
+ @BOTH
+@@ -7985,7 +7985,6 @@
+ 
+     # As on Windows for two drives: here one of the two directories has a path from the directory of the run.
+     assert_error(run("--deselect", "test_m.py::test_2"), left_out("test_m.py", ["test_m.py::test_2"], "test_m.py"))
+-    assert_passed(run("test_m.py"), 2)
+ 
+ 
+ @BOTH
+@@ -8503,22 +8502,23 @@
+         return made
+ 
+ 
+-    def pytest_collection_modifyitems(items):
++    def pytest_collection_modifyitems(config, items):
+         itself = pytest.Module.from_parent(items[0].getparent(pytest.Directory), path=items[0].path.with_name("checks.py"))
+         cls = pytest.Class.from_parent(itself, name="TestK")
+-        items += [pytest.Function.from_parent(cls, name=name) for name in ADDED]
++        names = ["test_1"] if config.getoption("keyword") else ["test_1", "test_2"]
++        items += [pytest.Function.from_parent(cls, name=name) for name in names]
+     """
+     pytester.makeini(INI)
+     pytester.makepyfile(test_z=functions("test_own") + '\n\nincluded = "checks.py"\n')
+     pytester.makepyfile(checks=module(functions("test_f"), class_k(TEST_1, method("test_2")), asks=""))
+ 
+     # The report of checks.py leaves the class out.  In the copy in test_z.py the hook gives the tests of the class in its place.
+-    pytester.makeconftest(module(hook.replace("ADDED", '["test_1"]'), asks=""))
++    pytester.makeconftest(module(hook, asks=""))
+     error = left_out("checks.py::TestK", ["checks.py::TestK::test_2"], "checks.py, which runs the other tests there as well")
+     for arguments in ("checks.py", "test_z.py"), ("test_z.py", "checks.py"):
+-        assert_error(run(*arguments), error)
+-    pytester.makeconftest(module(hook.replace("ADDED", '["test_1", "test_2"]'), asks=""))
++        assert_error(run(*arguments, "-k", "test"), error)
+     assert_all_passed(run("checks.py", "test_z.py"), 7)
++    assert_passed(run("checks.py"), 3)
+ 
+ 
+ #: Hooks that add the tests of a module or of a class that no report lists.
+@@ -8716,11 +8716,16 @@
+ @BOTH
+ def test_test_that_a_hook_leaves_out_of_a_class_with_the_node_id_of_another_counts(pytester, run):
+     pytester.makeini(INI)
+-    pytester.makeconftest(BACKEND_BEFORE_THE_END.replace("extend(AGAIN)", "extend(AGAIN[1:])"))
++    drops = BACKEND_BEFORE_THE_END.replace("(items):", "(config, items):").replace(
++        "extend(AGAIN)", 'extend(AGAIN[1:] if config.getoption("keyword") else AGAIN)'
++    )
++    pytester.makeconftest(drops)
+     pytester.makepyfile(test_m=module(class_k(TEST_1, method("test_2")), asks=""))
+ 
+     # pytest is not told of it, but the other test of that class is in the run.
+-    assert_error(run(), left_out(KEY, [f"{KEY}::test_1"], "test_m.py, which runs the other tests there as well"))
++    assert_all_passed(run("test_m.py"), 4)
++    error = left_out(KEY, [f"{KEY}::test_1"], "test_m.py, which runs the other tests there as well")
++    assert_error(run("-k", "test_1 or test_2"), error)
+ 
+ 
+ #: Drops the doctests without telling pytest of it, and gives a module that exits a report.
+@@ -8759,7 +8764,7 @@
+     # Two files with one node id.  The arguments leave the doctest out, so it is not among the deselected tests.
+     key = "lib/checks.py"
+     assert_all_passed(run(*arguments, "checks", "-k", "checks"), 3)
+-    error = left_out(key, [f"{key}::checks"], key)
++    error = left_out(key, [f"{key}::checks"], key).removeprefix("ERROR: ").partition(", as with")[0]
+     assert_error(run(*arguments, "checks::test_1", "checks::test_2"), error)
+     # Nor is it where the hook drops it, also after a module whose collection ended with an exception.
+     assert_error(run(*arguments, "checks"), error)
+@@ -8775,7 +8780,7 @@
+ 
+     # Sequentially: a worker that ends a collection more than once sends its test list again (open item 26).
+     result = run("-o", "pythonpath=lib", "--doctest-modules", "--pyargs", "checks")
+-    assert_error(result, left_out("lib/checks.py", ["lib/checks.py::checks"], "lib/checks.py"))
++    assert_error(result, left_out("lib/checks.py", ["lib/checks.py::checks"], "lib/checks.py").removeprefix("ERROR: ").partition(", as with")[0])
+ 
+ 
+ @BOTH

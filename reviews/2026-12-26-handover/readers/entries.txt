@@ -1,0 +1,123 @@
+Report of `entries` on the list MUTATIONS at bb9cd80.
+
+R = $SP/review
+E = $SP/agents/entries (`changes.py` has the text of every change, `p3.log` every run of tests, `proj/` the small projects)
+
+The one-process run of test_whole.py was stopped by its process ids and repeated with `-n 12`.
+
+## A. Rules that no entry breaks and that no test notices
+
+**How 1 to 4 were run**
+- 1 to 3, each alone: the nearest tests of R/tests/test_whole.py. 4 alone: all of test_configuration.py.
+- All of 1 to 4 together: the whole of test_whole.py with `-n 12` (1,234 passed), then test_files.py, test_node_ids.py, test_stop.py and test_classification.py (141 passed).
+- Control: P8 (section C), made with the same tool, fails 6 tests with `-n 2`.
+- They were not run one by one on the whole file, so in theory one could hide another there.
+- The outputs under "user sees" come from my own small projects, with and without the change.
+
+**1. R/src/pytest_waves/plugin.py:642 (P4)**
+- Change: `first = [collector, *self._way(collector)][-1]` -> `first = collector`
+- Rule: architecture line 223: a partial selection is left by "a file beside the module that has the session collect it and gives one of its tests".
+- User sees: smoke.txt has the session collect test_m.py, then gives one of the two tests of `TestK` (by class, no_partial_selection) through a module class of its own. `pytest smoke.txt` gives exit 4, "leaves out test_m.py::TestK::test_1, test_m.py::TestK::test_2". With the change: exit 0, 1 passed.
+- Tests: 82 nearest pass. The only close one (test_whole.py:7093, `test_module_counts_where_a_file_beside_it_...`) is by module; the twin by class is missing.
+
+**2. plugin.py:612 and 613 (P7a, P7b)**
+- P7a: `for typed in dict.fromkeys(map(_typed, nodes)):` -> `... map(_typed, nodes[:1])):`
+- P7b: `for one in [*self._told.get(typed, {}).values()]:` -> `...values()][-1:]:`
+- Rule: architecture line 40: "any collector there can list more of it: where something asks, the check collects each that has no report".
+- User sees, P7a: a pytest.File sorts the tests into the sections fast and slow, beside the doctests. `pytest --doctest-modules test_m.py::test_m test_m.py::fast` gives exit 4, leaves out test_2. With the change: exit 0, 2 passed.
+- User sees, P7b: two such collectors for one file. `pytest test_m.py::fast test_m.py::extra` gives exit 4, leaves out test_2. With the change: exit 0, 2 passed.
+- Tests: 114 nearest pass with each.
+
+**3. plugin.py:819-820 (P5)**
+- Change: `if isinstance(one, pytest.File): return one` removed from `_collector_of_file`.
+- Rule: README line 43 (only a run that selects "some but not all" is the error); docstring of `collect_around` ("no directory is, but for one that a plugin collects as a pytest.File").
+- User sees: a directory collected as a pytest.File sorts a module's tests into sections and leaves test_3 out on purpose. Plain `pytest` gives exit 0, 2 passed. With the change every run is refused (exit 4, leaves out test_3).
+- Tests: 14 nearest pass.
+
+**4. R/src/pytest_waves/classify.py:704 (T2)**
+- Change: the line `arguments += [f"{name}={value!r}" for name, value in marker.kwargs.items()]` removed.
+- User sees: for `wave_group(by="clas")` the error would end "not wave_group()" (by reading).
+- Tests: all 98 of test_configuration.py pass. No test asserts the marker's text.
+- Rule: I found no sentence in the documents, only the comment at test_configuration.py:159 ("what is wrong with it").
+
+**5. R/src/pytest_waves/scheduler.py:167-169 (S2), noticed only by chance**
+- Change: `self._give_verdict()` moved after `self._send()` in `schedule`.
+- Rule: architecture line 64: "the verdict for the first wave before assignment starts". Entry 476 only drops the verdict.
+- Run: 15 nearest tests of test_parallel.py under load; 14 passed. `test_parked_test_runs_when_its_wave_starts_...[next wave]` lost the race ("wave 'a' has no verdict"). No test I found fixes the order.
+
+**6. Two texts, low priority**
+- plugin.py:1106, `and config.get_verbosity() >= 0` dropped (P12): an empty line before the plan with -q. All 38 of test_plan.py pass; stated only in a test comment.
+- plugin.py:1008, the text "went down with no test running on it: {error}" (T1): no test asserts it. By grep only, not run.
+
+## B. Entries that die for another reason than their rule
+
+Line in mutation_check.py in brackets. "Precise" is a change that breaks only the named rule. I ran each precise version given here, and tests notice all of them, so only the list is wrong.
+
+- **83 [808]**: turns the whole check off.
+  - `setdefault` keeps the `[]` that `pytest_collectstart` (new in bb9cd80) puts there first. In my project `test_m.py -k test_1` goes from exit 4 to exit 0. At 322bc21 there was no `pytest_collectstart`, so the entry fitted its name.
+  - Precise: `self._children[id(collector)] = self._children.get(id(collector)) or list(children)`. 2 fail (`test_module_collected_twice_counts_with_the_children_of_its_last_report`).
+- **665 [4837]**: every selected test counts as left out, so the ordinary whole run is refused.
+  - Precise: `if test in chosen: continue`. 4 fail (`test_every_object_of_a_module_is_checked[1-:2-*]`, `test_tests_selected_in_two_module_objects_of_a_file_are_one_group`).
+- **538 [3991]**: gives every group the kind "x", which turns the check off and makes all titles wrong.
+  - Precise: only a group named like a module gets the kind "module". 5 fail (test_classification.py, test_stop.py).
+- **380 [2905]**: also takes the title and flags from every group of each plan.
+  - Precise: `tests.setdefault(next((other for other in tests if other.key == group.key), group), [])`. 2 fail (`test_plan_and_reason_tell_...`).
+- **181 [1488]**: `all()` of nothing is True, so it also breaks the rule of 250 and 251.
+  - Precise: `bool(given) and all(...)`. 2 fail (`test_class_that_its_module_does_not_list_..._beside_a_copy_of_the_file`).
+- **417 [3155]**: fails the assert at scheduler.py:287 in every parallel run with waves (by reading). 509 covers the rule. 433 has the same crash, but its name says so.
+- **27 [325]**: no file exists for wave -1, so each first-wave test of a parallel run errors with "has no verdict".
+  - Precise: `max(index - 1, 0)`. 8 of test_failure.py fail.
+  - **480 [3593]** has the same effect; I ran no precise version.
+- **14 [236] and 482 [3606]**: each report of a stopping group forgets the failures of all groups of the wave.
+  - Precise: take back only that group's failures (K14, K482 in changes.py). 18 of test_stop.py fail, in both modes.
+- **15 [244] and 483 [3615]**: only the names are wrong. Since 504b70f all failures are noted anyway. 15 now stops a group that does not stop; 483 withholds the crash item in such a group.
+
+## C. Rules without an entry that a test does notice
+
+| Place | Change | Noticed by |
+|---|---|---|
+| scheduler.py:168 (S1) | `_pass_finished_waves()` dropped from `schedule` | `test_wave_without_selected_tests_passes[parallel]` |
+| plugin.py:163 (P3b) | `isinstance(collector, pytest.Session)` -> `True` | 38, e.g. `test_what_stands_in_place_of_a_module_that_the_session_collected_...` |
+| plugin.py:471 (P2) | `if True:` | 4, e.g. `test_class_nested_in_a_class_that_is_checked_is_not_collected_for_the_check` |
+| plugin.py:496 (P14) | `in_file = way` | 4, `test_class_in_no_file_does_not_say_which_tests_a_file_has_...` |
+| plugin.py:673 (P9) | `and self._in_a_report(node)` dropped | 22 |
+| plugin.py:711 (P13) | `first = node` | 24 |
+| plugin.py:713-714 (P8) | `continue` -> `return None` | 6, `test_what_a_hook_gives_of_a_module_in_the_report_of_another_directory_...[above-*]` |
+| plugin.py:830 (P6) | the comparison of the paths dropped | 6 |
+| plugin.py:1059 (ORD) | `, item.nodeid` added (order within a group) | 8, test_order.py and test_stop.py |
+| classify.py:183 (C19) | `if True:` | 6, e.g. `test_group_is_its_wave_its_kind_and_its_key` |
+| classify.py:202, 225 (CMw, CMg) | outermost marker, not the closest | `test_wave_is_the_closest_marker_or_the_default`, `test_group_is_set_by_the_closest_marker` |
+| classify.py:296 (CMs) | closest marker that has `stop_on_failure` | 2 of test_configuration.py ("a closer marker without the keyword"); none of the 46 of test_stop.py |
+| classify.py:322 (CMn) | the same for `no_partial_selection` | 16 |
+| classify.py:243 (C7) | `item.parent.nodeid` | 2, test_files.py |
+| classify.py:414 (C14a) | `classes[:1]` | 12 |
+
+"The closest marker wins" (README line 23) thus has no entry at any of its four places.
+
+## D. A bug found on the way: a regression against 322bc21
+
+- Place: plugin.py:496, `_through`.
+- Project `proj/p14`: a pytest.Class in no file makes the module inside itself, sorts its tests into two sections and leaves test_3 out.
+- Result: plain `pytest` ends with exit 4, "leaves out checks/checks.py::test_3", so every run is refused. With the source of 322bc21: exit 0, 2 passed. With the class listing the tests directly (p14b) it passes on both.
+- It contradicts architecture line 216: "A class in no file that a hook gives in place of a file, with two of the three tests of the module that it makes of it, says which tests the module has".
+- It belongs to the family that open item 28 records as undecided (2026-12-26), but this shape is not in its lists.
+- Dropping the filter (P14) is not the fix: 4 tests notice that.
+
+## E. Counts and limits
+
+- **Part 1:** 928 names and comments compared with their old and new text. 12 flagged (section B).
+- **Part 2:** 928 ordinary sequential runs, 0 crashed.
+  - 9 differ from the unchanged output (4, 5, 6, 7, 11, 12, 14, 589, 665), as their changes say. Two copies broken on purpose were recognised as crashes.
+  - That run does not reach the parallel code. An in-process simulation with fake nodes for the entries of scheduler.py, channel.py and state.py showed no crash.
+  - The entries of `_Controller` and of the worker's code were judged by reading: 417 and 433 crash every parallel run.
+- **Part 3:** about 45 conditions, parts, defaults and orders that carry a rule have no entry, besides about 12 guards or speed-only parts.
+  - 23 run: 16 noticed (C), 6 unnoticed (P4, P5, P7a, P7b, T2, P12), 1 noticed by chance (S2).
+  - The rest I judged by reading. All but T1 (A6) have a test that should notice, or, for the `except ValueError` at classify.py:688, are a recorded limit.
+  - 39 runs of tests in all, one of them lost to a timeout and one stopped for your message.
+- **Caution on method:** with `-k` selections P8, P14, C19 and CMs first looked unnoticed; wider runs corrected that. S2 and P12 rest on the tests named above only.
+- **No change of behaviour, by reading:** scheduler.py:247 `wave > self._current or` (a parked test never starts); plugin.py:113 (a worker's `_Controller` does nothing); plugin.py:647 and 662 `bool(self._apart) and`, classify.py:416 `if tests else set()` (speed only).
+- **Read completely:** plugin.py, classify.py, scheduler.py, state.py, channel.py and the whole list. In state.py and channel.py every condition that carries a rule has an entry.
+- **Not reached:** the changes of A1 to A4 on the remaining test files, among them test_parallel.py, which uses the keyword twice.
+
+None of my processes is left running. I wrote only in E.
+

@@ -1,0 +1,74 @@
+Review of `tests/test_whole.py`, lines 2451-4950, at bb9cd80. SPD = `$SP`. Line numbers without a file are in `SPD/review/tests/test_whole.py`. My scripts and the broken copies of `src` are in `SPD/agents/whole2/`. `SPD/review` is unchanged (`git status --short` is empty).
+
+There are six findings. The first is outside my range, but it can turn CI red. In my range I found no assertion that contradicts the README, the concept or the architecture document, apart from findings 2 and 3.
+
+## Findings, most serious first
+
+**1. (d) Line 8455, `test_what_a_hook_gives_in_a_copy_of_a_file_of_the_file_itself_counts_there`, fails with the lowest supported versions when Python writes bytecode, as it does in CI.**
+- **Cause:** the test writes `conftest.py` at 8483 and again at 8486 with the same size (721 bytes), with one run between them. pytest 9.0.0 accepts a cached pyc if the whole second of the mtime and the size match (`_pytest/assertion/rewrite.py`, 377-398). When both writes fall in one second, the old conftest runs. pytest 9.2.0 compares a hash of the source, so it is not affected.
+- **Result:** line 8487, `assert_all_passed(run("test_z.py", "checks.py"), 6)`, gets 5 passed tests: `{'checks.py::TestK::test_1': 'passed, passed', 'checks.py::TestK::test_2': 'passed, passed', 'test_z.py::test_own': 'passed'}`.
+- **Confirmed** with Python 3.11.15, pytest 9.0.0 and pytest-xdist 3.8.0:
+  - The sequential case failed 9 of 9 times and the parallel case 4 of 6. Three more runs of the test just now each failed.
+  - With `PYTHONDONTWRITEBYTECODE=1` it passes. With pytest 9.2.0 and bytecode on it passes.
+  - To repeat: `SPD/agents/whole2/tpyc.sh SPD/review/src 311 "tests/test_whole.py::test_what_a_hook_gives_in_a_copy_of_a_file_of_the_file_itself_counts_there"`.
+- **Why the hand-over does not show it:** its whole runs with 3.11 came from `/root/pytest-waves-check/r6/tools/checks61.sh`, which sets `PYTHONDONTWRITEBYTECODE=1`. CI runs plain `python -m pytest` (`.github/workflows/tests.yml:99`), and I found nothing there that turns bytecode off. How often it fails in CI depends on the time between the two writes, so slower runners fail less often. I did not run it in CI.
+- **Second place, line 1315, `test_classes_of_one_node_id_in_two_files_are_one_group_without_a_copy_of_either_file`:** `test_a.py` is rewritten with the same size (`'test_m.py'` becomes `'test_n.py'`). The test passes, but for the wrong reason: my log of the bytecode used shows that the second iteration still ran `included = 'test_m.py'`, so it repeated the first.
+- **Extent:** I replayed all 627 sequential cases of `test_whole.py` that use `run`, with the inner runs stubbed. Only these two places rewrite a file with the same size. In the other test files a text search found no test that writes one file twice.
+- **Remedy:** run the inner runs without bytecode (in the `run` fixture), or give the files different sizes.
+
+**2. (c) Lines 3664-3667, case "a block that fails with a text of two lines" (test at 3678), assert a recorded limit.**
+- The block calls `pytest.fail("the block fails\nfor a reason\n", pytrace=False)`, and the test demands the whole line `ERROR: test_m.py::TestK::describe_block: ... it failed to collect: for a reason`.
+- That is the limit of architecture line 52 ("of the message of an exception with several lines that is the last one alone ... a limit, recorded without a test") and of open item 28, line 663. The module docstring of the test file names the same limit among those that no test asserts.
+- It breaks this sentence of CLAUDE.md: "Record an accepted limit without a test, and do not assert it in a test that reaches its moment."
+- **Confirmed:** a copy of `src` whose error has the whole text fails this case ("...: the block fails for a reason"). The next case, 3668-3672 (a text that ends with a value), fails under it in the same way.
+- **Remedy:** assert the parts that hold either way, not the whole line.
+
+**3. (c) Four tests (8 cases) assert the command of the error where a hook of their conftest leaves a test out of every run.**
+- The assertions are at 2896, 4027, 4106 and 4201. The conftest of each has a `pytest_collection_modifyitems` that deletes tests by position.
+- The limit is in architecture line 57: "so it does where `addopts`, `PYTEST_ADDOPTS` or a hook of a conftest leaves a test of the group out of every run (a limit, recorded without a test; open item 28)". It is also in open item 28, line 704, and in the module docstring.
+- **Confirmed** by running the named command in each test's project. None of them runs the whole group:
+
+| Case | Result of the named command |
+|---|---|
+| 2896 [1-1], 4027 [1], 4106 [1], 4201 | the same error again, exit code 4 |
+| 2896 [2-3], 4027 [2], 4106 [2] | exit code 3, an IndexError of the test's own hook |
+| 2896 [1-:2] | exit code 5 |
+
+- Elsewhere the file leaves the command out at such a moment (1672 says so in a comment, and 8987). Outside my range, the last assertion of the test at 6421 (hook `leaves_out`) is of the same kind.
+- **Remedy:** assert the key and the tests left out, without the command.
+
+**4. (a) Line 3723, `test_collector_inside_a_class_counts_with_the_report_of_an_earlier_collection`, does not test what it claims (both cases).**
+- The name, the comment ("the copy is kept for the session (decision 25), so the tests of the block count") and architecture line 213 say that the earlier report counts.
+- **Confirmed:** both cases pass with a copy of the plugin that drops everything kept at the end of each collection, and with one that collects each object for itself. The check then collects the block again and finds the same tests.
+- The neighbours that count collections do notice it, such as 3734 (2 == 1) and the tests of "stays failed". Decision 25 is therefore guarded, but not by this test.
+- **Remedy:** count the collections with `COLLECTSTART`, as the neighbours do.
+
+**5. (a, low) Line 2872, `test_two_module_objects_of_a_file_are_both_module_collectors_of_it`.**
+- It claims that both objects count, but line 2883 asserts only `test_b[2]` and `TestC::test_c`, which are both in the report of the second object.
+- **Confirmed:** it passes under two entries of `tests/mutation_check.py`: "of several objects of a module only the last checked", and "of several objects of a module only the last and those that hold a selected test read".
+- The error also names `test_b[1]` of the first object, so asserting that would close it. The test at 2888 does notice the first entry, so the rule itself is guarded.
+
+**6. (a, e, low) `ONE_NODE_ID` (comment at 3762, test at 3978): some keys do not say what tells the collectors apart.** The comment says that each key is "what tells the collectors apart", and architecture line 213 repeats it. I ran the nine cases against the mutation entries named "two collectors with one node id taken for one where only ... differ".
+- "the numbers of what is around them, counted by their name": the case passes under the entry for exactly that ("only the numbers of what is around them differ"). What is around the two has node ids of its own, and both have the number 0.
+- "the names of collectors that no report lists": those names are in no place at all. The case fails under the same two entries as "the names of what is around them", so it checks nothing of its own.
+- "the names of what is around them": line 213 adds "and one further up", but that is not reached. The case passes under "only what is more than one above them differs", because the node id of the block already has the class in it.
+- "their own names and numbers": the case passes with the name dropped from the label. Only the numbers matter.
+
+**Minor.** Lines 2577-2578: `"warning" not in` the last line can never fail. Under `STRICT`, a warning would already have been an error in `assert_passed` above.
+
+**Note, not an error.** 4866-4873, 4907 and 4919 go on with two selected tests of one node id in two groups. Open item 28, line 706, records that as undecided and recommends a configuration error. If the user takes that, these assertions change.
+
+## What is covered
+
+- **Read completely:** every test in 2451-4950 (twice), `classify.py`, `_Collection` and its helpers in `plugin.py`, `tests/conftest.py`, the README, architecture sections 4 and 6 and the start of section 2, and open items 21 and 28.
+- **Tests that expect a pass:** those are the ones that could pass with a plugin that does nothing. About 30 tests of this kind each fail under at least one broken copy of the plugin that I ran them against.
+- **Old source:** I ran the range against `src` of 322bc21. The new tests that pass there guard rules that already held.
+- **Versions:** all 147 sequential cases of the range pass with Python 3.11.15, pytest 9.0.0 and pytest-xdist 3.8.0, with and without bytecode. The wordings and private attributes they use exist in both 9.0.0 and 9.2.0.
+- **Commands in the errors:** I ran the command of every asserted error of the range in its project. Each runs the whole group, apart from three kinds: the cases of finding 3, those where the fixture `NUMBERED` gives new ids each time, and projects whose tests fail by design.
+- **Repeated parameters (e):** nothing beyond finding 6.
+
+## Not done
+
+- Of the parallel cases of the range I ran only six, twice each, on the lowest versions.
+- Windows and the development version of pytest-xdist were judged by reading only.
+

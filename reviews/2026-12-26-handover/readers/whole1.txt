@@ -1,0 +1,95 @@
+Report of `whole1`: `tests/test_whole.py`, lines 1 to 2450.
+
+SPD = $SP. Line numbers are those of SPD/review at bb9cd80.
+
+**Most important:** one test new in bb9cd80 fails on the lowest supported versions as CI runs them (finding 1). It is at line 8455, outside my range; I found it through finding 2, which has the same cause.
+
+## Findings
+
+### 1. `tests/test_whole.py:8455` fails on Python 3.11 / pytest 9.0.0 when bytecode is written
+
+The test is `test_what_a_hook_gives_in_a_copy_of_a_file_of_the_file_itself_counts_there`.
+
+- **Rule:** CLAUDE.md: "run the tests with `python -m pytest`. A run of the tests passes only when every test passed". The two "lowest" jobs of `.github/workflows/tests.yml` (Python 3.11, pytest 9.0.0, pytest-xdist 3.8.0, Linux and Windows) run exactly that command. The workflow does not switch bytecode off.
+- **Cause:** lines 8483 and 8486 write two different `conftest.py` of exactly the same size: `gives("TestK", "test_1", "test_2")` and `gives("test_2", "*made", "test_1")`.
+  - pytest 9.0.0 accepts its cached bytecode when size and modification time in whole seconds agree (`_pytest/assertion/rewrite.py`, `_read_pyc`, lines 375-400). So the third run uses the second conftest.
+  - pytest 9.2.0 compares a hash of the source and is not affected.
+- **Result:** line 8487 gets 5 passed tests in place of 6.
+- **Confirmed** with Python 3.11.15, pytest 9.0.0 and pytest-xdist 3.8.0, in an environment of my own, on copies of `src/`, `test_whole.py` and `conftest.py` identical to SPD/review:
+
+| Run | Sequential | Parallel |
+|---|---|---|
+| 9.0.0, bytecode on (default) | 6 of 6 failed | 4 of 6 failed |
+| 9.0.0, `PYTHONDONTWRITEBYTECODE=1` | passed | passed |
+| 9.2.0 (Python 3.15), bytecode on | passed | passed |
+
+- **Why nobody saw it:** every known command sets `PYTHONDONTWRITEBYTECODE=1`.
+  - That is so in your brief, in `tests/mutation_check.py:6936`, and in the scripts that match the hand-over's whole runs on Python 3.11 (/root/pytest-waves-check/r6/tools/checks61.sh:12 and /root/pytest-waves-check/r6/wsl/checks61p.sh:9).
+  - So the hand-over's "1,775 passed" with pytest 9.0.0 holds only with bytecode off.
+- **Not tried:** Windows (the code is the same).
+- **How far it reaches:** I executed all test functions of `tests/test_*.py` with their asserts removed and a stub for `run`, and compared the `.py` files between runs. Only this test and the one of finding 2 have this shape.
+  - Nine functions did not run to their end in that tool. By a static look, none of them writes a Python file twice.
+- **Fix:** give the two texts different sizes, or let the `run` fixture switch bytecode off for the inner runs and their workers. The second also covers finding 2 and later tests.
+- **Before the push:** run the suite once on the lowest versions with bytecode on.
+
+### 2. `tests/test_whole.py:1328-1330`: on pytest 9.0.0 the second pass of the loop repeats the first
+
+The test is `test_classes_of_one_node_id_in_two_files_are_one_group_without_a_copy_of_either_file`.
+
+- **What is wrong:** the loop rewrites `test_a.py` with `'test_m.py'` and then `'test_n.py'`, which have equal size. The sequential run then never includes `test_n.py`, and the test passes.
+- **Confirmed** with a log line in the hook of my copy, Python 3.11 / pytest 9.0.0: bytecode on gives `test_m.py, test_m.py`; bytecode off gives `test_m.py, test_n.py`. The one parallel run was right.
+- **The test cannot notice it:** the expected count of 5 is the same with no copy at all.
+- The trap itself is real: with the copy rule of `_with_given` removed (`plugin.py:572`), the test fails.
+
+### 3. Lines 1562 (case "class"), 1584 and 1603 assert an accepted limit (low)
+
+- **Rule:** CLAUDE.md: "Record an accepted limit without a test, and do not assert it in a test that reaches its moment."
+- **The limit:** architecture line 55: "(Where the collector of the file is no `pytest.File`, the path is that of a `pytest.File` in it, if it exists, by which pytest collects that one itself, or else that of the directory. A limit, recorded without a test; open item 28.)" Open item 28, line 703, says the same.
+- **What the tests do:** they compare the whole error, with `pytest .` or `pytest pkg` "which runs the other tests there as well". In these projects the path of the file runs exactly the group:
+  - line 1562: the test shows it itself (`run("suites.yaml")`, 4 passed);
+  - line 1584: `pytest checks_a.py` runs 2 tests, `pytest .` 4 (I ran both);
+  - line 1603: `pytest pkg/suite.yaml` runs 2 tests, `pytest pkg` 3 (I ran both).
+- **Contradictions:** line 1672 avoids this on purpose ("The command, for one file, is a recorded limit"). The file's docstring says "none asserts an accepted limit" (line 21).
+- **Possible defence:** architecture line 56 states the directory as a rule for "a class that a plugin makes with no file above it, whatever path the plugin gives it". The documents then have it both as a rule and as an untested limit, and one of the two should go.
+
+### 4. The architecture contradicts itself about the test at line 612 (low)
+
+- Architecture line 27 calls the tests of another plugin's module collector (pytest-doctestplus) "a limit that the README states, recorded without a test".
+- Line 612 asserts the configuration error that follows from it, section 6 (line 200) lists that test, and bb9cd80 extended it.
+- The README promises this error (line 60), so the test is right. The words "recorded without a test" are out of date.
+
+### 5. Cases that check nothing of their own (question e, low)
+
+- **Line 1848:** the three paths `test_x_first.py`, `test_x.doc[first]` and `test_x.doc::first` are one case. None exists, and none is used. With either condition in `_first_file` (`classify.py:622`, `:623`) removed alone, all three pass; with both removed, all three fail.
+- **Line 1498, case "a module":** it passes with either guard removed alone (`plugin.py:603`, or `_file(node) in files` at `:610`) and fails only with both removed. For the guard at `:603`, only "a class in no file" notices.
+
+### 6. The file's docstring, lines 10-15 (very low)
+
+It names the kinds of tests that do not run both ways. Three on a whole collection run sequentially only and fit none of them: lines 9448, 9457 and 9467.
+
+### Tests that rest on decisions still open for the user
+
+- Line 371 (`--nf` with two tests of one node id): open item 28, line 678.
+- The tests with a `pytest.Class` outside a module (within lines 1251-1711): open item 23, line 551. README line 60 still names the file group alone.
+
+## Covered
+
+**Read completely:** all 68 test functions of the range and their helpers, README, architecture sections 1 to 6, items 21, 23, 24 and 28, item 25 up to decision 6, `classify.py` and `plugin.py`. Apart from the above, name, docstring, body and documents agree.
+
+**Traps confirmed:** I broke the rule in a copy of `src/`, and the single test failed as it should.
+- Lines 387, 479 (wave and kind), 566, 629, 841, 1116, 1138, 1315, 1360, 1395, 1436, 1449.
+- Lines 1467 (all three kinds), 1499, 1570, 1589, 1647, 1681, 1811, 1916, 1936.
+- Lines 2104, 2140, 2168, 2365 (18 cases), 2374.
+- Line 2249: a control run shows that `STRICT` does turn the warning into the error.
+- Line 1647 also holds with the two arguments in the other order.
+
+The remaining tests mostly compare the whole error line, so they cannot pass with a plugin that does nothing, a broken project or another error.
+
+**Lowest versions:** about 110 sequential cases of my range pass on Python 3.11 / pytest 9.0.0 / pytest-xdist 3.8.0, 81 of them with bytecode on.
+
+**Removed test:** `test_collector_whose_node_id_has_a_report_is_not_collected_again` is gone by name in bb9cd80. It still passes on the new source, and its content is now at line 2828.
+
+**Not reached:** Windows, the development version of pytest-xdist, the parallel variants on the lowest versions (except findings 1 and 2), and items 26 and 27 and the rest of item 25.
+
+I changed nothing outside SPD/agents/whole1. The scripts are in SPD/agents/whole1/tools: `make.py` (broken copies), `one.sh` (one test on a copy) and `dry.py` (the search for files of equal size).
+

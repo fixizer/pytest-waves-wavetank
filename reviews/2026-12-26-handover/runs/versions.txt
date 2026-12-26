@@ -1,0 +1,7 @@
+pymain exit 1 267 s: 3.15.2 10.0.0.dev313+gb252dc21d 3.9.0 $SP/review/src/pytest_waves/__init__.py | 7 failed, 1768 passed, 1224 warnings in 266.31s (0:04:26)
+dev exit 0 270 s: 3.15.2 9.2.0 3.9.1.dev10+ga0764f3e6 $SP/review/src/pytest_waves/__init__.py | 1775 passed in 270.04s (0:04:30)
+low311 exit 0 194 s: 3.11.15 9.0.0 3.8.0 $SP/review/src/pytest_waves/__init__.py | 1775 passed in 193.68s (0:03:13)
+py314 exit 0 290 s: 3.14.11 9.2.0 3.9.0 $SP/review/src/pytest_waves/__init__.py | 1775 passed in 289.68s (0:04:49)
+py313 exit 0 291 s: 3.13.5 9.2.0 3.9.0 $SP/review/src/pytest_waves/__init__.py | 1775 passed in 290.23s (0:04:50)
+py312 exit 0 311 s: 3.12.16 9.2.0 3.9.0 $SP/review/src/pytest_waves/__init__.py | 1775 passed in 309.39s (0:05:09)
+x380 exit 0 244 s: 3.15.2 9.2.0 3.8.0 $SP/review/src/pytest_waves/__init__.py | 1775 passed in 243.04s (0:04:03)

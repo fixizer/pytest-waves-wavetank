@@ -1,0 +1,362 @@
+diff --git a/src/pytest_waves/classify.py b/src/pytest_waves/classify.py
+index 7b2630d..47898fa 100644
+--- a/src/pytest_waves/classify.py
++++ b/src/pytest_waves/classify.py
+@@ -156,7 +156,9 @@ def classify(
+     whole_values: dict[Group, dict[bool, str]] = {}
+     for item in items:
+         wave = _wave(item, waves, default)
+-        group = groups[item.nodeid] = Group(wave, *_group(item))
++        group = Group(wave, *_group(item))
++        if groups.setdefault(item.nodeid, group) != group:
++            raise _two_groups(item.nodeid, groups[item.nodeid], group)
+         selected.append((item, group))
+         stop_values.setdefault(group, {}).setdefault(_stops(item), item.nodeid)
+         whole_values.setdefault(group, {}).setdefault(_whole(item, group.kind), item.nodeid)
+@@ -676,6 +678,33 @@ def _one_node_id(config: pytest.Config, nodeid: str, first: Path, second: Path)
+     )
+ 
+ 
++def _two_groups(nodeid: str, first: Group, second: Group) -> pytest.UsageError:
++    """The error for two selected tests with one node id in two groups."""
++    names = " and ".join(f"the {title(group)} {group.key!r} of wave {group.wave!r}" for group in (first, second))
++    return pytest.UsageError(
++        f"two tests have the same node id, {nodeid!r}, but not the same group: {names}. pytest-waves tells tests apart by their "
++        "node ids: rename one of the two, or put both in one group of one wave"
++    )
++
++
++def unknown(nodeid: str) -> pytest.UsageError:
++    """The error for a test of the run whose node id was not there when the tests were classified."""
++    return pytest.UsageError(
++        f"{nodeid}: a hook put this test into the run, or gave it this node id, after pytest-waves had read the tests at the end "
++        "of the collection, so its wave is not known. Do it in pytest_collection_modifyitems instead; with anyio, put its marker "
++        "in the test file or set anyio_mode = auto"
++    )
++
++
++def moved(nodeid: str) -> pytest.UsageError:
++    """The error for a test of the run in a place where pytest-waves had put a test of another group, or none."""
++    return pytest.UsageError(
++        f"{nodeid}: a hook put this test in a place that is not its group's, after pytest-waves had put the tests in order at the "
++        "end of the collection, so the waves and the groups would not run in their order. Do it in pytest_collection_modifyitems "
++        "instead"
++    )
++
++
+ def _from_run(config: pytest.Config, path: Path) -> str:
+     """A path as the user would give it to a run from the directory of this run.
+ 
+diff --git a/src/pytest_waves/plugin.py b/src/pytest_waves/plugin.py
+index 00509b2..a992d51 100644
+--- a/src/pytest_waves/plugin.py
++++ b/src/pytest_waves/plugin.py
+@@ -54,7 +54,7 @@ import pytest
+ from _pytest.runner import collect_one_node
+ 
+ from pytest_waves.channel import Channel, Verdict
+-from pytest_waves.classify import Classification, Group, classify, collectors_of_groups, title
++from pytest_waves.classify import Classification, Group, classify, collectors_of_groups, moved, title, unknown
+ from pytest_waves.scheduler import WaveScheduling
+ from pytest_waves.state import Failures, WaveState
+ 
+@@ -65,6 +65,11 @@ if TYPE_CHECKING:
+ #: of the channel and the number that the controller gave it.
+ _CHANNEL = "waves_channel"
+ _WORKER = "waves_worker"
++#: The key under which the controller finds, in the output of a worker, the error of a test that a hook put into its run or moved.
++_ERROR = "waves_error"
++
++#: The attribute of each classified test that holds the node id it was classified under: a hook can change it while the test runs.
++_TEST = "_waves_test"
+ 
+ 
+ def pytest_addoption(parser: pytest.Parser) -> None:
+@@ -142,6 +147,8 @@ class _Run:
+         self._failures = Failures()
+         #: The skip of each test that this process skipped, with its cause, until the setup report takes it.
+         self._skips: dict[str, dict[str, object]] = {}
++        #: The test whose protocol is under way in this process.
++        self._running: pytest.Item | None = None
+         #: The children of the collectors' reports, for whole-group selection (open item 21).  The copy
+         #: is kept for the session: the reports of an earlier collection of the session count (decision 25).
+         self._collection = _Collection()
+@@ -261,6 +268,9 @@ class _Run:
+                     self.classification.waves, self.classification.continue_on_failure, self._failures
+                 )
+             _put_in_order(session.items, self.classification)
++            for item in session.items:
++                setattr(item, _TEST, item.nodeid)
++            self._order = [self.classification.groups[item.nodeid] for item in session.items]
+ 
+     @property
+     def sequential(self) -> bool:
+@@ -272,6 +282,35 @@ class _Run:
+         """
+         return self._state is not None
+ 
++    def unknown(self, items: Iterable[pytest.Item]) -> pytest.UsageError | None:
++        """The error for the first of the tests whose node id was not classified, or that is not with its group, or None."""
++        if self.classification is not None:
++            groups = self.classification.groups
++            for item in items:
++                if item.nodeid not in groups:
++                    return unknown(item.nodeid)
++            order = iter(self._order)
++            for item in items:
++                if groups[item.nodeid] not in order:  # goes on in the order: a test can be gone, or change places in its group
++                    return moved(item.nodeid)
++        return None
++
++    @pytest.hookimpl(wrapper=True, tryfirst=True, specname="pytest_runtest_protocol")
++    def pytest_runtest_protocol_of(self, item: pytest.Item) -> Generator[None, object, object]:
++        """Note the test that runs, for the reports of it that have another node id."""
++        test = self._test_of(item)
++        if self.classification is not None and test is None:
++            error = unknown(item.nodeid)
++            if self.worker is not None:
++                # The controller ends the run with it: pytest-xdist 3.8.0 takes this worker for one that ended normally.
++                item.config.workeroutput[_ERROR] = str(error)
++            raise error
++        around, self._running = self._running, item  # a plugin can run a test inside another
++        try:
++            return (yield)
++        finally:
++            self._running = around
++
+     @pytest.hookimpl(tryfirst=True)
+     def pytest_runtest_protocol(self, item: pytest.Item, nextitem: pytest.Item | None) -> bool | None:
+         """In a worker, leave out a test released without a next item before its wave had a verdict.
+@@ -286,7 +325,7 @@ class _Run:
+         run nor reported.
+         """
+         if self.worker is not None and nextitem is None:
+-            wave = self._wave(item.nodeid)
++            wave = self._wave(self._test_of(item))
+             if wave is not None and self._verdict(wave) is None:
+                 return True
+         return None
+@@ -309,9 +348,11 @@ class _Run:
+         and its group, which are those of this test.  The reason of a stop
+         says the kind of a named group and of a file group (see classify.title).
+         """
+-        wave = self._wave(item.nodeid)
++        test = self._test_of(item)
++        wave = self._wave(test)
+         if wave is None:
+             return
++        self._skips.pop(test, None)
+         if self._state is not None:
+             cause = self._state.blocked_by(wave)
+         else:
+@@ -321,12 +362,12 @@ class _Run:
+                 pytest.fail(message, pytrace=False)
+             cause = verdict.blocked_by
+         if cause is not None:
+-            self._skips[item.nodeid] = {"kind": "blocked", "cause": _place(cause, None, None)}
++            self._skips[test] = {"kind": "blocked", "cause": _place(cause, None, None)}
+             pytest.skip(f"wave {wave!r} is blocked: wave {cause!r} failed")
+-        group = self.classification.groups[item.nodeid]
++        group = self.classification.groups[test]
+         failed = self._failures.first(group) if group in self.classification.stops else None
+         if failed is not None:
+-            self._skips[item.nodeid] = {"kind": "stopped", "cause": _place(group.wave, group, failed)}
++            self._skips[test] = {"kind": "stopped", "cause": _place(group.wave, group, failed)}
+             pytest.skip(f"{title(group)} {group.key!r} is stopped: {failed} failed")
+ 
+     @pytest.hookimpl(wrapper=True, trylast=True)
+@@ -352,11 +393,20 @@ class _Run:
+         plugin registers later.  That is an accepted limit (open item 19).
+         """
+         report = yield
+-        group = self.classification.groups.get(item.nodeid) if self.classification is not None else None
+-        if group is not None:
+-            report.waves = _attribute(group, self._skips.pop(item.nodeid, None))
++        self._put_attribute(report, self._test_of(item))
+         return report
+ 
++    def _put_attribute(self, report: pytest.TestReport, test: str | None) -> None:
++        if test is not None:
++            report.waves = _attribute(self.classification.groups[test], self._skips.get(test) if report.when == "setup" else None)
++
++    @pytest.hookimpl(wrapper=True, tryfirst=True, specname="pytest_runtest_logreport")
++    def pytest_runtest_logreport_of(self, report: pytest.TestReport) -> Generator[None, object, object]:
++        """Put the attribute on a report that comes here without it, as one that a plugin made itself, before any plugin sees it."""
++        if not hasattr(report, "waves"):
++            self._put_attribute(report, self._test(report.nodeid))
++        return (yield)
++
+     def pytest_runtest_logstart(self, nodeid: str) -> None:
+         """Take the start of a test, or of an attempt that a plugin makes of it, for the failures that count.
+ 
+@@ -364,7 +414,9 @@ class _Run:
+         tests here as well, but it takes no reports here (see
+         pytest_runtest_logreport), so nothing rests on them.
+         """
+-        self._failures.start(nodeid)
++        test = self._test(nodeid)
++        if test is not None:
++            self._failures.start(test)
+ 
+     def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
+         """Take a report of a test that this process runs, for the wave state and for the stop of its group.
+@@ -376,15 +428,26 @@ class _Run:
+         the reports of the workers here as well, but it has no classification
+         of its own and does nothing with them.
+         """
+-        group = self.classification.groups.get(report.nodeid) if self.classification is not None else None
+-        if group is not None:
+-            self._failures.add(group, report)
++        test = self._test(report.nodeid)
++        if test is not None:
++            self._failures.add(self.classification.groups[test], report, test)
+ 
+-    def _wave(self, nodeid: str) -> str | None:
++    def _test_of(self, item: pytest.Item) -> str | None:
++        """The test that the item is, by the node id it was classified under, or None for one that was not classified."""
+         if self.classification is None:
+             return None
+-        group = self.classification.groups.get(nodeid)
+-        return group.wave if group is not None else None
++        test = getattr(item, _TEST, item.nodeid)
++        return test if test in self.classification.groups else None
++
++    def _test(self, nodeid: str) -> str | None:
++        """The test that a report or a start with this node id is of: the one that runs, unless another was classified under it."""
++        tests = self.classification.groups if self.classification is not None else ()
++        if self._running is not None and (nodeid == self._running.nodeid or nodeid not in tests):
++            return self._test_of(self._running)  # it can have got the node id of another test
++        return nodeid if nodeid in tests else None
++
++    def _wave(self, test: str | None) -> str | None:
++        return self.classification.groups[test].wave if test is not None else None
+ 
+     def _verdict(self, wave: str) -> Verdict | None:
+         """In a worker: the verdict for the wave, or None if the controller has not written it."""
+@@ -1002,6 +1065,8 @@ class _Controller:
+         pytest-xdist gives a worker that collected different tests.  A worker
+         that exits normally comes here with no error.
+         """
++        if error is None and _ERROR in getattr(node, "workeroutput", {}):
++            raise pytest.UsageError(node.workeroutput[_ERROR])
+         if error is None or self._scheduler is None or self._scheduler.crash_item(node) is not None:
+             return
+         worker = node.workerinput["workerid"]
+@@ -1083,17 +1148,26 @@ def pytest_runtestloop(session: pytest.Session) -> bool | None:
+     """
+     config = session.config
+     run = config.stash.get(_run_key, None)
++    if (
++        run is not None
++        and run.sequential
++        and config.getoption("continue_on_collection_errors")
++        and not config.getoption("waves_plan")
++        and not config.getoption("collectonly")
++    ):
++        _stop_after_collection_errors(session)
++    in_worker = run is not None and run.worker is not None
++    if session.testsfailed and (in_worker or not config.getoption("continue_on_collection_errors")):
++        return None  # pytest stops the run because of the collection errors, or the scheduler does
++    error = run.unknown(session.items) if run is not None else None
++    if error is not None:
++        if run.worker is None:
++            raise error
++        # The controller ends the run with it when the worker has ended, which it does now, before it runs a test.
++        config.workeroutput[_ERROR] = str(error)
++        return True
+     if not config.getoption("waves_plan"):
+-        if (
+-            run is not None
+-            and run.sequential
+-            and config.getoption("continue_on_collection_errors")
+-            and not config.getoption("collectonly")
+-        ):
+-            _stop_after_collection_errors(session)
+         return None
+-    if session.testsfailed and not config.getoption("continue_on_collection_errors"):
+-        return None  # pytest stops the run because of the collection errors
+     lines: Iterable[str]
+     if run is None:
+         lines = ["no plan: pytest-waves is turned off (--no-waves)"]
+diff --git a/src/pytest_waves/scheduler.py b/src/pytest_waves/scheduler.py
+index 78ee2c7..9fb7b23 100644
+--- a/src/pytest_waves/scheduler.py
++++ b/src/pytest_waves/scheduler.py
+@@ -46,7 +46,7 @@ from typing import TYPE_CHECKING
+ import pytest
+ 
+ from pytest_waves.channel import Channel
+-from pytest_waves.classify import Classification, Group
++from pytest_waves.classify import Classification, Group, unknown
+ from pytest_waves.state import Failures, WaveState
+ 
+ if TYPE_CHECKING:
+@@ -177,11 +177,20 @@ class WaveScheduling:
+         that stops at its first failure is needed for the crash item: the
+         worker that runs the group skips the tests after it.
+         """
+-        self._failures.add(self.classification.groups[report.nodeid], report)
++        test = report.nodeid
++        sent = self._sent.get(getattr(report, "node", None))
++        if sent:
++            # A worker sends only reports of the test that it runs, which can have got another node id.
++            test = self._collections[report.node][sent[0]]
++            self._started.add(test)
++        elif test not in self.classification.groups:
++            return  # a plugin of the controller made it, or gave the report of a crash another node id
++        self._failures.add(self.classification.groups[test], report, test)
+ 
+     def mark_test_complete(self, node: WorkerController, item_index: int, duration: float = 0) -> None:
+         """A worker has finished a test: its reports have all arrived."""
+         self._sent[node].remove(item_index)
++        self._failures.start(self._collections[node][item_index])  # its failures stay: another test can have its node id
+         self._unfinished[self._wave[item_index]] -= 1
+         self._pass_finished_waves()
+         self._send()
+@@ -260,8 +269,9 @@ class WaveScheduling:
+         start of each attempt as well, and a failure counts only if its
+         attempt is not run again (see state.Failures).
+         """
+-        self._started.add(nodeid)
+-        self._failures.start(nodeid)
++        if nodeid in self.classification.groups:  # else a test that has got another node id: its reports tell which
++            self._started.add(nodeid)
++            self._failures.start(nodeid)
+ 
+     def remove_pending_tests_from_node(self, node: WorkerController, indices: Sequence[int]) -> None:
+         """pytest-xdist calls this only after the steal command, which this scheduler does not send."""
+@@ -289,6 +299,8 @@ class WaveScheduling:
+         position = {wave: index for index, wave in enumerate(self.classification.waves)}
+         groups: dict[Group, list[int]] = {}
+         for index, nodeid in enumerate(tests):
++            if nodeid not in self.classification.groups:
++                raise unknown(nodeid)
+             groups.setdefault(self.classification.groups[nodeid], []).append(index)
+         self._unassigned = [[] for _ in position]
+         self._unfinished = [0 for _ in position]
+diff --git a/src/pytest_waves/state.py b/src/pytest_waves/state.py
+index 2dc5d36..fe99005 100644
+--- a/src/pytest_waves/state.py
++++ b/src/pytest_waves/state.py
+@@ -54,9 +54,9 @@ class Failures:
+         """Take the start of a test (pytest_runtest_logstart), which a plugin gives again for each attempt."""
+         self._since_start[nodeid] = []
+ 
+-    def add(self, group: Group, report: pytest.TestReport) -> None:
+-        """Take a report of a test of ``group``, for the group and for its wave."""
+-        since_start = self._since_start.setdefault(report.nodeid, [])
++    def add(self, group: Group, report: pytest.TestReport, test: str) -> None:
++        """Take a report of ``test``, a test of ``group``, for the group and for its wave: the report can have another node id."""
++        since_start = self._since_start.setdefault(test, [])
+         if report.outcome == "rerun":
+             for number in since_start:
+                 del self._failed[group.wave][number], self._failed[group][number]
+@@ -64,7 +64,7 @@ class Failures:
+         elif counts_as_failure(report):
+             self._number += 1
+             for owner in (group.wave, group):
+-                self._failed.setdefault(owner, {})[self._number] = report.nodeid
++                self._failed.setdefault(owner, {})[self._number] = test
+             since_start.append(self._number)
+ 
+     def first(self, owner: str | Group) -> str | None:

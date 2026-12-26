@@ -1,0 +1,62 @@
+Report of `others`. Paths: SPD = $SP. Tests are in SPD/review/tests/, my files in SPD/agents/others/. Unless I say otherwise, runs used Python 3.15.2, pytest 9.2.0, pytest-xdist 3.9.0.
+
+Summary: no wrong behaviour in the code. One rule is not tested (finding 1, your special point). The other four findings are small.
+
+## Findings
+
+**1. tests/test_files.py:231, answer to your special point: NO. The code is right, but the test would not notice the weaker repair.**
+
+`test_test_that_answers_getparent_itself_is_in_the_file_group_of_its_file` has `guide.rst` and `test_m.py` directly in the root directory, beside a group by module. It has nothing below a directory with "::" and no group by class, in either mode.
+
+- **Rule:** architecture section 2 makes the key of a file group "the node id of its file". Your block (SPD/raw-sybil.txt 2.3) asked for the check "also below a directory with "::" in its name". The hand-over report (/root/pytest-waves-check/r6/report-handover.md:76) says the worker never got that block.
+- **Weaker repair (your 2.2), as a copy in `src-weak`:** `file = node.getparent(pytest.File)`, then `if file is None: return None`.
+  - The test passes with it (2 passed), and so do all of test_files.py and test_node_ids.py (85 passed).
+  - No other test can notice it: test_files.py:241 is the only `def getparent` in tests/.
+  - The mutation list has no entry for it. The entry near mutation_check.py:4203 puts `getparent` back without the None check, which crashes.
+- **Scenario, real sybil 10.2.0 (Python 3.13.5, project `p2`), same result sequentially and with `-n 2`.** `a::b/` holds guide.rst, test_m.py (by module) and test_c.py (a class, by class), both groups with both keywords:
+  - bb9cd80: `a::b/test_m.py::line:3,column:1 {'kind': 'file', 'key': 'a::b/test_m.py'}`, and guide.rst and test_c.py likewise; the functions are in `('module', 'a::b/test_m.py')` and `('class', 'a::b/test_c.py::TestC')`.
+  - weaker repair: all three examples get `{'kind': 'file', 'key': 'a'}`, one group for three files.
+  - bb9cd80 is also right in a package below `a::b` (`p2b`) and with a stand-in whose examples get a marker by module or by class (`p1`).
+- **A fix that I tried:** SPD/agents/others/copy/tests/test_files.py gives the test a parameter `directory` ("" and, not on Windows, "api::v1/") and adds a class by class to the module. With bb9cd80 4 passed; with the weaker repair both `api::v1/` cases fail. The run of the example alone must stay in the root case, since pytest takes no path with "::". An entry with the weaker repair is missing as well.
+- **What checks "::" today, in both modes:** test_files.py:821 (modules and plain `pytest.File` tests), test_files.py:877 (tests that a hook adds), test_whole.py:939 (by module and by class, pytest's own collectors only).
+- **Correction to the description in the task:** the parent of a sybil example is the `SybilFile` itself. What is special is only its own `getparent`. Items under a second collector of a file are tested at test_files.py:332 and :350, also not below "::". I know of no wrong variant that only such a case would show.
+
+**2. tests/test_reruns.py:28-30, false comment, and two exit code assertions that prove nothing (:430, :476).**
+
+The comment says that the stand-in takes failed subtests out of pytest's counts "only in the process that runs the test, so no test here looks at the exit code of a run in which a subtest failed first and passed then".
+
+- The stand-in leaves them in the count in a sequential run too. The project of :422 without its crash ends with exit code 1 and "1 failed, 3 passed, 1 rerun", sequentially and with `-n 2`. With the real pytest-rerunfailures 16.7 (`p7`) both runs end with 0.
+- The tests at :422 and :454 do assert `result.ret == TESTS_FAILED` in runs whose first attempt has a failed subtest, so they would get 1 without the crash as well.
+- Their other assertions (outcome, `collection_errors == []`, the crash line) do reach the rule.
+
+**3. tests/test_parallel.py:550, the sign check at :584-587 is empty in both "another order" cases.**
+
+The difference of [a, b, c] and [c, a, b] has both `+test_c.py::test_1` and `-test_c.py::test_1`, so either sign passes. I swapped the two lists in `_difference` (scheduler.py:409) but kept the labels: only "a test missing" fails, 2 passed. The rule is covered by that one case; the comment is untrue for the other two.
+
+**4. Two parallel halves that cannot fail for their rule. Both rules are covered elsewhere.**
+
+- **tests/test_collection_errors.py:184 [stop-parallel]:** with `-n 2` pytest never calls the conftest's `pytest_runtestloop`, not even without pytest-waves (checked with a file that the hook leaves, `p6`). Without `tryfirst=True` on the plugin's hook, the other three cases fail and this one passes.
+- **tests/test_stop.py:369 [parallel]:** the two groups are on two workers, each with its own failures. With a stop looked up by wave and key without the kind, [sequential] fails and [parallel] passes. test_parallel.py:1658 (`-n 1`) fails with it, so the parallel rule is covered there.
+
+**5. Very minor: tests/test_reruns.py:26 "It keeps the order of the plugin's reports" is not exact in one case.**
+
+I compared the events of 11 cases with pytest-rerunfailures 16.7, and 10 are identical. In `IN_ONE_OTHER_PHASE["setup"]` (:173) the real plugin gives no report of the failed subtest in the first attempt, since its own makereport raises AttributeError (`_rerun_condition_excinfos`). In the second attempt with `--reruns 2` it gives exactly the stand-in's order, and pytest-waves passes there. So the tested state is real.
+
+## Covered and found right
+
+**Read completely:** README, concept, architecture 1-6, open items 18, 19 and 22-28, plan section 6, all of src/pytest_waves, conftest.py, test_files, test_node_ids, test_reruns, test_parallel, test_stop, test_plan and test_state. In the other files of my subject, every changed or new test.
+
+- **(a) Plugin that does nothing:** 213 of my tests fail and 82 pass. Those 82 are tests that something does not happen, or pytest's own behaviour. I broke the rules behind them the opposite way in about 20 copies, and each break was noticed, apart from the case in finding 4.
+- **(a) Luck of times:** none found. The orders are fixed by the scheduler's first two passes, by `-n 1`, by one group on one worker, or by files that a plugin of the controller leaves, with the "missed-*" files asserted absent.
+- **(b), (c):** I found no assertion that the documents contradict, and none of an accepted limit; limits appear only in comments. The behaviour for a file collected inside another file is asserted as the open proposal of item 28.
+- **(d) Lowest versions** (Python 3.11.15, pytest 9.0.0, pytest-xdist 3.8.0): test_reruns and test_node_ids 104 passed, test_files 42, the changed tests of test_parallel 48, those of the other files 101. With Python 3.15.2, pytest 9.2.0 and pytest-xdist 3.8.0: test_reruns and the changed tests of test_parallel, 109 passed.
+- **Other `getparent` calls in src/:** I went through them with sybil in mind; each gives what it should.
+
+## Not covered
+
+- Windows only by reading; I found nothing there. The five commits are not pushed, so CI has not run them.
+- The development version of pytest-xdist was not available.
+- Open item 21 read only in parts, and test_whole.py only at 925-1048 and 1795-1880.
+
+SPD/review is unchanged (`git status` is empty). I wrote nothing outside SPD/agents/others, and nothing of mine is still running.
+

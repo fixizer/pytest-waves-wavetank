@@ -1,0 +1,177 @@
+{
+ "findings": [
+  {
+   "id": "C1",
+   "place": "5.1 (with 1.4)",
+   "problem": "Nothing in this part asks for the whole suite on the commits of sections 2 to 4. The checks that 5.1 names have only 'the three test files in the three environments' (test_whole, test_files, test_node_ids). Section 3 changes or adds tests in other files as well, 6.1 comes only 'for the last commit of the round' (1.4), which is in the second part, and a push for CI is optional (1.3). The sweep does not close this: it has no control run and takes every failing test for a kill, so a test that this round breaks in another file would look like kills. A commit of documents alone has no check named, though 2.8 changes the README. The earlier draft had this (7.3).",
+   "evidence": "blocks/322bc21-after-check-handover.txt, 2.2: 'the three test files in the three environments'. findings.md lines 145 to 148 change tests/test_reruns.py:28, 430, 476; tests/test_parallel.py:584; tests/test_collection_errors.py:184; tests/test_stop.py:369. findings.md lines 192 to 198 ask for tests for classify.py:704, plugin.py:1106, plugin.py:1008 and scheduler.py:167, which belong into test_configuration.py, test_plan.py and test_parallel.py. /root/pytest-waves-check/r6/tools/quick_sweep.py: `if code == 1 and failed: verdict = \"killed\"`, and no run without a change. CLAUDE.md line 61: '`python -m pytest`, when the README changed'. block-draft-1.txt line 93 (7.3): 'the checks of 2.2 of the hand-over block, and 6.1 of the block in force with 1.4'.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "Before a commit that changes src/, a test or the list: the checks of 2.2 of the hand-over block, with the whole suite (-n 4) in the three environments in place of its three test files, since this round changes tests in other files as well and the sweep takes every failing test for a kill; and review rounds of your own on what is new since D3, as before; for shapes of points 3 and 4c, 4.3 holds. Before a commit of documents alone: the three document scripts, and `python -m pytest` where the README changed. All of these on a copy of the commit, without the texts that wait in your checkout."
+  },
+  {
+   "id": "C2",
+   "place": "3.5",
+   "problem": "'For the rest ... an assertion that shows what the hook did, where one line does it' fits only the eight tests that have a hook (7935, 7966, 8412, 9337, 9448, 9467, 9622, 9650). About half of H8 has neither a named repair nor a hook to show, so the sentence says nothing for it, and 'where one line does it' lets it lie. H8 has no 'To do' in findings.md either (nor have H9 and H10), against the first sentence of section 3 ('findings.md has for each what is wrong, the runs and \"To do\"').",
+   "evidence": "findings.md lines 130 to 151: a repair is named only for 3723, 6201, 9298 and 2872. Read in the tests at D3: tests/test_whole.py:2577-2578 (`if not run.parallel: assert \"warning\" not in ...`) cannot fail after a run under STRICT; tests/test_parallel.py:584-587, in the two cases of another order the test of test_c.py stands in the difference with both signs (readers/others.txt, 3); tests/test_reruns.py:430 and 476 assert exit code 1, which the failed subtest of the first attempt gives without the crash as well (readers/others.txt, 2). The others: readers/whole1.txt lines 63 and 64, whole2.txt lines 51 to 57, whole3.txt lines 47 to 54, others.txt lines 38 and 39.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "H8: tests that prove less than they say. Put right what findings.md names a repair for (3723, 6201, 9298, 2872). Those that would pass if pytest no longer called their hook (7935, 7966, 8412, 9337, 9448, 9467, 9622, 9650) get an assertion that shows what the hook did. The others have no hook to show. An assertion that cannot fail (2577; the sign at tests/test_parallel.py:584 for the two cases of another order; the exit codes at tests/test_reruns.py:430 and 476, whose comment at 28 to 30 is corrected) and a case that adds nothing (1498 \"a module\", two of the three of 1848, two of 6464 in each mode, 7014 \"kept.txt\", tests/test_collection_errors.py:184 (stop) and tests/test_stop.py:369, both in parallel) are made to fail for their rule, and go out only where another test has that rule, with a word in the hand-over. A case of ONE_NODE_ID (3762, 3978) tests what its name says or gets a name that says what it tests, with architecture line 213; the one that tests nothing of its own goes. The docstring of tests/test_whole.py (10 to 15) names 9448, 9457 and 9467."
+  },
+  {
+   "id": "C3",
+   "place": "4.3",
+   "problem": "'becomes a line of the table and no code' does not say whether the two exceptions of the hand-over block still hold: a run that ends with an internal error which --no-waves does not have, and a case that pytest alone or a known plugin brings about. Read as it stands, an internal error that a review round finds in a hook's shape is only recorded. The user decided on what the rule gets wrong (missed tests and refused runs, by the table), and was not asked about internal errors.",
+   "evidence": "blocks/322bc21-after-check-handover.txt, 2.1, second bullet: 'Two kinds you still put right, where a small change does it ...: a run that ends with an internal error, but not with --no-waves ..., and a case that pytest alone or a plugin that you know brings about. Where no small change does it, the case is a point of its own.' sybil and pytest-pyspec were put right by it (hand-over report, section 2), and H2 of this review (pytest-testmon) is such a case. points.md lines 119 and 120: 'the rule of D3 stays, no further rule; what it gets wrong is recorded as limits'.",
+   "severity": "serious",
+   "certainty": "likely",
+   "words": "When a review round of yours finds one more shape of this kind, it becomes a line of the table and no code. The two kinds that 2.1 of the hand-over block excepts stay excepted: a run that ends with an internal error but not with --no-waves, and a case that pytest alone or a plugin that you know brings about. A small change puts them right, with its test and entry; where none does, the case is a point for the user."
+  },
+  {
+   "id": "C4",
+   "place": "2 (first sentence), 2.7, 2.9",
+   "problem": "'Each goes into open item 28' sends 2.7 and 2.9 to the wrong place: decisions on how the check runs stand in plan section 6. Decision 7.5, which 2.9 changes, stands in no document yet, so in item 28 the change would have nothing that it changes. And the block does not name the sentence of the plan that 2.7 contradicts.",
+   "evidence": "Items line 689: 'The same day the user decided how the next full check runs and what the documents record of the check of 322bc21 (the plan document, §6).' Block in force, 5.5: 'plan section 6 the decisions 7.5 and 7.6, each with its date and its rejected alternative'. A search of D3 and of the waiting texts finds no sentence on the check with -n 4 or on the second look. reviews/2026-12-25-use-of-the-pc/notes.md: 'the procedure of plan section 6 gets that rule'. Plan line 195, last sentence: 'Before the review, the new and changed entries of the stage run by name, in parts (architecture §7).' The earlier draft had it in 6.9 ('Decision 2.9 with its rejected alternatives and its date' among the changes of plan section 6). CLAUDE.md line 30 asks a review for 'the entries of the mutation check for the code that changed', of which 2.7 does not speak.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "2.1 to 2.6 and 2.8 go into open item 28, each with its date and its rejected alternative, in place of what says there that it is not decided (the lines as listed here), and the sentences of item 21 that D3 marked get the decision in their notes. 2.7 and 2.9 are about how the check runs: they go into plan section 6, each with its date and its rejected alternative, beside 7.5 and 7.6 of the block in force and with the documents of the second part, and items line 689 names them. Plan line 195 (\"Before the review, the new and changed entries of the stage run by name, in parts\") gets a dated note with 2.7."
+  },
+  {
+   "id": "C5",
+   "place": "4.1 and 4.2 (H5)",
+   "problem": "H5 has a second direction that neither the block nor findings.md names: a module class that leaves a test out and tells pytest so has every run refused, the command of the error included. And 4.2 counts five sentences that H5 contradicts; readers/docs.txt lists architecture line 59 as well.",
+   "evidence": "My runs: a module class that takes the module's tests through `session.genitems` and leaves test_3 out. D3 without `pytest_deselected`: 2 passed, exit 0 (`pytest`, `pytest test_m.py`, `-n 2`). D3 with `pytest_deselected(items=out)`: exit 4 in all three, naming test_3 with the command `pytest test_m.py`, which ends the same way. 322bc21: the error in all six. The same in readers/docs.txt, finding 1, scenario B. Architecture line 223 says of such a class: 'the other two are the whole group, by module and by class'. Architecture line 59: a test that a hook adds in `pytest_collection_modifyitems` 'is not among the tests of its group when the selection leaves it out'; REVIEW/projects/shard with `-k test_1` ends with the error that names that test, exit 4 (D3 and 322bc21).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "In 4.1, in place of \"H5;\": \"H5 in both directions: a test that a plugin leaves out without `pytest_deselected` passes unseen, and a module class that takes the tests of the module through `session.genitems`, leaves one out and tells pytest so has every run refused, that of the command as well (readers/docs.txt, 1, scenario B; on 322bc21 the error in both);\" In 4.2: \"H5 contradicts six sentences: architecture lines 35, 36, 41 and 59 and plugin.py:636 are corrected (59: a test that the session collected for the hook is among the tests of its group where pytest was told that it is left out), and items line 410 ... gets a dated note.\" Architecture line 223 says 'where the class does not tell pytest'."
+  },
+  {
+   "id": "C6",
+   "place": "4.1 (H9, 3)",
+   "problem": "The repair of H9, 3 only narrows the sentence of items line 700 to 'the module and the file'. The wrong ending behind it stands in no list: a test that answers `getparent` itself and stands in a class is not in the group of its class, so a partial selection of a group by class passes; the same for the directory. To leave it, and not to read these from `listchain` as well, is a choice about behaviour that the user was not asked about and that the block does not mark as one.",
+   "evidence": "My runs of REVIEW/projects/getparent-in-a-class on D3 and 322bc21: `-k \"test_1 or test_2\" test_k.py` gives '2 passed, 1 deselected', exit 0; `--waves-plan` has test_k.py::TestK::example in 'group test_k.py' beside 'group test_k.py::TestK (no partial selection)'. A small project below a directory `api::v1` on D3: a plain added item is in 'file group api::v1', one with its own getparent in 'file group api' (322bc21: both 'api'). README line 59 ('grouped by the class that directly contains them'), architecture lines 26 ('is a test of that class') and 27 ('the node id of the directory that it is added under'); classify.py:245, 264, 284, 336, 411, 503, 511, 586; readers/docs.txt, finding 2: 'Either the code reads these from `listchain` as well, or items:700 says \"the module and the file\"'.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add to 4.1: \"and H9, 3: a test that answers `getparent` itself and stands in a class is in the group of its module and not in that of the class, so a selection that leaves it out passes, and one that a hook adds under a directory `api::v1` has the key `api`; as on 322bc21, and no plugin is known that has such tests there. The alternative, reading the class and the directory from `listchain` as well, stands beside it (the reviewer's choice);\""
+  },
+  {
+   "id": "C7",
+   "place": "2 (introduction), 2.2, 2.5",
+   "problem": "Points 7 and 8 stand nowhere in item 28, so there is nothing that these decisions take the place of, and 'only the decision goes in now' leaves a decision that a reader cannot understand without the finding. The list of places also lacks a docstring of the tests.",
+   "evidence": "Search of D3: 'anyio' is in no document; 'schemathesis' only at items lines 669, 674, 675 and architecture line 44, about the keyword; items lines 658 to 723 have nothing on a report without `report.waves` (no 'report.waves', 'makereport' or 'logreport' there). tests/test_whole.py lines 73 to 75: 'What the check reads wrongly where a hook or a collector of a project gives tests of a group in still another way is undecided (open item 28).' It is the only such sentence outside docs/design/.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Points 7 and 8 stand nowhere in item 28 yet: write there first what was assumed, what the runs show (for 7 on 0.2.1 as well) and the alternatives, from section 3 of your hand-over, then the decision and that the code follows in this round. And in the list of places: \"tests/test_whole.py line 75\"."
+  },
+  {
+   "id": "C8",
+   "place": "2.4 (also 2.2, 2.5, 2.8, 4.1 and 1.1)",
+   "problem": "Some rejected alternatives would be recorded nowhere. 2.4 says 'The alternatives that item 28 names are the rejected ones', but item 28 lacks some that the hand-over put to the user, and 2.2, 2.5 and 2.8 do not name all of theirs.",
+   "evidence": "Hand-over report, section 3: point 1, (b) 'Point 1 for collectors only, not for tests' (items lines 708 and 709 have only the node ids as on 322bc21 and not counting the test that --nf drops); point 5, (a) 'Leave the internal error and record it' (items line 712 has only the configuration error); point 7, 4 'For anyio, give the new test the group of the one that it replaces'; point 8, (a) 'Record it beside the limit of item 19'; point 11, 2 'leave it to open item 28'. findings.md, H5: 'A note of the list of tests before each hook could close it (about 15 lines more)'; H11: 'Rejected: `-n 4` in CI'. CLAUDE.md line 63: 'Do not delete reversed decisions or rejected alternatives. Keep them in the open items list'.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "The rejected alternatives are those of your hand-over; item 28 gets the ones that it lacks: point 1, (b); point 5, (a); point 7, 4; point 8, (a); for point 11, leaving the sentences as they are; and for H5 the note of the tests before each hook (findings.md). The note in item 13 names that of H11, `-n 4` in CI."
+  },
+  {
+   "id": "C9",
+   "place": "2.3, 2.5",
+   "problem": "Both do in part what an earlier decision rejects. The block names neither place, though the decisions are recorded in this part, so the documents would contradict themselves.",
+   "evidence": "Items line 603 (item 25, among the rejected): 'An error only where tests or groups are actually taken for one. Not tried: it looks at markers, waves and the selection, so it would come and go when a test is renamed or moves to another wave.' Decision 2.3 is such an error for two selected tests with one node id. Items line 357 (item 19, answer 6): 'Rejected alternatives: ... setting it in `pytest_runtest_logreport`, after every wrapper of `pytest_runtest_makereport` ...'. Decision 2.5 sets it there where it is missing. Both were named by the earlier audit (audit-1a.md, points 5 and 13).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "2.3 and 2.5 do in part what an earlier decision rejects (item 25, line 603; item 19, answer 6, line 357): both lines get a dated note with the new decision and why this case is another."
+  },
+  {
+   "id": "C10",
+   "place": "3.7, first bullet",
+   "problem": "'Three of the seven stand in no document' is not right for plugin.py:1008: its text stands in documents, but only as what a run gave; no rule promises it. And 'so they stay' sets CLAUDE.md aside, which would have the code removed, or the user decide on behaviour without a basis, while the head says that everything besides the user's decisions follows 'rules that are already decided'. The block does not say that this is a choice.",
+   "evidence": "Architecture line 94: 'a run with the sign taken out gives \"went down with no test running on it\" for the worker'; the same text in items lines 138 and 652. CLAUDE.md line 25: 'if the behavior it breaks is in the documents, add a test; if it is not, remove the code'; line 22: 'Do not add behavior that has no basis in the concept document or in a settled decision. If the implementation needs such behavior, the user decides'; line 62: write in the architecture document only what has a basis. README line 97: the format of the plan output is not promised.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "No rule in a document promises three of the seven: the keywords in the error of a marker's form (classify.py:704), the empty line before the plan (plugin.py:1106), and the text for a worker that went down with no test running (plugin.py:1008; architecture line 94 and items lines 138 and 652 only quote it from runs). By CLAUDE.md the code would go. A user reads all three, so they stay: the reviewer's choice, of which the user is told. Item 28 gets it as a line with that alternative, and this line is the basis of the half sentence that the architecture gets for each where the rule around it stands. The wording of errors and the format of the plan stay unpromised."
+  },
+  {
+   "id": "C11",
+   "place": "1.3 (and the head, line 3)",
+   "problem": "'the order of 6.3 of the block in force' names the wrong place: 6.3 is only 'The trials that 3.5, 3.7, 4.2 and 4.3 name.' The order stands in the head of that block. As it is, it can be read as if the trials fell away. Besides, 1.3 and 5.1 speak of 'the hand-over block', a short name that the head never gives (it defines only 'the block in force').",
+   "evidence": "blocks/322bc21-after-check.txt line 3: 'Push when 6.1 to 6.3 are done, the trials on the last commit of the round that changes a script or a test; then CI and the report.' The same file, 6.3 (line 80): 'The trials that 3.5, 3.7, 4.2 and 4.3 name.' Head of this block, line 3: 'take the place of section 4 of blocks/322bc21-after-check-handover.txt', without a short name.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "In the head: \"... section 4 of blocks/322bc21-after-check-handover.txt (below: the hand-over block).\" In 1.3: \"This takes the place of \"do not push\" in 2.3 of the hand-over block and of \"Push when 6.1 to 6.3 are done\" in the head of the block in force; the trials themselves (6.3) stay, for the end of the round;\""
+  },
+  {
+   "id": "C12",
+   "place": "5.2 (with 1.1 and 3.6)",
+   "problem": "(a) That the waiting texts stay uncommitted is said for the first commit only, though later commits of this part change the same two files. (b) Nothing says that the trials, the figures and the record of the round wait: the hand-over block held them back until the user had decided and the review had read the round, and both have happened. H9, 8, which 3.6 asks for now, wants the histories in architecture line 3 and items line 3, while 5.5 of the block in force has 'the introductions their sentence' at the end of the round. (c) 'hand over in short ... what is done' lost what the draft asked for: what ran on each commit, what differs from the block and from findings.md, and CI.",
+   "evidence": "Hand-over block, 1.1: 'So 6.2 and 6.3 wait until the user has decided and the review has read the round', and 2.4: 'Do not start 6.2, 6.3, the measurements for the figures ... or the commit of the documents.' findings.md lines 178 and 179: 'the histories in architecture 3 and items 3, which end on 2026-12-16'. git status of the implementer's checkout: architecture and plan modified. block-draft-1.txt line 20 ('Before the short hand-over of 7.4 all ten jobs have passed on the last commit, or the hand-over says what keeps one from it'), lines 94 (7.4) and 95 (7.5).",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "Until then the texts that wait in your checkout, the sentences of the introductions (5.5 of the block in force; H9, 8), the trials (6.3) and the figures (3.4) wait as well. If it is not there yet, hand over in short, through the user: the commits, what ran on each, what you settled yourself, what differs from this block and from findings.md, and CI on the last commit that you pushed, with what keeps a job from passing; and wait."
+  },
+  {
+   "id": "C13",
+   "place": "4.1, last sentence",
+   "problem": "'by a run of your scripts on the last commit of the round': that commit is in the second part, since points 7 to 9 change src/ again. So section 4 cannot be finished in this part, and 5.2 waits for its commit.",
+   "evidence": "1.4 uses the same words, 'the last commit of the round', for the end of the round; 2.2, 2.3 and 2.5 each say 'The second part has the code.' 5.2: 'When sections 2 to 4 are committed, look into the wave tank for blocks/bb9cd80-after-handover-2.txt'. Point 9 adds an error for two selected tests with one node id, which can change results of the projects behind the table.",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "The numbers of the table stay those of D3 in this part, and say so; a run of your scripts on the last commit of the round that changes src/ corrects them in the second."
+  },
+  {
+   "id": "C14",
+   "place": "1.2",
+   "problem": "'Before it' means before the commit, but a new clone holds commits only; one made then is D3, where H1 still fails. And the document scripts, run in the checkout, read the texts that wait there and not the commit.",
+   "evidence": "1.2: 'Before it: the suite once as CI runs it on the lowest versions (... in a new clone)'. 1.1: 'the texts that wait in your checkout stay uncommitted'. git status of /root/workspace/pytest-waves: docs/design/pytest-waves-architecture-plan.md and docs/design/pytest-waves-architecture.md modified.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "1.2 Commit it locally, and before the push run on a new clone of that commit: the suite once as CI runs it on the lowest versions (Python 3.11, pytest 9.0.0, pytest-xdist 3.8.0; `python -m pytest`, one process, without PYTHONDONTWRITEBYTECODE), the suite with -n 4 on the latest ones, the three document scripts and tests/mutation_list.py. The sweep of the list is not needed for this commit."
+  },
+  {
+   "id": "C15",
+   "place": "3.7, third bullet",
+   "problem": "The fifteen rows of readers/entries.txt, C, are sixteen changes: one row holds two places, that of the wave's marker and that of the group's. 'An entry for each of the fifteen rules' lets one of the two be left out.",
+   "evidence": "readers/entries.txt, section C: the row 'classify.py:202, 225 (CMw, CMg) | outermost marker, not the closest', noticed by two different tests (`test_wave_is_the_closest_marker_or_the_default`, `test_group_is_set_by_the_closest_marker`); section E: '23 run: 16 noticed (C)'; and below the table: '\"The closest marker wins\" (README line 23) thus has no entry at any of its four places.'",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "An entry for each change of readers/entries.txt, C: fifteen rows, sixteen entries, since the row of classify.py:202 and 225 has two."
+  },
+  {
+   "id": "C16",
+   "place": "3.4",
+   "problem": "'Three of them stay' follows 'the decision for each test', but what stays is three rows of the table with five tests. Read as tests, two of them would go.",
+   "evidence": "findings.md lines 122 to 124, column 'To do': '1562 (case \"class\"), 1584, 1603 ... the tests stay, the sentences change'; '5033 ... the test stays'; '8341 ... the test stays'.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Three rows stay with their five tests (1562, 1584 and 1603; 5033; 8341) and the document changes, since what they test is a rule there."
+  },
+  {
+   "id": "C17",
+   "place": "1.4, 2.7",
+   "problem": "Two verification methods are documented nowhere in the repository: the run of the suite as CI makes it, on the lowest versions and with bytecode on, and the sweep of the list, which by 2.7 now stands, together with the full check, for 6.2. The script of the sweep lies in the implementer's own folder.",
+   "evidence": "Search of D3 and of the waiting texts: the word 'sweep' is in no document, test or script; PYTHONDONTWRITEBYTECODE stands only at plan line 216 and tests/mutation_check.py:6936. The script is /root/pytest-waves-check/r6/tools/quick_sweep.py. CLAUDE.md line 65: 'When a new procedure (an order of steps, a script, a verification method) comes up, document it and keep it in the repository.'",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "Plan section 6 gets both as steps, with the documents of this round: before a push the run of the suite as CI makes it on the lowest versions, with its reason (H1), and before a commit that changes src/, a test or the list the sweep of the whole list; whether its script goes into the repository is for the second part."
+  },
+  {
+   "id": "C18",
+   "place": "5.3",
+   "problem": "'For a later round' leaves what is put off in no document of the project: pytest-sphinx (with a keyword in the module's `pytestmark`, every run of such a module is an error), pytest-robotframework (`--waves-plan` runs the tests), the suggestions for the scripts of the check, and the seven tests that fail with the development version of pytest.",
+   "evidence": "Hand-over report, section 8: of pytest-sphinx 'It stands in no document'; the suggestions are in `report/suggestions.md`, in the implementer's own folder. Search of D3 for 'sphinx', 'robotframework' and 'pytest 10' in README, CHANGELOG, CLAUDE.md, docs/, tests/ and src/: nothing.",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "Add: \"The open items list gets a line for each of them, so that they are not lost.\""
+  },
+  {
+   "id": "C19",
+   "place": "2.4 (section 9 of the hand-over)",
+   "problem": "The block gives no word on section 9 of the hand-over ('What I settled myself, and what I did differently'), though CLAUDE.md has the review confirm or reject each decision that the report asks for. One of these names an alternative: 1.4, (2), the outermost `pytest.File` as the key of both kinds. And point 6 has a flaw that no document records: the error for an included file says to write the keyword 'in the module's pytestmark', where it is.",
+   "evidence": "Hand-over report, section 9, 'Done differently from the block in force': 'The alternative for (2), the outermost `pytest.File` as the key of both kinds, would give describe blocks and doctests the same key as now; I left the block's rule.' Point 6: 'its text is odd: the keyword goes \"in the module's pytestmark\", where it is'. Items line 715 has the ending of that run, not its text. CLAUDE.md line 34: 'confirm or reject each decision that the stage report asks for'.",
+   "severity": "small",
+   "certainty": "doubt",
+   "words": "Only if the reviewer agrees: \"What section 9 of your hand-over settles and does differently stays as it is, the keys of 1.4 (2) among it (rejected: the outermost `pytest.File` as the key of both kinds). Point 6: that the error for an included file says to write the keyword where it stands is recorded with the limit.\""
+  }
+ ],
+ "checked": "The text read is $W/wavetank/blocks/bb9cd80-after-handover.txt, sha256 16d687409d67988db20d3426d866f5304a56ae2472c7502d332caebe7482944f, unchanged at the end. (1) Decisions: every decision in 2.1 to 2.9 is as the user took it (points.md lines 115 to 138; for 2.9 also reviews/2026-12-25-use-of-the-pc/notes.md); none is presented as decided that is not, and 2.10 says rightly that the user was not asked. The wording of 2.8 was compared by script. The places that section 2 lists as undecided were searched for in the whole repository at D3: complete but for C7. Items line 705 rightly stays (2.6), and items line 678 has both kinds of sentence, which 2.10 tells apart. (2) Points 15 to 22 of the earlier audit: 15 settled (2.10); 16 settled but for tests/test_whole.py:75 (C7); 17 settled for CHANGELOG line 6, which is in the unreleased section, and concept line 136, first half, and items line 178 are right as they stand; 18 settled with the reservations of C10; 19 settled (4.2); 20 settled in substance, with the wrong reference of C11, and it rests on the message to the user; 21 settled for 1.1 and 0.2, its parts on 7.5 and 6.1 belong to the second part; 22 settled (5.3), but nothing records what is put off (C18). (3) Lost against the draft and needed in this part: 7.3 (C1), 6.9 for the place of 2.9 (C4), and parts of 1.3, 7.4 and 7.5 (C12). (4) H1 to H11 and points 1 to 16 all have a place here or are said to come in the second part, but for what C5, C6, C12 and C19 name. (5) Against CLAUDE.md only C1, C8, C10 and C17. (6) Privacy: by reading and by a scripted scan the text has no host name, address, e-mail, session path or name of an AI model, only the public account name, the public URL and the file name CLAUDE.md. The same scan over the 118 files of the review folders and blocks that it points to found nothing private (192.0.2.1 is an example address). Every path that the block and findings.md name exists, but for the second part. (7) Taken for the user without saying so: C3, C6 and C10. The time limit of 60 minutes is the reviewer's, and no decision of the user stood behind the 20. Numbers found right: 1,775 - 592 = 1,183; 519/148 = 3.5; about 19 minutes; eight sets of versions; 416/78, about five times; seven rules without a test; twelve entries; the line numbers in 1.1, 2, 3 and 4.2. My runs, all on bb9cd80 and 322bc21 with pytest 9.2.0 and pytest-xdist 3.9.0: a module class that leaves a test out, told and not told (C5); REVIEW/projects/shard with -k and with a told and a silent drop, which confirms H5 (C5); REVIEW/projects/getparent-in-a-class and a small project below a directory api::v1 (C6). Nothing was changed outside my scratch folder $SP/agents/audit-p1-c/.",
+ "notReached": "The runs behind H1 to H11 were not repeated, but for those of C5 and C6. The second part of the block does not exist yet, so whether it takes up what this part leaves to it could not be checked. The message to the user on which 1.3 and 5.2 rest ('the user knows of it from the text that came with this block') was not seen. Architecture section 7 was not read whole. Nothing of mine ran with pytest 9.0.0 or pytest-xdist 3.8.0, and I did not run the test suite."
+}

@@ -1,0 +1,6 @@
+#!/bin/bash
+# fakessh root@NAME.false COMMAND: runs the command on the false machine, or answers as ssh does when it is not there
+T=${T:?the folder of the trial}; n=${1#root@}; n=${n%.false}
+[ -e $T/m/$n.cut ] && { echo "ssh: connect to host $n.false port 22: Connection timed out" >&2; exit 255; }
+p=$(cat $T/m/$n.pid 2>/dev/null) && [ -d /proc/$p ] || { echo "ssh: connect to host $n.false port 22: No route to host" >&2; exit 255; }
+exec nsenter -t $p -m -p -- sh -c "$2"

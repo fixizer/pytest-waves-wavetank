@@ -1,0 +1,195 @@
+{
+ "findings": [
+  {
+   "id": "B1",
+   "place": "5.2, with 1.3",
+   "problem": "The implementer follows only blocks that the user passes on. That the user knows of the push (1.3: \"the user knows of it from the text that came with this block\") and of the second part (5.2: \"the user knows that it follows this one\") is said by the block alone. If the user's own message does not say both, the implementer has to stop and ask, or it follows a text of a public repository that the user never gave it.",
+   "evidence": "Block lines 20 and 65. The hand-over block, 2.3, says \"do not push\". Worker report line 76, on the sybil block, which it had found by itself: \"You have not passed that block on, so I took only the fact from there\". 0.2 of the block says that this block never reached it. Still so in the newer draft (work/rev/part1-new.txt, 1.3 and 5.3).",
+   "severity": "serious",
+   "certainty": "likely",
+   "words": "5.2: \"When sections 2 to 4 are committed, look into the wave tank for blocks/bb9cd80-after-handover-2.txt and go on with it: the user's message that came with this block says so. If that message does not name the second part, ask the user before you follow it.\" And in the user's message that goes with the block: \"Push the stage branch after the first commit (1.3). When sections 2 to 4 are committed, go on with blocks/bb9cd80-after-handover-2.txt in the wave tank.\""
+  },
+  {
+   "id": "B2",
+   "place": "1.2",
+   "problem": "\"Before it ... in a new clone\" cannot be done as written: a clone has only what is committed, so before the commit it lacks the change, and the checkout has the waiting texts beside it.",
+   "evidence": "1.1: \"the texts that wait in your checkout stay uncommitted\" (plan and architecture are modified there). The order commit, clone, runs, push is said nowhere in the audited file. The newer draft has it (part1-new.txt, 1.2).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"Make the commit, then, before the push, in a new clone of it: the suite once as CI runs it on the lowest versions (Python 3.11, pytest 9.0.0, pytest-xdist 3.8.0; `python -m pytest`, one process, without PYTHONDONTWRITEBYTECODE), the suite with -n 4 on the latest ones, the three document scripts and tests/mutation_list.py. When one fails, make the commit anew; it is local until 1.3.\""
+  },
+  {
+   "id": "B3",
+   "place": "1.3",
+   "problem": "\"the order of 6.3 of the block in force\" is a wrong reference, and it can be read as if the trials fell away. Besides, the hand-over block lets a commit be made anew \"since it is local\", which ends with the push, and nothing says so.",
+   "evidence": "The order stands in line 3 of 322bc21-after-check.txt (\"Push when 6.1 to 6.3 are done, the trials on the last commit of the round ...\"). Its 6.3 is only \"The trials that 3.5, 3.7, 4.2 and 4.3 name\". Hand-over block 2.3: \"make D3 anew, since it is local\". The newer draft has the right reference and keeps the trials; the last sentence of my words is still missing there.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"This takes the place of \"do not push\" in 2.3 of the hand-over block and of \"Push when 6.1 to 6.3 are done\" at the top of the block in force; the trials stay, and the second part says when they run. From then on no pushed commit is made anew: what a check finds goes into a new commit.\""
+  },
+  {
+   "id": "B4",
+   "place": "2, first paragraph, with 2.7 and 2.9",
+   "problem": "\"Each goes into open item 28\" also covers 2.7 and 2.9, which are decisions on the check and belong into plan section 6. 2.9 \"changes decision 7.5 for the PC\", but no document has 7.5 yet, so item 28 would refer to a decision that nobody can find.",
+   "evidence": "Block in force 5.5: \"plan section 6 the decisions 7.5 and 7.6, each with its date and its rejected alternative\". Items line 689: \"The same day the user decided how the next full check runs ... (the plan document, §6)\". Neither the plan at bb9cd80 nor the implementer's waiting texts have \"2026-12-23\" or a check with -n 4. The second part asks for 2.9 in the plan once more, so it would be written twice. The newer draft has it right (\"Where they go\", second bullet).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"Each but 2.7 and 2.9 goes into open item 28 with its date and its rejected alternative ...; 2.7 and 2.9 are about the check and go into plan section 6 beside 7.5 and 7.6, with the commit of the documents (5.5 of the block in force).\""
+  },
+  {
+   "id": "B5",
+   "place": "2, the list of places that say \"undecided\"",
+   "problem": "One place is missing: the docstring of tests/test_whole.py.",
+   "evidence": "tests/test_whole.py lines 73 to 75: \"What the check reads wrongly where a hook or a collector of a project gives tests of a group in still another way is undecided (open item 28).\" I searched all documents, src/ and tests/: it is the only one that the list lacks. The newer draft has it.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add to the list: \"and tests/test_whole.py lines 73 to 75, where it becomes a limit that no test asserts\"."
+  },
+  {
+   "id": "B6",
+   "place": "3.4, H7 first row (with H9, 2)",
+   "problem": "When the command with the directory becomes the rule for a collector that is no `pytest.File`, a comment of another test becomes untrue, and neither the block nor findings.md names it.",
+   "evidence": "tests/test_whole.py:1672: \"(The command, for one file, is a recorded limit.)\". In the project of that test the error names `pytest .`, for `test_m.py test_n.py` and for `-k again`, and `pytest .` runs all six tests (run). The same words at 8987 are about another limit, a group in two files, and stay. Still open in the newer draft (3.4).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"...; the comment at tests/test_whole.py:1672 goes: there the command is `pytest .`, which runs the whole group.\""
+  },
+  {
+   "id": "B7",
+   "place": "3.4, H7 fifth row",
+   "problem": "\"as the three tests beside 5423 do\" leads to the wrong tests: those right beside 5423 assert the command.",
+   "evidence": "The tests before and after 5423, at 5411 and 5458, compare the whole error with its command (`left_out(KEY, [...], ...)`). The three that are meant (readers/whole3.txt, F3) stand at 5868, 5882 and 5901; what they compare ends with \"select the whole group\". findings.md still has the old words.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"assert the error without its command, as the tests at 5868, 5882 and 5901 do (what they compare ends with \"select the whole group\"), or as line 6501 cuts it (`.removeprefix(\"ERROR: \").partition(\", as with\")[0]`)\""
+  },
+  {
+   "id": "B8",
+   "place": "4.1 and 4.2 (H6, H7), with 3.4",
+   "problem": "The lists of H6 and H7 are not complete. Who follows them still has five tests that assert a limit, loses the only test that notices entry 256, and leaves three sentences of the architecture that state the shapes of H6 as rules. So \"No test asserts one of them\" would not be true.",
+   "evidence": "I compared each sequential run of the tests (1,566 runs of 756 cases) with the measure of items line 715. (a) Three more tests are of the kind of H6: 7819 (a hook adds one of the two tests of a module of which there is no file), 8717 (one of the two tests of a second class with the node id of the first), 8494 (one test of a class that the report of its module leaves out, beside a copy of the file). In each project `pytest` is refused on bb9cd80 and the command of the error ends with the same error; on 322bc21 and 86f3cea `pytest` gives 2, 3 and 5 passed. (b) 8751 (its last three assertions) and 8769 are of H7's fifth row: their conftest drops the doctests in every run without -k, so the command in the error ends with the same error. (c) Architecture line 219 (\"one of the two tests of a class in no file is a partial selection as well\"), 221 (\"so it is for one of the two tests of a class that a hook adds and that the report of the file leaves out\") and 223 (\"where the hook adds one of its two tests alone, every run is the error\"; \"counts where the hook adds a test of it, and not where it adds none\"). (d) With the test at 6534 taken out, 1,315 tests of tests/test_whole.py, test_files.py and test_node_ids.py pass with entry 256 in place; with that test 2 fail. The forms that I propose are in $SP/agents/audit-p1-b/h67b/tests/test_whole.py: they pass in both ways on bb9cd80, agree with the measure, and all 60 entries that the old forms notice stay noticed. The same file stands in work/h67/tree, with 1,317 passed on the latest and on the lowest versions. Still open in the newer draft (3.4, 4.1, 4.2).",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "4.1, more lines for the table: \"every run is refused, also the one that the error names, where a hook adds one of the two tests of a module of which there is no file (tests/test_whole.py:7819), of a second class with the node id of the first (8717), or of a class that the report of its module leaves out, beside a copy of the file (8494); on 322bc21 `pytest` passed in each.\" 4.2: \"No test asserts one of them (H6, H7). Three more tests are of the kind of H6: 7819, 8717 and 8494. These three and the test at 6534 keep their rule in a form that is right: the hook gives both tests and the run leaves one out. At 6534 the two tests of the class come in the reports of two files and the run is one of them (without this no test notices entry 256), at 7819 the run leaves one out with --deselect, at 8717 and 8494 the hook itself drops one where -k is given. The case test_1 of the test at 6891 goes. 8751 (its last three assertions) and 8769 belong to the fifth row of H7. Architecture lines 219, 221 and 223 follow, and what your search finds.\""
+  },
+  {
+   "id": "B9",
+   "place": "3.4, H7 sixth row (3664 to 3672)",
+   "problem": "With the texts that the row gives, no test notices entry 365 any more, and the block does not say what becomes of it. The sweep would then name a survivor, and a test with two lines that are not indented, written to kill it, would assert the limit again.",
+   "evidence": "Entry 365: \"the error of a collector that fails for the check has an earlier line of its text where the last begins with a bracket\". With the two texts of the row and that change, 1,315 tests of the three files pass in both ways. Of the 122 entries that the cases changed by H6 and H7 notice, only 256 (B8) and 365 are lost. Still open in the newer draft.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add to the row or to 3.7: \"Entry 365 goes with these texts: with one line that is not indented nothing can show it, and with two it is the limit.\""
+  },
+  {
+   "id": "B10",
+   "place": "3.5 (H8)",
+   "problem": "For about half of H8 findings.md names no repair, and the only instruction of the block for the rest, \"an assertion that shows what the hook did\", does not fit: these are names of cases, a comment that is not true, cases that stand twice and assertions that cannot fail. The implementer would have to invent the decision for each.",
+   "evidence": "Without a repair in findings.md: ONE_NODE_ID (3762, 3978; architecture 213), 1848, 1498, 6464, 2577, 7014 [kept.txt], tests/test_reruns.py:28 to 30, 430 and 476, tests/test_parallel.py:584, tests/test_collection_errors.py:184 [stop, parallel], tests/test_stop.py:369 [parallel]. What is wrong with each stands only in readers/whole1.txt (5), whole2.txt (6 and Minor), whole3.txt (F5, F6) and others.txt (2 to 4). The newer draft (3.5) settles all of them, by kind; what it could still take from here is where the reasons stand.",
+   "severity": "serious",
+   "certainty": "certain",
+   "words": "\"Put right what findings.md names a repair for. For the rest: a case or an assertion that cannot fail is made to fail for its rule where a line or two do it; where not, its name, its comment and architecture section 6 say what it does test and which test has the rule; what stands twice goes (6464, 2577). What is wrong with each stands in readers/whole1.txt (5), whole2.txt (6 and Minor), whole3.txt (F5, F6) and others.txt (2 to 4). Those that would pass if pytest no longer called their hook get an assertion that shows what the hook did, where one line does it. Name in the hand-over what you leave.\""
+  },
+  {
+   "id": "B11",
+   "place": "3.6 (8 of H9)",
+   "problem": "For five places findings.md gives only line numbers, not what is wrong there.",
+   "evidence": "findings.md, H9, 8: \"`classify.py:30`, 237, 582; `plugin.py:508`, 527\". The reasons stand only in readers/docs.txt, section 8 (the case in which the key comes from the node id; a module that a hook gives in the report of another directory; `_like` leaves out those whose report does not count). Still open in the newer draft.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"What is wrong at the lines that 8 of H9 only names stands in readers/docs.txt, 8.\""
+  },
+  {
+   "id": "B12",
+   "place": "3.6 (8 of H9)",
+   "problem": "The histories in the introductions belong to the commit of the documents, so with H9 they would be written now and again in the second part.",
+   "evidence": "Block in force 5.5: \"the introductions their sentence\". readers/docs.txt, 8, on architecture line 3 and items line 3: \"This may be left for the document step on purpose.\" The newer draft has it.",
+   "severity": "small",
+   "certainty": "likely",
+   "words": "\"The histories in architecture line 3 and items line 3 wait for the commit of the documents (5.5 of the block in force).\""
+  },
+  {
+   "id": "B13",
+   "place": "3.7 (entry 480)",
+   "problem": "\"for 480 one that leaves the first wave right\" (findings.md, H10) gives no new entry: it becomes one of two that are there already.",
+   "evidence": "Tried: with `self._current and self._current + 1` the later waves have no verdict (\"wave 'b' has no verdict, so the test was not run (pytest-waves malfunction)\"), and its 10 failures are all among the 12 of entry 477 (\"no verdict for the waves after the first\"). With a wrong verdict in its place it is entry 479 (`max(self._current - 1, 0)`). Still open in the newer draft and in findings.md.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"417 and 480 go: 509 has the rule of the first, and with the first wave left right the second is entry 477 (no verdict) or 479 (a wrong one).\""
+  },
+  {
+   "id": "B14",
+   "place": "3.7 (C)",
+   "problem": "\"each of the fifteen rules\" gives one entry too few: the fifteen rows are sixteen places, and an entry has one place.",
+   "evidence": "readers/entries.txt, C: the row \"classify.py:202, 225 (CMw, CMg)\" has two changes with two tests. Each of the sixteen was tried: it applies once and a test notices it. findings.md and the newer draft say it now.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"An entry for each of the sixteen places in the fifteen rows of readers/entries.txt, C (the row of classify.py:202 and 225 is two).\""
+  },
+  {
+   "id": "B15",
+   "place": "3.7 (plugin.py:1008)",
+   "problem": "\"Three of the seven stand in no document\" is not so for the text of a worker that went down with no test running: the documents quote it from runs. The implementer's search would seem to refute the finding.",
+   "evidence": "Items lines 138 and 652 and architecture line 94 have \"went down with no test running on it\". No sentence states it as a rule. The newer draft has it.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"Three of the seven stand in no rule of the documents (items lines 138 and 652 and architecture line 94 quote the text at 1008 from runs)\""
+  },
+  {
+   "id": "B16",
+   "place": "4.1 against 5.2",
+   "problem": "\"by a run of your scripts on the last commit of the round\" cannot be done in section 4: the last commit of the round comes only with the second part, and 5.2 wants section 4 committed before it. The error of point 9 can change the numbers as well.",
+   "evidence": "Block lines 58 and 65. In some projects of the table two selected tests have one node id in two groups, which 2.3 makes an error. The newer draft has it (the numbers stay those of D3, the second part corrects them).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"... by a run of your scripts on the last commit of sections 2 to 4 that changes src/, and once more on the last commit of the round, since the error of point 9 can end some of these runs.\""
+  },
+  {
+   "id": "B17",
+   "place": "3.3 (H4)",
+   "problem": "One run of the test cannot be made below `api::v1`, and the block does not say so.",
+   "evidence": "The last run of tests/test_files.py:231 names the example alone, `run(\"test_m.py::line:1,column:1\")`; pytest takes no path with \"::\" in the name of a directory. Only readers/others.txt, 1, says it. The newer draft has it.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add: \"; the run of the example alone stays in the root directory, since pytest takes no path with `::`\"."
+  },
+  {
+   "id": "B18",
+   "place": "5.1 against 1.2",
+   "problem": "The first commit changes tests/conftest.py, so by 5.1 it needs all checks of 2.2 of the hand-over block and review rounds. 1.2 takes out the sweep alone.",
+   "evidence": "5.1: \"Before a commit that changes src/, a test or the list: the checks of 2.2 of the hand-over block, and review rounds of your own\". 1.2 names another, shorter list for the same commit. Still so in the newer draft (5.2 there).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"Before a commit of sections 2 to 4 that changes src/, a test or the list: ...\""
+  },
+  {
+   "id": "B19",
+   "place": "5.1",
+   "problem": "The checks of 2.2 run only three test files, while H8 and H10 change tests in others, and 1.3 lets such commits be pushed without a run of the whole suite.",
+   "evidence": "Hand-over block 2.2: \"the three test files in the three environments\"; worker report line 48: tests/test_whole.py, test_files.py and test_node_ids.py. H8 and H10 change tests/test_reruns.py, test_parallel.py, test_collection_errors.py, test_stop.py and others. The whole suite is asked for only on the last commit of the round (1.4). The newer draft has it (5.2 there).",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "Add: \"and the whole suite with -n 4 on the latest and on the lowest versions, since H8 and H10 change more than the three test files of 2.2\"."
+  },
+  {
+   "id": "B20",
+   "place": "3.1 (H2)",
+   "problem": "The test as described passes without the repair in an ordinary project, so it would prove nothing.",
+   "evidence": "Tried on bb9cd80: a plugin that hands an object with nothing but `config` to `pytest_deselected` gives 1 passed, 1 deselected, also with -n 2. Only where a hook has the session collect a module is the object asked for its place: exit code 3 in both ways, and exit code 0 with the repair. The newer draft has it.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"A test with a plugin of the test's own that hands over an object with nothing but `config`, in a project whose hook has the session collect a module, as projects/testmon/ does, since only there is the object asked for its place; in both modes, and an entry.\""
+  },
+  {
+   "id": "B21",
+   "place": "3.6 (4 of H9)",
+   "problem": "The line for item 9 would record an assumption that was read in the latest pytest alone, though the lowest supported version counts as well.",
+   "evidence": "findings.md, H9, 4: \"it holds in 9.2.0\". CLAUDE.md, \"When reviewing a stage\", asks for the lowest release too. I read both. The session collects only at _pytest/main.py:837, 857, 883, 961, 1020 and 1023 in 9.0.0 and at 852, 872, 898, 1000, 1059 and 1062 in 9.2.0, so the assumption of architecture line 41 holds in both. Still open in the newer draft.",
+   "severity": "small",
+   "certainty": "certain",
+   "words": "\"its line in item 9 names both versions: pytest 9.0.0 (_pytest/main.py:837, 857, 883, 961, 1020, 1023) and 9.2.0 (852, 872, 898, 1000, 1059, 1062)\""
+  }
+ ],
+ "checked": "I audited the given file (sha256 16d687409d67..., unchanged to the end) against the clean clone at bb9cd80, in the order of its section 5; I changed nothing outside my scratch folder. After my checks I saw a newer draft of both parts in the reviewer's work folder (rev/part1-new.txt, rev/part2-new.txt). Each finding says whether that draft has it: B2, B4, B5, B10, B12, B14 to B17, B19 and B20 are met there; B1, the last sentence of B3, B6 to B9, B11, B13, B18 and B21 are open there too. Right: H1, tried in a copy on the lowest versions with bytecode on: without the patch both cases of 8455 failed in 3 of 3 runs, with it both passed in 3 of 3. H11, tried with all its places (tests.yml, plan 178 and 191, the note in item 13): the three document scripts and tests/mutation_list.py pass, and the list of places is complete. The push: fast-forward of 5 commits, upstream set, no hooks, no settings that push tags or other branches, no open pull request, no protection of the branch; the waiting texts are in other hunks than plan 178 and 191, so the partial commit works; CI runs its ten jobs on every branch push, without a concurrency group and with fail-fast off, so later pushes do not end the first run. Windows, by reading: names that Windows forbids stand only under a condition on the system, and there are no symlinks; encodings, separators, SIGKILL and path lengths are handled. H2 and H3: tried, the repairs work, and either repair of H3 makes the test fail again with the broken rule. H4: its reasons agree with the readers' text. H10: the seven changes and scheduler.py:167 apply exactly once and their texts suffice; the replacements for 83, 665, 380, 181, 27, 14, 482 and 538 were tried and suffice (480: B13); the sixteen changes of C apply once and are noticed; the twin by class of 7093 is a right error. The other places of section 2 that say \\\"undecided\\\" are right, 2.10 agrees with items 551 and 678, and the decisions agree with points.md. The four sentences of 2.8 fit: with them the three document scripts and tests/test_registration.py pass. Points 15 to 22 of audit-1a are taken in. H6 and H7: beyond their lists only the tests of B8 assert a shape of the limits; by the measure alone 7310 (case \\\"of the module\\\") and 7326 would count as well, but architecture line 219 has their case as a rule. Doing the first part first makes nothing of the second part impossible; doubled would be only what B4, B12 and B16 name.",
+ "notReached": "I did not run the whole suite or the sweep of the list; I ran tests/test_whole.py, test_files.py and test_node_ids.py whole, and single tests of other files. Windows was checked by reading only. The seven changes of H10, A, were not run against the suite by me (the reviewer did), and the test that fixes the order for scheduler.py:167 was not written. The projects of H5 with pytest-shard and the table of the 289 projects were not run again. My comparison with the measure looks at sequential runs only. The repair of H4 with sybil itself was not tried by me (a reader did). The newer drafts of both parts I read only to see which of my findings they meet; I did not audit them. The block and the folder of the review are not committed in the wave tank yet (its last commit is 1f4d4e8), so they have to be pushed there before the hand-over, or the implementer finds none of the files that the block names."
+}

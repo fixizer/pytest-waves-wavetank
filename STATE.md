@@ -16,23 +16,23 @@ Updated on 2026-12-26.
 * `blocks/322bc21-after-check.txt` asks the implementer for one round: the bugs, tests and entries for all gaps, a
   mutation check that runs the suite with `-n 4` and looks at each kill a second time, the points of the review of
   322bc21, and the documents. Its section 7 has the user's decisions of 2026-12-23. No 0.2.2: the fixes come with 0.3.0.
-* The implementer has four local commits (504b70f, 9bf4a23, aa11c70, 86f3cea) and is finishing a fifth. None is pushed.
-* `blocks/322bc21-after-check-handover.txt` (2026-12-25) puts the review and the user's decisions before the long runs: the
-  implementer hands over the fifth commit with the points to decide.
-* `blocks/322bc21-after-check-handover-sybil.txt` (2026-12-26) adds to it: a fault that the reviewer found in the state that
-  becomes the fifth commit (runs with sybil end with an internal error), to be put right before that commit.
-* `reviews/2026-12-25-use-of-the-pc/`: how the mutation check can take less time. On the PC, one part with 8 workers in
-  place of 4 takes two fifths of the time; several parts side by side need far more changes and weaken the second look.
-  The user proposed three boards and the PC, one part on each machine (2026-12-25); the boards are set up and measured.
-  GitHub's servers are on hold. Decided on 2026-12-26: one part at a time on each machine, the boards with `-n 4`, the PC
-  with `-n 8` through an option of the script; for the block after the hand-over.
+* The implementer handed over five local commits on 2026-12-26 (504b70f, 9bf4a23, aa11c70, 86f3cea, bb9cd80; 1,775 tests, 928
+  entries), as `blocks/322bc21-after-check-handover.txt` asks: `worker-reports/worker-report-handover-bb9cd80.md`.
+  `blocks/322bc21-after-check-handover-sybil.txt` was never handed on; the implementer knew of the fault from the notes of the
+  project and put it right in bb9cd80.
+* `reviews/2026-12-26-handover/`: the review of the five commits (eleven findings), what was recommended for each point, and
+  what the user decided the same day.
+* The rest of the round is asked for in two parts. `blocks/bb9cd80-after-handover.txt`: a small commit and the push of the stage
+  branch, so that CI runs on Windows early; then the decisions, the findings and the limits.
+  `blocks/bb9cd80-after-handover-2.txt` follows it, when the user has answered what it leaves open: the code of points 7 to 9
+  (`reviews/2026-12-26-handover/point-7/`), and what the full check on four machines needs
+  (`reviews/2026-12-26-handover/machines/`; `reviews/2026-12-25-use-of-the-pc/` has how that was decided).
 
 ## Next
 
-1. The hand-over; the review of the five commits in full depth: the bugs (more inputs than the block names), each new test
-   against its change, the new ways of the mutation check, the documents, the record of the trials against its logs. Then a
-   recommendation for each point, and the user's decisions. Then the long runs of the round on its last commit, its
-   documents, the push and the report.
+1. The implementer's short hand-over after the second part; the review of what is new: each finding against its repair, the
+   code of points 7 to 9 with more inputs than the block names, each new test and entry against its rule, CI on Windows, the
+   script for the four machines. Then the trials, the documents and the report of the round.
 2. The full check on the commit after it, on the user's go; its records are committed (`docs/design/mutation-records/`).
    Reading it: both readers, and every entry that one test alone killed.
 3. Then main on the user's go, and 0.3.0, whose upload only the user approves.

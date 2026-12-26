@@ -1,0 +1,56 @@
+diff --git a/tests/mutation_records.py b/tests/mutation_records.py
+index 5fc59b9..962e328 100644
+--- a/tests/mutation_records.py
++++ b/tests/mutation_records.py
+@@ -1418,11 +1418,18 @@ def _dealt(
+     """What is to be dealt with before the next part starts, with a report to the user and without one."""
+     report: list[str] = []
+     dealt: list[str] = []
+-    befores = [(run.header.order, run.before) for run in runs if run.kind == "a part" and run.before is not None]
+-    shown: dict[tuple[str, str], str] = {}
++    # What a state shows is of its machine, and the records of a machine lie in a directory of their own.
++    befores = [
++        (run.header.order, run.record.parent, run.before)
++        for run in runs if run.kind == "a part" and run.before is not None
++    ]
++    shown: dict[tuple[Path, str, str], str] = {}
+ 
+     def later(run: Run) -> list[State]:
+-        return [state for order, state in befores if order > run.header.order]
++        return [
++            state for order, machine, state in befores
++            if order > run.header.order and machine == run.record.parent
++        ]
+ 
+     def stale(run: Run) -> list[str]:
+         return [f"{run.name}: STALE {line.name!r}: the list does not fit the code of the commit of the check: stop"
+@@ -1460,7 +1467,7 @@ def _dealt(
+                     if any(thing not in (other.files + other.directories) for other in following):
+                         continue
+                     note = " (the part's own, left by the cut-off)" if thing in own else ""
+-                    shown[(what, thing)] = f"{run.name}: {where} shows {what}, {thing}{note}: {rule}"
++                    shown[(run.record.parent, what, thing)] = f"{run.name}: {where} shows {what}, {thing}{note}: {rule}"
+             if not state.clean and ("after" not in where or unruled or run.before is None):
+                 if not any(other.clean for other in following):
+                     dealt.append(f"{run.name}: {where} shows a tree that is not clean: clean it before the next part")
+@@ -1479,7 +1486,7 @@ def _dealt(
+             for thing in files:
+                 if any(thing not in (other.files + other.directories) for other in following):
+                     continue
+-                shown.setdefault(("a file of the eight names", thing),
++                shown.setdefault((run.record.parent, "a file of the eight names", thing),
+                                  f"{run.name}: a sample of {item.time} shows a file of the eight names, {thing}: "
+                                  "remove it before the next part")
+         if run.kind == "a part" and not run.started and run.refused is None and not run.anyway and not run.trial:
+@@ -1513,7 +1520,10 @@ def _dealt(
+                          "'after the part was cut off'")
+         if run.after_from_state_alone is not None:
+             for other in runs:
+-                if other.started and run.end < other.start < run.after_from_state_alone.start:
++                if (
++                    other.started and other.record.parent == run.record.parent
++                    and run.end < other.start < run.after_from_state_alone.start
++                ):
+                     report.append(f"{run.name}: {other.name} started its check before the --state form wrote the "
+                                   "state after of this run")
+         if run.versions == "other versions":

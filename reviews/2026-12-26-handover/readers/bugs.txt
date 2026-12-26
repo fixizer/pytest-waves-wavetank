@@ -1,0 +1,91 @@
+I found one new bug in bb9cd80: an internal error with pytest-testmon. I also reproduced one older bug that the worker's hand-over report already lists (point 7). Everything else I tried was right or is a recorded limit. I used 253 small runs, 3 more than the "about 250" you allowed.
+
+SPD = `$SP`. My files are in `SPD/agents/bugs/`.
+
+## Findings
+
+### 1. New, confirmed, weight 1: internal error with pytest-testmon
+
+**Where:** `SPD/review/src/pytest_waves/plugin.py:183-185`. `pytest_deselected` adds whatever it is given to `self._collection.tests`. `_in_the_run` (line 645) later asks for the place of each entry, and `place` (line 789) reads `node.parent`.
+
+**Cause:** pytest-testmon 2.4.2 calls that hook with `FakeItemFromTestmon` objects, which have only `config` (`testmon/pytest_testmon.py:679-683` and `:750-752` in env3). pytest documents `Sequence[Item]` for this hook, but it accepts these objects. The hook is new in bb9cd80: the sources of 86f3cea, 322bc21 and 0.2.1 do not have it.
+
+**Rules broken:**
+- README line 58: "Results and the exit code stay pytest's own."
+- Architecture line 41 supports this kind of project: "A collector of a project, or a hook, can have the session collect a module, a class or a directory itself (`session.genitems`)".
+
+**When it happens:** all three must hold. `no_partial_selection` is not needed.
+- A hook or a collector of the project has the session collect a module.
+- A test of that module is selected.
+- testmon deselects at least one test in a file that it does collect.
+
+**Smallest project:** `waves = main`, `waves_default = main`, `testpaths = tests`, `pythonpath = .`
+```python
+# conftest.py
+def pytest_collection_modifyitems(session, config, items):
+    module = pytest.Module.from_parent(session, path=config.rootpath / "smoke" / "deployed.py")
+    items.extend(session.genitems(module))
+# shop.py: add(a, b), sub(a, b)
+# tests/test_a.py: test_add uses shop.add, test_sub uses shop.sub
+# smoke/deployed.py: test_smoke uses shop.add
+```
+Run once with `--testmon`, change the body of `shop.add`, then run again:
+
+| Second run | Result |
+|---|---|
+| this source | exit 3, `INTERNALERROR ... plugin.py, line 789, in place ... AttributeError: 'FakeItemFromTestmon' object has no attribute 'parent'` |
+| `--no-waves` | 2 passed, 1 deselected, exit 0 |
+| this source with the fix below | 2 passed, 1 deselected, exit 0 |
+
+**To repeat it:** copy `SPD/agents/bugs/p/min_first` (the state after the first run and the edit) and run this in the copy:
+```
+env -u PYTEST_ADDOPTS PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=SPD/review/src \
+  /root/pytest-waves-review-records/side/plugins/env3/bin/python -m pytest -p pytest_waves.plugin \
+  -p no:cacheprovider -q -p testmon.pytest_testmon --testmon
+```
+
+**Other sources:** I ran 322bc21 and 0.2.1 on two slightly larger projects, not on this one. One has the same hook, the other a `pytest.File` whose `collect` yields from `session.genitems`. In both, this source ends with exit 3; `--no-waves`, 322bc21 and 0.2.1 give 3 passed, 1 deselected.
+
+**With `-n 2`:** the larger project with the hook ends with exit 3 (`KeyError: <WorkerController gw0>`). With `--no-waves -n 2` it gives 3 passed.
+
+**Controls:** testmon without such a hook is fine. So is a keyword group of which testmon selects a part: it gives the right error.
+
+**Fix I tried**, in a copy (`SPD/agents/bugs/fixed/src`) and only on the smallest project: `self._collection.tests.extend(item for item in items if isinstance(item, pytest.Item))`. Nothing in `tests/` mentions `pytest_deselected` or testmon, so the fix needs a test. The hand-over report looked at testmon only for its wrapper of `pytest_make_collect_report`.
+
+### 2. Not new, confirmed: anyio when a hook adds the marker
+This is point 7 of `/root/pytest-waves-check/r6/report-handover.md`. README, CHANGELOG and the design documents do not mention anyio.
+
+anyio's `pytest_collection_finish` replaces `test_x` by `test_x[asyncio]` after the classification.
+- **Sequential:** an async test of a blocked wave runs. A failing one neither fails its wave nor stops its group. `--waves-plan` leaves these tests out.
+- **`-n 2`:** `KeyError: 'tests/test_a.py::test_web[asyncio]'` at `scheduler.py:180`, exit 3. `--no-waves -n 2` runs.
+- 0.2.1 and 322bc21 do the same. With the marker written in the test file, all is right.
+
+## Read completely
+All of `src/pytest_waves/`, `README.md`, and open items 21 and 23-28. I read architecture sections 2 and 3 and the changelog only in part.
+
+## Tried and right
+- **Shapes:**
+  - module and class groups; nested, inherited, aliased, imported and unittest classes
+  - packages with and without `__init__.py`, tests in `__init__.py`, the documented hooks, YAML and manifest collectors
+  - `python_classes`/`python_functions`, `collect_ignore`, a module skipped as a whole
+- **Selections:**
+  - `-k`, `-m`, `--deselect`, node ids, `--lf`, `--ff`, `--nf`, `--sw`, overlapping arguments, `--keep-duplicates`
+  - `--pyargs`, `--import-mode=importlib`, `--rootdir`/`-c` elsewhere, symlinks, runs from a subdirectory
+  - `-x` and `--continue-on-collection-errors` with a broken module, `--collect-only -n 2`, `-p no:terminal`
+- **Commands in the error:** I followed them for a sample, including directories named `v[1]`, `a::b`, `@home`, `-dash` and one with a space. Each ran the whole group. With two groups selected in part, the error names only the first.
+- **Sequential against `-n 2`:** I compared outcome, reason and `report.waves` of every report, with failures in setup, teardown, `setUpClass` and subtests, xfail, stops and blocks. There was no difference. The same holds with nearly all plugins of env or of env2 loaded at once, and with rerunfailures, pytest-retry, cpp, asyncio-cooperative and robotframework.
+- **Other plugins, alone or together:** isort, pycodestyle, ty, nbmake, notebook, codeblocks, mypy, ruff, sybil, describe, asyncio, tornasync, picked, shard, run-parallel, sphinx, tap, rich, testscenarios, isolate and about a dozen reporting and utility plugins.
+- **Time:** not noticeably slow. These are single runs at machine load 23, so they are rough.
+  - The check takes about 0.1 s in the process for 3,000 cases in one module, and the same for 100 modules.
+  - With 3,000 node ids as arguments: 2.09 s CPU against 1.89 s with `--no-waves`.
+  - `-n 2` with 3,000 tests without the keyword: 10.9 s CPU, against 13.1 s with 322bc21 and 12.7 s with 0.2.1.
+  - `-n 2` with 3,000 tests with the keyword: 9.6 s, against 6.8 s with `--no-waves`.
+
+For most shapes I asked the check about each sub-selection in a fork of one whole collection. Selections by node id, by the cache options and by `-k`/`-m` were real runs.
+
+## Not covered
+- pytest-ansible/molecule, pytest-cython, pyright, lazy-fixture, pylint, tavern in combinations, and nb_regression in real use.
+- Plugins that do not load with pytest 9.2.0: aio, black, cases (env3), check-links, curio, flake8, gherkin, markdown, pydocstyle, bdd-ng, tornado.
+- testmon with `-n 2` beyond the crash above.
+- Any version other than pytest 9.2.0 and pytest-xdist 3.9.0, and any system other than Linux.
+

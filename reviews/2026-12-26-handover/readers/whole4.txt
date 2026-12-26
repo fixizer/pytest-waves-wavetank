@@ -1,0 +1,91 @@
+Review of `tests/test_whole.py`, lines 7451 to 9683, at bb9cd80 (85 tests, 248 cases). I found no wrong ending of the plugin itself. There are two serious findings about tests, one test that asserts a recorded limit, one place where the documents and the code disagree, and two minor points. Everything below was confirmed by running unless I say otherwise.
+
+Paths: SPD = `$SP`. The file is `SPD/review/tests/test_whole.py`; my own files are in `SPD/agents/whole4`.
+
+## Findings
+
+**1. A test new in bb9cd80 fails on the lowest supported versions in a plain run, so CI's two lowest jobs can go red (d).**
+- **Where:** lines 8483-8487, `test_what_a_hook_gives_in_a_copy_of_a_file_of_the_file_itself_counts_there`.
+- **Cause:** lines 8483 and 8486 write two different `conftest.py` files of exactly the same size, normally within one second. pytest 9.0.0 judges cached bytecode only by mtime in whole seconds and by size (`_pytest/assertion/rewrite.py`, `_read_pyc`), so the third run uses the second conftest. pytest 9.2.0 compares a hash of the source and is not affected.
+- **Run:** in a copy of the tree, as CI does it (`python -m pytest -q <the test>`, Python 3.11.15, pytest 9.0.0, pytest-xdist 3.8.0). In 8 runs, 11 of 16 cases failed; the sequential case failed every time.
+  - Line 8487 expects 6 tests and gets 5: `AssertionError: {'checks.py::TestK::test_1': 'passed, passed', 'checks.py::TestK::test_2': 'passed, passed', 'test_z.py::test_own': 'passed'}`.
+  - With `PYTHONDONTWRITEBYTECODE=1` both cases pass. They also pass on pytest 9.2.0 with bytecode.
+- **Why nothing showed it:** `tests/mutation_check.py:6936` sets that variable, and CI has not run bb9cd80. `.github/workflows/tests.yml` does not set it, and `release.yml` needs the same job. It depends on time, so a slow runner may fail only sometimes. I did not run Windows.
+- **Same cause, silent, in another reader's range:** lines 1328-1330, `test_classes_of_one_node_id_in_two_files_are_one_group_without_a_copy_of_either_file`, also new in bb9cd80. The loop writes `test_a.py` with `'test_m.py'` and then `'test_n.py'`, again the same size.
+  - On the lowest versions the second round repeats the first, in 3 of 3 runs ("the source has 'test_n.py', pytest has 'test_m.py'"). The test passes without testing its second case. It is right on 9.2.0.
+- I looked for this pattern in the sequential cases of my range and in the 38 other tests that write a Python file more than once. I found only these two.
+- **Fix:** give the contents different sizes, or write no bytecode in the inner runs.
+
+**2. `test_collection_that_ctrl_c_ends_is_not_checked` (lines 9322-9334) no longer notices when its rule is broken, since bb9cd80 (a).**
+- **Rule:** README line 64: "when the collection does not complete, as when `-x` or `--maxfail` stops it or after Ctrl-C, a partial selection is not reported"; open item 21, decision 15.
+- **Run:** I removed `(pending is None or pending is self._pending)` from `_whole`.
+
+| Source | Unchanged | Rule broken |
+|---|---|---|
+| 322bc21 | 2 passed | 2 failed (exit 4, "leaves out test_g.py::TestC::test_c") |
+| 86f3cea | 2 passed | 2 failed (same) |
+| bb9cd80 | 2 passed | **2 passed** |
+
+- **Reason:** the new `pytest_collectstart` (`src/pytest_waves/plugin.py:173`) runs before the conftest's hook. It already counts `TestC` as reported without tests, so a wrongly made check finds nothing left out.
+- **Nothing else guards it:** with "a pending KeyboardInterrupt counts as a whole collection", all 21 cases of lines 9264-9683 pass. The only other test that uses Ctrl-C is the one at 9337, which is among them.
+- **The mutation check will not show it.** Its entry "the exception pending at the end of the collection not read" is still killed by six cases with hooks that raise.
+- **Fix, tried in both modes:** a second class after `TestC`, or `@pytest.hookimpl(tryfirst=True)` on the conftest's hook. Each gives exit 2 with the source and exit 4 with the broken rule.
+- Open items line 434 says that the check, made after Ctrl-C, gave exit code 4. That no longer holds for this project.
+
+**3. Line 7988 asserts an accepted limit (c).**
+- **Where:** `test_error_names_the_file_where_no_path_is_around_the_directories_in_whose_reports_the_group_is` (7966-7988). Its last line is `assert_passed(run("test_m.py"), 2)`.
+- **Run:** the group has 4 tests in the whole run. The command `pytest test_m.py` runs 2 of them and passes; `pytest .` runs 4.
+- **What it breaks:** CLAUDE.md: "Record an accepted limit without a test, and do not assert it in a test that reaches its moment", and the header of the test file ("none asserts an accepted limit: … a run by the path of one of two directories that collect one module").
+  - Open items line 694 records exactly this: "with that of the module, which pytest collects in its own directory, the run still passes … (tried; a limit, recorded without a test)". Line 718 lists it as undecided: "It runs a part where the collector of a directory has a relative path (2)".
+- Line 7987, which asserts the command, has a basis (architecture line 55). Only 7988 should go.
+- **Less clear, needs a decision:** `test_error_names_a_file_of_a_plugin_in_the_first_of_two_that_include_it` (8341-8364) asserts `a.suite::common.part::Suite`, which runs 2 of 4.
+  - Open items line 704 calls this a limit without a test ("Nor does the command run the whole group where a class has one node id in two files").
+  - Architecture line 220 lists it as tested ("that of the first of two files that include the file of a plugin"), and by the rule of copies one copy is a whole selection. One of the two sentences has to change.
+
+**4. The documents and the code disagree on the command for a file inside a collector that is no `pytest.File` (b).**
+- **Sentences:** architecture line 55: "(Where the collector of the file is no `pytest.File`, the path is that of a `pytest.File` in it, if it exists, by which pytest collects that one itself, or else that of the directory. …)". Open items line 703 says the same.
+- **Run:** a `Suites(pytest.Collector)` for `all.suite` that collects `checks.py`, with `pytest -k test_1`.
+  - 322bc21 to 86f3cea name `pytest checks.py` (by class, `checks.py::TestK`).
+  - bb9cd80 names `pytest ., which runs the other tests there as well`. It does so by module, by class and with the file in a subdirectory.
+- **Cause:** `other_directory` (`plugin.py:718-720`) takes the path of the file as not finding the group unless the collector around it is a `pytest.File`.
+- Both commands run both tests of the group. The old one runs the file without the plugin's collector; the new one runs it through that collector, with the other tests. So either the sentences or the code must change.
+- No test in my range pins it: the test at 8226 reaches the case but does not assert the command.
+
+**5. `test_collection_that_x_stops_in_the_middle_of_the_module_is_not_checked` (9298-9306) cannot tell whether the check is made (a). Minor.**
+- It passes in both modes with `_whole` always true, without the pending exception, and without `session.shouldfail`. With `_whole` always true it passes on 322bc21 as well.
+- A check that is made ends with pytest's own `Failed` and the same exit codes, as open items line 434 says.
+- `-x` itself is guarded by the test at 9265.
+- **Fix, tried:** count the collection starts of `TestC`, as the test at 9265 does. The source gives 1 in each process and a wrongly made check gives 2, in both modes.
+
+**6. Tests that would also pass if their conftest hook were never called (a). Minor; no wrong result today.**
+- With an empty conftest, these still pass:
+  - 7935: three `module` cases, and `[beside others, with it as the parent-class]`
+  - 7966, 8412, 9337 (its Ctrl-C half), 9448, 9467, 9622 and 9650
+- The tests at 9507, 9520, 9581 and 9600 accept any internal error.
+- Today every one of these hooks is called, and each test fails when I break its rule. They would go silent only if a later pytest stopped calling the hook. One assertion that shows the hook's effect would protect them, for example 4 passed in the whole run for 7966.
+
+**Note.** The test at 8818 (parallel only) reaches its rule only on the lowest versions, as its comment says. A change that breaks the rule fails it with pytest 9.0.0 and xdist 3.8.0, and passes with 9.2.0 and 3.9.0. So only CI's lowest jobs guard it, not a mutation check run on the latest versions.
+
+## Coverage
+
+**Read completely:**
+- every test of my range and the helpers it uses
+- README, `classify.py`, `plugin.py`, `tests/conftest.py`
+- the whole-group parts of architecture sections 2, 4 and 6
+- open items 21, 25, 26 and 28
+
+**Ran:**
+- **Latest versions (3.15.2, 9.2.0, 3.9.0):** all 248 cases pass.
+- **Lowest versions, with bytecode:** 246 pass; only the test of finding 1 fails.
+- **About 75 single breaks of the code:** apart from findings 2 and 5, the tests that failed were those whose name claims the rule.
+- **Commands and passing runs** of the sequential cases, compared with the whole run: only the two tests of finding 3 assert a run that lacks tests of the group beyond what the rules give.
+
+**(e):** I found no plainly repeated cases.
+
+**Not covered:**
+- The concept document and plan section 6 were only searched.
+- Open items 5, 18 and 23 were not read.
+- Windows was judged by reading only.
+
+`SPD/review` is unchanged (clean, no `__pycache__`), and no process of mine is running.
+

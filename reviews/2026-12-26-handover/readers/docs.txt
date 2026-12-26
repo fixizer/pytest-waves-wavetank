@@ -1,0 +1,136 @@
+**Review `docs`: do the documents and the code of bb9cd80 say the same?**
+
+Mostly yes. Finding 1 is about behaviour, finding 2 is a change made only in part, and 3 to 8 are statements in the documents and comments. Each is confirmed by running or by comparing the exact lines; none is only suspected.
+
+Paths:
+- R = $SP/review
+- D = $SP/agents/docs (my projects p01 to p05)
+- arch = R/docs/design/pytest-waves-architecture.md
+- items = R/docs/design/pytest-waves-architecture-open-items.md
+- concept = R/docs/design/pytest-waves-concept.md
+
+`D/run.sh PROJECT ARGS` is the command of the brief. `SRC=D/old/src` runs the code of 322bc21, and `SRC=D/prev/src` that of 86f3cea. I made 30 small runs (Python 3.15.2, pytest 9.2.0, pytest-xdist 3.9.0) and ran no test of the suite.
+
+## 1. Findings
+
+### 1. Whether a partial selection is seen now depends on whether the plugin that makes it tells pytest
+Confirmed by running, also with the real pytest-shard. It is a regression of bb9cd80 for this shape of project.
+
+**Where:** R/src/pytest_waves/plugin.py:183-185 (`pytest_deselected`: `self._collection.tests.extend(items)`), 441-444 and 629-648 (`_in_the_run`).
+
+**What happens:** This concerns a module, class or directory that a conftest has the session collect (`session.genitems`). Its report counts only in one of these cases:
+- a report that counts lists it;
+- a test of it is in `session.items`;
+- a test of it was reported through `pytest_deselected`.
+
+A test that a plugin drops without that hook is in none of them. pytest-shard 0.1.2 drops tests so (`items[:] = filter_items_by_shard(...)`, line 63 of its source).
+
+**Scenario A** (D/p05, and D/p01 with names of its own). The conftest has the shape of the suite's own `QUICK_AND_SLOW` + `KEEPS_A_MODULE` (R/tests/test_whole.py:7027-7057): `pytest_pycollect_makemodule` keeps the tests of a second module class, and a tryfirst `pytest_collection_modifyitems` adds them at the end. `cases/test_m.py` has the keyword in its `pytestmark`, `test_1` and `TestK::test_i`.
+
+| Run | bb9cd80 | 322bc21 and 86f3cea |
+|---|---|---|
+| p05, whole run with pytest-shard (`--num-shards 1`) | 2 passed, exit 0 | not run |
+| p05, pytest-shard `--num-shards 2 --shard-id 0` | **1 passed, exit 0** | error, exit 4 |
+| p05, pytest-shard `--shard-id 1` | error naming `test_1`, exit 4 | not run |
+| p01, `-k test_1` | error, exit 4 | not run |
+| p01, plugin that drops and calls `pytest_deselected` | error, exit 4 | not run |
+| p01, plugin that drops silently | **1 passed, exit 0**, also with `-n 2` | error, exit 4 |
+
+The error is "group 'cases/test_m.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out cases/test_m.py::TestK::test_i: select the whole group, as with: pytest cases/test_m.py".
+
+**Scenario B** (D/p03), the other way round. A module class takes the tests of pytest's module through `session.genitems` and leaves out `test_3`.
+- If it does not tell pytest: "2 passed", exit 0.
+- If it also calls `pytest_deselected(items=out)`, so that the summary counts the test, every run ends with "...leaves out test_m.py::test_3: select the whole group, as with: pytest test_m.py", exit 4. That includes the command the error names.
+- arch:223 says of such a class: "the other two are the whole group, by module and by class".
+
+**Sentences that this contradicts:**
+- items:410 (decision 17, by the user): "Rejected: counting the tests that `pytest_deselected` reports as tests of the group as well (it sees `-k`, `-m`, `--deselect`, `--sw` and pytest-split, but not node ids or pytest-shard, so the limit would stay and would depend on what made the selection)". The code does not count them as tests of the group. It uses them to decide whether a report counts, and so has just this drawback.
+- items:707 lists what the round contradicts: "(Collection, and decisions 3, 13, 14 and 16)". Decision 17 is not in it.
+- arch:35: "The tests of a group come from the collection, not from `pytest_deselected`."
+- arch:36: "...and pytest-shard, which does not [...] with the selected tests in `session.items`, so it covers them all".
+- arch:41, and the same in plugin.py:636-638: "or where a test in it is in the run all the same, selected or not, as one that the hook adds at the end". "Selected or not" is untrue for a test dropped silently.
+- README.md:43: "whatever selects them (`-k`, `-m`, node ids, `--lf`, `--sw`, or a plugin that divides the tests among jobs, such as pytest-split)".
+- The opposite direction, README.md:43: "a test that a hook adds after pytest collected its module is not seen when the selection leaves it out". arch:59 has "is not among the tests of its group when the selection leaves it out". In p01 `-k test_1` leaves it out, and it is seen.
+
+**What the documents have:** items:673 states the rule ("or has a test of it, selected or deselected"), but neither consequence. Its "Two limits, recorded without a test" and the lists in items:715-719 do not name them. The rule is put to the user only through the general sentence items:675.
+
+**Tests:** R/tests/test_whole.py:7014-7024 and 7080-7089 try only `-k`. A silent drop is tried only at 8717 (another test of that class is in the run) and 8751-8779 (doctests that pytest's own collection collected).
+
+**Weight:** It needs a conftest of this kind, and I know no published plugin that does it. With two shards the other job still ends with the error; a single run does not.
+
+### 2. "The collectors above a test are read from `listchain`" holds for the module, not for the class and the directory
+Confirmed by running. I know no plugin that is affected.
+
+- items:700: "(2026-12-26) The collectors above a test are read from `listchain`, not asked of the test (`getparent`), which can answer that itself: a missed condition of item 23".
+- The code still asks the test for its class: R/src/pytest_waves/classify.py:245, 284, 336, 411, 503, 511, 586. It asks for its directory at 264.
+- plugin.py:847 (`_path`) asks for its file: `node.getparent(pytest.File) or _collector_of_file(node)`. arch:129 is narrower ("so its module and its file are read from `listchain`"), and only this line contradicts it.
+
+Two cases, each with a test that has sybil's own `getparent`:
+- **D/p02**, in `TestK` with `wave_group(by="class", no_partial_selection=True)`: its group is `{'kind': 'module', 'key': 'test_k.py'}`, its neighbours' is `{'kind': 'class', 'key': 'test_k.py::TestK'}`. `-k "test_1 or test_2" test_k.py` leaves it out and passes ("2 passed, 1 deselected", exit 0). README.md:59 and arch:26 have the tests of a class in the group of the class that directly contains them.
+- **D/p04** (`--waves-plan`), two tests that a hook adds under the directory `api::v1`: the plain one is in "file group api::v1", the other in "file group api". arch:27 gives "the node id of the directory that it is added under".
+
+Either the code reads these from `listchain` as well, or items:700 says "the module and the file".
+
+### 3. Section 4 of the architecture document lacks the hook `pytest_deselected` and the second use of two wrappers
+By comparison.
+
+- plugin.py:183-185 implements `pytest_deselected`, but the table from arch:124 on has no row for it. The name occurs in the document only at arch:35-36, in 35 as something not used.
+- arch:130 (wrapper of `pytest_make_collect_report`) and arch:133 (wrapper of `pytest_collection_modifyitems`: "notes, when it is entered, the exception...") do not say that both also set `own` (plugin.py:163-171 and 206-213). That flag tells what pytest has the session collect from what a hook has it collect.
+- The assumption under it is at arch:41: "pytest itself has the session collect nothing while another collector than the session is being collected, and nothing in `pytest_collection_modifyitems`". Open item 9 has no bullet for it. I checked it in the source of pytest 9.2.0, and it holds: the only calls in a real run are `_pytest/main.py`:852, 872, 898, 1000, 1059 and 1062.
+
+### 4. Three clauses of section 6 do not say what their tests do
+Each compared with its test.
+
+- **a) arch:223:** "with other objects of them all in the report of the file the run passes, and so it does where a hook adds the tests at the end, of which `-k` can leave one out". This reads as if `-k` may leave one out. R/tests/test_whole.py:7014-7024 asserts the error for `-k "not test_2"` in both cases ("but the run leaves out cases/test_m.py::test_2: select the whole group").
+- **b) arch:223:** "A module or a directory that the session collected for a hook, which adds one of its two tests at the end, leaves a partial selection". In R/tests/test_whole.py:7080-7089 the whole run passes (`assert_all_passed(run(), 2)`), and only `-k test_1` is the error. In the case of the directory the hook adds both tests. No other test fits the clause.
+- **c) arch:215:** "`-k` that selects one is a partial selection, which names the others in their order, also where only one of these asks". Where only one asks (test_n.py, R/tests/test_whole.py:4954-4956) the run ends with the disagreement of decision 2, not with the error of a partial selection.
+
+### 5. Open item 9 still records the assumption that item 28 found wrong
+By comparison.
+
+- items:133 ("Assumptions exercised by the tests of item 23"): "that `getparent(pytest.Module)` finds the module above a test, also through its classes, and none above the item of such a `pytest.File` or one that a hook adds", and "so `getparent(pytest.Module)` finds none above the check of a module in a package". It ends "All behaved as...", with no dated note.
+- items:700 calls exactly this "a missed condition of item 23". Item 9 records other missed conditions (for example items:127 and 134).
+- Item 23 has notes of 2026-12-23 and 2026-12-25 (items:549, 551), but none on the change of 2026-12-26 for tests such as sybil's.
+
+### 6. concept:136 contradicts the README and the code
+By comparison. It is a sentence of the concept, so probably one for the user to decide.
+
+- concept:136: "A test that no file holds is grouped in the same way, by the path that its node id names, so the tests that a hook adds directly under the session form one such group in each wave."
+- README.md:83 (changed in 504b70f): "which is empty if the node id begins with `::`, as it does for a test directly under the session unless the hook gives it another".
+- arch:27: "so a test `checks/a.yaml::x` added directly under the session has the key `checks/a.yaml`".
+- R/tests/test_files.py:738-814 has three tests directly under the session in one wave, in three groups: "", `checks/a.yaml` and `checks/b.yaml`.
+
+### 7. arch:132 (row `collect_one_node`) leaves out one thing that the check collects
+By comparison.
+
+- It lists "what a plugin made in the class, each collector with the node id of the class or the module of a selected test or of a collector around it, and that class or module itself...".
+- It does not have what arch:40 and plugin.py:598-601 and 612-615 have: where a hook gives something of the module or class in the report of another collector of its file, every collector of the file without a report is collected.
+- The docstring at classify.py:74-76 leaves it out as well.
+
+### 8. Smaller ones
+By comparison, unless said otherwise.
+
+- **CHANGELOG.md:10** (run): "The groups of all other tests stay the same, except where the name of a file itself has `::` [...] or where a plugin gives a test, a module or another file a node id of its own". The group of a test that a hook adds under a directory `api::v1` changes too. In D/p04 it is "file group api" on 322bc21 and "file group api::v1" now.
+- **items:129**: "so that a later collection knows a class of an earlier one only by its node id". arch:46 now has: "Whether a collector has reported goes by its node id and its place, not by the object". items:129 has no dated note on this.
+- **classify.py:582-584**: a class in no file "is run by the path of its directory [...] and so is a module that a hook gives in the report of another directory". For the module, arch:55 has "the path of the directory around all in whose reports the group is", and plugin.py:701-702 "the directory around all whose reports lead to these".
+- **classify.py:30-32** (comment on `Group.key`) and **237-238** ("The keys come from the collection tree, not from splitting the node id of the test") leave out the case of 258-265, README.md:83 and arch:27. Where a hook gives the test another node id, the key is `item.nodeid.split("::", 1)[0]`.
+- **plugin.py:508-509** ("each module collector with the node id that is the key of the group") and **527** ("each class with the node id that is the key of the group"): since bb9cd80 `_like` (627) leaves out those whose report does not count (`_in_the_run`).
+- **arch:39** lists where the reports have tests "in its place", down to a collector in place of the file "with its node id or its path". A class in no file around the module has neither. plugin.py:486 ("or a collector around it"), arch:216 and the test `test_class_in_no_file_around_a_module_says_which_tests_the_module_has` in R/tests/test_whole.py have that case.
+- **arch:3 and items:3**: their dated histories end on 2026-12-16. Neither names open item 28 nor the work of 2026-12-23 to 2026-12-26. This may be left for the document step on purpose.
+
+## 2. What I read completely and found right
+
+- **Read completely:** src/pytest_waves with every docstring and comment, README, CHANGELOG, concept, arch sections 1 to 6, and items 9, 18, 19, 21, 23, 24, 25, 26 and 28.
+- **Right, except for the findings above:**
+  - state.py, channel.py and scheduler.py against arch sections 2 and 3;
+  - the messages of all configuration errors, and the reasons for a block and a stop;
+  - the README's list of configuration errors and the keys of `report.waves`;
+  - what asks for the keyword, what is classified and what is collected (arch:34, 37-52);
+  - the command in the error (arch:54-57);
+  - the lines of pytest 9.2.0's source that sections 2 and 4 cite;
+  - what items:700, 702 and 703 say of the code of 504b70f, aa11c70 and 86f3cea.
+- **Section 6:** I compared every row that the round added or changed (arch lines 190-198, 200-228, 231, 235, 238, 239, 246-248) with the code of its tests. Each clause has an existing test that does what it says, except the three in finding 4.
+- **Not reached:** arch sections 7 and 8, the other open items, the plan and review documents, and the mutation list. I did not re-run the numbers in items:715-719 or the "tried" claims with real plugins, other than pytest-shard.
+
+All my files are in D. I changed nothing elsewhere, and nothing of mine is still running.
+
