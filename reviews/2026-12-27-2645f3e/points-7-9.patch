@@ -1,0 +1,93 @@
+diff --git a/src/pytest_waves/plugin.py b/src/pytest_waves/plugin.py
+index 3653189..af4c045 100644
+--- a/src/pytest_waves/plugin.py
++++ b/src/pytest_waves/plugin.py
+@@ -297,6 +297,7 @@ class _Run:
+             if not hasattr(session.items, "sort"):  # a hook can set another sequence, as a tuple, which pytest takes
+                 session.items = list(session.items)
+             _put_in_order(session.items, self.classification)
++            self._compared = False
+             order = [self.classification.groups[item.nodeid] for item in session.items]
+             self._tests.update((id(item), (item, item.nodeid, order)) for item in session.items)
+             self._orders.update((item.nodeid, order) for item in session.items)
+@@ -329,6 +330,7 @@ class _Run:
+         if self.classification is None:
+             return
+         groups = self.classification.groups
++        begun = begun or self._compared  # a plugin can begin the run loop once more
+         notes = [self._note(item) for item in items]
+         for item, test, _ in notes:
+             if test not in groups or not begun and item.nodeid not in groups:
+diff --git a/tests/mutation_check.py b/tests/mutation_check.py
+index d978ba4..bd23b88 100644
+--- a/tests/mutation_check.py
++++ b/tests/mutation_check.py
+@@ -634,6 +634,18 @@ MUTATIONS = [
+         '    if run is not None and not config.getoption("collectonly"):\n'
+         "        run.compare(session.items, config)\n",
+     ),
++    Mutation(
++        "changes after the collection: only the tests of the first collection of a session compared when the first of them starts (open item 28)",
++        "plugin.py",
++        "            self._compared = False\n",
++        "",
++    ),
++    Mutation(
++        "changes after the collection: node ids compared again where a plugin begins the run loop once more, so that one that changed while the tests ran ends the run (open item 28)",
++        "plugin.py",
++        "        begun = begun or self._compared  # a plugin can begin the run loop once more\n",
++        "",
++    ),
+     Mutation(
+         "changes after the collection: the tests not compared once more when the first one starts (open item 28)",
+         "plugin.py",
+diff --git a/tests/test_changes.py b/tests/test_changes.py
+index 8327895..ace388c 100644
+--- a/tests/test_changes.py
++++ b/tests/test_changes.py
+@@ -1153,6 +1153,45 @@ def test_session_that_collects_its_tests_in_batches_runs_those_of_each_in_their_
+     assert result.attributes[A2, "setup"]["skip"]["kind"] == "stopped"
+ 
+ 
++#: Has the session collect the four modules in two batches and runs the tests of each before it collects the next.
++RUNS_BATCHES = """
++for paths in ["test_a.py", "test_b.py"], ["test_c.py", "test_d.py"]:
++    session.perform_collect(paths)
++    for item in session.items:
++        item.config.hook.pytest_runtest_protocol(item=item, nextitem=None)
++return True
++"""
++
++
++@pytest.mark.parametrize("batch", [1, 2], ids=["the first", "the second"])
++def test_tests_of_each_batch_are_compared_when_its_first_test_starts(pytester, run, batch):
++    conftest = hook("pytest_collection(session)", "return True", "tryfirst=True") + hook("pytest_runtestloop(session)", RUNS_BATCHES)
++    change = f"session.batch = getattr(session, 'batch', 0) + 1\nif session.batch == {batch}:\n    items.reverse()"
++    project(pytester, conftest + at_the_end(change))
++
++    # As the runner of buildkite-test-collector does.
++    result = run()
++    assert_error(pytester, result, moved({1: A2, 2: C2}[batch]), *{1: (), 2: (A1, A2, B1, B2)}[batch])
++
++
++def test_node_id_that_changed_while_the_tests_ran_is_no_error_in_a_second_run_loop(pytester, run):
++    loop = """
++    if hasattr(session, "again"):
++        return None
++    session.again = True
++    session.config.hook.pytest_runtestloop(session=session)
++    session.config.hook.pytest_runtestloop(session=session)
++    return True
++    """
++    shows = hook("pytest_runtest_teardown(item)", f"if item.name == 'test_a1' and 'shown' not in item.nodeid:\n    {SHOW}", "trylast=True")
++    project(pytester, hook("pytest_runtestloop(session)", loop, "tryfirst=True") + shows)
++
++    # test_a1 has another node id from the end of its first run on.
++    result = run()
++    assert (result.ret, result.errors) == (pytest.ExitCode.OK, [])
++    assert result.outcomes == {**dict.fromkeys(TESTS, "passed, passed"), A1: "passed", f"{A1} - shown": "passed"}
++
++
+ @pytest.mark.parametrize("other", ["copy.copy(item)", "another(item)"], ids=["a copy", "another object"])
+ def test_test_in_the_place_of_another_of_an_earlier_batch_counts_for_that_one(pytester, run, other):
+     body = BATCHES.replace("first + second", f"[{other} for item in first + second]")

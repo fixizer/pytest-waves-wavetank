@@ -1,0 +1,190 @@
+Report of `asked` on what the block asked for at 34b8bf6, with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at 34b8bf6, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## A1 "Compare them as paths" leaves the same false error for a pytest.File with a relative path, and one word is not enough
+
+Place: $F/tree/docs/design/pytest-waves-architecture-open-items.md:733 (code: $F/tree/src/pytest_waves/classify.py:151) (document missing, certain, run)
+
+What: The second point left to the user offers "to compare them as paths, one word". That repairs a str, but not the neighbouring shape: a pytest.File beside the module with a relative Path and the same node id, Checks.from_parent(parent, name="test_m.py", path=Path("test_m.py"), nodeid="test_m.py"). It is one file. The run ends with the same false error, "test_m.py and test_m.py have the same node id", in tree, d3 and r322. With 0.2.1 and with --no-waves 2 tests pass. With the repair that was decided afterwards (F/relay/2026-12-26-two-points.txt: "compares the two as paths") the error is still there. Comparing absolute paths closes both shapes. The word is also needed on both sides of the comparison: put on file.path alone, it still fails where the file with the str reports before the module.
+
+Rule: Open items line 733: "The alternatives: to compare them as paths, one word with its test and entry, or to record it as a limit." Architecture line 31: "two `pytest.File` collectors that reported with the same node id and different paths are a configuration error" and "Two collectors of one file are no error for the same reason: ... so have a module and the collector that another plugin makes for the same file (open item 23)".
+
+Evidence: Projects in $F/agents/asked/p (relid, strpath, strlast), run with F/run/proj.sh STATE latest -q, each also with -n 2 except strlast.
+relid: tree, d3, r322 exit 4 "ERROR: test_m.py and test_m.py have the same node id, 'test_m.py': ..."; rel and --no-waves "2 passed".
+relid with Path(...) on both sides of classify.py:151 (agents/asked/rep/src): exit 4, the same error, also with -n 2.
+relid and strpath with os.path.abspath(...) on both sides (agents/asked/rep2/src): "2 passed", also with -n 2.
+Path(...) on the right side alone (agents/asked/rep4/src): strpath (str first) exit 4, strlast (str second) "2 passed".
+tests/test_node_ids.py and tests/test_classification.py pass with rep and with rep2.
+A relative path without a node id of its own gives no error (p/relpath, 4 passed in every state).
+
+Repair: if os.path.abspath(paths.setdefault(file.nodeid, file.path)) != os.path.abspath(file.path):, with a test for each order of the two files (str first, str second) and one with a relative path. Or keep Path(...) on both sides and say in item 28 that a relative path still ends with the error.
+
+Verdict: confirmed, should. The offered repair 'one word' covers a str on one side only, and a relative Path for the same file keeps the false error. The user's decision (compare the two as paths) meets the str only when both sides are converted.
+
+Tried: Own projects in agents/verify/p:
+- a-rel-first and a-rel-last (a relative Path, the same node id): tree, d3, r322 exit 4; rel and --no-waves 2 passed.
+- Path() on the right side alone still fails where the str reports first.
+- Path() on both sides repairs the str in both orders, not the relative path.
+- os.path.abspath on both sides repairs all four, also with -n 2 and on low311, and a symbolic link stays the error.
+Together with the repairs of S1, S2 and the iterator: 652 and 622 passed in tests/test_whole.py, 187 in six other files.
+
+Repair: classify.py:151: if os.path.abspath(paths.setdefault(file.nodeid, file.path)) != os.path.abspath(file.path):, with tests in both modes for str first, str second and a relative path. Or Path() on both sides, and item 28 says that a relative path still ends with the error. Entries 964 to 968, 975 and 976 (0-based) name the line and have to follow.
+
+## A2 The point on the str as a path does not name the user's decision of 2026-12-11 on the same comparison, and the repair touches the sentence that records it
+
+Place: $F/tree/docs/design/pytest-waves-architecture-open-items.md:733 (against line 614 there and $F/tree/docs/design/pytest-waves-architecture.md:31) (document missing, certain, run)
+
+What: Item 25 has a decision of the user on this same line of code. One file given twice through a symbolic link outside the root directory has two paths and one node id. The run ends with the error, 0.2.1 and pytest alone run it, and the user kept the error and rejected comparing the real paths. That case needs no hook at all. Item 28 asks about the str as if the comparison had never been decided. So the user was not told that the nearer case stays an error by their own earlier word, nor that the new answer treats two spellings of one path differently. After the repair, the reason given in architecture line 31 ("comparing the paths as pytest gives them") no longer describes the code, and neither item 733 nor the relayed decision names that place.
+
+Rule: Open items line 614 (decided by the user on 2026-12-11): "The error stays, as decision 1 says ... Rejected: comparing the real paths, so that such a run is no error". Architecture line 31: "This follows from comparing the paths as pytest gives them, and it is not promised: no test asserts it (open item 25; the user's decision of 2026-12-11)." CLAUDE.md, When changing the documents, 1: "Before changing anything, find every place that states the same thing."
+
+Evidence: sed -n '731,733p' of the open items list | grep -c 'item 25\|2026-12-11\|symbolic' gives 0; the same words are not in F/relay/2026-12-26-two-points.txt either.
+Project agents/asked/p/link (root/pytest.ini, out/test_m.py, alias -> out), in root/: F/run/proj.sh STATE latest -q -c pytest.ini --rootdir . ../out/test_m.py ../alias/test_m.py
+tree, d3, r322: exit 4 "ERROR: ../out/test_m.py and ../alias/test_m.py have the same node id, ''"; rel and --no-waves: "4 passed"; with either repair of A1 (rep, rep2): exit 4. The same with -n 2.
+
+Repair: When "Undecided" becomes "Decided": one sentence in item 28 that item 25's decision on a symbolic link stands and why a str is different (one path, two types), and in architecture line 31 "comparing the paths as pytest gives them" in the words of the new comparison.
+
+Verdict: partly, should. The facts stand: items 731 to 733 and the relayed decision do not mention the user's decision of 2026-12-11 on the same comparison (items 614), under which a symbolic link stays the error. But nothing is false at 34b8bf6, and neither repair changes the case of the link. It matters only when 'Undecided' becomes 'Decided' and architecture 31 is touched. What the user was told elsewhere I cannot see.
+
+Tried: Read items 614, 731 to 733, architecture 31 and $F/relay/2026-12-26-two-points.txt. Own project p/link (one file by its path and through a symbolic link outside the root): tree, d3, r322 exit 4, rel and --no-waves 2 passed, and still exit 4 with Path() and with abspath on both sides.
+
+Repair: When item 28 gets 'Decided': one sentence that item 25's decision on a symbolic link stands, since real paths are still not compared. In architecture 31 put 'comparing the paths as pytest gives them' in the words of the new comparison.
+
+## A3 Architecture line 38 records as a limit, for a module, a run that is in fact the error of a partial selection
+
+Place: $F/tree/docs/design/pytest-waves-architecture.md:38 (document false, certain, run)
+
+What: The sentence says that a run which leaves out a test of a directory that a hook makes in a module or a class, and gives in the report of another collector, passes. For a class this is so. For a module it is not so with an ordinary directory of test files: by decision 3 of item 28 a file in it has a group of its own, the pytestmark of the module around it reaches its tests, and leaving one out is refused. It holds for a module only where the directory lists its tests itself, with no file around them. Open items lines 728 and 729 speak of a class alone, so the two documents do not agree.
+
+Rule: Architecture line 38: "And a directory that a hook makes in a module or a class and gives in the report of another collector, as to run the tests in it with the fixtures of the module or the class, does not count for that one, so a run that leaves out one of these tests passes (a limit, recorded without a test; open item 28)."
+
+Evidence: Project $F/agents/asked/lim/dirmodule: pytest_collect_file gives [*made, pytest.Dir.from_parent(module, path="queries")], test_m.py has the keyword in its pytestmark, queries/test_q.py has test_q and test_r.
+F/run/proj.sh tree latest -q -k 'not test_r': exit 4 "ERROR: group 'queries/test_q.py' of wave 'one' allows no partial selection (no_partial_selection=True), but the run leaves out queries/test_q.py::test_r: select the whole group, as with: pytest queries/test_q.py"; the same with -n 2 and on r322; --no-waves "3 passed, 1 deselected". --waves-plan lists "group queries/test_q.py (no partial selection)" beside "group test_m.py".
+lim/dirmodule-direct (a pytest.Directory of the project that lists its items itself): "3 passed, 1 deselected", as the sentence says. lim/a1-beside (made in a class): passes, as the sentence says.
+
+Repair: "a directory that a hook makes in a class, or in a module where its tests are in no file of their own, ..."; or name the class alone, as items lines 728 and 729 do.
+
+Verdict: confirmed, should. Architecture 38 calls it a limit that a run without a test of such a directory passes. For an ordinary directory of test files made in a module that is false: the file there is a group of its own that asks through the module's marker, and the run is refused. Items 729 speaks of a directory made in a class only, so the two documents disagree.
+
+Tried: Own projects:
+- p/dir-mod (pytest.Dir made in a module, a test file in it), -k 'not test_d': tree (also -n 2) and r322 exit 4 for group 'extra/test_low.py', which --waves-plan lists as a group of its own; d3 exit 3.
+- p/dir-cls (made in a class) and p/dir-mod-items (the directory lists its items itself): the run passes, as the sentence says.
+
+Repair: In architecture 38: 'a directory that a hook makes in a class, or in a module where its tests stand directly in the directory ...'; and that the tests of a file there are the group of that file.
+
+## A4 "Every run ends with the error" is not so for the str as a path: runs by the path and by the node id of the module pass
+
+Place: $F/tree/docs/design/pytest-waves-architecture-open-items.md:733 (document false, certain, run)
+
+What: With the str as its path, pytest does not find the second collector when an argument names the file. So pytest test_m.py and pytest test_m.py::test_own collect the module alone and pass in every state, with 1 test. Only runs that collect the directory end with the error. The item also leaves out how rare the shape is: pytest itself refuses a str unless the hook hands over both the name and the node id, so nobody comes to it by path=str(...) alone.
+
+Rule: Open items line 733: "A `pytest.File` that a hook gives beside a module, with a str as its path. Every run ends with the error that two files have the same node id".
+
+Evidence: Project $F/agents/asked/p/strpath, F/run/proj.sh STATE latest -q:
+no arguments, and -n 2: tree, d3, r322 exit 4 with the error; rel and --no-waves "2 passed".
+test_m.py, and test_m.py::test_own: "1 passed" with tree, d3, r322, rel and --no-waves.
+p/strname (no nodeid=): "AttributeError: 'str' object has no attribute 'relative_to'"; p/strplain (no name= either): "AttributeError: 'str' object has no attribute 'name'"; both with --no-waves too, on pytest 9.0.0, 9.2.0 and its main branch.
+
+Repair: "A run that collects the directory ends with the error", and "with a str as its path, and with a name and a node id of its own, without which pytest refuses the str".
+
+Verdict: confirmed, should. 'Every run ends with the error' is false: runs by the path or by a node id of the module pass, and a project without waves is not checked at all. The sentence is the basis of a decision and will be rewritten as 'Decided' anyway.
+
+Tried: Own projects:
+- p/a-str-first and p/a-str-last: whole run, '.', -k and -n 2 exit 4 on tree, d3, r322; test_doc.py and test_doc.py::test_own 1 passed in every state.
+- p/a-str-noset (no setting): every run passes.
+- p/a4-noid and p/a4-noname: pytest itself refuses a str without a node id (AttributeError 'relative_to') or without a name (AttributeError 'name'), also with --no-waves, on pytest 9.0.0, 9.2.0 and main.
+
+Repair: Items 733: 'In a project that uses pytest-waves, a run that collects the directory ends with the error ...; one by the path or a node id of the module passes', and 'with a str as its path and with a name and a node id of its own, without which pytest refuses the str'.
+
+## A5 The point on a report with an iterator leaves out that pytest alone cannot run a node id below it, and which wrappers reach it
+
+Place: $F/tree/docs/design/pytest-waves-architecture-open-items.md:732 (minor, certain, run)
+
+What: The facts given are right (3 tests with 0.2.1 and --no-waves, 1 with tree, d3 and r322, in one process and with -n 2). Two facts that bear on the repair and its tests are missing. (1) A run by a node id below such a collector fails in pytest itself, with TypeError, also with --no-waves; with the list it runs. So the test of a partial selection has to use -k, not a node id, if it is to be compared with pytest alone. (2) The hook need not make the report itself: a trylast wrapper in a conftest below the root that sets report.result = filter(...) loses its tests the same way ("no tests ran"), while a plain wrapper loses nothing, since it comes after pytest-waves. The one-line repair covers both, and the keyword too.
+
+Rule: Open items line 732: "A hook makes the report of a collector with an iterator as its result ... (tried: 3 tests with `--no-waves` and with 0.2.1, 1 now). The alternatives: to make the result a list before it is read, one line with its test and entry, or to record it as a limit."
+
+Evidence: Projects in $F/agents/asked/p, F/run/proj.sh STATE latest -q:
+gen, a.cases::test_1: tree, rel and --no-waves exit 2 "TypeError: 'generator' object is not reversible", also on pytest 9.0.0 and main; with the repair (agents/asked/rep/src) "1 passed".
+trylast (sub/conftest.py, wrapper=True, trylast=True, filter): tree, d3, r322 exit 5 "no tests ran", also with -n 2; rel, --no-waves and the repair "2 passed".
+genmodule (a module with the keyword whose report has a generator): whole run tree and r322 exit 5, --no-waves and the repair "2 passed"; -k test_1 with the repair exit 4 "the run leaves out test_m.py::test_2", also with -n 2.
+
+Repair: One clause each in item 28 when the point becomes "Decided"; the second test in both modes with -k or --deselect.
+
+Verdict: confirmed, leave. Both facts are right, but no sentence of item 28 is false and the decided repair covers both shapes. They matter only to whoever writes the test.
+
+Tried: - p/it-gen: tree, d3, r322 1 passed against 4; a node id below that collector ends with TypeError "'generator' object is not reversible" also with --no-waves and rel (latest, low311, pymain), and passes once the result is a list.
+- A trylast wrapper with filter() in sub/conftest.py: tree, d3, r322 exit 5, no tests ran, also with -n 2; --no-waves, rel and the repaired copy 2 passed. A plain wrapper loses nothing.
+
+Repair: No change of its own. For the decided repair: the test with the keyword uses -k or --deselect, not a node id; at most one clause in item 28 that a trylast wrapper that sets an iterator is the same case.
+
+## A6 A recorded limit holds for one order of the arguments alone
+
+Place: $F/tree/docs/design/pytest-waves-architecture-open-items.md:729 (minor, certain, run)
+
+What: The limit on a module that a hook gives in the report of a second file says that a run with every test is the error where the arguments name the one file by its path and the tests of the other by their node ids. That is so only where the node ids come first. With the path first, the same run passes.
+
+Rule: Open items line 729: "A run with every test is the error as well where a hook gives the module of one file in the report of another too, and the arguments name that file by its path and the tests of the other one by their node ids ... (on 322bc21 it passed)."
+
+Evidence: Project $F/agents/asked/lim/c, F/run/proj.sh STATE latest -q:
+test_b.py::test_3 test_b.py::test_4 test_a.py: tree and d3 exit 4 "the run leaves out test_a.py::test_1, test_a.py::test_2"; r322 and --no-waves "4 passed".
+test_a.py test_b.py::test_3 test_b.py::test_4: "4 passed" with tree, d3, r322 and --no-waves.
+Both the same with -n 2.
+
+Repair: "and the arguments name first the tests of the other one by their node ids and then that file by its path".
+
+Verdict: partly, leave. It is so only where the hook gives the same module object in the other report. Where the hook makes a module object of its own, both orders of the arguments are refused, so the sentence of items 729 is right for the general shape and the proposed narrowing would make it false.
+
+Tried: - p/a6 (the hook makes the module itself): exit 4 in both orders on tree and d3; r322 passes.
+- p/a6same (it gives the object of the run): exit 4 with the node ids first, 4 passed with the path first.
+
+Repair: None needed. If anything, a bracket: (where the hook gives the very object of the run, only with the node ids first).
+
+## Covered
+
+Every demand of sections 1 to 5 of the block and of H1 to H11 was compared with F/tree, together with the readers' reports the block points to. Apart from the findings, each is done. Lines are those of F/tree; "items" is the open items list.
+
+SECTION 1
+- H1: autouse fixture _no_bytecode, tests/conftest.py:285.
+- H11: .github/workflows/tests.yml:29 (60 minutes), plan 178 and 191, items 207 with the rejected -n 4.
+
+SECTION 2 (item 28; each point with its date and rejected alternatives)
+- Point 9: 712. Points 7 and 8: 713, 714. Points 1, 2, 3: 716 to 718. Points 4a to 4c: 719. Point 5: 720. Point 6: 721 and 706. Point 16: 722. The four sentences: 723. Limits: 724 to 729. Rejected rules: 730. Point 12: 737 and architecture 93. Three texts: 738. Later rounds: 740 to 745. 2.1: 677. 2.7 and 2.9: 695.
+- The four sentences of 2.8 stand word for word (compared by program) at README 43 (both) and 60, CHANGELOG 6 and concept 136. Nothing else changed in the README or the concept. The changelog has besides only what was asked (line 10) and the entry for the tuple (line 11).
+- The dated notes at items 5, 9, 19, 21, 23 and 25 are there and right (lines 68, 129 to 135, 359, 390 to 436, 551, 605).
+- What "stays as it is" is unchanged, compared by program.
+
+SECTION 3
+- H2: plugin.py:192, test test_whole.py:6931, entry 302. H3: test_whole.py:9781, entry 70. H4: test_files.py:237, entry 611. H5: limits in items 728 and the sentences the block names. H6, H7 and H8: each test looked up by name in both states; the tests that lacked it have an assertion that shows what the hook did. H9: documents and comments.
+- H10: 977 entries, 52 new, three gone (365, 417, 480), 15 and 483 renamed, nine replaced exactly as findings.md names them; all 8 rules of list A and all 16 places of list C have entries. The rest of tests/mutation_check.py is identical. tests/mutation_part.py and tests/mutation_records.py are unchanged. mutation_list.py says every entry applies once.
+- About 70 new and changed entries were run one by one against chosen tests, 206, 693 and 813 against the whole of test_whole.py. All are noticed by a test of their rule. Internal errors came where the entry's name says so, and in 105, 507 and 722 beside failed assertions.
+
+TASK 2: WHAT WAS NOT ASKED FOR
+- No public name, no code for points 7 to 9, no changed rule found.
+- The code changes only in classify.py and plugin.py, and every repair is for a run that ended with an internal error and passes with --no-waves. The new tests against d3's source: 28 fail, each with INTERNALERROR (RecursionError, KeyError, AttributeError), and 28 pass.
+- The tests of bb9cd80 against the new source: all 1,234 cases of test_whole.py and 469 of ten other files pass.
+- Random projects with hooks that give collectors and tests in other reports (agents/asked/fuzz): 5,210 runs of 583 projects with tree and d3 differ only where d3 ended with an internal error or RecursionError. In these and 9,849 more runs of tree, every internal error is there with --no-waves as well.
+- The limits of items 728 and 729 that the implementer's reviews added were each tried and are as the text says, but for A3 and A6. None was repaired in silence.
+
+TASK 3: THE COMMIT MESSAGES
+- The claims that can be checked here are true. Two loose words, not worth a change: 33203a9 lists "two selected tests with one node id in two groups" under "New there", but item 28 had the point as undecided since 2026-12-24 and only the decision is new; 34b8bf6 does not say that it also puts the times of the first CI run into tests.yml, plan and item 13.
+- "A test asserts no recorded limit any more": checked with a copy of the tests that follows the command of each error and compares each pass with the plan of the whole run (1,393 runs looked at). The remaining cases assert no command, or follow the rule of the copies (items 710).
+
+TASK 4: THE TWO UNDECIDED POINTS
+- Both projects were run with tree, d3, r322, rel and --no-waves, in one process and with -n 2; the first also with pytest 9.0.0 and main. The numbers in the text are right. What is missing or not exact: A1, A2, A4, A5.
+- As a limit, the first point would lose tests in silence in a project that uses nothing of pytest-waves. One line on a copy repairs it in both modes, with the keyword too.
+- No plugin in the installed environments makes such a report or path. Recipes that can: an own pytest_make_collect_report that hands over collector.collect() of a generator or a generator expression, and a trylast wrapper with filter() in a conftest below the root.
+- The user has since decided that both are repaired (F/relay/2026-12-26-two-points.txt).
+
+TASK 5: THE SECOND PART
+- Read completely. Nothing of it was done here (the plan changed only at lines 178 and 191). Everything the tree promises for later ("the code follows in this round", section 6 of the plan) is in it. Nothing promised is in neither part.
+
+## Not reached
+
+- The search of 323 (and 289) packages from PyPI for the two shapes: no network, so it was not repeated.
+- The numbers of the table of the 289 projects (92 projects and 242 runs, and those of the rejected rules): the scripts lie in the folder that I was not to read.
+- The runs of CI, its times on Windows and Linux (items 207, plan 178, tests.yml), and whether the checks of 1.2 and 5.2 were run before the commits: nothing in the tree shows it.
+- Windows and macOS: nothing was run there.
+- The whole suite and the mutation check were not run, as the brief says. The new and changed entries were run singly against chosen tests on the latest versions only, and the random projects in one process only.
+- pytest-testmon and pytest-shard themselves were not run again with the tree; the tests with stand-ins were.

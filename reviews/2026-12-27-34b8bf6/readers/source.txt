@@ -1,0 +1,177 @@
+Report of `source` on the source at 34b8bf6, with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at 34b8bf6, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## S1 A collector that a hook makes in a module, and in whose report that module stands, ends the run with an internal error, also in a project that uses nothing of pytest-waves
+
+Place: src/pytest_waves/plugin.py:476 (_Collection.add), with :695-701 (_way, _lister); reached from :170 and :183 in every run (regression, certain, run)
+
+What: Scenario: a hook adds tests at the end of the collection through a collector of its own, `Suite.from_parent(module, name="again")` in pytest_collection_modifyitems, whose collect() returns the modules of the run, so that they run once more.
+
+Cause: no report lists that collector, so its place is worked out from its parent, the module, each time it is asked for (_place). The new filter in add leaves out what is around the collector by the reports (_way) and what is being collected (within), but not that parent. So the module gets a place below the collector, the collector's own place changes with it in the middle of the loop, and later look-ups by place in _lister find nothing (KeyError) or lead back for ever (RecursionError). add runs for every collector of every run, so projects without any setting or marker are hit too.
+
+What comes out, each time where --no-waves passes:
+(a) p/s2/suite-nothing (pytest.ini is only `[pytest]`): exit 3, KeyError, no test runs; with -n 2 exit 3 as well. bb9cd80, 322bc21 and 0.2.1: 4 passed.
+(b) p/s6/module-smoke-nothing: a module class of a conftest has the session collect the class of smoke.py before its own tests, and that class gives its module once in its report: exit 2, `ERROR test_m.py - RecursionError`. With the waves setting and `test_m.py::test_1` (p/s6/module-smoke-waves): exit 4, `found no collectors for ...::test_1`. bb9cd80, 322bc21 and 0.2.1 pass (0.2.1 run only on the first).
+(c) p/s7/other-object: a hook adds at the end another object of a class that the run has, which gives its module: exit 3, RecursionError, with `--keep-duplicates test_m.py test_m.py`. bb9cd80, 322bc21 and 0.2.1: 8 passed.
+(d) With the keyword, p/s3/again-class, `test_m.py::TestStore::TestDisk`: exit 4, `...but the run leaves out test_m.py::TestStore::test_save`, though the run has that test. bb9cd80 does the same; 322bc21: 3 passed.
+
+Of 300 random projects that use nothing and whose hook adds such a collector made in a module or a class, 65 end with exit 3 (130 of 600 runs); on bb9cd80 and with --no-waves none does.
+
+Where the parent of the added collector is the session or the directory, nothing goes wrong (tried).
+
+Rule: README line 68: "pytest-waves does nothing in a project that uses none of its settings and markers. No option is needed there." README line 58: "Results and the exit code stay pytest's own." Architecture line 38: "A collector has no place in its own report, nor in that of one to which pytest comes from it by the reports or that is collected while it is being collected itself, whatever their parents." Message of 34b8bf6: "No collector is read in itself now, by the reports and not by the parents, and each report is read once." Items line 683 rejects the parents in place of the reports, and the reports alone; it does not record this case. Block 4.3 excepts "a run that ends with an internal error but not with --no-waves" from what only becomes a limit.
+
+Evidence: All in $F/agents/source, with F/run/proj.sh STATE latest -q.
+
+p/s2/suite-nothing/conftest.py:
+  class Suite(pytest.Collector):
+      def collect(self): return self.modules
+  def pytest_collection_modifyitems(session, items):
+      modules = list(dict.fromkeys(item.getparent(pytest.Module) for item in items))
+      suite = Suite.from_parent(modules[0], name="again"); suite.modules = modules
+      items.extend(session.genitems(suite))
+test_a.py: def test_1(): pass; test_b.py: def test_2(): pass
+
+tree: exit 3
+  INTERNALERROR>   .../plugin.py", line 183, in pytest_collectstart
+  INTERNALERROR>   .../plugin.py", line 476, in add
+  INTERNALERROR>     above = {*map(id, [*self.within, collector, *self._way(collector)])}
+  INTERNALERROR>   .../plugin.py", line 701, in _lister
+  INTERNALERROR> KeyError: (PosixPath('.../suite-nothing'), (('test_a.py', '_pytest.python', 'Module'), 0), (('test_a.py::again', 'again'), 0), ...
+  no tests ran
+d3, r322, rel, tree --no-waves: exit 0, 4 passed. tree -n 2: exit 3, KeyError: <WorkerController gw0>; d3 -n 2: 4 passed.
+The same exit 3 in low311, x380, dev, pymain, py312, py313 and py314 (d3: 4 passed in each).
+
+p/s1/smoke-nothing-used, backend-nothing-used, suite-nothing-used: tree exit 3 (RecursionError, KeyError, KeyError); --no-waves 3, 6 and 4 passed.
+p/s6/module-smoke-nothing: tree exit 2, 1 error; d3, r322, rel, --no-waves exit 0, 4 passed.
+p/s6/module-smoke-waves test_m.py::test_1: tree exit 4; d3, r322 exit 0, 1 passed.
+p/s7/other-object --keep-duplicates test_m.py test_m.py: tree exit 3, RecursionError; d3, r322, rel, --no-waves exit 0, 8 passed.
+p/s3/again-class test_m.py::TestStore::TestDisk: tree and d3 exit 4; r322 exit 0, 3 passed.
+Random projects: rand/g3 (rand/gen3.py, seed 5).
+
+Repair: In add, follow beside the collector whose report lists one also the parent of each that no report lists, on which its place rests. In place of line 476:
+
+        around = [collector]
+        for one in around:
+            for up in (self._lister(one), None if self.listed(one) else one.parent):
+                if up is not None and not _of_directory(up) and all(up is not other for other in around):
+                    around.append(up)
+        above = {*map(id, [*self.within, *around])}
+
+Only one of the two (`self._lister(one) or one.parent`) is not enough: (c) then never ends. The repaired copy is in agents/source/fix2.
+
+Tried with it: (a) to (d) give what --no-waves gives, also (a) with -n 2; so do the 600 random runs above and 1980 runs of other random projects that use nothing; all 1274 tests of tests/test_whole.py and 268 of seven other test files pass; a collection of 300 modules makes about 0.15 % more function calls.
+
+It needs its test and its entry. One command of my projects stays an error with it: p/s3/suite-class-two, `test_n.py test_m.py::TestStore::TestDisk` (exit 3 on tree and bb9cd80, exit 4 with the repair, passes on 322bc21). That is close to the limit of items line 729, the module of one file in the report of another too.
+
+Verdict: confirmed, must. Runs that pass with --no-waves, bb9cd80, 322bc21 and 0.2.1 end with an internal error, also in a project that uses nothing of pytest-waves. README 68 and 58 and architecture 38 say what is quoted. No limit records it (items 683 and 729 are other shapes), and block 4.3 excepts exactly this kind. The cause is as described: a collector that no report lists has its place worked out from its parent, and add gives that parent a place below it.
+
+Tried: Own projects in $F/agents/verify/p:
+- s1a (nothing used): tree exit 3, KeyError in _lister, also with -n 2; d3, r322, rel and --no-waves 4 passed.
+- s1b (nothing used): tree exit 2, RecursionError; the others 4 passed.
+- s1c with --keep-duplicates and the file twice: tree exit 3; the others 8 passed.
+- s1d by node id: tree and d3 exit 4, 'leaves out ...test_buy', though the run has it; r322 3 passed.
+Random projects of my own:
+- nothing used, 112 projects, 560 runs: tree differs from --no-waves in 116 runs of 30 projects, d3 and the repair in none.
+- keyword, 101 projects, 505 runs: tree 67 internal errors, the repair none, and no run right on the tree is wrong with it.
+With the repair, tests/test_whole.py gives 652 (sequential half) and 622 (parallel half) passed; together with the repairs of S2, A1 and the iterator, also 652 and 622, and 187 in six other files.
+
+Repair: The reader's loop in place of plugin.py:476 is right. It follows the collector whose report lists one, and for one that no report lists also its parent. I tried it in latest, low311, x380, dev, pymain, py312 and py314. Four things go with it.
+(1) Then no test needs self.within any more, which 34b8bf6 brought in: without it 652 and 622 tests pass and 907 random runs come out the same. So entries 92 to 94 (0-based) would survive. Take within out with its append, its pop and entries 92 to 95, or find a shape that needs it.
+(2) 'not _of_directory(up)' is held by no test either (652 sequential passed without it).
+(3) Entries 87 to 94 name the old line.
+(4) Tests in both modes: my four in $F/agents/verify/treeE/tests/test_v_s1.py. All eight cases fail on the tree and pass with the repair. An entry without the parent dies of three of the tests.
+Documents: architecture 38 and items 683 say 'by the reports, and by the parent where no report lists one'; for items 729 see D2.
+
+## S2 A class that exits when only the check collects it ends the run with an internal error in place of the configuration error of decision 4 (older than this change)
+
+Place: src/pytest_waves/plugin.py:789 (_Collection.children, collect_one_node) (internal error, certain, run)
+
+What: A module has the keyword, and a class in it calls sys.exit("no data: run make data first") in its pytest_generate_tests. With `pytest test_m.py::test_1` pytest does not collect the class; the check does, to find the tests of the group. pytest passes SystemExit on from the collection of a node and makes no report, so nothing in children sees it: the run ends with exit code 3 and `INTERNALERROR> SystemExit`, where the user should read which class failed to collect and why. With -n 2 the run ends with exit 3 and `KeyError: <WorkerController gw0>`. With pytest.exit in place of sys.exit the configuration error comes, exit code 4.
+
+This is not new: bb9cd80 and 322bc21 do the same. It is not recorded: SystemExit stands in architecture lines 52, 192 and 224 and items lines 681 and 722, each on another case. A run of the whole file ends with exit 3 with pytest alone as well; only the runs in which the check alone collects the class are at issue.
+
+Rule: README line 62, in the list of configuration errors: "a class or another collector that fails to collect when pytest-waves collects it to find the tests of such a group". Item 21, decision 4 (items line 399): "A collection error in a class that pytest-waves collects only for the check is a configuration error that names the class and the error". Block 4.3 excepts "a run that ends with an internal error but not with --no-waves".
+
+Evidence: Folder $F/agents/source/p/exit/class; F/run/proj.sh STATE latest -q test_m.py::test_1:
+tree, d3, r322: exit 3, `INTERNALERROR> SystemExit: no data: run make data first` (classify.py 175 -> 413 -> 561 -> 554 -> plugin.py 789).
+tree --no-waves: exit 0, 1 passed.
+tree with exit 3 also in low311, x380, dev, pymain, py312, py313 and py314.
+
+Repair: In children, make the failed report that pytest does not make:
+
+            try:
+                report = collect_one_node(collector)
+            except SystemExit as error:  # of which pytest makes no report
+                report = pytest.CollectReport(collector.nodeid, "failed", f"SystemExit: {error}", [])
+
+Tried in agents/source/fix3 (it has the repair of S1 as well): exit 4, `ERROR: test_m.py::TestCases: collected to find the tests of a group that allows no partial selection, and it failed to collect: SystemExit: no data: run make data first`, in latest, low311 and with -n 2; 404 selected tests of tests/test_whole.py pass. KeyboardInterrupt goes on as now. It needs its test and entry; otherwise it is a point for the user, or a recorded limit.
+
+Verdict: confirmed, must. README 62 and item 21, decision 4 promise a configuration error that names the class; the run ends with an internal error although --no-waves passes. It is older than these commits, but block 4.3 asks for a repair of exactly this kind. The other places with SystemExit (architecture 52, 192, 224; items 681, 722) are other cases, so it is not recorded.
+
+Tried: Own project $F/agents/verify/p/s2: a class calls sys.exit in pytest_generate_tests, the module has the keyword, the run is test_data.py::test_quick.
+- tree, d3, r322: exit 3, INTERNALERROR SystemExit; with -n 2 KeyError <WorkerController> or 'Unexpectedly no active workers'.
+- --no-waves: 1 passed. With pytest.exit in its place: exit 4, the configuration error.
+- With the repair: exit 4, 'test_data.py::TestRows: collected to find the tests of a group that allows no partial selection, and it failed to collect: SystemExit: ...' in latest, low311 and -n 2, also for sys.exit() and sys.exit(2). A run of the whole file stays exit 3, as with pytest alone.
+Both halves of tests/test_whole.py pass with it.
+
+Repair: At plugin.py:789 put collect_one_node in a try. On SystemExit make the failed report that pytest does not make: pytest.CollectReport(collector.nodeid, 'failed', f'SystemExit: {error}', []). A test in both modes with a node id beside the class, and an entry without the except.
+
+## S3 The docstring of _Collection.add says without exception that a collector on the way has no place in the report; a directory stays in it
+
+Place: src/pytest_waves/plugin.py:466-471 (minor, certain, run)
+
+What: The new docstring says that a hook can give a collector "in that of one to which pytest comes from it" and that "It has no place there". That is not so for a directory: _way stops at the directories, so where a hook gives the directory of a module in the report of that module, the copy of the report keeps it. Only _tests, which reads each report once, keeps the check from reading it without end. The behaviour is as documented; only the docstring is wrong.
+
+Rule: Architecture line 38 has the exception that the docstring leaves out: "Where the reports lead back to a collector all the same, as where a hook gives a directory in the report of a module in it, each report is read once."
+
+Evidence: Folder $F/agents/source/p/doc/directory (a hook adds collector.parent once to the report of one/test_a.py); F/run/proj.sh tree latest -q -s prints at the first test: `the last report of the module lists [<Function test_1>, <Dir one>] of which on the way to it by the reports: [<Dir one>]`.
+
+Repair: "And a hook can give a collector below the directories in its own report, ...", or half a sentence that a directory stays and that its report is read once (_tests).
+
+Verdict: confirmed, should. The docstring of add gives the rule without the exception that architecture 38 has: a directory stays in the report and each report is read once. The behaviour is as documented.
+
+Tried: Own project p/s3 (sub/test_in.py): the kept copy of the module's report lists [<Function test_a>, <Dir sub>], though the Dir is on the way to the module. Compared plugin.py:466-473 with architecture 38.
+
+Repair: In the docstring that S1 changes anyway: 'a collector below the directories', and half a sentence that a directory stays and its report is read once (_tests).
+
+## Covered
+
+I read every changed line of src/ with the functions around it, and ran what follows. All files are in $F/agents/source.
+
+Random projects with hooks (makeitem, wrappers of make_collect_report, modifyitems, collect_file, module classes, session.genitems, collectors that list others, a node given twice):
+- 400 projects, 3200 runs, with the waves setting and with the keyword, in tree, d3, r322, rel and --no-waves.
+- 330 projects that use nothing of pytest-waves, 1980 runs, in tree, d3 and --no-waves. They have packages with a collected __init__.py, doctests, unittest classes, parameters, failing, skipping and exiting modules, and use --lf, --ff, --nf, --sw, --sw-skip with a cache, --pyargs, --keep-duplicates, --deselect, -x, --maxfail and --import-mode. 1909 runs give exactly what pytest alone gives in order, results, counts and exit code; in the other 71 pytest alone fails too.
+- 170 further projects, 2040 runs, with waves and with the keyword, in tree, d3, r322 and --no-waves.
+- 1680 of these runs with the lowest supported versions, and 40 new projects (720 runs) each with the development version of pytest and with Python 3.12.
+- Result: every difference between tree and d3 is a run that d3 ends with RecursionError, KeyError, the AttributeError for a tuple, or a collection error from one of these. No run without the keyword differs from pytest alone but by the order of the waves, the skips of blocked waves, what -x, --maxfail, --sw and --lf make of these, and the documented stop after collection errors. I found no test that does not run without a word.
+- The only new failures came from a separate set of 300 projects, whose hook adds a collector made in a module or a class: that is S1.
+
+With -n 2: 97 projects, 185 runs, in tree, d3, r322 and --no-waves: no internal error of the tree, the same verdict as in one process; three runs with -x or --maxfail differ, as with pytest alone.
+
+Random graphs of collectors given to the check directly (about 24,000): crashes only by the cause of S1, and no selection that d3 or r322 reports and the tree passes but by that cause.
+
+By hand, nothing found:
+- pytest_deselected with a list, tuple, iterator, names, parents, None, objects of its own, subclasses of Item and modules.
+- session.items as a tuple, deque, UserList, own Sequence, views of a dict, a subclass of list, fewer items and none: the tree is right where d3 and r322 end with exit 3; a list keeps its identity, and hooks after pytest-waves see the order of the waves.
+- SystemExit, KeyboardInterrupt, pytest.exit, errors, skips and GeneratorExit in a collector, caught or not, with -x and --maxfail (252 runs).
+- A test or a class that a report lists twice or three times; two objects of one class; two collectors that share one list.
+- pytest-describe, anyio and pytest-rerunfailures (73 runs, as d3).
+- By reading: no id() is used again in _tests, since the lists stay in `read`; the order of the collection is kept; _collect_in with its set; the condition len(place) > 1; `within` when a collection raises.
+
+Time of --collect-only -q, counted in function calls, since the machine is busy (tree / d3 / 0.2.1 / --no-waves, millions):
+- Without the keyword: 150 modules 2.77 / 2.73 / 2.57 / 2.50; 300 modules 5.22 / 5.13 / 4.83 / 4.67; 600 modules 10.10 / 9.93 / 9.35 / 9.02.
+- With the keyword on every module, 300 modules (tree / d3 / 322bc21 / --no-waves): 7.23 / 7.15 / 5.58 / 4.75; with a whole selection by -k 6.50 / 6.40 / 5.68 / 5.41.
+- Linear everywhere, also with 2000 classes or 6000 cases in one module, 1400 files, 8 nested classes and 1200 node ids as arguments. The tree makes about 2 % more calls than d3, up to 12 % with 8 nested classes.
+
+Comments and docstrings: I compared each changed one in classify.py and plugin.py with the code. All are right but the one of add (S1 and S3).
+
+## Not reached
+
+- pytest-testmon is not installed and there is no network, so what the docstring of pytest_deselected says of it was not run; I tried objects of the same kind in its place.
+- x380, py313 and py314 ran only the projects of S1 and S2, and so did dev.
+- 0.2.1 ran on the first 400 random projects and the hand-made ones, not on the later sets.
+- pytest-describe collects no classes in its blocks by itself, so I saw that case only through the repository's own tests.
+- By the clock, the times of the states lie within the noise of the machine (about 15 %), so for speed I rely on the counted calls.
+- The repairs of S1 and S2 were tried with tests/test_whole.py and seven other test files (S2 with 404 selected tests only), not with the whole suite, and I wrote no test or mutation entry for them.

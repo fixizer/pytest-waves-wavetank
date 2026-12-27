@@ -1,0 +1,121 @@
+Report of `whole` on the tests of whole-group selection at 34b8bf6, with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at 34b8bf6, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## W1 Two tests assert the error for a run by the path of the file that has every test of the group, which item 28 records as a limit without a test
+
+Place: tests/test_whole.py:4519 (test_error_names_the_directory_in_whose_report_a_hook_gives_a_test_of_a_file_below_it, def at 4501); by the same measure tests/test_whole.py:4412 (test_error_names_the_directory_in_whose_report_a_hook_gives_a_test_of_a_module_in_a_file_of_a_plugin, def at 4391) (limit asserted, certain, run)
+
+What: 4501: a hook gives test_1 of checks/shared/deep/test_checks.py a second time in the report of the directory checks. The test asserts `assert_error(run(key), left_out(key, [f"{key}::test_1"], command))`, where key is the path of the file. That run has both tests of the group, test_1 and test_2, and is refused; the command named is `pytest checks`. This is word for word the limit of items 726. 4391 does the same with `run("all.suite")`: the path of the plugin's file runs test_1 and test_2 of the module in it, a hook gives test_1 once more in the report of the directory above, and the run is refused with the command `pytest .`. Architecture 221 has both shapes in one clause, and only as a rule for the command, not for the refusal of the run. Both tests are older than the commit, but the commit turns the table line into a limit "recorded without a test" and says that no test asserts one. H6 and H7 do not name these two. Both ways of running of both tests are concerned. No other test of the file asserts such a limit (see covered).
+
+Rule: CLAUDE.md: "Record an accepted limit without a test, and do not assert it in a test that reaches its moment." docs/design/pytest-waves-architecture-open-items.md:724: "Limits (2026-12-26, by the user's decision), recorded without a test"; :726: "A run that has every test is the error. So is one by the path of the file, or of its directory, where a hook gives a test of the file a second time in the report of a directory above it, which the command names (4; it passed on 322bc21)". Docstring of tests/test_whole.py:22-23: "and none asserts an accepted limit". Commit message of 34b8bf6: "A test asserts no recorded limit any more". Block 4.2: "No test asserts one of them (3.4)".
+
+Evidence: Projects of the two tests: $F/agents/whole/proj/below and .../proj/suite, run with F/run/proj.sh STATE latest.
+below, `tree -q checks/shared/deep/test_checks.py` (the same with -n 2 and on d3), exit 4: "ERROR: group 'checks/shared/deep/test_checks.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out checks/shared/deep/test_checks.py::test_1: select the whole group, as with: pytest checks, which runs the other tests there as well". `r322`, same arguments: "2 passed". `--no-waves -v`, same path: test_1 PASSED, test_2 PASSED; `--no-waves -v checks`: test_1, test_2, test_1, 3 passed.
+suite, `tree -q all.suite` (the same with -n 2 and on d3), exit 4: "ERROR: group 'checks.py' ... leaves out checks.py::test_1: select the whole group, as with: pytest ., which runs the other tests there as well". `r322`: "2 passed". `--no-waves all.suite`: test_1 and test_2 passed; `--no-waves .`: 3 passed.
+I also compared all 1,485 sequential inner runs of the file with --no-waves runs of the same project (the same arguments, the whole project, each file of a group alone). These two are the only runs that are refused although only a second copy of a single test is missing.
+
+Repair: Reach the command by a run that leaves a test out: 4519 `assert_error(run("--deselect", f"{key}::test_2"), left_out(key, [f"{key}::test_2"], command))`, and 4412 in the same way with "., which runs the other tests there as well". Tried in $F/agents/whole/repair: both pass in both ways. Against the 919 entries for the whole-group selection they notice what the old forms notice, except entries 292, 707 and 859 (0-based), which 5, more than 10 and 9 other tests of the file notice; they notice 131 in addition.
+
+Verdict: confirmed, should. Both tests assert that a run with every test of the group is refused. That is items 726 word for word, a limit 'recorded without a test'. CLAUDE.md, block 4.2 and the docstring of tests/test_whole.py ('none asserts an accepted limit') say the opposite.
+
+Tried: Own projects p/w1a (checks/shared/deep/test_checks.py) and p/w1b (all.suite): the run has both tests; tree and d3 (also -n 2) exit 4, --no-waves and r322 2 passed. New form of both tests in $F/agents/verify/tree (git diff): 4 passed on latest and on low311. I ran both forms against the 642 entries named 'whole-group selection': only 292, 707 and 859 (0-based) are lost, and 5, 69 and 9 tests of the file, with the new forms in it, notice them.
+
+Repair: tests/test_whole.py:4412 and 4519: reach the command by a run that leaves a test out, assert_error(run('--deselect', f'{key}::test_2'), left_out(key, [f'{key}::test_2'], command)), at 4412 with '., which runs the other tests there as well' as the command.
+
+## W2 Architecture line 230 still says that three cases run sequentially only, which now run in both ways
+
+Place: docs/design/pytest-waves-architecture.md:230; tests/test_whole.py:9829-9830, 9849-9850, 9916-9917 (document false, certain, run)
+
+What: 34b8bf6 gave @BOTH to test_collection_that_a_plugin_stops_is_not_checked (9830), test_hook_that_raises_after_its_yield_leaves_the_ending_to_pytest (9850) and test_hook_that_catches_what_an_implementation_inside_it_raised_leaves_a_whole_collection (9917), and rewrote the docstring of the file for it. Line 230, which lists these tests, was not touched. It puts the three under "sequentially" and only the two tests at 10098 and 10131 under "In both modes". A reader takes the parallel cases for untested.
+
+Rule: docs/design/pytest-waves-architecture.md:230: "A conftest that sets `session.shouldstop` in `pytest_collection_modifyitems` has the check not made, sequentially: the run ends as without the keyword"; "Sequentially: a tryfirst wrapper of a conftest that raises after its yield ends as pytest ends it (an internal error, exit code 3)"; "a tryfirst wrapper that catches the exception that an implementation inside it raised, with a partial selection, ends with the error (exit code 4)". CLAUDE.md, When changing the documents, 1: "Before changing anything, find every place that states the same thing."
+
+Evidence: `git -C F/tree diff bb9cd80..HEAD -- docs/design/pytest-waves-architecture.md` has no change in line 230. d3/tests/test_whole.py:9366, 9385 and 9448 have no decorator; tree:9829, 9849 and 9916 are `@BOTH`. `F/run/suite.sh tree latest` with the three tests: "6 passed", three [sequential] and three [parallel]. The parallel cases are not idle: that of 9917 fails with entry 75, and those of 9830 and 9850 fail where a collection is always taken as whole.
+
+Repair: In line 230 move these three to "In both modes". "Another configuration error keeps its priority, sequentially" (9799) and the cases with pytest.main() stay as they are.
+
+Verdict: confirmed, should. Architecture 230 puts three tests under 'sequentially' that 34b8bf6 made @BOTH; the line was not touched.
+
+Tried: Read line 230 (no change in the diff). d3/tests/test_whole.py:9366, 9385 and 9448 have no decorator, tree:9829, 9849 and 9916 have @BOTH. The three tests: 6 passed, three sequential and three parallel.
+
+Repair: In line 230 move the three (session.shouldstop, the wrapper that raises after its yield, the wrapper that catches what was raised inside it) to 'In both modes'. The rest of the line stays.
+
+## W3 Three new tests and two changed cases pass although pytest does not call the hook that makes their shape
+
+Place: tests/test_whole.py:7137, 7812 (both cases), 7892 (new); 7099 [a module], 10056 [not whole] (changed) (minor, certain, run)
+
+What: This is the gap of H8, in tests that this commit adds or changes. Each of the five does fail for its rule today. Without the call of its hook it passes, and it then passes with its rule broken as well, so the rule would be lost unseen.
+- 7137: without the `pytest_collect_file` wrapper of DOCTESTS_LAST the doctest is collected as usual and not added at the end.
+- 7812: without `pytest_pycollect_makeitem` no module stands in the first report of the class, which is what the test is about.
+- 7892: without `pytest_generate_tests` the module does not exit. The comment says "so its own path runs none", and no assertion shows it: `pytest one` gives 1 skipped, exit 5, with the hook and 2 passed without it, while `pytest two` and `-k test_1` end the same in both.
+- 7099 [a module]: without `pytest_pycollect_makemodule` of KEEPS_A_MODULE nothing is added at the end.
+- 10056 [not whole]: without the wrapper that raises, the first collection is whole. The assertion that the commit added for this test (`again` exists) holds all the same, because the file is touched after the try/except whatever happened in it.
+Open item 28 (line 745) records this for 31 older tests. By my count these 31 are exactly the tests that the commit left unchanged, so these five are in no record.
+
+Rule: Block 3.5 (WT/blocks/bb9cd80-after-handover.txt:57): "The tests that would pass if pytest no longer called their hook (7935, 7966, 8412, 9337, 9448, 9467, 9622, 9650) get an assertion that shows what the hook did." findings.md H8: "an assertion that shows what the hook does would keep it so." The block asks this of eight older tests; the new ones come without it. 9622 is today's 10056, whose new assertion does not show what the hook did.
+
+Evidence: tools/hookoff2.sh in $F/agents/whole turns the K-th hook of each written conftest off. Output: "STILL PASSES test_doctests_that_a_hook_adds_at_the_end_... without conftest.py:pytest_collect_file", "STILL PASSES test_class_that_what_is_around_it_...[in a class-sequential] / [in the module-sequential] without conftest.py:pytest_pycollect_makeitem", "STILL PASSES test_module_that_exits_in_its_directory_... without conftest.py:pytest_generate_tests", "STILL PASSES test_what_the_session_collected_...[a module-sequential] without conftest.py:pytest_pycollect_makemodule", "STILL PASSES test_note_is_reset_...[not whole] without conftest.py:pytest_collection_modifyitems".
+With the rule broken too (0-based entries), with the hook / without it: e302 on 7137: 1 failed / 1 passed; e92 and e93 on 7812: 2 failed / 2 passed; e94: 1 failed, 1 passed / 2 passed; e95 on 7892: 1 failed / 1 passed; e303 on 7099 [a module]: FAILED / PASSED; the note reset only where the collection is whole, on 10056 [not whole]: FAILED / PASSED.
+7892 by hand: proj/exits and proj/exits_off.
+
+Repair: One assertion each, tried in $F/agents/whole/repair (`git diff` there). 7892: `assert run("one").outcomes == {}` before the run of two. 10056: touch `again` in the `except RuntimeError:` branch. 7137 and 7099: the hook leaves a file where it keeps tests. 7812: the hook leaves a file where it gives the module. Then all 14 cases pass in both ways, and each of the five fails without its hook.
+
+Verdict: confirmed, should. Each of the five passes when pytest does not call its hook, and then passes with its rule broken too. Items 745 records this for 31 older tests only. 10056 is the block's 9622, for which 3.5 asked for an assertion that shows what the hook did; the added one holds whatever the hook does.
+
+Tried: With the hook renamed, on the tree: 7137 2 passed, 7812 4, 7892 2, 7099 [a module] 2, 10056 [not whole] 1 passed. With the rule broken (entries 302, 92 to 94, 95, 303, 0-based) they fail with the hook and pass without it. The repairs in $F/agents/verify/treew3 (git diff): 14 passed in latest, low311 and pymain, and each of the five fails once its hook has another name (2, 4, 2, 2 and 1 failed).
+
+Repair: - 7892: assert run('one').outcomes == {} before the run of two.
+- 10056: touch 'again' in the 'except RuntimeError:' branch.
+- 7137 and 7099 (both conftests): the hook leaves a file where it keeps the tests, and the test asserts that it exists after the whole run.
+- 7812: the same where the hook gives the module.
+
+## W4 Architecture line 38 records as a limit without a test, for a directory made in a module, what the new test asserts and what is not so for test files in it
+
+Place: docs/design/pytest-waves-architecture.md:38; tests/test_whole.py:7948 [a module], last assertion `assert_passed(run("test_m.py"), 2)` (document false, certain, run)
+
+What: Line 38 says of a directory that a hook makes in a module or a class that a run that leaves out one of the tests in it passes, and calls this a limit without a test. In the project of the new test (a pytest.Dir made in test_m.py and given beside it, with queries/test_q.py in it) this is not so. The tests of the file in the directory are a group of their own, which asks through the marker of test_m.py, and a run that leaves out test_r is the error. The sentence holds for a directory made in a class, which is the only shape that items 729 records, and for a test that stands directly in the directory. As it reads, the last assertion of the new test (a run of test_m.py without the two tests of the directory passes) would assert a limit that is "recorded without a test". One of the two has to change, and the test is right.
+
+Rule: docs/design/pytest-waves-architecture.md:38: "And a directory that a hook makes in a module or a class and gives in the report of another collector, as to run the tests in it with the fixtures of the module or the class, does not count for that one, so a run that leaves out one of these tests passes (a limit, recorded without a test; open item 28)." items 729 has only "with a directory that a hook makes in a class and gives in the report of the module". CLAUDE.md: "Record an accepted limit without a test, and do not assert it in a test that reaches its moment."
+
+Evidence: Project of the test: $F/agents/whole/proj/dirinmodule. `F/run/proj.sh tree latest --waves-plan -q`: "group test_m.py (no partial selection)" with test_1 and test_2, and "group queries/test_q.py (no partial selection)" with test_q and test_r. `tree latest -q -k "not test_r"` (the same with -n 2 and on r322), exit 4: "ERROR: group 'queries/test_q.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out queries/test_q.py::test_r: select the whole group, as with: pytest queries/test_q.py". `tree latest -q test_m.py`: 2 passed.
+Where the sentence holds: proj/itemsindir, tests directly in such a directory, are in the one group test_m.py, and `-k "not row_2"` gives "3 passed, 1 deselected".
+
+Repair: Narrow the sentence of line 38: it is so for a directory made in a class, and in a module only for a test that stands directly in the directory, while the tests of a file there are the group of that file. The test stays.
+
+Verdict: confirmed, should. The same false sentence of architecture 38 as A3. In addition, as it reads, the last assertion of the new test (a run of test_m.py passes without the tests of the directory) would assert a limit. The test is right; the sentence has to change.
+
+Tried: See A3 (p/dir-mod, p/dir-mod-items, p/dir-cls). Read tests/test_whole.py:7948 and items 729, which names only a directory made in a class.
+
+Repair: The change of A3; the test stays as it is.
+
+## Covered
+
+Scope: 71 tests with 248 cases, 138 of them sequential. That is 18 new tests, 46 changed ones and 7 whose helper or parameters changed. F/tree and F/d3 are unchanged by me.
+
+Step 6. All 248 cases pass on latest, low311, x380 and dev. On pymain all 248 pass as well (189 warnings), so nothing is to be named there.
+
+Step 1. I read every changed or new test, its name and its comment against section 6 of the architecture. The new tests have their rule in these lines: 215 (9245), 220 (6546), 223 (7673, 7685, 7700, 7979), 224 (6905, 6931, 7017, 7137) and 225 (7728, 7756, 7787, 7812, 7859, 7892, 7923, 7948). They are right except for W2 to W4. The exceptions that the docstring names for tests that run one way only are complete.
+
+Step 2. I ran the 138 sequential cases against 103 breaks of my own and the 40 new entries, and single tests against all 919 entries for the whole-group selection. Every changed and new test notices at least one break of its rule. For the 38 new entries that a sequential case of these tests notices, the parallel case notices them too; the other two, 196 and 642, are noticed by other tests of the file. With the source of d3, 13 of the 138 cases fail, those of 6931, 7728, 7756, 7812, 7859, 7923 and 7948, as they should.
+
+Step 3. I turned off each hook of every written conftest, for all 652 sequential cases of the file. The tests that H8 and block 3.5 name (now 8360, 8393, 8840, 9799, 9917, 9937, 10098 and the other case of 10056) fail without their hook. The exceptions are in W3. I also noted which hooks pytest calls: all are called but two that only write a log. The number 31 in open item 28 (line 745) comes out the same in my count.
+
+Step 4. I read the whole file for asserted limits and measured it. For the 1,485 sequential inner runs of 645 cases I ran the same project with --no-waves: with the same arguments, whole, and with each file of a group alone, and I ran the command of each error. I judged every run that differed against items 690 to 730 and section 2. Only the two tests of W1 assert a limit. No asserted command runs a part of a group by a limit. One near case is no finding: 8393 asserts `pytest test_m.py` for a directory with a relative path, which items 727 counts among the limits, but architecture 55 and 221 give it as the rule for two drives, and H7 asked only for the last assertion to go.
+
+Step 5, done as asked:
+- H2 is tested by 6931, H3 by 9782 with its new entry, H10 by 7151, 7700, 7979 and 2078.
+- The four forms of H6 are at 6546, 8243, 9151 and 8926, and the case test_1 of 6891 is gone.
+- For H7 the commands are out of 2899, 4020, 4099, 4191, 5424, 6424, 8108, 9190 and 9208, the last assertion of the old 7988 is replaced, and the cases at 3695 have one line of text. 1562, 1584, 1603, 5033 and 8341 stay, as decided.
+- The repairs of H8 are at 3736, 6202, 9752 and 2882.
+- I ran the 14 sequential cases that went out, and the old forms with the command, against the entries. Every entry that they notice is still noticed by a named test. Examples: 281 and 336 by 6546; 350 and 360 by 6477, 7151 and 9151; 364 by 1853; 396 and 397 by 3695; 801, 804, 807, 824 and 870 by 8393; the entries of the ONE_NODE_ID case by the other cases of 3978. The case "a module" of 1498 noticed none alone.
+- The old forms of all 49 changed tests that I compared (95 cases) pass with the new source.
+
+## Not reached
+
+- Windows and macOS: nothing was run there.
+- The comparison with --no-waves and the runs with a hook turned off cover the sequential cases only. The parallel cases have the same assertions, and I read those.
+- Each environment had one run of the 248 cases, so a test that fails now and then under load would not have shown.
+- In 27 of the 1,485 measured runs the error is that of a collector that fails for the check. My script could not compare these with --no-waves, and I judged them by reading.
+- The mutation check itself and the whole suite were not run, as the brief says. I applied the entries one by one to copies of the source instead.
+- The tests of the other files that the commit changes were not my part.

@@ -1,0 +1,120 @@
+Report of `others` on the other tests at 34b8bf6, with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at 34b8bf6, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## O1 The new test of a hook's own sequence looks at the name of its class only: another object of that class in its place is noticed by no test
+
+Place: tests/test_order.py:73 and :100 (comment at :97) (minor, certain, run)
+
+What: The rule is that a sequence that can be sorted stays the object that the hook set, so that the hook finds again what it keeps in it. The conftest of the test keeps nothing in the sequence. At the end of the session it only leaves a file with the name of the class, and the test asks whether a file "Tests" is there. With `session.items = type(session.items)(session.items)` added before the sort in plugin.py, the hook loses what it kept, and all four cases pass, as does the whole suite. The entry of the mutation list for this rule makes a list of the sequence, which the class name does show; so the check says nothing of this gap.
+
+Rule: docs/design/pytest-waves-architecture-open-items.md:685: "Rejected: to set a list for every sequence that is none ...: a hook that keeps something in a sequence of its own, as in an attribute of a `UserList`, no longer finds it at the end of the session (tried)." docs/design/pytest-waves-architecture.md:190 lists the test as "a sequence of its own that can be sorted, which stays the object that the hook set". The comment at tests/test_order.py:97 says "with what a hook keeps in it".
+
+Evidence: Copy agents/others/m/rebuilt-same-class (one line added after plugin.py:271). SRC=that copy, run/suite.sh tree latest with the test: "4 passed". Every other test file with the same copy, latest: 259, 288, 516, 392 and 366 passed, none failed. Project agents/others/p/kept (a UserList with an attribute note = "kept", printed in pytest_sessionfinish), run/proj.sh: with F/tree "note: kept class: Tests", with the copy "note: None class: Tests", "2 passed" both times.
+
+Repair: Tried in agents/others/tree-repair: in the hook `session.items = session.config.kept = {sequence}(items[:2])`; in pytest_sessionfinish `if session.items is getattr(session.config, "kept", None): session.config.rootpath.joinpath("kept").touch()`; assert that "kept" exists exactly for "Tests". F/tree: 4 passed on latest and low311. With the copy above: 2 failed. With the three other breaks of this code (always a list, a list for all but lists, tuple not converted): 2 failed each, as before.
+
+Verdict: confirmed, should. The rule (architecture 190, items 685) is that the sequence stays the object that the hook set. The test looks at the name of its class only, so a new object of that class passes and the hook loses what it kept.
+
+Tried: Copy m/o1 (one line: a new object of the same class): tests/test_order.py 14 passed, while in p/o1 the hook's attribute is gone. The repaired test in $F/agents/verify/tree: 4 passed on latest and low311, 2 failed with o1 and 2 failed with each of entries 35 and 36.
+
+Repair: In the hook: session.items = session.config.kept = {sequence}(items[:2]). In pytest_sessionfinish touch 'kept' if session.items is getattr(session.config, 'kept', None). Assert that 'kept' exists exactly for 'Tests'. An entry that puts another object of the class in its place.
+
+## O2 The marker in the error for no_partial_selection on what a plugin collects inside a class is tested nowhere, though the new sentence of the architecture promises it
+
+Place: src/pytest_waves/classify.py:344; tests/test_whole.py:9600-9604, 9651-9652 and 3636 (minor, certain, run)
+
+What: 34b8bf6 makes it a rule that an error on a keyword where it does not go shows the marker with its keywords, and says that a test and an entry have it. Four errors are of that kind: classify.py:309, 335, 344 and 351. Tests look at the marker in 309, 335 and 351. The tests that reach the error at 344 compare its text up to the colon before the marker and stop there. With the marker left out of this error, the user no longer sees which marker is meant, and nothing fails. The entry "marker in the error of its form given without its keywords" changes _written() for all errors at once, so it dies of the others and does not show the gap.
+
+Rule: docs/design/pytest-waves-architecture.md:30: "An error on the form of a marker, or on a keyword where it does not go, shows the marker with all that is written in it, its keywords too (open item 28)." docs/design/pytest-waves-architecture-open-items.md:738: "So each stays, with half a sentence in the architecture ..., a test and an entry of the mutation check." CLAUDE.md, When implementing: "if the behavior it breaks is in the documents, add a test".
+
+Evidence: Copy agents/others/m/whole-class-no-marker: `not on {holder.nodeid}: {_written(marker)}"` becomes `not on {holder.nodeid}: "`. All of tests/test_whole.py against it, latest, in three parts: 516, 392 and 366 passed (1,274). tests/test_configuration.py with the five tests that reach these errors: 124 passed on latest and on low311. For comparison, the marker left out at 335: 12 failed; at 351: 8 failed; at 309: 2 failed.
+
+Repair: In error() of tests/test_whole.py:9600 add the line `f"wave_group(by='class', no_partial_selection={value})"`. Tried in agents/others/tree-repair: 16 passed with F/tree, 16 failed with the copy above (F/tree's own form of the test: 16 passed with it).
+
+Verdict: confirmed, should. Architecture 30 says that an error on a keyword where it does not go shows the marker, and items 738 that a test and an entry have it. The error at classify.py:344 can lose the marker and no test fails.
+
+Tried: Copy m/o2 (the marker left out at classify.py:344): the 344 tests of my selection that reach the error pass. With the added line in error(): 16 passed on the tree, 16 failed with o2.
+
+Repair: In error() at tests/test_whole.py:9600 add f"wave_group(by='class', no_partial_selection={value})" to what the error has to contain, and an entry that leaves the marker out at 344.
+
+## O3 The record of the fault injection does not have the repeated send, nor the moment in which a send still goes through
+
+Place: docs/design/pytest-waves-architecture.md:326, with :171 and docs/design/pytest-waves-architecture-open-items.md:122 (document missing, certain, run)
+
+What: note_what_it_raises (tests/test_parallel.py:2176) now sends a command again and again until it fails, because, as its docstring (2153-2155) and the commit message say, a send to a worker that has gone down can still go through for a moment. The passage that records what the test does and what differs from the real moment is word for word that of bb9cd80. It says that the test changes only the flag and that two more things differ. That is no longer so: where a send goes through, the test sends it again, so the scheduler never sees a send that went through, which at the real moment it can. The condition itself is missing too. Architecture 171 and item 122 name only one case in which the write does not fail, a process forked in the worker. pytest-waves does nothing wrong there: in the forced moment the run ended as line 171 describes it for the forked process.
+
+Rule: CLAUDE.md:33: "Record what else differs from the real order and why that does not change what pytest-waves does." Architecture 326: "The test changes only the flag, and two more things differ from the real moment". CLAUDE.md, When implementing: "A missed condition counts as wrong."
+
+Evidence: Lines 171 and 326 of the architecture and line 122 of the open items each stand unchanged in F/d3, and no line of docs/design names a repeated send. The moment, forced with agents/others/plug/hold.py (the controller's end closed 0.2 s late) and a child of gw1 that keeps only the read end of its pipe: the form of bb9cd80 (agents/others/d3tree) gives 2 failed, both with "assert ([])" at plugin.send_errors, while the inner run ends with "2 passed, 1 error"; today's form (agents/others/plain-hold) gives 2 passed. With only the controller's end held, no send goes through: "OSError('cannot send (already closed?)') from BrokenPipeError(32, 'Broken pipe')".
+
+Repair: One sentence at architecture 326: the test repeats a send that goes through, which can happen while both ends of the pipe are still open for a moment after the flag is set; pytest-waves would take the item as sent, the worker never starts it, and it gets its error as usual. Half a sentence with that condition at 171 and in open item 9 (line 122).
+
+Verdict: confirmed, should. The record of the fault injection (architecture 326, with 171 and items 122) is word for word that of bb9cd80. The test now repeats a send that goes through, so a third thing differs from the real moment, and the condition 'the pipe is still open for a moment' is named nowhere. CLAUDE.md asks for that record.
+
+Tried: Compared the three lines in d3 and tree: unchanged, and none names a repeated send. I forced the moment (the controller's end closed late, a child of the worker keeping the read end): the form of bb9cd80 2 failed (assert ([]), inner run '2 passed, 1 error'), today's form 2 passed. With only the controller's end held: 2 passed.
+
+Repair: Architecture 326: one sentence that the test repeats a send that still goes through, which can happen while both ends of the pipe are open for a moment after the flag is set; at the real moment the scheduler would take the item as sent, the worker never starts it and gets its error as usual. Half a sentence with that condition at 171 and in items 122.
+
+## Covered
+
+Everything below was RUN unless it says "read". Broken copies of src/ are in agents/others/m, logs in agents/others/log. "16 tests" means the changed and new tests of my files and the unchanged ones that share a changed helper: 123 cases.
+
+**Versions (7).** The 123 cases pass on latest, low311, x380, dev and pymain, and also on Python 3.12, 3.13 and 3.14. bb9cd80's versions of the eight test files pass with today's code (190 and 226). Today's tests with bb9cd80's code fail only in the two tuple cases.
+
+**Chance (6).** The 74 parallel cases with -n 3: 20 runs on latest, 5 each on low311, x380 and dev, and 3 on latest with all processes on one core. No failure. The failed-send test ran 120 more times on one core and passed each time.
+
+**1. The first verdict.**
+- Four breaks of schedule() were tried: the verdict after all sends, after a second pass of sends, between the two items of a worker, and after the very first send. Each fails 10 of 10 runs on latest. The first and the last also fail 8 of 8 on x380, dev and low311, where the unchanged tree passes 8 of 8.
+- Other tests notice such a break only by chance: 1 to 5 of about 150, different ones in each of three runs. So the comment in the test is right.
+- Read: send_runtest_some, sendcommand and shutdown are the same in 3.8.0, 3.9.0 and dev, and dsession.py's differences do not touch the sends.
+- With pytest_configure_node renamed, the test fails.
+
+**2. The repeated send.**
+- It does not change what the test is about: the worker is already killed, and the scheduler sees only the failure.
+- If a send never fails (tried with a stand-in), the helper returns after 10 s as if it had sent, the run ends properly, and the test fails with "assert ([])" at line 2354 after about 10.7 s, below the limit of 20 s.
+- The comment is right. execnet closes the controller's end only after the callback that sets the flag (read). By run, a send goes through only while both ends are open.
+- I never saw it happen unforced: none in 240 kills with execnet alone, and none in the runs of the test. "Failed now and then under load" is therefore plausible, not reproduced.
+- An item counted as sent after a failed send is noticed by nothing, which architecture 326 already records.
+
+**3. _no_bytecode.**
+- With bytecode allowed and sent to a folder of mine, no bytecode of any inner project came from test_order, test_plan, test_channel, test_files, test_collection_errors, test_configuration, test_stop, test_reruns, test_parallel, or the tests of test_whole that call pytest.main() in a process of their own. That covers runs in the process, in workers and in own processes. With the fixture removed, bytecode appears in all three.
+- The test of H1 on low311: 5 of 5 pass with the fixture, 5 of 5 fail without it.
+- The docstring is right: 9.0.0 compares size and whole second, 9.2.0 and pymain a hash.
+- No test relies on bytecode, and none runs a script of the mutation check, which sets the variable itself (read).
+
+**4. What went out.**
+- The parallel stop before a conftest's run loop could not fail: with -n 2, pytest never calls that loop, with --no-waves neither (latest, low311, dev, pymain). The parallel stop itself has 11 cases of test_collection_errors.py that fail when it is taken out.
+- The two exit codes in test_reruns.py proved nothing. The rule has test_parallel.py:1054, 1632, 1645, 1711, 1742, 1822 and 1946. With the real pytest-rerunfailures 16.7, such a run ends with 0 without the crash and with 1 with it.
+- The new comment on the stand-in is right in both points (compared with the plugin, sequentially and with -n 2), and no test there looks at such an exit code.
+- The old check of the sign is replaced by the whole difference.
+
+**5. Windows (read).** I found nothing that would fail.
+- The colon directory is left out by os.name.
+- No new test has "::" in a path otherwise, or needs SIGALRM. The send loop ends by itself after 10 s.
+- os.kill falls back to SIGTERM, and a broken pipe gives an OSError there too.
+- The longest path of the suite is now that of the new test in test_order.py, about 244 of 259 characters on a runner of GitHub.
+
+**Rules of the other tests, each with breaks that are no crash.** All of these were noticed:
+- Marker in the errors of its form and of by="function": 8 variants.
+- File group of a test that answers getparent itself: 5 variants. The weaker repair fails both colon cases, and it has an entry.
+- Tuple and own sequence: 4 variants, but see O1.
+- Different test lists: 5 variants.
+- Text for a worker that went down: 3 variants.
+- Empty line with -q: 2 variants.
+- Stop without the kind: noticed in both modes, so -n 1 works.
+- Run without a selected test: 2 variants, both of which end in an internal error.
+- Rerun failures not taken back.
+
+**Hooks not called.** With their hooks renamed, all tests fail but one: test_stop_and_plan_come_before_the_run_loop_of_a_conftest passes in both modes, since its hook is the one that must not be reached. It fails today when pytest-waves is not first (2 of 2). I do not count it as a finding: the instructions' list of such tests does not name it.
+
+**CI and changelog.** The comment and the 60 minutes agree with open item 13 and plan lines 178 and 191, and no place still gives 20 minutes as the limit. The changelog line on the tuple holds back to 0.2.1 (exit code 3, both modes). Architecture section 6, lines 190 to 199 and 236 to 242, agrees with what these tests do, but for O1.
+
+## Not reached
+
+- Windows was only read; there is no machine. I could not check the times of the CI jobs in open item 13 (no network).
+- I did not reproduce the claim that the failed-send test "failed now and then under load" without holding the pipe open.
+- "Since 0.1.0" for the tuple was checked only back to 0.2.1.
+- That Linux releases the read end of a dead worker after its write end is my knowledge of the kernel, not something I checked in its source.
+- The broken copies ran mostly on latest only; on the other versions I tried the late first verdict, the run without a selected test, and the marker left out at classify.py:344.
+- I did not run the mutation check or judge its entries, beyond looking up those for the rules of these tests.

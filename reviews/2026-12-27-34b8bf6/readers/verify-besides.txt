@@ -1,0 +1,13 @@
+What the one who tried to refute the findings noticed besides.
+
+All projects, copies and clones named here are in $F/agents/verify (p/, m/, tree, treew3, treeE).
+
+1. Architecture 59, the parenthesis added by 33203a9, is false in one case. It says that where the hook has the session collect the module or the class of a test added at the end, and pytest is told of the left-out test, 'then the run is the error'. For a group by module where only the class is collected late, that is not so. In p/b1 (pytest's own module; a hook takes the classes out and adds session.genitems(cls) in pytest_collection_modifyitems), -k test_1 gives '1 passed, 1 deselected' on tree, d3 and r322. For a group by class (p/e2cls) it is the error. The behaviour falls under decision 17; only the words are wrong. They could say 'the module, or for a group by class the class'.
+
+2. A shape that no line of item 28 names: a conftest wrapper of pytest_make_collect_report that, before its yield, counts the tests of a module's classes through a collector of its own which lists them. It is one hook with pytest's own module (p/b3-cls, p/b3-key). Every whole run is then refused on tree and d3, and with S1's repair too, also with -n 2 and on low311; r322 passes. By module it needs a counter made in the session or the directory. The cause is that the wrapper runs around that of pytest-waves, so what it collects counts as pytest's own. That is close to architecture 41 ('at another time, as in pytest_sessionstart'). By block 4.3 it is a line for the limits, no code.
+
+3. With S1's repair one command of the reader's project suite-class-two stays wrong: 'test_n.py test_m.py::TestStore::TestDisk' ends with exit 3 on tree and d3, exit 4 with the repair, and passes on r322. It needs a line at items 729.
+
+4. In 510 more random projects' runs with the keyword, nine runs of four projects that have every test are refused in the same way by tree and with S1's repair. I ran one command of each project on d3 and r322 as well: d3 refuses it, r322 passes. They take two or three hooks that work against each other (p/g5078, g5086, g5103, g5117). I did not trace each cause.
+
+5. While I worked, one command wrote and removed a temporary file /tmp/x. Nothing else outside my folder was changed, and none of my processes is left running.

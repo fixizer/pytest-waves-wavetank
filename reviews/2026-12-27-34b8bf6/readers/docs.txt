@@ -1,0 +1,155 @@
+Report of `docs` on the documents at 34b8bf6, with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at 34b8bf6, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## D1 A class collected before its module's own report, with the module given in the report of that class, ends every run with RecursionError, also in a project that uses nothing of pytest-waves
+
+Place: src/pytest_waves/plugin.py:696 (_way, called at 476 in _Collection.add, from pytest_collectstart at 183) (internal error, certain, run)
+
+What: Two hooks of a project are needed. The first has the classes of a module collected before the module's own report is made, as to count the tests: in pytest_collectstart, or in a conftest wrapper of pytest_make_collect_report before its yield. The second (pytest_pycollect_makeitem) gives the module in that report of the class, as to have it run twice. When that report is made, nothing is on the way to the class yet and `within` does not have the module, so the module gets its place below the class. Then pytest's Module.collect makes the class anew and the module's report lists it, so each is the lister of the other, and _way calls itself without end. Every run ends with an internal error: exit code 3, or 2 with a node id in the project without settings. This holds for the whole run, -k and -n 2. With --no-waves and with 0.2.1 these projects pass, and with 322bc21 as well, but for the partial runs of a group with the keyword, which are the error there. Without any setting the project passes at bb9cd80 too, so that case is new in these three commits. I know no plugin that makes the shape; it takes hooks of a project.
+
+Rule: README.md:68: "pytest-waves does nothing in a project that uses none of its settings and markers. No option is needed there." Open items 683: "And where the reports lead back to a collector all the same [...] each report is read once"; the same in architecture 38. The block of this round, 4.3, excepts from the shapes that need no code "a run that ends with an internal error but not with --no-waves [...] A small change puts them right, with its test and entry".
+
+Evidence: Projects in $F/agents/docs/p/, run with F/run/proj.sh, Python 3.15.2, pytest 9.2.0, pytest-xdist 3.9.0.
+early-nosetting (pytest.ini has only `[pytest]`, no marker; the hook is a wrapper before its yield): tree `pytest` and `pytest -k test_1`: "INTERNALERROR> RecursionError: maximum recursion depth exceeded", exit 3; `-n 2`: "INTERNALERROR> AssertionError: ('test_m.py::test_f', <WorkerController gw0>)", exit 3; `test_m.py::TestK::test_1` exit 2. d3, r322, rel, and each with --no-waves: "3 passed". The same on tree with pytest 9.0.0 on Python 3.11 (low311) and with pytest's main (pymain), where d3 and rel pass.
+sooner-collectstart (hook in pytest_collectstart, no setting): tree exit 3 with `pytest`, `-k test_1` and `-n 2`; d3, r322, rel "3 passed".
+early-nokeyword (waves = main, no keyword): tree and d3 exit 3, r322 and rel "3 passed"; `-n 2` on tree "INTERNALERROR> KeyError: <WorkerController gw0>".
+wrapper-plain-file (group by module with no_partial_selection=True): tree exit 3 in `pytest`, `-k`, `-n 2`; r322 "3 passed", and with -k the error of a partial selection.
+
+Repair: Make _way a loop that stops at a lister that is on the way already:
+    way = []
+    lister = self._lister(node)
+    while lister is not None and not _of_directory(lister) and lister not in way:
+        way.append(lister)
+        lister = self._lister(lister)
+    return way
+with a test (a project without settings, and one with the keyword) and an entry. Tried in F/agents/docs/fix1/src: in all the projects above the whole runs pass, also with -n 2, the partial run of the group with the keyword is the error again, and 142 related tests pass.
+
+Verdict: confirmed, must. A project that uses nothing ends with an internal error where --no-waves, bb9cd80, 322bc21 and 0.2.1 pass. It is the same line and the same cause as S1.
+
+Tried: Own projects:
+- p/d1-start (pytest_collectstart) and p/d1-wrap (a wrapper before its yield), no setting: tree exit 3, RecursionError, for the whole run and -k; AssertionError or KeyError with -n 2; also low311, x380, pymain. d3, r322, rel and --no-waves 3 passed.
+- With waves or the keyword d3 ends with exit 3 as well; r322 passes, or gives the right error with -k.
+S1's repair puts all of them right, also with -n 2.
+
+Repair: S1's repair covers it; keep a test for it (the counted classes, once with nothing used and once with the keyword, in test_v_s1.py). The repair proposed here, a loop in _way, is not enough: it leaves S1 (a) with its KeyError and S1 (d) with its false error, and for a group by module the command then says 'which runs the other tests there as well', which is not so.
+
+## D2 Items 729 says that a partial selection passes where a wrapper has the classes collected before its yield; with pytest's own module every run ends with an internal error instead
+
+Place: docs/design/pytest-waves-architecture-open-items.md:729 (and docs/design/pytest-waves-architecture.md:225) (document false, certain, run)
+
+What: The sentence misses a condition. It holds only where the report of the module lists the very class objects that were collected early, that is, where a module class of the project (or the wrapper) keeps what `collect` gave, and only for a group by module. With pytest's own Module, which makes its classes anew at each `collect`, no such run passes: every run ends with RecursionError, the whole one as well, and also in a project without the keyword or without any setting (D1). So a reader takes an internal error that hits every run for a limit in which one partial run passes. The user accepts limits by these words. Architecture 225 has a related claim without the condition: it is true where the module collects the class in its own `collect`, which the test does, and false where a hook has it collected before the report.
+
+Rule: Items 729: "A run that leaves out a test of a class passes where a wrapper of `pytest_make_collect_report` in a conftest has the classes of a module collected before its `yield`, and a hook gives the module in that report of the class: the wrapper of pytest-waves, which it is around, does not know yet then that the module is being collected (on 322bc21 such a run is the error, or ends with `RecursionError`)." Architecture 225: "A module whose class is collected before its own report is made, as to count the tests, has the tests of the class also where a hook gives the module in that report of the class".
+
+Evidence: Projects in $F/agents/docs/p/.
+wrapper-plain-file (pytest's own module, group by module with the keyword): tree `pytest`, `pytest -k "not test_2"`, `pytest -n 2`: exit 3, RecursionError (KeyError in the controller with -n 2); r322 `pytest` "3 passed", `-k "not test_2"` exit 4 "the run leaves out test_m.py::TestK::test_2".
+early-once-file (the same shape with a module class `Once` that keeps the list of its first collect): tree `pytest -k "not test_2"` exit 0 "2 passed, 1 deselected", as the sentence says; r322 exit 4, and `test_m.py::test_f` on r322 exit 3 RecursionError, which is the "or ends with" of the sentence. So this seems to be the shape that was tried.
+early-once (the same with a group by class): tree `-k "not test_2"` exit 4 "the run leaves out test_m.py::TestK::test_2", as on r322.
+
+Repair: With the repair of D1, add the condition: "in a module of the project that keeps the classes that were collected so, for a group by module" (with pytest's own module the run is then the error; tried in fix1/src). Without that repair, say that with pytest's own module every run ends with an internal error. In architecture 225 say "whose class it collects itself before its own report is made".
+
+Verdict: confirmed, should. As the code is, the sentence holds only for a module class that keeps what its first collect gave, and for a group by module. With pytest's own module every run ends with an internal error. The repair depends on S1: with S1's repair the limit is gone, so the proposed added condition would be false then.
+
+Tried: - Pytest's own module (p/d1-wrap-key, p/d2-own-cls): tree exit 3 for the whole run and -k.
+- A module class that keeps its children (p/d2-keeps): tree -k 'not test_shut' 2 passed, r322 exit 4; by class (p/d2-keeps-cls) exit 4.
+- With S1's repair -k gives exit 4 and the whole run passes in all of these, and also with pytest_collectstart (p/d2-start-keeps) and a class in a class (p/d2-nested).
+- With D1's own repair the three projects with that module class still let the part pass.
+
+Repair: Together with S1's repair: take this sentence out of the limits of items 729 and keep it as what was so before, with its date. Architecture 225 can stay as it reads, since it is true for all these shapes then. Only if S1 is repaired in another way, add the conditions that the finding names.
+
+## D3 Items 728, the first of the five shapes: with pytest's own module a test added through session.genitems is no error, every run passes
+
+Place: docs/design/pytest-waves-architecture-open-items.md:728 (document false, certain, run)
+
+What: The text says that every run with a test of the group is the error where a hook adds a test that the run has already, found with session.genitems. A conftest that does just that with pytest's own module (session.genitems of the module in pytest_collection_modifyitems, one of its tests added again) passes in every run. The error comes only where the project has a module class of its own through pytest_pycollect_makemodule, as in the project of the review (its conftest has a class Quick). The sentences before it name "a module class of the project"; this one does not, and none of its words says so.
+
+Rule: Items 728: "In five more shapes every run with a test of the group is the error, also the one that the error names: a hook adds a test that the run has already, found with `session.genitems` (with `collect` of the module in its place the run passes)".
+
+Evidence: $F/agents/docs/p/five1-genitems (pytest's own module): `pytest`, `pytest test_m.py`, `pytest -n 2` on tree, d3 and r322: "3 passed", exit 0.
+p/five1-quick (the same hook with a module class made by pytest_pycollect_makemodule, as in WT/reviews/2026-12-26-handover/projects/added-at-the-end/conftest.py): the same three runs on tree and d3: "ERROR: group 'test_m.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_m.py::test_2: select the whole group, as with: pytest test_m.py", exit 4; r322 "3 passed".
+
+Repair: Add "in a project with a module class of its own" to that shape.
+
+Verdict: confirmed, should. With pytest's own module every run passes; the error comes only with a module class of the project. The sentence does not say so, and it is a limit that the user accepted by its words.
+
+Tried: p/d3-own and p/d3-own-cls (session.genitems, one test added again): whole run and node ids 3 passed on tree, d3, r322, also with -n 2. p/d3-class and p/d3-class-cls (the same hook with a class made by pytest_pycollect_makemodule): tree and d3 exit 4, r322 3 passed. With collect in place of genitems all pass.
+
+Repair: Items 728, first shape: 'in a project with a module class of its own, a hook adds a test that the run has already, found with session.genitems (...)'.
+
+## D4 Items 733, which is put to the user for a decision, says that every run ends with the error; the run by the path of the file passes
+
+Place: docs/design/pytest-waves-architecture-open-items.md:733 (minor, certain, run)
+
+What: For a pytest.File beside a module with a str as its path, `pytest`, `-k` and `-n 2` end with the error of two files with one node id. But `pytest test_m.py`, also with -n 2, passes with the one test of the module, because pytest does not find the collector with a str path by the path of the file (with --no-waves it runs the same one test). And the error comes only in a project that uses pytest-waves: with `[pytest]` alone every run passes. The point before it (732) says expressly that it holds in a project that uses nothing of pytest-waves, so a reader takes this one the same way. The user is to choose between a repair and a limit by this text.
+
+Rule: Items 733: "A `pytest.File` that a hook gives beside a module, with a str as its path. Every run ends with the error that two files have the same node id, "test_m.py and test_m.py"".
+
+Evidence: $F/agents/docs/p/strpath-waves (waves = main, waves_default = main): tree and r322 `pytest`, `pytest -k test_1`, `pytest -n 2`: "ERROR: test_m.py and test_m.py have the same node id, 'test_m.py'", exit 4; `pytest test_m.py` and `pytest -n 2 test_m.py`: "1 passed", exit 0; `--no-waves` and rel: "2 passed". p/strpath (the same conftest, pytest.ini with `[pytest]` alone): every run passes on tree, r322 and rel.
+
+Repair: "In a project that uses pytest-waves, every run but one by the path of the file ends with the error [...]".
+
+Verdict: confirmed, should. The same false 'every run' as A4, with the further point that a project which uses nothing of pytest-waves is not affected, unlike the point before it.
+
+Tried: See A4: p/a-str-first and p/a-str-last by the path of the file 1 passed; p/a-str-noset passes in every run.
+
+Repair: The words of A4: 'In a project that uses pytest-waves, a run that collects the directory ends with the error; one by the path or a node id of the module passes'.
+
+## D5 The docstring of tests/conftest.py leaves out the test of test_whole.py that runs in parallel only, and that one does not pass -n itself
+
+Place: tests/conftest.py:14-15 (minor, certain, read)
+
+What: The docstring names every file with tests that run only in parallel and says that these pass -n themselves. test_tests_whose_node_ids_pytest_xdist_changes_are_told_apart_as_well in tests/test_whole.py runs only in parallel, through the run fixture, without -n. The docstring of test_whole.py says so itself ("One test, of --dist loadgroup, runs in parallel only"). This is older than the three commits under review: the sentence is of aa11c70, and the test came with bb9cd80, which made it false.
+
+Rule: tests/conftest.py:14-15: "The tests that run only in parallel are in test_parallel.py and test_channel.py, and a few in test_reruns.py; they pass ``-n`` themselves."
+
+Evidence: Lines compared: tests/test_whole.py:9270 `@pytest.mark.parametrize("run", ["parallel"], indirect=True)`, the only such line in tests/ (grep -n '\["parallel"\]' -r tests). `git log -S` gives bb9cd80 for the test and aa11c70 for the sentence.
+
+Repair: Add "and one in test_whole.py asks ``run`` for the parallel way alone".
+
+Verdict: confirmed, should. The docstring names every file with parallel-only tests and says that they pass -n themselves. One test in tests/test_whole.py runs only in parallel, through the run fixture. It has been false since bb9cd80; half a sentence in a file that this round changes anyway.
+
+Tried: Listed by a script the tests of all files that have -n in the body or parametrize run with 'parallel' alone: outside test_parallel.py and test_channel.py only five in test_reruns.py and the one at tests/test_whole.py:9271.
+
+Repair: Add 'and one in test_whole.py asks run for the parallel way alone'.
+
+## Covered
+
+Everything below was run or read on F/tree at 34b8bf6 with Python 3.15.2, pytest 9.2.0 and pytest-xdist 3.9.0 unless it says otherwise. "Run" means a small project of my own in F/agents/docs/p, on tree and, where the text names them, on d3, r322 and rel.
+
+Task 1, changed sentences found true by running:
+- Items 728: the class that tells pytest of the test it leaves out; a plugin that leaves tests out without a word, my own and pytest-shard 0.1.2; pytest-testmon 2.4.2, also with -n 2 (d3 ends with AttributeError); shapes 2 to 5 of the five and the sixth; a test in a class that answers getparent itself; the key `api` below `api::v1`.
+- Items 729: the directory made in a class, beside it and in its place; two collectors for one file; python_files; the counting hooks with their two exceptions; the module of one file given in the report of another; the command that pytest refuses.
+- Items 683 and 684 (the projects of the tests, on all four states) and 685 (tuple and deque: exit 3 on 0.1.0, 0.2.0, 0.2.1, 322bc21 and bb9cd80, right now, also with -n 2).
+- Items 709 (the command for a collector that is no pytest.File, on 86f3cea too), 710 (its test passes in both ways), 712, 713 (anyio 4.16.0, schemathesis 4.36.5, readable node ids), 714 (pytest-rerunfailures 16.7), 724 (a describe block is in the group of its module on 0.1.0, 0.2.1 and now), 732, 737, 741, 742, 744 and 436.
+- Items 727 (the rule for a relative path), 135 (the line numbers in _pytest/main.py of 9.0.0 and 9.2.0) and 207 (the numbers of tests) by reading and counting.
+- Architecture 27, 30, 31, 33-59, 93, 119 and 127-134 read whole against the code; 39, 41 and 55 also run.
+- README 43, 60 and 68: true, but for 68 in the projects of D1.
+
+Task 2: each changed statement searched in the whole repository (not a module and not inside one; node ids with paths of their own; undo what addopts or a hook leaves out; tests given somewhere else than in their own module or class; pytest_deselected; the outermost collector around; the sequence of the tests; getparent and listchain; 20 to 60 minutes, also in tests.yml, release.yml and the plan). They agree. Concept 136 keeps its words by decision.
+
+Task 3: the docstrings and comments of plugin.py and classify.py read whole against the code; the docstrings of all test files, every changed comment of test_whole.py, the diff of mutation_check.py, _no_bytecode in conftest.py (against pytest 9.0.0 and 9.2.0) and the comment on the stand-in in test_reruns.py (against the real pytest-rerunfailures 16.7). Only D5 was found.
+
+Task 4: the README has nothing internal. Each changelog entry is true. Of the tests of 0.2.1 run against the new code, 10 fail, all for the changed words that the changelog names or for internals. The repaired internal error that a release had (tuple) is there, and nothing that no release had.
+
+Task 5: the 63 sentences that left the items and the 41 that left the architecture compared with what stands in their place. No alternative and no reversed decision is lost.
+
+Task 6: in a clone, check_docs.py ("checked 1552 references and 3 quotations: no problems"), verify_interface.py and verify_order_hook.py ("all checks passed") all exit 0.
+
+Task 7: architecture section 6, lines 190, 191, 196-198, 209, 214-216, 218-225, 237, 239 and 241 compared with the tests. Each new or changed test has its line, removed cases are gone from the lines, and no line names a shape without a test. The one sentence that says too much is in 225 (D2).
+
+## Not reached
+
+Not verified, since they rest on material that I do not have or was not to read:
+- the counts of items 724 to 727 and 730 to 731 (289 projects, runs that are wrong, lines and entries saved by a rejected rule);
+- the search in the source of 323 packages (731);
+- the 31 older tests of items 745;
+- the times of the CI runs in items 207 and plan 178, for which there was no network. I only checked that the places agree with each other.
+
+Not run:
+- the rejected variants of items 683 to 685 that only a trial shows, with the 46 seconds for nine modules;
+- pytest-alembic 0.13.2, pytest-pyspec and cocotb;
+- anyio before 4.13;
+- anything on Windows.
+
+The small projects were run mostly with the latest versions. Only the main project of D1 was run on pytest 9.0.0 with Python 3.11 and on pytest's main as well. The whole suite and the mutation check were not run, as the brief asks. The points that the brief leaves for the second part (items 553 and 680, points 7 to 9) were not reviewed.

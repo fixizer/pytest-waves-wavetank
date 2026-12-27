@@ -166,3 +166,17 @@ All as recommended:
    first on each machine and not before all others. An entry whose run took more than twice as long as the shortest control of its
    machine runs once more. While the PC works through its list, no session runs a test there. When more than half of the lines of a
    part are marked, whoever looks stops that machine and reports it. Rejected: leaving the rules as they were.
+
+## In the evening of the same day: two points of item 28 that had been left open
+
+The implementer's own reviews after that of bb9cd80 had found two shapes, made only by a hook of a project, in which 0.2.1 is right and
+322bc21 is not. The documents had both as undecided, with a limit as the alternative. The user decided at about 23:25 that both are
+repaired and get tests:
+
+1. The result of a collector's report that can be read only once, as a generator: pytest-waves read it before pytest did, so the tests of
+   that collector did not run and nothing said so, also in a project that uses nothing of pytest-waves. It is made a list first.
+2. A str as the path of a `pytest.File` beside the module of the same path: the run ended with the error for two files with one node id.
+   The two are compared as paths.
+
+Rejected for both: a limit. No plugin is known that makes either shape. The review of the repair asks for the same for a relative path
+(`blocks/34b8bf6-early-review.txt`, 5.1). That goes a step beyond this decision; the user was told so on 2026-12-27.

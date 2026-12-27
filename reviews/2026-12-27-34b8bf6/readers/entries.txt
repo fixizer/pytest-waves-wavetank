@@ -1,0 +1,240 @@
+Report of `entries` on the mutation list at 34b8bf6, with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at 34b8bf6, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## E1 Five changes of what the check collects in the sections of a file pass every test; with four of them a part of a group passes
+
+Place: src/pytest_waves/plugin.py:644 and 646 (_collect_in, both lines are of 34b8bf6) (entry, certain, run)
+
+What: The new condition `isinstance(child, pytest.Collector) and not _of_directory(child) and id(child) not in read` is tested only with sections that are a plain pytest.Collector, have different names and have the module around them, and with one pytest.Dir. No test notices these changes: (a) h21: node ids in place of objects, `read.add(collector.nodeid)` and `child.nodeid not in read`; (b) h33: `and not isinstance(child, pytest.File)`; (c) h35: `and _file(child) == _file(collector)`; (d) h38: `not os.path.isdir(child.path)` in place of `not _of_directory(child)`; (e) h37: `not isinstance(child, pytest.Directory)` there. With (a) to (d) `pytest test_m.py::fast` passes although it leaves out a test of a class with no_partial_selection=True: where the slow tests of each of two classes stand in a section named "slow" (a), where the sections are a pytest.File, as the blocks of pytest-describe are (b), where their parent is the directory (c), where the section is a pytest.File with the path of a folder (d). With (e) the choice of both sections, the whole group, is refused where a folder beside them, with a collector that is no pytest.Directory, fails to collect. Entries 97, 205, 206 and 207 change the same lines and break none of this.
+
+Rule: docs/design/pytest-waves-architecture.md:40: "any collector in the outermost one around that can list more of it: where something asks, the check collects each there that has no report, but no directory."
+
+Evidence: A = $F/agents/entries. The changed copies are A/m/hand/<id>/src. `python -B A/one.py <id> tests/test_whole.py -k "sequential or not parallel" -n 3`: "652 passed" for each of h21, h33, h35, h37, h38. h21, h32 (E8), h33 (it contains h38), h35 and h37 at once (allC), parallel half: "622 passed in 289.43s"; tests/test_files.py tests/test_node_ids.py tests/test_parallel.py with these and E5: "170 passed". Projects in A/proj, `F/run/proj.sh tree latest -q test_m.py::fast` against the copy: sections-of-one-name: "ERROR: group 'test_m.py::TestK' of wave 'main' allows no partial selection ... leaves out test_m.py::TestK::test_slow" -> h21 "2 passed"; sections-as-files: the same ERROR -> h33 "1 passed"; sections-of-the-directory: ERROR -> h35 "1 passed"; section-with-a-folder: ERROR -> h38 "1 passed"; sections-and-a-folder with `test_m.py::fast test_m.py::slow`: "2 passed" -> h37 "ERROR: test_m.py::data: collected to find the tests of a group that allows no partial selection, and it failed to collect: no data here".
+
+Repair: Three more cases in the parametrize at tests/test_whole.py:7624 (an empty section "slow" before the full one; a section that is a pytest.File; a section whose parent is the directory), a second kind of Data (pytest.Collector) in the test of a directory in a file at tests/test_whole.py:8030, and an entry for each change. Tried in my clone A/tree (git diff tests/test_whole.py): all pass on the source under review, and each fails with its change (for (d) only the project was tried).
+
+Verdict: confirmed, should. All five changes of the line in _collect_in change what a run says, against architecture 40, and no test notices any of them. With (a) to (d) a part of a group passes, with (e) the whole group is refused.
+
+Tried: Own projects p/e1-a to e1-e: the tree gives exit 4 for test_box.py::quick and copies (a) to (d) 1 passed, also with -n 2; for (e) the tree gives 2 passed and the copy exit 4. Each copy alone: sequential half of tests/test_whole.py 652 passed. In unions of the changes: parallel half 622 passed twice, and tests/test_files.py, test_node_ids.py and test_parallel.py pass.
+
+Repair: Three more cases in the parametrize at tests/test_whole.py:7624 (an empty section 'slow' before the full one; a section that is a pytest.File; one whose parent is the directory), a second kind of Data (pytest.Collector) at 8030, and an entry for each of the five changes. I tried them in a clone of mine: all pass on the tree and each copy fails one. The case with the directory as parent also catches (d), so (d) needs no case of its own.
+
+## E2 Only the last of the tests that an option leaves out counted: no test notices it, and a part of a module passes
+
+Place: src/pytest_waves/plugin.py:192 (pytest_deselected, line of 34b8bf6) (entry, certain, run)
+
+What: With `self._collection.tests.extend([item for item in items if isinstance(item, pytest.Item)][-1:])` every test passes. In the test at tests/test_whole.py:7099 only one module has a slow class that a hook has the session collect and adds at the end, so its test is always the last of those that -k or -m leaves out. In a project with two such modules the tests of the first are not the last: `-k test_1` leaves out TestK::test_2 of the module that asks, and the run passes. Entries 301 to 304 break other parts of the line (nothing counted, objects that are no test, only functions, only the last option).
+
+Rule: docs/design/pytest-waves-architecture.md:41: "What was collected for it counts only where a report that counts lists it, or where pytest came to a test in it all the same, as to one that the hook adds at the end: where that one is selected, or was given to `pytest_deselected`."
+
+Evidence: Copy A/m/hand/s1/src. It passed all 152 tests in which the change gives another value; with all changes of E2, E3, E4, E6, E7, E9, E10 and E11 at once (allA, and allB with the other form of E6): tests/test_whole.py "652 passed" (sequential) and "622 passed" (parallel). Project A/proj/two-kept, `-q -k test_1`: under review "ERROR: group 'test_m.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_m.py::TestK::test_2: select the whole group, as with: pytest test_m.py", with the change "1 passed, 3 deselected".
+
+Repair: A slow class in cases/test_n.py too in the test at tests/test_whole.py:7099, and an entry. Tried in A/tree: passes on the source under review, fails with the change.
+
+Verdict: confirmed, should. With only the last left-out test counted, a part of a module passes, against architecture 41, and no test notices it.
+
+Tried: p/e2b (module classes with slow classes in two files), -k test_1: tree, d3, r322 exit 4, the copy 1 passed. The copy alone: 652 passed in the sequential half; in the unions 622 passed in the parallel half.
+
+Repair: In the test at tests/test_whole.py:7099 a slow class in cases/test_n.py too, with the counts that follow from it, and an entry. Tried: passes on the tree, [a module] fails with the change.
+
+## E3 The wave of the crash item taken from the next item of the worker: a crash in the last test of a wave is then not reported as a failed test, and no test notices it
+
+Place: src/pytest_waves/scheduler.py:246 (crash_item; the line is older than bb9cd80) (entry, certain, run)
+
+What: `wave = self._wave[sent[-1]]` survives. A worker that runs the last test of a wave already has a test of the next wave as its next item; that wave is later than the current one, so with the change there is no crash item: the report names no test, only the worker. Entry 531 (tests/mutation_check.py:3954) changes only the line that takes the test (`...[sent[-1]]`), not the one that takes its wave, and in test_worker_crash_fails_the_test_it_was_running_and_ends_the_run (tests/test_parallel.py:1054) the next item of the crashing worker is of the same wave.
+
+Rule: README.md:76: "The running test is reported as failed and not run again"; docs/design/pytest-waves-architecture.md:90: "the scheduler returns the first of that worker's pending items as the crash item, but only if that test has started and its wave has started"
+
+Evidence: Copy A/m/hand/s11/src: `one.py s11 tests/test_parallel.py tests/test_reruns.py tests/test_reports.py tests/test_stop.py`: "208 passed". Project A/proj/crash-with-next-wave (waves a b; test_crash in a calls os._exit(1), test_b in b), `-q -n 1`: under review "FAILED test_a.py::test_crash - worker 'gw0' crashed while running 'test_a.py:..." and "1 failed", with the change "ERROR gw0 - worker gw0 went down with no test running on it: Not properly ter..." and "1 error".
+
+Repair: A test with -n 1 and one test in each of two waves, of which the first ends its worker (mine: A/tree/tests/test_e_crash.py, passes on the source under review, fails with the change), and an entry for this line.
+
+Verdict: confirmed, should. With the wave taken from the worker's next item, a crash in the last test of a wave is not reported as a failed test, against README 76 and architecture 90, and no test notices it.
+
+Tried: p/e3 with -n 1: tree 'FAILED test_1.py::test_dies - worker gw0 crashed', the copy 'ERROR gw0 ... no test running on it'. Together with E7: test_parallel, test_reruns, test_reports, test_stop and test_failure 234 passed.
+
+Repair: A test with -n 1 and one test in each of two waves, the first of which ends its worker: outcomes == {that test: 'failed'}, no collection error. And an entry for scheduler.py:246. Tried: passes on the tree (latest, low311), fails with the change.
+
+## E4 Only the last name of a setting checked: an undeclared wave in waves_continue_on_failure and a wave declared twice are accepted, and no test notices it
+
+Place: src/pytest_waves/classify.py:145 and 140 (older than bb9cd80) (entry, certain, run)
+
+What: `for name in names[-1:]:` (145) and `for name in waves[-1:]:` (140) survive. In every case of the tests the wrong name is the last one: `web wbe` (tests/test_configuration.py:25), `install web install` and `install web web` (tests/test_configuration.py:63). The list has the counterpart, "only the first declared wave checked for being declared twice" (tests/mutation_check.py:4157), but not these. A misspelt wave in front of a right one is then silently ignored, so its failure blocks the next wave.
+
+Rule: README.md:62: "Configuration errors stop the run during collection: a wave name declared twice, an undeclared wave name (in a marker, `waves_default` or `waves_continue_on_failure`)"
+
+Evidence: Copies A/m/hand/s12/src (145) and A/m/hand/w140/src (140; the same change is in s14). tests/test_configuration.py with s12: "98 passed"; the 374 tests in which the change of 140 gives another value pass; both with the others at once: tests/test_parallel.py tests/test_configuration.py tests/test_order.py "195 passed". A/proj/two-undeclared (waves_continue_on_failure = typo b), `-q`: under review "ERROR: waves_continue_on_failure: wave 'typo' is not declared in the waves setting", with the change "1 passed". A/proj/twice-first (waves = a a b), `-q`: under review "ERROR: waves: wave 'a' is declared more than once", with the change "1 passed".
+
+Repair: Two cases in tests/test_configuration.py, `waves = web web install` and `waves_continue_on_failure = wbe web`, and two entries. Tried in A/tree: both pass on the source under review, each fails with its change, sequentially and in parallel.
+
+Verdict: confirmed, should. With only the last name checked, a misspelt wave in waves_continue_on_failure and a wave declared twice are accepted silently, against README 62. In every case of the tests the wrong name is the last.
+
+Tried: p/e4a and p/e4b: tree exit 4, the copies 1 passed. Both changes at once: test_configuration, test_plan, test_order and test_classification 160 passed.
+
+Repair: Two cases in tests/test_configuration.py, 'waves = web web install' and 'waves_continue_on_failure = wbe web', and two entries. Tried: each fails with its change only.
+
+## E5 "The closest marker wins" has a fifth place that no test and no entry covers: the place of the marker that asks
+
+Place: src/pytest_waves/classify.py:537 (_asks; older than bb9cd80) (entry, certain, run)
+
+What: 34b8bf6 has entries for "the closest marker wins" at four places (568, 576, 626, 648). With `_at_place([*node.iter_markers_with_node("wave_group")][-1][0], node)`, the holder of the farthest marker in place of that of the closest, every test passes. Where a hook gives the directory a `wave_group(by="module")` marker without the keyword and one test of a module has a marker of its own with no_partial_selection=True, that test then asks for nothing: a run of the other test alone passes, where it is the error that the tests of the group disagree. The same change of the two other uses (classify.py:337 and 529) is noticed (14 and 7 tests fail).
+
+Rule: docs/design/pytest-waves-architecture.md:44: "What asks there is the closest `wave_group` marker as pytest gives it from that node" ... "and only where the node that holds it is a place of decision 16"
+
+Evidence: Copy A/m/hand/h47/src: tests/test_whole.py "652 passed" (sequential half) and "622 passed in 204.99s" (parallel half); tests/test_files.py tests/test_node_ids.py tests/test_parallel.py "170 passed". Project A/proj/marker-of-the-package as run (conftest gives the directory pkg wave_group(by="module"); test_1 has no marker, test_2 has the keyword; test_m.py there has another text since, the same case is A/tree/tests/test_e_package.py), `-q pkg/test_m.py::test_1`: under review "ERROR: pkg/test_m.py::test_2 and pkg/test_m.py::test_1 are in one group, 'pkg/test_m.py' of wave 'main', but only the first has no_partial_selection=True: the tests of a group must agree on it", with the change "1 passed".
+
+Repair: The case of A/tree/tests/test_e_package.py in test_keyword_on_a_directory_or_a_package_above_the_module (it passes on the source under review and fails with the change, sequentially and in parallel), and an entry.
+
+Verdict: confirmed, should. With the holder of the farthest marker in _asks, a part of a group passes where a directory's marker without the keyword stands above the test's own, against architecture 44, and no test notices it.
+
+Tried: p/e5, pack/test_m.py::test_free: tree exit 4 (the tests of the group must agree), the copy 1 passed, also with -n 2. The copy alone: 652 passed; in the unions 622 passed in the parallel half.
+
+Repair: In test_keyword_on_a_directory_or_a_package_above_the_module the case of a directory with wave_group(by='module') without the keyword and one test of a module with it, a run of the other test by its node id, and an entry. Tried: fails with the change only.
+
+## E6 Only one of several collectors or copies looked at where a module leaves its class out: every whole run is refused then, and no test notices it
+
+Place: src/pytest_waves/plugin.py:598 and 599 (older than bb9cd80; entry 200 is of line 599) (entry, certain, run)
+
+What: Three changes survive: s4 `self._like([file])[:1]` and s3 `self._like([file])[-1:]` in `own`, and s2 `for one in given[:1]` in `elsewhere`. A hook leaves TestK out of the report of test_m.py and gives one of its tests in another file, which is then the whole class. s4: with --doctest-modules the doctests of the file stand before its module, and every run is refused. s3: the same where a project makes a pytest.File of its own for the file after the module. s2: where the copy of the file is named first; the test at tests/test_whole.py:9058 has it last.
+
+Rule: docs/design/pytest-waves-architecture.md:220: "where the report of the module leaves the class out, the tests given are all of the class: where the run collects the module, by its path ... and beside a copy of the file in which a hook gives the tests of the class in its place"
+
+Evidence: All tests in which they give another value pass (159, 159, 109), and both halves of tests/test_whole.py with allA (s4, s2) and allB (s3, s2): 652 and 622 passed each. A/proj/own-with-doctests, `-q --doctest-modules`: "3 passed" -> s4 "ERROR: group 'test_m.py::TestK' of wave 'main' allows no partial selection ... leaves out test_m.py::TestK::test_2". A/proj/own-with-another, `-q`: "3 passed" -> s3 the same ERROR. A/proj/copy-first, `-q test_z.py checks.py test_n.py`: "7 passed" -> s2 "ERROR: group 'checks.py::TestK' ... leaves out checks.py::TestK::test_2"; in the order of the test (checks.py test_n.py test_z.py) "7 passed" with both.
+
+Repair: `assert_passed(run("--doctest-modules"), 3)` in the test at tests/test_whole.py:9041, `assert_all_passed(run("test_z.py", "checks.py", "test_n.py"), 7)` in the one at 9058 (both tried in A/tree: they pass on the source under review and fail with s4 and s2), a case with a File after the module for s3, and three entries.
+
+Verdict: confirmed, should. With only one of the collectors or copies looked at, whole runs are refused, against architecture 220, and none of the three changes is noticed.
+
+Tried: - p/e6 --doctest-modules: tree 3 passed, the copy with [:1] in own exit 4.
+- p/e6f: tree 4 passed, the copy with [-1:] exit 4.
+- p/e6c with the copy of the file first: tree 7 passed, the copy with given[:1] exit 4.
+Each copy alone: 652 passed; in the unions 622 passed in the parallel half.
+
+Repair: - assert_passed(run('--doctest-modules'), 3) in the test at 9041 and assert_all_passed(run('test_z.py', 'checks.py', 'test_n.py'), 7) at 9058.
+- For [-1:] a project that adds a pytest.File without tests after the module. I wrote and tried it: test_file_of_a_project_after_the_module_that_leaves_its_class_out in $F/agents/verify/treeE/tests/test_v_more.py; it passes on the tree (latest, low311) and fails with the change only.
+- Three entries.
+
+## E7 Of several parked workers only the last looked at for one that went down: the next wave starts although the run is ending, and no test notices it
+
+Place: src/pytest_waves/scheduler.py:339 (_stopping; older than bb9cd80) (entry, certain, run)
+
+What: `for node, sent in list(self._sent.items())[-1:]` survives. The test at tests/test_parallel.py:2202 has two workers, of which the parked one is the last. With three workers, of which two are parked and the first of these goes down before the end of the last test of wave a is handled, the change gives wave b its verdict: the other parked worker runs its test. Entry 527 (tests/mutation_check.py:3923) takes the whole sign out.
+
+Rule: docs/design/pytest-waves-architecture.md:94: "The scheduler writes no more verdicts once every worker it has is shutting down, or once a parked worker is."; README.md:76: "No later wave starts"
+
+Evidence: The 94 tests in which the change gives another value pass, and tests/test_parallel.py as a whole with allA. My test A/tree/tests/test_e_parked.py, the one of the tree with -n 3 and the same fault injection, `SRC=<copy> F/run/suite.sh A/tree latest tests/test_e_parked.py`: under review "2 passed"; with A/m/hand/s13/src "1 failed, 1 passed": ENDED gw1 OUTCOMES {'test_a.py::test_last': 'passed', 'test_b2.py::test_b2': 'passed'} ERRORS ['gw1'].
+
+Repair: The case with three workers beside the test at tests/test_parallel.py:2202, and an entry.
+
+Verdict: confirmed, should. With only the last of several parked workers looked at, the next wave starts although a worker went down, against architecture 94 and README 76. The test at tests/test_parallel.py:2202 has one parked worker.
+
+Tried: My own test with three workers (agents/verify/tree/tests/test_v_parked.py): tree 2 passed on latest and low311; with the change 1 failed, tests of the later wave ran. With E3 at once 234 tests of five files pass.
+
+Repair: Beside tests/test_parallel.py:2202 the case with -n 3, in which the first of two parked workers goes down before the last test of the first wave has finished: no test of the later wave runs. And an entry for scheduler.py:339.
+
+## E8 What a class has the session collect taken for what pytest itself collects: every run is refused then, and no test notices it
+
+Place: src/pytest_waves/plugin.py:163 (wrapper of pytest_make_collect_report; the line itself is older than bb9cd80) (entry, certain, run)
+
+What: `isinstance(collector, (pytest.Session, pytest.Class))` survives. The tests have the session collect from a directory, a file, a module and a plain collector, never while a class is being collected. A hook that has the session collect a class in a class (pytest_pycollect_makeitem with session.genitems) and gives its tests but one makes the whole group of what it gives; with the change the one that it leaves out counts, and every run is the error. The same narrowing for a directory, a file or a module is noticed (5, 7 and 10 tests fail).
+
+Rule: docs/design/pytest-waves-architecture.md:41: "pytest itself has the session collect nothing while another collector than the session is being collected", and "What was collected for it counts only where a report that counts lists it"
+
+Evidence: Copy A/m/hand/h32/src: tests/test_whole.py "652 passed" (sequential half), and in the parallel half with allC "622 passed". Project A/proj/class-has-collected, `-q`: under review "3 passed", with the change "ERROR: group 'test_m.py::TestOuter::TestInner' of wave 'main' allows no partial selection ... leaves out test_m.py::TestOuter::TestInner::test_3".
+
+Repair: The case of A/tree/tests/test_e_nested.py (it passes on the source under review and fails with the change), and an entry.
+
+Verdict: confirmed, should. With a class taken like the session, what a hook has the session collect inside a class counts, and every run is refused, against architecture 41. No test notices it.
+
+Tried: p/e8: tree 3 passed, the copy exit 4, also with -n 2. The copy alone: 652 passed; in the unions 622 passed in the parallel half.
+
+Repair: A test in both modes in which a hook has the session collect a class in a class (pytest_pycollect_makeitem with session.genitems) and gives its tests but one: the run passes. And an entry for plugin.py:163. Tried: fails with the change only.
+
+## E9 Only the first of the files that include another looked at: the error gives a command that pytest refuses, and no test notices it
+
+Place: src/pytest_waves/plugin.py:717 (_Collection.lists; older than bb9cd80; the same for `_like([node])` in 716) (entry, certain, run)
+
+What: `for one in first[:1]` survives, since the test of two files that include one (test_error_names_a_file_of_a_plugin_in_the_first_of_two_that_include_it) leaves out a test of the first copy only. Where the arguments name the whole of the first copy and a part of the second, the command in the error names the included file itself, which no plugin collects by its path.
+
+Rule: docs/design/pytest-waves-architecture.md:221: "The command in the error has the path of the file around the copy of which a test is left out"
+
+Evidence: The 15 tests in which the change gives another value pass (27 for line 716), and both halves of tests/test_whole.py with allA. Project A/proj/second-of-two, `-q a.suite::common.part::Suite b.suite::common.part::Suite::test_1`: under review "... select the whole group, as with: pytest b.suite::common.part::Suite" (this command: "2 passed"), with A/m/hand/s8/src "... as with: pytest common.part::Suite"; `pytest common.part::Suite` ends with "ERROR: not found: ... (no match in any of [<Dir second-of-two>])".
+
+Repair: The run above as a second assertion in that test (tried in A/tree: passes on the source under review, fails with the change), and an entry.
+
+Verdict: confirmed, should. With only the first including file looked at, the error names a command that pytest refuses, against architecture 221, and no test notices it.
+
+Tried: p/e9: the tree names 'pytest two.list::common.txt::Suite', which works (2 passed); the copy names 'pytest common.txt::Suite', which ends with 'not found'. The copy alone: 652 passed; in the unions 622 passed in the parallel half.
+
+Repair: In test_error_names_a_file_of_a_plugin_in_the_first_of_two_that_include_it a second assertion: the first copy whole and one test of the second, with the command of the second. And an entry. Tried: fails with the change only.
+
+## E10 A test in a collector in its own class taken for one given outside of the class: the command loses the name of the class, and no test notices it
+
+Place: src/pytest_waves/plugin.py:491 (_Collection.add, `around`; older than bb9cd80) (entry, certain, run)
+
+What: `around` without the class (`... .items() if kind == "module"`) survives, as do its two simple forms, only the first and only the last of the pairs. Where a project puts some tests of a class in a collector of their own in the class, which pytest runs by the name of the class, the error then says that only the path of the file runs the group. Entry 191 has the same for a module.
+
+Rule: docs/design/pytest-waves-architecture.md:56: "The names after the path. After it come, each after `::`, the names of the collectors below the file down to the class of a group by class"; they go only "where a hook gives a test of the class beside it, which pytest does not run by the name of the class"
+
+Evidence: The 17 tests in which it gives another value pass, and both halves of tests/test_whole.py with allA. Project A/proj/block-gives-test-of-class, `-q -k "not test_1"`: under review "... select the whole group, as with: pytest test_m.py::TestK", with A/m/hand/s5/src "... as with: pytest test_m.py, which runs the other tests there as well".
+
+Repair: This project as a test of the command, and an entry.
+
+Verdict: confirmed, should. Without the class in 'around', the command loses the name of the class where a collector in the class gives one of its tests, against architecture 56, and no test notices it.
+
+Tried: p/e10, -k 'not test_1': the tree names 'pytest test_box.py::TestBox', the copy 'pytest test_box.py, which runs the other tests there as well'. The copy alone: 652 passed; in the unions 622 passed in the parallel half.
+
+Repair: A test of the command, which I wrote and tried: test_error_names_the_class_where_a_collector_in_it_gives_a_test_of_it in $F/agents/verify/treeE/tests/test_v_more.py. It passes on the tree (latest, low311) and fails with the change in both modes. And an entry for plugin.py:491.
+
+## E11 Only a tuple put in a list: no test has another sequence that cannot be sorted
+
+Place: src/pytest_waves/plugin.py:270 (line of 34b8bf6); tests/test_order.py:56 (minor, certain, run)
+
+What: `if isinstance(session.items, tuple):` survives, since the test has a tuple and a UserList only. A hook that sets a collections.deque, which pytest takes, then ends the run with an internal error, as before 34b8bf6. Entries 36 and 37 break the line in the two other directions.
+
+Rule: CHANGELOG.md:11: "a hook that sets `session.items`, the tests of the session, to a tuple or to another sequence that cannot be sorted, which pytest takes, ended the run with an internal error since 0.1.0"; the same in docs/design/pytest-waves-architecture.md:127
+
+Evidence: tests/test_order.py with A/m/hand/h6/src: "14 passed". Project A/proj/deque, `-q`: under review "2 passed", with the change "INTERNALERROR> AttributeError: 'collections.deque' object has no attribute 'sort'"; with the change and --no-waves "2 passed".
+
+Repair: "deque" as a third case at tests/test_order.py:56, and an entry. Tried in A/tree: passes on the source under review, fails with the change, sequentially and in parallel.
+
+Verdict: confirmed, should. The changelog and architecture 127 promise it for any sequence that cannot be sorted; only a tuple is tested.
+
+Tried: p/e11 (collections.deque): tree 2 passed; the copy with isinstance(..., tuple), d3 and rel exit 3 (AttributeError 'sort'). tests/test_order.py with the copy: 14 passed.
+
+Repair: 'deque' as a third case at tests/test_order.py:56 (and in its import), and an entry. Tried: fails with the change only, passes on low311.
+
+## E12 The entry on the first verdict also breaks a parallel run in which no test is selected
+
+Place: tests/mutation_check.py:3805 (entry 512, "verdict for the first wave given only after the first tests are sent") (minor, certain, run)
+
+What: The entry moves `self._give_verdict()` behind `_pass_finished_waves()` and `_send()` without a condition. Where no test is selected, the current wave is then past the last one, and the run ends with an IndexError: the rule of entry 508, not of this name. Its own test does fail for the rule, whatever the timing, so the verdict of the check is right; but one of its four failing tests fails for the other rule, and the entry would still die if its own test lost the rule.
+
+Rule: The task of the list, in its own words (tests/mutation_check.py, CLAUDE.md): copies of the implementation, "each of which breaks one rule"
+
+Evidence: A/m/new/512/log.txt, tests/test_parallel.py and tests/test_failure.py with the entry: "4 failed, 119 passed". test_first_wave_has_its_verdict_before_any_worker_is_sent_a_test: "assert [[], []] == [[0], [0]]" (the rule); test_run_in_which_no_test_is_selected_ends_as_pytest_ends_it: "INTERNALERROR> IndexError: tuple index out of range" and "assert <ExitCode.INTERNAL_ERROR: 3> == <ExitCode.NO_TESTS_COLLECTED: 5>"; the two others: a test without a verdict reported as an error.
+
+Repair: In the new text of the entry: `if self._current < len(self._unfinished):` before the moved `self._give_verdict()`.
+
+Verdict: confirmed, should. The entry is new in 34b8bf6 and breaks two rules: it also ends a run without a selected test with an internal error, which is the rule of the entry on waves without tests. The verdict of the check is right today, but the entry would still die if its own test lost its force. It is cheaper to change it before the full check than after.
+
+Tried: The entry (0-based 511 by my count) against tests/test_parallel.py and test_failure.py: 3 failed, 106 passed, among them test_run_in_which_no_test_is_selected_ends_as_pytest_ends_it. With the condition before the moved call: 1 failed, 108 passed, only test_first_wave_has_its_verdict_before_any_worker_is_sent_a_test.
+
+Repair: In the new text of the entry put 'if self._current < len(self._unfinished):' before the moved self._give_verdict().
+
+## Covered
+
+A = $F/agents/entries.
+PART 1. `python -B tests/mutation_list.py bb9cd80` in a clone: 977 entries, each applies exactly once, the names are distinct. 56 names are new and 7 are gone; four of these are a new name for an old entry, so 52 new and 3 gone, as the commit says; 25 others have another text. I applied each of these 81 to a copy of src/ and ran it: the whole-group ones against every sequential test of tests/test_whole.py that runs the changed lines, the others against the test files of their rule. I read how they fail. Every one is noticed by at least one test that fails for its rule, or by the crash or hang that its name says (36, 88 to 92, 97, 98, 184, 302, 508; 507 hangs until the alarm of its test). 105 and 722 also make runs crash, and other tests fail for the rule. 99 is noticed by the order of the names in the error, which reading a report again changes each time. The names say what they break, apart from E12. The only name contained in another is the old pair 440/441.
+PART 2 (by reading). 365: one unindented line shows nothing, two are the recorded limit. 417: entry 544 has its rule. 480: 513 and 515 have it. Right.
+PART 4 (by the runs of part 1). The seven rules that nothing noticed are there and noticed (291, 209, 210 with 211, 270, 574, 487, 410), so is the one of chance (512, with a deterministic test, and 508). Of the twelve, nine have a change that breaks the rule or a right name (87, 709, 575, 413, 200, 27, 14, 517, 518), 15 has the name of what it breaks, 417 and 480 are gone. The sixteen places of part C are there: 507, 292, 299, 197, 722, 823, 824, 271, 34, 643, 568, 576, 626, 648, 583, 690.
+PART 3. A program made 1023 simple changes of all conditions, loops and indexes of src/ (True, False, one part dropped, only the first, only the last, any/all), 120 of which the list has. An instrumented run gave for each the tests in which it gives another value, and I ran each change against those: 785 runs, order-only changes apart, 750 noticed. I tried about 60 more by hand on the changed lines: which kind of collector, objects against node ids, places and types, what is kept out of a report, what is read once. All changed code lines were taken (plugin.py 163 to 192, 270, 476, 477, 593, 627 to 647; classify.py 551 to 562); only 192, 270 and 644/646 have survivors that show. All survivors of E1 to E11 were also run together in three copies: 652 and 622 tests of tests/test_whole.py pass with each (allC only with those of E1 and E8), and tests/test_parallel.py, test_configuration.py and test_order.py (195) with allA.
+Survivors that change nothing a user sees, so no findings: plugin.py 107 (dist compared), 113, 541, 591, 595, 652, 672, 826 (a recorded limit), 849, 1133, 1134; classify.py 420, 456, 573; scheduler.py 247 (a test of a later wave never counts as started), 338, 339 (`sent and` only). plugin.py:1114 only looks like one: the run of the tests loads the changed plugin itself and prints a plan. The other survivors are in the findings or below.
+F/tree is unchanged, and nothing of mine is left running.
+
+## Not reached
+
+Survivors for which I found no project that shows a difference, so suspected gaps at most: plugin.py:515 (only the last of the way), 722 (only the nearest or only the outermost collector around the file), 746 (`whole and` dropped), classify.py:613 (only the last node compared with the names), and `_tests` reading only the report of a directory once (classify.py:555; the project that I made for it is one that pytest itself does not finish).
+Not run: changes of the order alone on lines that this round did not change; 14 simple changes that give another value in no test (plugin.py 226, 396, 690, 1180, classify.py 210 to 234, scheduler.py 126, 339, 375), which I only read. Combinations of two changes were not looked for. Everything ran with the latest versions only (Python 3.15.2, pytest 9.2.0, pytest-xdist 3.9.0), not with the lowest or the development versions. Each entry of part 1 ran against the tests that ought to notice it, not against the suite. Part 2 is by reading.
+One slip against the limits of the brief: the list of tests of two of my runs (changes of plugin.py:1033) was empty, so pytest began the whole suite; they ended at their first failure, after 3 and 153 seconds. I stopped the third such run after a few seconds and ran these changes with named tests (all noticed).
