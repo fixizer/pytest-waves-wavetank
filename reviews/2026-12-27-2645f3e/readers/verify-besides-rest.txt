@@ -1,0 +1,32 @@
+What the one who tried to refute the findings of `rest` found besides.
+
+F is the folder of the review: F/tree is the clone at f983d62, F/base a50797e, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+
+
+All of this was run in my own projects under F/agents/rest-skeptic/p, with the runner run/r.py there. The most serious thing beside the findings is part (d) of R6 above: b-selfgen2, a project that uses nothing of pytest-waves, ends with an internal error since a50797e.
+
+1. New, certain, RAN; as old as 322bc21, so not from the three pieces. src/pytest_waves/plugin.py:987.
+- What is wrong: a collector whose generator raises, or a hook around its report that raises, ends the run with an internal error when only the check collects it.
+- Rule: README.md:62 lists among the configuration errors "a class or another collector that fails to collect when pytest-waves collects it to find the tests of such a group". Architecture 53 says that `collect_one_node` "returns a failed report and raises nothing", which is not so here. I found no record of it.
+- b-genfail (group by module with the keyword, a class whose generator reads a missing file), `pytest test_data.py::test_quick`: alone `1 passed`; 322bc21, bb9cd80, eee6aec and now `exit 3, INTERNALERROR> FileNotFoundError`; with -n 2 `KeyError: <WorkerController gw0>`.
+- b-hookraises (a conftest wrapper that raises RuntimeError for the class, no iterator): the same exit 3. b-genskip (pytest.skip or pytest.fail in the generator): exit 3 too.
+- The published block (34b8bf6-early-review.txt, point 1) puts `except SystemExit` at this very call, and that does not catch it (tried: still exit 3).
+- Smallest repair: `except (Exception, SystemExit) as error:` there. Tried: exit 4 with "... and it failed to collect: FileNotFoundError: ...", also with -n 2, and 44 tests around it pass. pytest.skip.Exception and pytest.fail.Exception are BaseExceptions and have to be named as well.
+- The whole file ends with an internal error with pytest alone too, so the weight is that of a wrong exit code and text.
+
+2. The third of the six shapes at item 754, which the reader could not judge, holds. In l-sixth3-same (a module class that keeps its children and has the class collected first, whose first report gives only the module) `test_m.py::test_3` passes now without the two tests of the class; 322bc21 and bb9cd80 end with RecursionError. In another form it passes on those two as well, and in a third it is rightly refused now.
+
+3. The second of the four shapes at 754: "(on bb9cd80 it came to no end ...)" is so only where each copy asks for a copy again (l-second-attr-copy and -anew: bb9cd80 exit 124). Where the hook gives it once in all (l-second-copy and -anew), bb9cd80 ends with the same false error as now. That settles the reader's open question; half a sentence would do.
+
+4. Random projects of my own generator, with R1 repaired and results as list, tuple or UserList, 515 projects: 364 runs without settings and 444 with one wave were all as with pytest alone. 1,560 runs with the keyword gave no internal error. I did not judge one by one whether each of those was rightly passed or refused.
+
+5. Looked at without a finding:
+- A pytest.File with a zipfile.Path, and a report with `result = None`: both fail with pytest alone too.
+- The comparison of paths in classify.py:159: right as far as I read it. A str path of another collector is a recorded limit (item 751).
+- `pytest test_shop.py` in r5-anew-module takes about 14 s now and on bb9cd80, 1.2 s alone; it ends with pytest's own RecursionError.
+
+Not reached: Windows and macOS; the whole suite and the mutation check (not allowed); the numbers of the 4,800 random projects and the statements on PyPI packages in the documents.
+
+For a short time six of my processes ran at once in place of four. I stopped only processes of my own, and wrote only into my own folder.
+

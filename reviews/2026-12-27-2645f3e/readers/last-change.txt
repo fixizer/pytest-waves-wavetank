@@ -1,0 +1,100 @@
+Report of `a5`, who read the last change of the code (W/y16 to W/y17) with its tests and entries, looked for more of the same kind, and
+compared the words that go with it. Its findings 4 to 7 are taken in: the words of the block and of findings.md, and two comments and one
+entry of the patch, which is W/y18 since then. Its findings 1 to 3, of which the first two are in 0.2.1 already, are not in this block; they
+come with the next one. W/y1 is e93d8dd, W/rel 0.2.1.
+
+REPORT OF a5: the change 99df9d8..4a5f00c and the text that goes with it
+
+W is the folder of the review (not published), A = W/agents/a5 (projects in A/p, outputs in A/logs, tried repairs in A/fix/src and A/fix2/src). States: 0.2.1 = W/rel/src, e93d8dd = W/y1/src, patch = W/y17/src.
+
+**Result**
+- I found no error in the change of the code itself.
+- There are three more places of the missed class. All three are in e93d8dd too, and two of them are already in 0.2.1. None comes from this patch, and I know no real plugin that triggers them. Whether they go into this patch, a later step or the recorded limits is for you and the user.
+- The text needs one correction (4) and has some small points (5 to 7).
+
+## Findings
+
+**1. The tests of a blocked wave run where `pytest.skip` is replaced while the tests run**
+- **Place:** W/y17/src/pytest_waves/plugin.py:523 and 530 (`pytest.skip(...)`) and 519 (`pytest.fail(...)`), looked up at run time in `pytest_runtest_setup`.
+- **Rule:** README line 54, "Blocked tests are reported as skipped". Line 56 says the same of the rest of a stopped group.
+- **Evidence:** A/p/skipmock has a session fixture with `mock.patch("pytest.skip")`, and the wave `setup` fails. Results are in A/logs/scope.txt.
+  - One process: "1 failed, 2 passed" on 0.2.1, e93d8dd and the patch, so the blocked wave ran.
+  - `-n 2`: "1 failed, 2 skipped", which is right.
+- **Sure:** yes, by running for line 523. Lines 519 and 530 are the same look-up, by reading. **Rare:** needs a fixture of a wider scope that patches `pytest.skip`. In 0.2.1 already.
+- **Repair (tried, A/fix/src):** `from _pytest.outcomes import Exit, XFailed, fail, skip`, and call `skip(...)` and `fail(...)`.
+  - The project then gives "1 failed, 2 skipped".
+  - `pytest.skip` and `pytest.fail` are the same objects as those of `_pytest.outcomes` in 9.0.0, 9.2.0 and 10.0.0.dev313.
+  - Seven entries quote these lines: tests/mutation_check.py 163, 198, 207, 214, 219, 222, 400.
+
+**2. A worker reads the verdict through functions that a fixture can have patched**
+- **Place:** W/y17/src/pytest_waves/channel.py:103-106, `read_verdict`: `Path.read_text` and `json.loads`. `leave_out` and `pytest_runtest_setup` call it for every test of a worker, and the verdict is never kept.
+- **Rule:** the same project passes in one process and with `--no-waves`. Open items line 61 says of the missing verdict that it "cannot stop a run by mistake".
+- **Evidence:** all with `-n 2` and a wider-scope fixture (A/logs/scope.txt). One process and `--no-waves` give "4 passed" for each.
+
+| Patched | 0.2.1 | e93d8dd and patch |
+|---|---|---|
+| `pathlib.Path.read_text` (returns "key = 1") | exit 3, JSONDecodeError | exit 3, JSONDecodeError |
+| `pathlib.Path.open` (`mock_open`) | exit 3, JSONDecodeError | exit 3, JSONDecodeError |
+| `json.loads` | **exit 0, "2 passed, 2 skipped"** ("wave 'setup' is blocked: wave <MagicMock ...> failed") | exit 1, 2 errors, next wave blocked |
+
+- **Sure:** yes, by running. **Rare:** needs a class, module or session fixture (or `setUpClass`) that patches one of these. A patch inside a single test is gone by then. It affects only projects that use waves.
+- **Not tried:** pyfakefs, whose module and session fixtures replace the file system. It is in none of the environments; I would try it before calling this rare for good.
+- **Repair (tried, A/fix/src):** bind `open`, `loads` and `dumps` at import in channel.py. All three projects then give "4 passed" with `-n 2`. Keeping a verdict once read would only narrow it. Otherwise record it as a limit. The entries at tests/mutation_check.py 5664-5666, 5701 and 5707-5709 quote the lines.
+- **Tests for the repairs of 1 and 2 together:** test_channel, test_failure, test_stop, test_parallel and test_changes, 557 passed (latest). Not run on low311 or pymain.
+
+**3. The classes of `pytest` are looked up in every run, also in a project without any setting**
+- **Place:** plugin.py:202, 212, 233, 780, 796, 1154-1158, 1221 (`isinstance(..., pytest.Session / File / Item / Collector / Directory)`), reached from `pytest_make_collect_report` and `pytest_deselected`.
+- **Rule:** README line 68, "pytest-waves does nothing in a project that uses none of its settings and markers."
+- **Evidence:** A/logs/shapes-replaced.txt, a plain project.
+  - A function in the place of `pytest.Collector`, `File`, `Session` or `Directory`, or of `pytest.Item` with `-k`, gives exit 3, "TypeError: isinstance() arg 2 must be a type...", in one process. With `-n 2` it is exit 3 as well.
+  - For `pytest.Session` a subclass is enough ("AttributeError: 'NoneType' object has no attribute '__dict__'").
+  - e93d8dd and the patch behave alike; 0.2.1 and `--no-waves` pass. So it is unreleased.
+- **Sure:** yes, by running. **Very rare:** none of the 55 plugins I ran triggers it in a plain project. Those whose source I read replace functions only.
+- **Repair (tried, A/fix2/src):** `from pytest import Class, Collector, Directory, File, Function, Item, Module, Session` in plugin.py and classify.py, and use these names. All 15 shapes with a replaced class (30 runs) then equal `--no-waves`. About 750 tests of test_whole and test_changes passed and none failed before I stopped that run for time. Many entries would need new text, so one sentence as a limit beside open items line 669 is the cheaper way.
+
+**4. Block 2.5: "as every such run did before 86f3cea" is not true of 0.2.1**
+- The same sentence says "1 passed with 0.2.1". What failed so was 322bc21 (exit 3 also without the plugin).
+- **Repair:** "as every such run did on 322bc21".
+
+**5. The two comments on the imports name the wrong functions for pytest-robotframework (small)**
+- plugin.py:63 speaks of `pytest.exit.Exception` and `pytest.xfail.Exception`, classify.py:17 of `pytest.fail.Exception` and `pytest.skip.Exception`, each "as pytest-robotframework does". That plugin replaces `fail` and `xfail`, not `exit` or `skip`; block 2.5 has it right.
+- **Repair:** "..., as pytest-robotframework does with pytest.xfail" and "... with pytest.fail".
+
+**6. The sentences on `second-known.txt` (small)**
+- **Block, line 3:** "names the tests that notice each new or changed entry". The sweep stops at the first failing test, so its output has one test for each entry. **Repair:** "names, for each new or changed entry, a test that notices it".
+- **Page, section on the entries:** "run ... with `second-known.txt`" is circular if the file is made from that run. **Repair:** "...; `second-known.txt` is made from its output".
+- **Make it from that output, not from known17.txt.** Four of the 146 entries have no line in known17.txt: "the markers of a class read before its object", and the three "is an internal error" entries for a class whose markers cannot be read, whose object skips, and whose object fails with pytest.fail.
+
+**7. One entry has a second effect (small, by reading only)**
+- "... taken for one that starts where it is skipped once one of a later wave has started" computes `waves.index(self._wave(test))` without `test is not None`. A report made inside a test's hook for something that is no test of the run would raise ValueError. No case for it was run.
+- **Repair:** add `test is not None and` before it, as the last audit proposed.
+
+Also possible: architecture section 4 has a column "Used for", for which 2.5 gives no words. They can be derived: what fails, skips or exits where a class cannot be read and where the check collects, and an xfail in a setup.
+
+## Checked
+
+**Task 1**
+- 17 new or changed cases on low311, latest and pymain: all pass with the patch. With the source of 99df9d8, 6 fail on each, all with "'functools.partial' object has no attribute 'Exception'", the right reason. The other 11 belong to new entries, not to the repair.
+- The four exception classes are the same objects as in `_pytest.outcomes` in all three versions, and the comment in `_made` on the xfail wrapper is true in all three.
+- Entries: 1,215; 146 new or changed and 8 gone against 0dd2d3e; 27 against 99df9d8, exactly those of new17.txt, each applying once. I read all 27; names and changes agree, but for 7.
+- I ran 13 of the 27 on selected tests. A test notices each, and the failing tests are those the name leads one to expect.
+- W/block/second.patch equals `git diff 0dd2d3e 4a5f00c` and applies on 0dd2d3e and 24ee0a0.
+
+**Task 2** (patch against `--no-waves`, latest)
+- I read every hook in plugin.py from top to bottom.
+- Plain project: 104 shapes, 184 runs the same. They cover replaced functions, reports, calls, items and collectors of a plugin's own, iterators, mocks, crashes, every `--dist`, and nested runs. Only finding 3 differs.
+- With waves: 44 shapes, 80 runs the same. The rest are findings 1 and 2 and two xdist crashes caused by the shapes themselves, which end differently on all states. A tuple of items fails only on 0.2.1.
+- 55 plugins, plain project, one process, with subtests, unittest, failing class and module fixtures and doctests: 54 the same; the other is the random seed of pytest-randomly.
+- Collectors of 13 plugins, plain and with waves: the same, but for pytest-cleanslate with waves, which is the decided error.
+
+**Task 3**
+- The results of projects/replaced and of own-order/skipped (limit (e) of 1.1) are as the block and the page say.
+- The places are right: classify.py:475 of e93d8dd, architecture 146, 227 and 228, open items 669. I found no other place in the documents that names these exception classes.
+
+## Not reached
+- 14 of the 27 entries were read but not run.
+- Shapes, plugins and scope projects ran on latest only, not on low311 or pymain. The 55 plugins ran without `-n`.
+- twisted, django: my projects need packages that are not installed.
+- pyfakefs, freezegun and the like are not installed.
+
+I wrote only in A. W/y17 is clean, and none of my runs is still going.

@@ -1,0 +1,347 @@
+Report of `text-1`, who compared an earlier form of the block and of findings.md with the documents and the runs. All of its findings are taken in.
+
+W is the folder of the review (not published): W/y1 is e93d8dd, W/y8 0dd2d3e with an earlier form of the patch.
+
+## X1 false statement
+
+Place: 1.1, first bullet: "so the first one that has not run since the last collection is enough"
+
+What: What has run is kept for the whole session, by node id. Only the place where the search begins is set back after a collection. So after a second collection of the same tests a test of the wave late starts before those of main and setup without an error, although none of them has run since that collection. The comment at `_over` in the patch has the same words, and architecture §2 is to get "the rule above".
+
+Evidence: W/y8 src/pytest_waves/plugin.py: `self._over: set[str | None] = {None}` stands in `__init__` alone; `pytest_collection_finish` sets only `self._first = 0`. Project W/agents/audit-docs/proj/again-reversed (runs all tests, calls session.perform_collect(), runs reversed(session.items)) with y8: exit 0, 6 passed; the second half ran as test_a.py::test_late, test_b.py::test_main, test_c.py::test_setup.
+
+Repair: "so the first one that has not run yet is enough. A test that ran before a later collection of the session counts as run; only the search begins anew after each collection."
+
+## X2 false statement
+
+Place: 1.1, first bullet: "They are in the order of the waves by then (`compare`)"; the README sentence "when a test starts before the tests of an earlier wave have run"; "Line 729 is left with what runs without the hook and with a later pass or a later run of the same test"; open items line 727 is not named
+
+What: `compare` speaks only of what comes before the first test. Where a hook moves tests in `session.items` while the tests run (the limit of line 727), a test of late can come before those of main. It is then itself the first one that has not run, so no error comes, and a failure of main after it blocks nothing. So this case stays in line 729 as well, and line 727 has to name it.
+
+Evidence: W/agents/audit-docs/proj/moved-later (a hook in the teardown of the last setup test puts test_c of late before test_b1 of main), y8: exit 0, 5 passed, order a1, a2, c, b1, b2. The same with a failure, .../proj/moved-later-fails: a1, a2, c1, b1 FAILED, b2, c2 PASSED, "1 failed, 5 passed", c2 not blocked; the same on 0.2.1 and e93d8dd. Line 727 begins "A change of `session.items` once a test has started since the last collection, other than a new test that starts."
+
+Repair: In the bullet: "..., unless a hook moves tests while they run (line 727)". Line 727: "In one process a test of a later wave that is put before those of an earlier one runs there, without the error for an order of a plugin's own either", and line 729 keeps this case. Or `start` looks at all tests of the session that have not run, not at the first alone; then the sentences are true as they stand (W/y11/src as it lay at 18:17 does so: exit 4 in both projects, and line 727 has to say that instead).
+
+## X3 missing
+
+Place: 1.1, second bullet: "A test has run when its protocol is over"
+
+What: What has run is noted by node id. Of two tests with one node id (a file named twice with `--keep-duplicates`) the second counts as run once the first has, so a test of a later wave can start between them without the error. The rule "in full" does not say it.
+
+Evidence: W/agents/audit-docs/proj/dup-own-loop with `--keep-duplicates test_a.py test_a.py test_b.py` and a run loop in the order setup, late, setup; y8: exit 0, 3 passed: test_a.py::test_a, test_b.py::test_b, test_a.py::test_a. The same with W/y11/src.
+
+Repair: Add: "Tests with one node id count as one here: once one of them has run, the others are not waited for (a limit, for item 28)."
+
+## X4 missing
+
+Place: 1.1; open items line 737 is not named
+
+What: Line 737 says of a tryfirst `pytest_runtest_protocol` in a conftest that pytest loads only in a later collection that a new test runs there without the error. The error for an early test comes from the same hook, so it is missed there too.
+
+Evidence: Line 737: "So can a tryfirst implementation of `pytest_runtest_protocol` there that runs each test itself, with which a new test runs without the error". W/agents/audit-docs/proj/later-without, y8: exit 4 after 1 passed, error for sub/test_c.py::test_c; .../proj/later-conftest, the same project with such a sub/conftest.py, y8: exit 0, 5 passed, sub/test_c.py (late) before the tests of main and setup.
+
+Repair: Line 737: "with which a new test, and one of a later wave before those of an earlier one, runs without the error". (With W/y11/src both projects end with exit 0, since what is collected while the tests run is left alone there; then the rule has to say that and line 737 stays.)
+
+## X5 false statement
+
+Place: 1.1, README "the run ends before that test"; concept "so the run ends with a configuration error before that test"; line 724
+
+What: It is not so in the very case that the changelog names. With pytest-asyncio-cooperative the body of the named test has run by then, and so have those of the other async tests that it runs together, of all waves; none of them is reported. The block says so itself ("the bodies of the async tests that it runs together have run by then"). With pytest-robotframework every test runs.
+
+Evidence: W/agents/audit-docs/proj/coop-bodies (each test writes its name into a file), y8: exit 4, "no tests ran", error for test_b_main.py::test_m2; the file has "setup::test_s1 body", "main::test_m2 body", "late::test_l2 body". projects/own-order/plain with pytest-robotframework, y8: exit 3 and six PASSED lines, late before main before setup.
+
+Repair: README: "...; the run ends when it starts." Concept: "so the run ends with a configuration error when that test starts." Line 724: "pytest-asyncio-cooperative calls the hook once the body of an async test has run, so the bodies of those that it runs together, that of the named test too, have run by then, and none is reported." The user is told these words, so tell them of the change.
+
+## X6 missing
+
+Place: 1.1; README line 64 and concept line 185 are not named
+
+What: Both say that a configuration error ends a run with collection errors with its own error, and name as an exception only the one for a change of the tests. The new error is looked for only when tests start, so it is an exception as well.
+
+Evidence: README 64: "A configuration error, except the one for a test that a hook adds or changes after `pytest_collection_modifyitems`, which is looked for only when the run goes on, ends the run with its own error instead". Concept 185: "..., and a change of the tests after the collection (§7.1), which is looked for only in a run that the collection errors do not stop." W/agents/audit-docs/proj/robot-broken (projects/own-order/plain plus a module that fails to import) with pytest-parallel --workers 2, y8: exit 2, "Interrupted: 1 error during collection", no configuration error, also with --continue-on-collection-errors; without the broken module that run ends with the error (exit 3). The same with a run loop of a conftest: .../proj/own-loop exit 4, .../proj/own-loop-broken exit 2.
+
+Repair: README: "A configuration error, except those for a test that a hook adds or changes after `pytest_collection_modifyitems` and for one that starts before an earlier wave has run, which are looked for only when the run goes on, ends the run with its own error instead". Concept: "..., and a change of the tests after the collection and an order of a plugin's own (§7.1), which are looked for only in a run that the collection errors do not stop". Both sentences have words that the user read (second part, 4.1), so tell them.
+
+## X7 unclear for the implementer
+
+Place: 1.1, README sentence "Without pytest-xdist, it is one as well when a test starts before ..." after "a node id that changes later is none."
+
+What: Right after "a node id that changes later is none", "it is one as well" reads as the node id. (The "It is a configuration error as well" that it takes up stands three sentences before.) The concept sentence reads right at its place.
+
+Evidence: README line 62 ends: "A new test that a hook adds to the list of tests later is one when it starts; a node id that changes later is none."
+
+Repair: "Without pytest-xdist, it is a configuration error as well when a test starts before the tests of an earlier wave have run, ..."
+
+## X8 false statement
+
+Place: 1.1, changelog: "where a plugin runs the tests in an order of its own ... Now such a run ends with a configuration error that names the test (exit code 4)"
+
+What: It is said of every such plugin. Of the four that the block lists it holds for one: pytest-asyncio-concurrent gets no error, and pytest-robotframework and pytest-parallel end with an internal error of their own, exit code 3. "when a test starts before the tests of an earlier wave have run" in the README and the concept has the same exception, which only line 724 is to have.
+
+Evidence: y8, projects/own-order: concurrent exit 0, 6 passed, and with BREAK=1 exit 1, "1 failed, 5 passed"; plain with pytest-robotframework exit 3; plain with pytest-parallel --workers 2 and --tests-per-worker 2 exit 3; cooperative exit 4.
+
+Repair: After "(exit code 4)": "; with a plugin that catches that error, as pytest-robotframework, it ends with exit code 3, and one that runs its tests without pytest's hook, as pytest-asyncio-concurrent, is not noticed". (With W/y11/src pytest-asyncio-concurrent ends with exit 4 too. Then this half goes, and with it the bullet "is not caught ... do not widen the rule for it", 5.5 and the row of the page.)
+
+## X9 missing
+
+Place: 1.1, open items: "Line 724 loses pytest-asyncio-cooperative and gets the plugins above"
+
+What: Another clause of line 724 is not true with the patch, and nothing says that it goes: what runs otherwise than `session.items` has it, "as the tests of a batch that it collected before another one, runs where it puts it, without a word". It is the error now, but for the tests of the batch that is no more in the session. And pytest-robotframework stands in the line already, and cooperative is itself one of "the plugins above", so it is not clear which come in.
+
+Evidence: W/agents/audit-docs/proj/batch-before (collects two batches, then runs the first and the second), BATCHES="test_a.py/test_c.py": e93d8dd exit 0, 2 passed; y8 exit 4, error for test_a.py::test_late. What is left: REVERSED=1 BATCHES="test_c.py test_b.py/test_a.py", y8 exit 0, test_main before test_setup.
+
+Repair: "Line 724 loses pytest-asyncio-cooperative and the clause on the tests of a batch that it collected before another one, but for the order inside a batch that is no longer in the session; it gets pytest-parallel and pytest-asyncio-concurrent." (With W/y11/src the clause stays true: exit 0 in both runs.)
+
+## X10 contradiction
+
+Place: 1.1, "Architecture §2 gets a point for it after line 86"
+
+What: Line 87 follows with "In a parallel run each worker does this for its own tests". With the new point between, "this" is the new rule, for which the block says "In a parallel run there is no such check".
+
+Evidence: Architecture line 87: "In a parallel run each worker does this for its own tests, but not where its collection had errors, since the scheduler stops the run then".
+
+Repair: "after line 87". Or keep line 86 and begin line 87 with "In a parallel run each worker compares its own tests and ends at a test that is not known".
+
+## X11 missing
+
+Place: 1.1, architecture: only §2 after line 86, line 120 and §6 are named
+
+What: More lines list the configuration errors, or say what the component does and in which mode.
+
+Evidence: Architecture 10: "among them a partial selection ..., and a change of the tests after the collection"; 20: "Compares the tests of the run with those that were put in order, and ends the run where a hook has put a test in or moved one out of the places of its group"; 24: the components "run the same code in sequential and parallel runs ... So does the comparison of the tests after the collection"; 31: "open item 28 two selected tests with one node id in two groups (next) and a change of the tests after the collection"; 91: "and a failure that comes once a test of a later wave has run"; 195 (what plugin.py has); 556 (row of concept §7.1). Plan line 92: "The only errors handled are those in the concept document (the configuration errors of concept §4.1, §4.2, §5.6 and §8.2 ...", which lacks those of items 25 and 28 already.
+
+Repair: "Also architecture lines 10, 20, 31, 195 and 556 (the new error), 24 (this check is in a sequential run alone, since the scheduler gives out the tests of a parallel one), 91 (such a failure comes now only in a later pass, or after a test that runs without the hook or that was moved while the tests run), and plan line 92."
+
+## X12 missing
+
+Place: 1.1; open item 4 (open items lines 56 to 61) is not named
+
+What: Item 4 records that run-time checks of the execution rules are excluded, names this very check among those "to consider if it is reintroduced", and lists the exceptions one by one. 1.1 is that check for a sequential run.
+
+Evidence: Line 56: "## 4. Run-time checks of the execution rules (excluded from the first release)"; line 60: "Checks to consider if it is reintroduced: no test of a later wave starts before the barrier of the earlier wave is reached; ..."; line 61: "One exception (2026-12-01): ...".
+
+Repair: Add there: "A second exception (2026-12-27, decided by the user): in a sequential run the run ends with a configuration error when a test starts while a test of an earlier wave has not run yet (item 28). In a parallel run there is no such check."
+
+## X13 false statement
+
+Place: 1.1, line 769: "and in one process only where the names of the files come in their order"
+
+What: The names of the files are not enough. The plugin runs file after file, so a file with tests of two waves breaks the order also where the names come right.
+
+Evidence: W/agents/audit-docs/proj/robot-mixed (test_a.py has a test of setup and one of late, test_b.py one of setup) with pytest-robotframework: 0.2.1 and e93d8dd exit 0, order test_a_setup, test_a_late, test_b_setup; y8 exit 3, error for test_a.py::test_a_late.
+
+Repair: "in one process the plugin runs file after file by their names, so they hold only where that is the order of the waves (0.2.1 ran test_a_late.py before test_c_setup.py and passed)"
+
+## X14 missing
+
+Place: 1.2, "its text now names the way out"
+
+What: Two small things. Architecture line 84 tells what the first error says, with anyio alone, and is not named. And with `-n` the way out of the text leads to the internal error of that plugin, which the paragraph itself has at its end and line 717 does not.
+
+Evidence: Architecture 84: "and the first also what to do with anyio, whose plugin puts tests in where a hook adds its marker". projects/cleanslate with --cleanslate -n 2, y8: exit 4 with "run without waves (--no-waves)"; with --no-waves -n 2: exit 3, an AssertionError.
+
+Repair: "Architecture line 84 gets it beside anyio: 'and what to do with a plugin that collects while the tests run'. Line 717: 'with -n that plugin ends with an internal error of its own, with --no-waves as well'."
+
+## X15 unclear for the implementer
+
+Place: 1.3, "take out the half sentence that calls it a point for the user"
+
+What: The other half of that sentence is over with this decision too and would stay.
+
+Evidence: Open items line 639 ends: "The decision stays until the user takes it up again; that a run can wait without end is a point for the user."
+
+Repair: "take out the last sentence of the line"
+
+## X16 missing
+
+Place: 1.4, "Leave the code as it is, and name it among the points for the user in your hand-over"
+
+What: No line of the open items has the point: line 717 tells the present behavior as settled, and pytest-stress stands only there and in line 729, for other things. CLAUDE.md asks for more than the hand-over.
+
+Evidence: CLAUDE.md, When implementing: "Until then, implement the simplest behavior, record it in the open items list as undecided together with the alternatives, and list it under the decisions in the stage report." Line 717: "Now the stop does not reach a test that has failed itself, which is none of the remaining tests of its group".
+
+Repair: Add: "and record it under line 717 as undecided, with the alternatives: as now; the failed test runs again only until the test that the group ran first comes again; skipped with the others, as with 0.2.1."
+
+## X17 false statement
+
+Place: 2.1, "copies of the tests of an earlier collection, and one copy too many after two equal collections, are the error now; and the tests of two collections with their modules in different orders are right whichever of the two runs"; "tests of two collections together are the error, whatever their node ids"
+
+What: For copies of the earlier tests alone it is the other way round: they were the error on e93d8dd and pass with the patch. They are the error only beside the tests of the last collection. The second half is no change for the tests themselves: either collection alone passed on e93d8dd too. And tests of two collections together pass where they come in the order of one of them.
+
+Evidence: W/agents/audit-docs/proj/two-orders: ITEMS="[copy.copy(i) for i in first]" e93d8dd exit 4 (test_d.py::test_other), y8 exit 0, 4 passed; ITEMS="first" and "second" 4 passed on both; "first + second" e93d8dd 8 passed, y8 exit 4. .../proj/two-apart: "[copy.copy(i) for i in first] + second" e93d8dd exit 0, y8 exit 4. .../proj/two-equal: "first + [copy.copy(first[-1])]" e93d8dd 5 passed, y8 exit 4 (as the block says); "first[:2] + second[2:]" y8 4 passed.
+
+Repair: "the tests of an earlier collection, or copies of them, beside those of the last one, and one copy too many after two equal collections, are the error now; and copies of the tests of an earlier collection alone are none any more, also where the last one has the modules in another order. ... tests of two collections together are the error where they do not come in the order of one of them, whatever their node ids"
+
+## X18 false statement
+
+Place: 2.1, "So the limits of line 731 go but for its first (a test that is in both has the group of the last one)"
+
+What: The first limit changes as well. With the patch the tests of the first collection are no error where the group or the wave that a hook gives in the last one leaves the order as it was, since they then fit the order of the last. Line 731 says that the run ends with the error.
+
+Evidence: Line 731: "so where a hook gives it others there and the tests of the first collection run, the run ends with the error that a test is not in a place of its group". W/agents/audit-docs/proj/other-group (in the second collection a hook gives test_b.py a named group), ITEMS=first GROUP=1: e93d8dd exit 4, y8 exit 0, 4 passed; with another wave (WAVE=late, WAVE=setup) exit 4 on both.
+
+Repair: "... but for its first, which holds now only where the order changes with it: a test that is in both has the group and the wave of the last one, so the tests of the first run with the error unless they come in the order of the last"
+
+## X19 contradiction
+
+Place: 2.1, items 717: "('one order for the tests of all collections' stays rejected; what is kept is one order for each)"
+
+What: The reason that stands there for the rejection is what the patch lets pass now: a hook can move tests of the last collection into the order of an earlier one. If the sentence stays with that reason, the document argues against its own rule.
+
+Evidence: Line 717: "Rejected for that: one order for the tests of all collections, since a test that a hook moved could find a place in the order of another one." W/agents/audit-docs/proj/two-orders, ITEMS="[second[0], second[2], second[1], second[3]]" (two groups of the last collection in each other's place): e93d8dd exit 4, "not in a place of its group"; y8 exit 0, 4 passed.
+
+Repair: "stays rejected, with another reason: the tests of two collections together would fit it. That a hook can put the tests of the last collection in the order of an earlier one is accepted (2.1): each of these orders is one of the waves."
+
+## X20 unclear for the implementer
+
+Place: 2.1, "architecture line 83 ('also where that one is of an earlier collection' goes with the clause on the place)"
+
+What: "goes with the clause on the place" can be read as: both are taken out. That a test in the place of another "has to stand in a place of that one's group" stays true.
+
+Evidence: Architecture 83: "so one that a hook puts in the place of another with the same node id counts for that one, and has to stand in a place of that one's group, also where that one is of an earlier collection (below)."
+
+Repair: "in architecture line 83 take out ', also where that one is of an earlier collection (below)'; the rest of the sentence stays"
+
+## X21 unclear for the implementer
+
+Place: 2.1, "and line 730 records it as a limit. That goes against the decision, so it is no limit to choose"
+
+What: 1.1 says that line 730 stays for what a batch runs before a later batch brings an earlier wave, and 5.2 corrects its first half. Read alone, 2.1 takes the line out.
+
+Evidence: 1.1: "Line 730: what a batch runs before a later batch brings an earlier wave stays without an error." 5.2: "Item 28, line 730, says the opposite in its first half".
+
+Repair: "Of line 730 only this case goes, a hook that puts the tests of several collections together; what a batch runs before the next one is collected stays (1.1, 5.2)."
+
+## X22 missing
+
+Place: 2.1, last paragraph: "Tests of yours that the patch changes or takes out, since they assert the wider rule"
+
+What: A fifth test is gone and not in the list: `test_plan_of_a_session_that_collects_its_tests_in_batches_has_the_marks_of_each_group`; in its place comes `test_plan_of_the_tests_of_one_of_two_collections_has_the_marks_of_its_groups`. With it a statement of architecture line 257 goes.
+
+Evidence: Compared 0dd2d3e with y8 function by function (W/agents/audit-docs/touched.py): gone are `test_test_in_the_place_of_another_of_an_earlier_batch_counts_for_that_one`, that plan test, and the two `test_tests_of_a_session_that_collects_twice_have_to_come_in_...` and `..._go_by_the_order_of_their_own_collection`. Architecture 257: "and so does one that collects its modules in two batches before it runs them, which stops a group of the first batch as well and has the marks of its groups in the plan; there other tests with the same node ids, copies or made anew, can stand in the places of all."
+
+Repair: Add: "and the plan of the tests of two batches (now that of the tests of one of two collections)", and for line 257: "its sentences on a session that collects in two batches before it runs them, with the plan and the other tests in their places, go"
+
+## X23 wrong place
+
+Place: 2.1, "and items 717 (...) and 718"
+
+What: These are lines of the open items, in item 28. The list has no item 717.
+
+Evidence: Everywhere else the block says "Item 28, line 717" or "open items line 717".
+
+Repair: "and open items lines 717 (...) and 718"
+
+## X24 missing
+
+Place: 2.2, "lines 90 and 126 of the architecture say which hook does it"
+
+What: The table of §4 has the hook that the patch takes away, and the row of the one that takes its work. And a docstring of the patch still points to the old one.
+
+Evidence: Architecture 165: "| `pytest_runtest_protocol` (tryfirst, workers) | Not running tests that have no verdict | Public | By running |"; 166: "The other: the error for a test that is not known (...)". W/y8 src/pytest_waves/plugin.py:438, in `pytest_runtest_setup`: "the test has a next item (see pytest_runtest_protocol)"; that method is `leave_out` now.
+
+Repair: "lines 90, 126, 165 and 166 of the architecture: line 165 goes into 166, whose second hook gives the error for a test that is not known or starts too early, and leaves out a test without a verdict." In the docstring: "(see leave_out)".
+
+## X25 missing
+
+Place: 2.3, "Add there what stays: such a result is read to its end before pytest comes to its first test, so what the hook does while it gives them ... comes earlier than without pytest-waves"; "and pytest gets an iterator again"
+
+What: It leaves out the worst of it: other tests can run. A generator that goes by what pytest has taken from it already gives others when it is read ahead, in a project that uses nothing of pytest-waves. That is the kind of fault for which the user decided a repair on 2026-12-26 and rejected a limit, so they should be told. And pytest gets an iterator again only where it was one; another iterable without a length becomes the list.
+
+Evidence: projects/results/reads-ahead: 0.1.0, 0.2.1 and --no-waves 4 passed; e93d8dd and y8 7 passed. README line 68: "pytest-waves does nothing in a project that uses none of its settings and markers." Open items line 758: "two shapes that only a hook of a project makes, in which 0.2.1 is right and 322bc21 is not, are repaired ... Rejected for both: to record it as a limit." y8: `report.result = iter(children) if isinstance(report.result, Iterator) else children`.
+
+Repair: Add: "and a generator that goes by what pytest has taken from it already gives other tests (tried: 7 in place of 4)", and name it among the points for the user. "and pytest gets an iterator again where it was one, else the list".
+
+## X26 missing
+
+Place: 2.4, "Architecture line 53 ... and the note at decision 4 of item 21 (line 399) follow"
+
+What: Two more lines say that `SystemExit` and `KeyboardInterrupt` are the exceptions of which pytest makes no report.
+
+Evidence: Open items 433: "(2026-12-27: and where the collection of the collector raises neither `SystemExit` nor `KeyboardInterrupt`, of which pytest makes no report: for the first, decision 4 of this item; the second ends the run with exit code 2, as Ctrl-C does)". Architecture 146, the row of `collect_one_node`: "raises again a `SystemExit` or a `KeyboardInterrupt` of the collector, of which pytest makes no report".
+
+Repair: "Architecture lines 53 and 146, the note at decision 4 of item 21 (line 399) and line 433 follow."
+
+## X27 false statement
+
+Place: 5.2, "It came with 504b70f. With it goes that a failed test that the runner runs again is skipped when its wave has been blocked meanwhile (0.2.1: it ran)."
+
+What: The second did not come with 504b70f but with e93d8dd. Up to a50797e such a test ran again.
+
+Evidence: W/agents/audit-docs/proj/again-after-block (a run loop as that of the runner): 0.1.0, 0.2.1, 322bc21, 504b70f, bb9cd80 and a50797e "3 failed, 1 passed"; e93d8dd and y8 "2 failed, 1 passed, 1 skipped", test_b.py::test_b1 "wave 'main' is blocked: wave 'setup' failed". The first half is right: projects/one-file-after-the-other passes up to the parent of 504b70f and is blocked from 504b70f on.
+
+Repair: "It came with 504b70f. And since e93d8dd a failed test that the runner runs again is skipped when its wave has been blocked meanwhile (0.2.1 and bb9cd80: it ran)."
+
+## X28 false statement
+
+Place: 5.5, "its async tests run after all others, so a failure in the first wave blocks nothing (0.2.1 as well)"
+
+What: Only a failure of an async test of the first wave blocks nothing. That of any other test blocks as usual, the async tests of the later waves too.
+
+Evidence: W/agents/audit-docs/proj/conc-sync with pytest-asyncio-concurrent. SYNC=1 (a test of setup that is not async fails): 0.2.1, e93d8dd and y8 "1 failed, 1 passed, 4 skipped", test_m1, test_l1, test_m2 and test_l2 blocked. BREAK=1 (the async one fails): "1 failed, 5 passed" on all three.
+
+Repair: "so a failure of an async test in the first wave blocks nothing (0.2.1 as well); that of any other test blocks as usual"
+
+## X29 unclear for the implementer
+
+Place: 5.11, "The docstrings of classify.py (3 to 5) and of `classify` (137 to 140) lack the new configuration error"
+
+What: In this block the new configuration error is that of 1.1, which `classify` does not find. Meant is the one of e93d8dd's round for two selected tests with one node id in two groups.
+
+Evidence: src/pytest_waves/classify.py:173, in `classify`: `raise _two_groups(item.nodeid, groups[item.nodeid], group)`. readers/docs.txt has it so.
+
+Repair: "lack the configuration error for two selected tests with one node id in two groups (`_two_groups`)"
+
+## X30 wrong place
+
+Place: 5.14, "'where it goes through all that the class lists' is missing at the run of a test beside the class: a run that stops earlier has an end"
+
+What: It is missing where the two lines speak of the collection of the class, not at the run of a test beside it. The run that shows it is that of a test IN the class: pytest collects the class there and has an end.
+
+Evidence: Architecture 39 and open items 684: pytest itself ends with `RecursionError` "where it collects the class". W/agents/audit-docs/proj/anew with --no-waves: all tests, exit 2, "ERROR test_m.py::TestK - RecursionError"; test_m.py::test_3 (beside the class), 1 passed; test_m.py::TestK::test_1 (in the class), 1 passed. readers/rest.txt has it so.
+
+Repair: "In both, 'where it collects the class' becomes 'where it goes through all that the class lists': a run by the node id of a test in the class collects it and has an end." (The other half, the fifth shape of line 756, is repaired in the draft of 18:03.)
+
+## X31 false statement
+
+Place: Head, "second.patch the code of sections 1 and 2 and the tests and entries of sections 1 to 4 ... It applies on top of your commit"
+
+What: The file that lies there now is an old one with tests alone, and publish.sh copies it.
+
+Evidence: W/block/second.patch: 38,578 bytes, 11:43; its `diff` lines are tests/conftest.py, mutation_check.py, test_changes.py, test_node_ids.py, test_reruns.py and test_whole.py; no `def early`, `leave_out`, `Sized` or `def finish`. `git -C W/y8 diff 0dd2d3e` has 106,681 bytes in 8 files, src/ among them. publish.sh: `cp $B/second.patch $r/`.
+
+Repair: Before publishing, write the diff of the final tree against 0dd2d3e into second.patch.
+
+## X32 contradiction
+
+Place: The page audit-1-findings.md (also findings-second.md), table of 1.1, rows 1 and 2
+
+What: Row 2 has "1 failed, 1 passed, 4 skipped: test_l2 of the wave late ran first" for 0.2.1, bb9cd80 and e93d8dd, and both rows have the error for test_a_late.py::test_l2. I got neither: which async test comes first changes with the environment. The page has the placeholders COMBRESULT, SUITES and ENTRIES as well.
+
+Evidence: projects/own-order/cooperative with BREAK=1: e93d8dd 6 of 6 and 0.2.1 4 of 4 runs "1 failed, 5 passed". y8, 8 of 8 runs each: "1 passed" and with BREAK=1 "1 failed", then the error for test_b_main.py::test_m2.
+
+Repair: "1 failed, and 1 to 5 passed: which of the async tests comes first is not the same everywhere" and "then the error for the first async test of a later wave"
+
+## Covered
+
+W is W. My projects, logs and scripts are in W/agents/audit-docs (proj/, quotes.txt, touched.py; a run: SHOW=1 ./r.sh PROJECT STATE ENV ARGS). Read: audit-1.txt against W/y1 (e93d8dd) and W/y8; the draft of 18:03 only for what it changes (2.2, 3.8, 5.14).
+
+PLACES AND QUOTATIONS. All quotations of my part were compared by script at the places named, and they are there: README 62, 68; concept 184, 263; CHANGELOG 14, 15; architecture 36, 39, 53, 81, 83, 84, 86, 89, 90, 102, 120, 126, 161, 253, 254, 257; open items 399, 639, 684, 715 to 718, 720, 724, 728 to 732, 738, 756, 759, 769; scheduler.py 76-79, 100, 157-159, 183-186, 192; classify.py 3-5, 55, 137-140; plugin.py 1337, 1369-1375. The section "an order of a plugin's own" is in y8's tests/test_changes.py. The references to the two earlier blocks are right (first block 7, 7.1, 7.2; second part 1.8, 1.11, 3.2; first part 3.5), and so are the title of 0dd2d3e and 5.15 on the message of e93d8dd.
+
+NEW SENTENCES. README and concept of 1.1: X2, X5, X6, X7, X8. With --no-waves there is no error, as said. The README's "a wave starts only after every test of the previous wave has finished" (line 7) goes with them. The concept sentence reads right at its place. Changelog of 1.1: X8; "since 0.1.0", "also where it passed before" and the two ways out are true (0.1.0, 0.2.1, bb9cd80 and e93d8dd exit 0 with late before setup). 5.13, both sentences: true, they read right, and no other place has the old words. 2.2's changelog words in the later draft: true (projects/waiting-test with -n 2 and -x or --maxfail=1: 0.1.0 to e93d8dd "1 failed, 1 error", y8 "1 failed").
+
+RIGHT BY RUNNING.
+1.1: pytest-robotframework exit 3 in one process, right with -n 2; pytest-parallel exit 3 with both options; a late test inside a phase of an earlier one fails that phase; a failure that comes only in the second pass of the list blocks nothing (0.2.1, y1 and y8 "1 failed, 7 passed"). The numbers 198 and 144 are in the logs; errors came only where the waves did not hold. With -n 2, pytest-asyncio-cooperative has no right run on any version, with --no-waves neither, so "Without pytest-xdist" leaves out nothing that works.
+1.2: as said, also with -n 2. 1.3: 7 passed in one process; with -n 2 exit 3 or no end (1 of 6). 1.4: as said for pytest-stress.
+2.1: projects/two-collections 0.2.1, bb9cd80 and e93d8dd 1 failed, 2 passed; y8 exit 4. 2.3: tuple, grows and gives-itself as on the page. 2.4: all eight ways as on the page.
+5.1: all three bugs as said, with -n too. 5.2, first half. 5.3: exit 0 and the test never runs, 0.1.0 to a50797e. 5.4: pytest 9.2 passes; pytest 9.0.0 exit 4 after 3 passed. 5.6; 5.7. 5.8, 5.9 and 5.10 read, with xdist 3.8.0 dsession.py:202. 5.11, line 161 and line 55.
+5.12: the crash names the test at that place, with --no-waves too; the fixture that fails gives exit 1 with the text in the traceback, with -n 1 and 3.9.0 "went down with no test running on it", with 3.8.0 exit 4; whole-late exit 0, also with -n 2 and on a50797e (README 43 has "checked only when the tests are collected").
+5.14: loops/grows by both node ids 322bc21 and --no-waves 2 passed, bb9cd80 to e93d8dd exit 3, y8 exit 4; loops/folder exit 4; of 69 tests left out of a chain of 70 modules, y1 and y8 count 50.
+
+SEARCH. The whole of W/y1 for each plugin and each limit; what is not named in the block is in X2, X4, X6, X11, X12, X24 and X26. The scripts in docs/design say nothing that the block changes. A run loop that passes over pytest's check of collection errors is recorded already (open items line 327).
+
+A LATER COPY OF THE PATCH. W/y11/src, uncommitted, as it lay at 18:17, has another rule for 1.1. With it X2 is gone (exit 4), pytest-asyncio-concurrent is caught (exit 4), and tests collected while the tests run are left alone (X4, X9). X1, X3, X5, X13, X17, X18, X19, X25 and X27 gave the same results. The block's text for 1.1 does not fit that rule.
+
+## Not reached
+
+Sections 3 and 4 and the code of the patch as such (another reader), beyond what my points needed. The real runner of buildkite-test-collector: only conftest files that do the same were run. The campaigns with 99 projects and 53 plugins were read in the logs and not repeated. The "about 14 lines" of 1.2, and what exactly the user read (5.15), beyond the message of the commit. The search for plugins behind "no plugin is known that does this". pytest 9.1, Windows and macOS. No whole suite, none of the three document scripts and no mutation check was run. W/y11 was only run with my projects, not reviewed.

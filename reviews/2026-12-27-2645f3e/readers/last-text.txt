@@ -1,0 +1,133 @@
+Report of `a3-text`, who compared the block and findings.md in an earlier form with the documents and the runs. All of its findings
+are taken in. W/y1 is e93d8dd, W/y14 the patch in an earlier form.
+
+Report of `a3-text`: the changed words of the block (`W/block/audit-3.txt`, line numbers are of that file) and of the page (`W/block/audit-3-findings.md`).
+
+W is the folder of the review (not published). M = W/agents/a3-text, and my projects are in M/p. `r.sh` = `M/s/r.sh STATE ENV ARGS`, called in the project's folder ("patch" = W/y14, "e93" = W/y1). "Certain" means that I ran it or read it at its place, and tried to refute it.
+
+**In short**
+- I found no error in the code. The dictated sentences for README, concept and changelog are true, and their places are right.
+- Findings 1 to 4: sentences of the rule that say more than the code does. The implementer would copy them into the architecture and the open items.
+- Finding 5: one point of `patch-tests` that its head calls taken in, but is not.
+- Findings 6 to 10: places and the page.
+- You changed the page at 09:28 (`findings-second.new.md`). That already repairs finding 9, but none of the others.
+
+## Findings
+
+**1. 2.1 (line 44): two sentences contradict the rule that stands before them**
+- What is wrong: "The tests of an earlier collection, or copies of them, beside those of the last one are the error now" and "Tests of two collections together are the error whatever their node ids." Both are false where one of the collections has a place for all of the tests.
+- Goes against: the same paragraph, "the tests have to come in the order of ONE of the collections of the session".
+- Evidence: M/p/twocoll, `HOW=... PUT=... r.sh patch latest -q`.
+  - "all then db" with "app of the first behind db of the second": exit 0, 3 passed.
+  - "all then all" with "db of the first, app of the second": exit 0, 3 passed.
+  - "db then app" with "the first, then the second": exit 4, "this test is not in a place of its group". Here the sentences hold.
+  - e93d8dd passes all three.
+- Certain. Rare: no plugin is known that does this. `text-2`, finding 4, had proposed the condition.
+- Repair:
+  - First sentence: "... beside those of the last one are the error now, unless one of the collections has a place for all of them, and so is ...".
+  - Last one: "Tests of two collections that do not come in the order of one of them are the error whatever their node ids."
+
+**2. 1.1 (line 18): the sentence in brackets holds for a tryfirst wrapper only**
+- What is wrong: "(So it is also after the yield of a wrapper of that hook that a plugin registers later than pytest-waves, as in `pytest_sessionstart`.)" The wrapper of pytest-waves is tryfirst, so a plain wrapper that is registered later is inside it. What that one has the session collect is looked at.
+- Evidence: M/p/latewrap registers in `pytest_sessionstart`, collects after its yield, and has a run loop in the order of the files.
+  - `TRYFIRST=0 AGAIN=1`: exit 4, the error for the late test.
+  - `TRYFIRST=1 AGAIN=1`: exit 0, 2 passed, the late one first.
+- Certain. Rare.
+- Repair: "after the yield of a tryfirst wrapper of that hook that a plugin registers later ...".
+
+**3. 1.1 (line 13): "unless that says that its setup was skipped: then nothing of it runs"**
+- What is wrong: a fixture that skips has run, and so have the fixtures before it. The docstring of `_made` in W/y14/src/pytest_waves/plugin.py has the same words.
+- Evidence: M/p/skipfix has a run loop with `runtestprotocol`, the late file first. The late test has a fixture that starts a server and a second one that skips.
+  - Without the hook: "LATE: the server starts", "LATE: the server stops", then the test of setup; exit 0, 1 passed, 1 skipped, no error.
+  - With the hook (`HOOK=1`): exit 4, the error.
+- The new page speaks of such a case ("or with an early test that was skipped"), but the block names no limit for it.
+- Certain. Rare: a plugin that runs tests without the hook, and a skip in a fixture.
+- Repair: "... that its setup was skipped: then its body does not run (what its fixtures did before the skip has run by then, a limit)". The docstring likewise.
+
+**4. 1.1 (line 15): "A test whose protocol ends with an exception, as with this error, has not run"**
+- What is wrong: it has run if the exception comes after the report of its teardown. The first sentence of the same bullet says so.
+- Evidence: M/p/raises has a wrapper that raises for the last test of setup, and a loop that catches it.
+  - `WHEN=before`: exit 4, the error for test_b1.
+  - `WHEN=after`: exit 0, 4 passed.
+- Certain. Rare.
+- Repair: "A test whose protocol ends with an exception before the report of its teardown is made, as with this error, has not run".
+
+**5. The patch: the case with the id `place7` is still there (`patch-tests`, finding 7)**
+- Place: W/y14/tests/test_changes.py:1211, key "of all tests in a tryfirst wrapper around the first one, others with the same node ids since the loop".
+- What is wrong: the key has 101 characters, and since 9.2 pytest replaces an id of more than 100. The reader's proposal has 97, without "one". So "All of its findings are taken in" at the head of `readers/patch-tests.txt` is not so for this one.
+- Evidence: `--collect-only` with pytest 9.2.0 gives `test_failure_of_a_test_with_another_node_id_counts_for_its_own_wave_and_group[place7-sequential]` and `[place7-parallel]`. They are the only two such ids among the 2,341 tests.
+- Certain. Harmless.
+- Repair: take out "one" in the key.
+
+**6. Section 3 (line 57): "and the others with the changes after the collection" does not fit 3.6 and 3.7**
+- What is wrong: their tests are not in that part of architecture section 6.
+  - The two cases of 3.6 are in tests/test_node_ids.py. Their test is described in line 209, "Two tests with one node id".
+  - The test of 3.7 is in tests/test_whole.py. Its sibling is described in line 233, "A test of a class that a hook gives in the report of another class is of its own".
+- Certain (by reading).
+- Repair: "..., those of 2.4 in line 228, the cases of 3.6 in line 209, the test of 3.7 in line 233, those of 3.8 in line 242, and the others with the changes after the collection."
+
+**7. Page, section 4: "Nobody has looked for the cause" (the seven failures with pytest's development branch)**
+- Goes against: open items line 771 of e93d8dd, "Three tests fail with the development version of pytest (10.0.0.dev313), whose output has changed: ... Nothing of pytest-waves fails there (the review of bb9cd80)." It names the same three test functions. They have seven cases, and `W/logs/pymain-y1.txt` and `pymain-y10.txt` list the same seven. The environment has 10.0.0.dev313.
+- Certain.
+- Repair: "They are the three tests of open items line 771: the output of that pytest has changed."
+
+**8. The heads of the block and the page count the readers differently**
+- Block: "and three compared this text with the documents and the runs". Page: "and two compared the block and this page ... Their reports are in `readers/`".
+- Three is right: `text-1`, `text-2` and this one. The reports of `a3-code` and `a3-text` are not in `readers/` yet.
+- Certain.
+- Repair: "three" on the page, and add the two reports.
+
+**9. Page, section 1.1: old numbers in the audited form (repaired in the form of 09:28)**
+- pytest-parallel: "28 of 32", "13 and 27 of 32". `W/logs/par14.txt` and the block have 31 and 32, then 20 and 21.
+- Random orders "(6)" and "In 12 of the 188". 187 + 4 + 7 = 198, so it is (7) and 187.
+- Your new row "`cooperative` and `concurrent`, `-n 2`" is right: I got exit 3 on 0.2.1, e93d8dd, the patch and alone.
+
+**10. Small ones** (all certain)
+- a. Page, head: the seventh reader read "(eee6aec and 88418b5)"; the block says "(34b8bf6 to 88418b5)". a50797e was read as well (R1 of `rest.txt`). `text-2`, finding 21, had named this. Repair: "(eee6aec, a50797e and 88418b5)".
+- b. Page, row 5.7: "or exit 2 after "1 failed", on 0.2.1, bb9cd80, e93d8dd and with the patch". In your log (facts14) the exit 2 of the patch comes after "1 failed, 1 passed" and "1 failed, 1 passed, 1 skipped", and bb9cd80 has exit 3 in 3 of 3. Repair: "or exit 2 after one to three tests, on 0.2.1, e93d8dd and with the patch; bb9cd80 exit 3 in all three runs".
+- c. Page, section 1.4: "160 to 380 in a second" and "180 to 360" depend on the load. I got 127 and 188 (`middle`, e93d8dd and patch), and 164 and 153 (`first`). Repair: "more than a hundred in a second".
+- d. Block, line 11: the list of the code lacks `_Run.start`, which calls `_in_order`, and `_Run.pytest_runtest_logreport`, which has the fourth bullet.
+
+## Checked
+
+**The patch**
+- `second.patch` applies to 0dd2d3e and gives W/y14 exactly.
+- Entries: 1,112 before and 1,198 now, 94 new and 31 changed (125), and the 8 names that are gone.
+- 4.3: each new and each changed test looks at the exit code, itself or through a helper.
+- Section 3 on the code of e93d8dd: the tests of 3.6 to 3.8 pass (20 cases). Of 22 cases chosen for 3.1 to 3.5, 17 pass. The other 5 fail: four are the test of 3.1, for the words of 1.2, as the block says; one is `test_test_that_comes_later_is_not_taken_for_one_that_is_gone`, which is changed and belongs to no point of section 3. I did not look at its failure in detail.
+
+**The dictated sentences**
+- I put them into a copy of the documents (M/doc). Each old text occurs once, in the line that the block names. `check_docs.py` finds no problems (1601 references), and `verify_interface.py` passes.
+- The changelog sentences hold on 0.1.0, 0.2.0 and 0.2.1, run with `cooperative`, `concurrent`, robotframework, `report-id`, `report-id-stop`, `report-of-a-plugin`, `crash-renamed`, `one-file-after-the-other`, `retry-blocked`, `added-at-the-end` and `waiting-test`.
+
+**The limits of 1.1, 1.4, 2.1 and 5.12, run with projects of my own: all as the block says**
+- Item 4: a loop that passes over a test, or runs one without a report.
+- A hook that returns True and runs the test later.
+- Lines 724, 727 and 728.
+- Line 732: the tests of the first collection alone.
+- Line 737: both halves. With a hook registered after the collection, the leaving-out of 2.2 does not come.
+- 1.4: a failure without the hook, and one inside it.
+- 5.12: exit 1, with the text of the error in the traceback.
+
+**The page, run again and right**
+- `own-order`: `cooperative`, `concurrent`, `plain` with robotframework, `moved`, `without-the-hook`, `left-out`, `call-alone` and `stays-in-the-list`. pytest-parallel only 6 runs each way.
+- `two-collections`, the five `results`, `fails-in-the-check` (all kinds, and `AGAIN` on four states), both `loops`, `whole-late`, `rerun-all` (pytest 9.2), `fixture-that-does-not-stop` (also with pytest-xdist 3.8.0), `inside-a-test`, `collects-twice` and `repeats`. `one-group` I compared with your logs only.
+- Every project is named on the page or in the block.
+
+**An older form of the rule**: apart from findings 1 to 4, I found no sentence in the block or on the page that still speaks of one.
+
+**Further places in the documents**: I searched README, concept, architecture, open items, plan and review document for the order of the tests, several collections, results that are no list, and a test without a verdict. I found none that would be wrong and is not named.
+
+**The heads of the readers**
+- `patch-code`: right. I ran nine of its projects on W/y14. `front-cached` and `silent-loop` pass; `module-in-one-go`, `again` and `conc-named` are the error; `shard`, `together-later`, `late-wrap` and `late-hook` are the named limits (`late-wrap` with finding 2).
+- `patch-tests`: all taken in but its 7 (finding 5).
+- `text-2`: all taken in but part of its 4 (finding 1) and the seventh reader in its 21 (10a). Its optional remark on open items line 84 is not in the block.
+
+## Not reached
+- The places in capitals, and the random projects behind them.
+- The 99 projects, the 53 plugins and the runner of buildkite-test-collector: read in your logs, not run again.
+- 5.4 with pytest 9.0.0.
+- Whether each entry is noticed.
+- The unchanged parts of the block. I came across no error there.
+
+I wrote only below M.

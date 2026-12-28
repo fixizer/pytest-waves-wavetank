@@ -1,0 +1,141 @@
+Report of `patch-order`, who read an earlier form of the patch for 1.1 and 2.1. O1 to O4 are taken in: the rule was written anew after it. O5 and O6 are in the text of the block.
+
+W is the folder of the review (not published): W/y1 is e93d8dd, W/y6 e93d8dd with an earlier form of the patch, W/y10 the patch while it was being written, W/agents/NAME the material of a reader.
+
+## O1 The runner of buildkite-test-collector ends with the new error when a batch names only part of a file
+
+Place: W/y6/src/pytest_waves/plugin.py:388-396 (_Run.start)
+
+What: start() counts every test in session.items that has not run as one that the run still waits for. The runner of buildkite-test-collector 1.11.0 collects each file whole (pytest_runner.py, _collect) but runs only the tests its batch names (_run_tests), and leaves the others in session.items. So a batch with a later part of a file ends with the error although no order is broken: the earlier test belongs to another batch or another runner. README's own example has two waves in one module (pytestmark install, test_uninstall in cleanup). Any run loop that leaves out a test without taking it out of session.items ends the same way. The message is also wrong here: it says the plugin runs the tests in an order of its own, while the plugin only leaves some out.
+
+Rule: README, Behavior: "A wave without selected tests counts as passed unless it is blocked." Item 28, line 730: "Where a plugin has the session collect the tests in batches, as the runner of buildkite-test-collector does, the waves hold only inside each batch: ... without an error". Line 717 says the round was changed so that this runner works. By the letter of the decision of 2026-12-27 it is an error, so the user has to decide.
+
+Evidence: RAN, with a small Unix-socket host for the runner (agents/order/p/bk/runner.py, started by agents/order/bk.sh). test_mixed.py has test_install (setup), test_use (main), test_remove (late).
+In agents/order/p/bk: ../../bk.sh W/y6/src '[["test_mixed.py::test_use","test_mixed.py::test_remove"]]' -q
+  y6: exit code 1, "RunnerError: pytest execution failed: test_mixed.py::test_use: this test of wave 'main' starts while tests of wave 'setup' have not run yet: a plugin or a hook runs the tests in an order of its own ...", no test ran
+  y1: exit code 0, both passed; --no-waves: exit code 0
+The same on y6 (exit 1), with y1 exit 0, for [["test_a.py","test_mixed.py::test_use"]], for [["...test_install"],["...test_remove"]] and for [["test_b.py::test_b1"],["test_a.py","test_b.py::test_b2"]]. In the last one the second batch really is out of order.
+Batches of whole files, and a test run again in a later batch, end with exit 0 on both trees.
+
+How rare: A known plugin that item 28 supports. The runner announces the selector formats "selector", "file" and "example", so single tests are part of its protocol. How often the host sends them I could not check (no network).
+
+Repair: Two ways, both tried on copies. (1) Raise the error only when a test of an earlier wave starts after one of a later wave has started since the collection (agents/order/r2, shorter than now): the first two batches above pass, the last one still ends with the error, and pytest-asyncio-cooperative still ends with exit 4, but only after the early tests have run. That contradicts the words of the decision, so it needs the user. (2) Keep the strict check, but leave alone what a plugin has the session collect once the run loop has begun. While I worked, W/y10 got a change of this kind: on a copy of it, all of these batches pass and the strict error stays for a plain run loop.
+
+## O2 For pytest-asyncio-cooperative itself the error depends on how long the tests take: two waves run at the same time without a word
+
+Place: W/y6/src/pytest_waves/plugin.py:375-396 (_Run.start), called from 614-634
+
+What: The plugin runs the bodies of all its async tests together in one event loop, and calls pytest_runtest_protocol for a test only after its body is done, to report it. So start() sees the end of the test, not its start. If the last async test of wave setup ends before the first one of wave main does, the run passes with exit code 0 although main started before setup was over. If it ends later, the run ends with exit code 4. The same project can pass one day and end with the configuration error the next.
+
+Rule: README, top: "a wave starts only after every test of the previous wave has finished". Point 2: the run ends with a configuration error when a test of a later wave starts while one of an earlier wave has not run, "as pytest-asyncio-cooperative does". This is not among the limits that the brief names.
+
+Evidence: RAN: agents/order/p/coop, test_a1 (setup) and test_b1 (main), both async, with sleeps from the environment; W/run/proj.sh W/y6/src plugins -p pytest_asyncio_cooperative.plugin -q
+  a1 0.1 s, b1 0.3 s: y6 exit 0, "2 passed", log: a1 starts, b1 starts, a1 ends, b1 ends
+  a1 0.3 s, b1 0.1 s: y6 exit 4, "ERROR: test_co.py::test_b1: this test of wave 'main' starts while tests of wave 'setup' have not run yet"
+  y1: 2 passed both times
+With a regular (not async) test in wave setup the error comes on y6. The copy of y10 behaves as y6 does.
+
+How rare: A known plugin, the one the point is about; a project whose setup wave has only async tests is enough.
+
+Repair: No hook tells when a body starts, so record it as a limit: with this plugin the error comes only where a test of an earlier wave has not been reported yet when one of a later wave is over.
+
+## O3 start() looks only at the first test that has not run, so an order that a hook changes while tests run is missed
+
+Place: W/y6/src/pytest_waves/plugin.py:380-382 (docstring) and 391-396
+
+What: The docstring says: "The tests of the session are in the order of the waves (compare), so it is enough to look at the first one that has not run." That holds only until the first test starts, since the tests are not compared after that. If a hook then puts a test of a later wave in front, that test is itself the first one that has not run, and there is no error although tests of an earlier wave stand behind it in session.items.
+
+Rule: Point 2: "the run ends with a configuration error when a test of a later wave starts while a test of an earlier wave of the session has not run yet". Item 28, line 727 has such a change as an older accepted limit, but it is not among the exceptions of the new decision.
+
+Evidence: RAN: agents/order/p/b/shuffle_inplace. pytest_runtest_teardown reverses items[4:] after the fourth of eight tests; W/run/proj.sh W/y6/src latest -v
+  y6 and y1: 8 passed, test_d2 and test_d1 (late) before test_c2 and test_c1 (main); --no-waves: 8 passed
+  with the repair: 4 passed, then "ERROR: test_d.py::test_d2: this test of wave 'late' starts while tests of wave 'main' have not run yet"
+
+How rare: Only a made-up conftest; I know no plugin that reorders session.items while tests run.
+
+Repair: In place of _first, keep the wave of the last test that started for the first time. When the wave changes, look at all of session.items for a test that is not over and is of an earlier wave (agents/order/fix, about the same length, one pass for each wave). Tried: the project above ends with the error, and about 185 random projects agree with my model. I did not run the test suite on it. Otherwise correct the docstring and name line 727 as an exception of the new rule.
+
+## O4 Breaks of the changed lines that no test notices although they break a rule
+
+Place: W/y6/tests/test_changes.py, for W/y6/src/pytest_waves/plugin.py:165, 353, 388-395, 545-546, 633-634
+
+What: 22 breaks tried (agents/order/mut.py, sources in agents/order/m).
+Noticed (6): if in place of while at 391; _wave or _over looked up by the present node id at 391 and 394; _over emptied at each collection; any in place of all at 353; only the wave right before looked at.
+Not noticed, and a rule is broken:
+(1) the bound left out of the while at 391, or the check at 393 left out: a run loop that takes each test out of session.items before it starts it, with items.pop(0), ends with an internal error at its last test;
+(2) line 545 with when == "call", or "teardown" only if passed: with the first, a skipped test that a plugin runs without the hook is never over, so the next wave ends with a false error; the second should do the same after a failed teardown (read, not run);
+(3) line 545 at any report: a test is over from its setup on;
+(4) _over without None at 165: from reading, a new test standing before those that have not run gives a ValueError, an internal error;
+(5) no error for a test that is not in session.items, or whose group is not in the last collection (388-395);
+(6) != in place of < at 395: an error also for a test of an earlier wave;
+(7) only the last two collections compared at 353: "any one" is not held for three;
+(8) no error where the wave that is not over is in waves_continue_on_failure, or where an earlier wave has failed;
+(9) finish() called at the start of the test (633).
+Without a broken rule that I can show: finish() by item.nodeid, and start() only for the test that runs.
+
+Rule: CLAUDE.md, mutation check: "if the behavior it breaks is in the documents, add a test". The rules are those of points 1 and 2.
+
+Evidence: RAN: SRC=agents/order/m/NAME W/run/suite.sh W/y6 latest tests/test_changes.py -k "not parallel ..." -n 5 -x. Coverage of the unnoticed ones differs: the three for line 545 on all 217 sequential tests; !=, None, the last two orders, session.items, continue_on_failure and the blocked wave on 190 of them; the others on the 86 about run loops and collections. Six of them joined in one source also pass tests/test_node_ids.py and tests/test_parallel.py whole (156 passed); the rest I did not run there (start returns early in a worker, and with pytest's own loop these lines change nothing).
+Small projects that show the effect: agents/order/p/b/pops (y6: 8 passed; without either bound: INTERNALERROR IndexError after 7) and agents/order/p/b/nohook_fails (y6: 7 passed, 1 skipped; with "call": the false error).
+Break (9) is close to the entry "a test over at its start" of tests/mutation_check.py. The reviewer's y7 commit seems to deal with that already.
+
+How rare: (1) is a plausible conftest. (8) is an ordinary setting together with a run loop. (5) is what a runner that keeps its own list does. The others need a made-up plugin.
+
+Repair: Tests, most telling first: a run loop with session.items.pop(0); a run loop out of order with waves_continue_on_failure = setup, and one where a setup test has failed; a skipped test and one with a failing teardown that are run without the hook; a third collection after which the tests of the first run; a test of an earlier batch that has not run yet and starts before the setup tests of the next batch.
+
+## O5 Two more ways past the check: a run loop that calls runtestprotocol itself, and a hook that puts a test off
+
+Place: W/y6/src/pytest_waves/plugin.py:622 (finish in the wrapper) and 624-634
+
+What: A run loop that calls _pytest.runner.runtestprotocol in reverse order, with all tests still in session.items, runs the last wave first without an error. The brief names this only for pytest-asyncio-concurrent; item 28, line 724 has it for every plugin. And a pytest_runtest_protocol that returns True for a test and runs it later makes that test count as over, so later waves run before it.
+
+Rule: Point 2: "the run ends with a configuration error when a test of a later wave starts while a test of an earlier wave of the session has not run yet".
+
+Evidence: RAN: agents/order/p/b/nohook and agents/order/p/b/defer; y6, y1 and --no-waves: 8 passed. In nohook the tests of wave late run first; in defer those of wave setup run last.
+
+How rare: Made-up conftests; I found no plugin of the list that puts tests off this way.
+
+Repair: Name both in the limits of item 28. The second cannot be told from a plugin that skips a test and reports nothing, which must count as over.
+
+## O6 After two collections the error for a place can name a test that stands right
+
+Place: W/y6/src/pytest_waves/plugin.py:354
+
+What: The test is always looked up in the order of the last collection. Where a hook puts back the tests of an earlier collection and moves one of them, the error names the first test of the list, which has its place in its own collection, and not the moved one.
+
+Rule: classify.py, moved(): the error is "for a test of the run for whose group no place is left where it stands".
+
+Evidence: RAN: agents/order/p/b/back_and_moved, which collects a and c, then b and d, and puts back the first four with test_a1 at the end.
+  y6: "ERROR: test_a.py::test_a2: this test is not in a place of its group"
+  y1: "ERROR: test_a.py::test_a1: ..."
+  --no-waves: 4 passed
+
+How rare: Only a made-up plugin.
+
+Repair: Leave it, or name the test by the order that fits furthest. The second changes the error that test_tests_of_an_earlier_collection_put_before_those_of_the_last_one_are_an_error expects.
+
+## Covered
+
+Read: the source patch, plugin.py, state.py, the error functions of classify.py, README, concept line 263, the sentences of item 28 on run loops and orders, the tests of the patch, the run loops of the plugins in W/plugins.txt that have one, and the worker loops of pytest-xdist 3.8.0, 3.9.0 and master.
+
+(e) Random differential test (agents/order/diff/diff.py): random waves, groups, stops, failures, waves_continue_on_failure and --maxfail; pytest's own loop, run loops with random orders, omissions, repeats and removals, changes of session.items in three hooks, and one to four batches of collections put together in several ways. The model is written from the brief and README and predicts the exit code, the kind of error, the test and waves it names, every report in order and the cause of each skip. About 640 sequential runs on y6 with Python 3.15.2 and pytest 9.2.0. Early mismatches were errors of my model (a new collection gives new verdicts and new test objects); after I corrected it there was none. For one collection and plain run loops, points 1 and 2 do what the brief says.
+
+(d) Random parallel runs with -n 2 (agents/order/diff/par.py): four kinds of conftest below the root, one of which runs each test itself; mostly --maxfail 1 to 3; no --dist, loadfile, worksteal or loadgroup. On y6: 60 with latest, about 20 with x380, about 14 with low311, nothing wrong (no test left out in a run without --maxfail, no malfunction report, no later wave before an earlier one was over). On y1 the same script finds the malfunction report that point 4 repairs, so it can see that error. By reading: leave_out has the same condition as before, wrappers still see True for a test that is left out, and only plain tryfirst hooks below the root no longer see such a test.
+
+(a) y6 and y1 give the same result for: no option, -n 0, -x, --maxfail=2, --setup-only, --setup-plan, --collect-only, --waves-plan, --deselect, --keep-duplicates, --lf, --ff, --nf, --sw, --sw-skip, -n 2, -n 2 -x; and for the plugins rerunfailures, flaky, retry, repeat (function and session scope), stress, loop, forked, run-parallel, subtests, asyncio, asyncio-concurrent, trio, describe, random-order, randomly (apart from its random seed), order, timeout, flakefinder, split, shard, rerun-all. pytest-robotframework passes on both where its order keeps the waves. pytest-parallel passes with one worker and ends with the known internal error with --workers 2. Tests run again from pytest_runtest_logreport, a teardown hook, a fixture, a second pass after the loop, or by appending the test to the list give no new error.
+
+(c) For a plain run loop the exit code is 4, also from an old-style hookwrapper. The text of point 3 comes with pytest-cleanslate, and its run passes with --no-waves.
+
+W/y10 appeared while I worked. On a copy of it my projects for O1 and O3 come out right, O2, O5 and O6 are as on y6, pytest-asyncio-concurrent is now caught, and about 110 random runs agree with the model once batches collected in the run loop are exempt.
+
+My files are in W/agents/order: diff, m, p, fix, r2, mut.py, fix.py, r2.py.
+
+## Not reached
+
+Not run: pytest-bdd (only by reading: it has no run loop of its own), pytest.main twice in one process with run loops of a plugin's own (the random test does call pytest.main hundreds of times in one process), --looponfail, a session that collects several times with -n, and the versions dev, pymain, py312, py313 and py314.
+
+The series with x380 and low311 are short because the machine was busy, and a sequential random series with low311 ended at its time limit without output, so the sequential random test speaks only for the latest versions.
+
+Of the breaks I had prepared, those of leave_out (by the present node id, and before start) and of the names in the two errors were not run, so for point 4 I have no result under (f). Several unnoticed breaks were run only on the 86 or 190 tests of test_changes.py that concern them, as O4 says. The two trial repairs (agents/order/fix and agents/order/r2) were tried on my small projects, and the first also on random projects, but not on the test suite.
+
+I wrote only to agents/order, and stopped only processes of my own. For about two minutes I had up to eight processes instead of six, until I stopped one series.

@@ -1,0 +1,119 @@
+Report of `a2-tests`, who read the tests and the entries of the patch in an earlier form (W/y10), and what the block and findings.md said of
+them. All of its findings are taken in: its tests and entries are in the patch. A test that was refused does not count as run any more (3).
+W/y1 is e93d8dd.
+
+Report of a2-tests: tests and entries of the patch, sections 3 and 4 of the block and of the findings page.
+
+W is the folder of the review (not published), A = W/agents/a2-tests. Nothing outside A was changed. Ready to take over in A/takeover:
+- tests.py: tests for tests/test_changes.py
+- entries.py: 13 entries
+- exit-codes.diff: assertions on the exit code
+- early.diff: a small repair of the code
+
+I found no wrong behaviour that a real user would meet. Findings 1 and 2 make sentences of section 3 untrue. Finding 3 is a small gap in the code. The rest is about tests, entries and words.
+
+## Findings
+
+**1. Section 3, last sentence: "With them line 81 ... is true" is not so. Eleven statements of 1.1 and 2.1 have no test and no entry.**
+- Place: section 3 of the block; W/y10/tests/test_changes.py, section "an order of a plugin's own" (690 to 890) and 1590 to 1710.
+- Rule: architecture line 81, "the tests of §6 with this name exercise every statement below unless it says otherwise". The rules of 1.1 and 2.1 go below that line.
+- Each of these breaks of W/y10/src goes unnoticed by the patch's tests:
+
+| break | statement that it goes against |
+|---|---|
+| a. a copy of a test that has run is an error when it starts after a later wave | "Tests with one node id count as one here." |
+| b. what has run is forgotten at each collection | "can start again at any time, also after a later collection" |
+| c. the order is still looked at once a plugin has had the session collect in its run loop | "Once a plugin has the session collect at another time, nothing is looked at any more." |
+| d. looked at only after the tryfirst hooks | "before any other hook" |
+| e. the wrapper of `pytest_collection` is not tryfirst | "a tryfirst wrapper" |
+| f. the place of the wave is noted before the look, so only the first early test is refused where a plugin catches the error | "When the first test of a wave starts, no test of an earlier wave that has not run may stand in `session.items`" |
+| g. a test that has another node id by now is not waited for | line 83, "Each test is known by its object" |
+| h. of three collections only the first and the last order count | "ONE of the collections of the session" |
+| i. copies of the tests of an earlier collection alone are the error | "Copies ... alone are none any more" |
+| j. the tests of the last collection in an earlier order are the error | "a hook that puts the tests of the last collection in the order of an earlier one is no error" |
+| k. one copy too many after two equal collections is no error | "and so is one copy too many after two equal collections" |
+
+- On c: the test that is there has a `pytest_collection` that collects nothing, so nothing was being looked at before.
+- Evidence:
+  - `python3 -B A/takeover/try.py` (output A/out/takeover.txt and takeover-early.txt): with each break alone, all sequential cases of the patch in test_changes, test_order, test_failure, test_stop, test_reruns and test_plan pass. Only the new tests of tests.py fail.
+  - Two copies of the source with all eleven between them: the 221 parallel cases of these files pass, and so do the 61 cases of the 25 other functions that touch the run loop, the protocol or a plugin's collection (A/out/comb-*.txt).
+- Sure: yes. The code is right; the tests are missing.
+- Rare: made-up plugins, except a. pytest-rerun-all does that with pytest 9.2 (block, 5.4).
+- Repair:
+  - Take over tests.py: 8 functions with 14 cases; the first one replaces the test of its name. They pass on W/y10/src and with 8 environments (latest, low311, x380, dev, py312, py313, py314, pymain).
+  - Take over the last eleven entries of entries.py.
+  - Words for section 6: "also tests that a plugin has the session collect in its run loop after a collection of the run; a test that has run once more after a later collection; copies of all tests once all have run; an early test before a tryfirst hook that runs each test itself; what a tryfirst wrapper of `pytest_collection` has the session collect; each early test where a plugin catches the error; tests that have other node ids by then; and a session that collects three times."
+
+**2. Section 3: the test for the first change of 3.1 does not pass on e93d8dd.**
+- Place: "The patch has a test for each, which passes on your code and fails with the change"; W/y10/tests/test_changes.py:502.
+- What: all 4 cases of `test_node_id_that_changes_before_the_run_loop_begins_is_an_error` fail on W/y1/src, because the error has the new words of 1.2.
+- Evidence: A/out/3-y1.txt, "4 failed" for the control. With only the words of 1.2 put into W/y1's classify.py they pass, and with the change they then fail (A/out/3-why.txt). All other named tests pass on W/y1 and fail with their change.
+- Sure: yes. Always so.
+- Repair: "..., which passes on your code (that of the first change of 3.1 only with the words of 1.2, which its error has) and fails with the change".
+
+**3. A test that was refused counts as run (code, small).**
+- Place: W/y10/src/pytest_waves/plugin.py:657, `run.finish(item)` in the `finally`.
+- What: a plugin that catches the error and starts the same test again runs it out of order without a word, and later waves no longer wait for it.
+- Rule: 1.1, "A test has run when its protocol is over, whether it passed, failed or was skipped". A refused test did none of these.
+- Evidence: the project A/tmp/refused/again has a run loop in the order of the files with one retry: "6 passed", exit 0, test_a_late.py first.
+- Sure: yes for the behaviour. The rule's words could also be read the other way.
+- Rare: no plugin known. pytest-robotframework ends the same with and without the repair (exit 3, "6 passed").
+- Repair: early.diff, 5 lines: `_in_order` notes the test that it refuses, and `finish` leaves that one out. The last test of tests.py fails without it; with it all 268 sequential cases pass. Entry for it: `finish` without the condition (tried, noticed). Or record it as a limit.
+
+**4. One entry still breaks further rules than its own, the fault that 4.2 names.**
+- Place: W/y10/tests/mutation_check.py:642, "the error for a place before that for a wave that is not known ...".
+- What: it also drops the look at the node id of a test of another group, and compares with the last order alone.
+- Evidence: 6 of 254 sequential cases fail, 5 of them of other rules. W/logs/target-y10.txt shows it noticed by `test_test_that_is_not_in_a_place_of_its_group_...` only.
+- Sure: yes.
+- Repair: the first entry of entries.py. Only `test_test_whose_wave_is_not_known_comes_before_one_that_is_not_in_its_place` notices it.
+- Smaller: the entry at 944 ("over only where it was called") also makes a test over before its teardown, the rule of the entry before it.
+
+**5. Findings page, section 4: "9 names are gone, for which others stand". Not for one.**
+- What: "a new test in the place of another has a place wherever it stands, also in one of another group" (W/y1/tests/mutation_check.py:601) has no other. Its rule stands: README line 62, "puts one in a place that is not its group's", and architecture line 83, "has to stand in a place of that one's group". An earlier reader said so (W/reports/patch-readers.txt, line 65, (d)).
+- The entry on copies of the tests of an earlier collection has none either; its rule changed (1.i).
+- Sure: yes. Tests do hold the rule.
+- Repair: the second entry of entries.py. Of the patch's own tests, 5 sequential cases notice it.
+
+**6. New and changed tests that never look at the exit code, the fault that 4.3 names.**
+- Rule: second part, 1.8: "each looks at the exit code, the outcomes, whether the bodies ran".
+- Place: tests/test_changes.py:767 (case "once it is over"), 877, 1178, 1332, 1475, 1483, 1519, 1638, 1721 and 1747; tests/test_parallel.py:985, which also does not look whether test_2 ran, as its neighbour does. In all, 35 of the 85 tests of test_changes.py never do (30 of 63 in e93d8dd). `Runner` excludes only an internal error.
+- Evidence: with a source whose runs all end with exit code 4 (A/srcs/ret4), "23 passed". With exit-codes.diff, "20 failed, 3 passed"; those 3 expect exit code 4.
+- Sure: yes.
+- Repair: exit-codes.diff (passes with 7 environments). It shows one thing worth a comment: at 1178 the run ends with exit code 1 in one process and 0 with `-n`, since pytest counts the failure before the conftest hook changes the report.
+
+**7. One case has the id `place7`.**
+- Place: tests/test_changes.py, `SHOWN`, the new key "of all tests in a tryfirst wrapper around the first one, ..." (111 characters).
+- What: since pytest 9.2 an id of more than 100 characters becomes name and index. So it is `[place7-sequential]` with 9.2.0 and pytest's main branch, and the full text with 9.0.0. These two are the only such cases of 2,274.
+- Sure: yes.
+- Repair: a key of at most 100 characters, such as "of all tests in a tryfirst wrapper around the first, others with the same node ids since the loop".
+
+**8. Small things.**
+- test_changes.py:1483 fails with the change of 3.3 by a TypeError in its own line `attribute["skip"]["kind"]`, not by its assertion. Repair: `attribute["skip"] and attribute["skip"]["kind"]` (in exit-codes.diff).
+- Findings page, 4.4: "48 cases of 20 tests" does not say of which commit. It is 2645f3e. On e93d8dd I count 65 without the first hook alone. Add "of 2645f3e".
+
+## Checked and right
+
+- **Section 3:** the three sources have fifteen changes against W/y1/src, all that the text names; the logs say "2159 passed" each. All line numbers and quoted sentences of sections 3 and 4 are right.
+- **Patch:** W/block/second.patch is byte for byte the diff of W/y10. By the logs, 2,274 passed with latest, low311, x380 and dev (W/y11, one docstring line apart) and with py312, py313 and py314. With pytest's main branch 7 fail, the same 7 as on e93d8dd.
+- **Entries:**
+  - 1,172 and 1,112, 97 new or changed, 9 gone; each applies once.
+  - No two give the same code, and all 97 are noticed (W/logs/target-y10.txt).
+  - I ran those on order, changes, node ids, stop and whole groups again on sequential tests. Those that my selection did not notice are noticed in that log.
+- **Section 4:**
+  - 4.1: the entries were missing.
+  - 4.2: the two old entries fail 27 and 11 cases of other rules, the new ones 2 each of their own.
+  - 4.3: 23 of 51, ten parallel cases, two tests that ask for the internal error.
+  - 4.4: the hook of `LIKE_3_8_0` is never called, in 36 cases.
+  - 4.5: chance confirmed. With the reader's command on Python 3.13 I got 4 of 12 on e93d8dd and 8 of 12 on 2645f3e, so the "2 of 12" depends on the folder. The new form does not depend on chance.
+  - 4.6: both comments are right.
+- **Hooks not called:** 62 cases of test_changes.py would pass without their first hook, and the fixture catches all of them. The 75 new cases of test_whole.py and test_parallel.py all fail without theirs.
+- **Own breaks:** about 67. Sections 2.2, 2.3 and 2.4 are well held. The other survivors change nothing visible or break no written rule.
+- **Chance:** no dependence on time, load, order of sets, Windows or macOS found, by reading.
+- **User's decisions:** no consequence found that the user could not have known.
+
+## Not reached
+
+- CI run 52080979555 (no network), and Windows and macOS other than by reading.
+- The 14 of 14 pairs of 4.4: only read in the earlier log.
+- No whole suite was run by me, and the parallel tests for each entry only through the log.
+- About 1,700 cases that do not touch the run loop or a second collection were not run with the breaks of finding 1.

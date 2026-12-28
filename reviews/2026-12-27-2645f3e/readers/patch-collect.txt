@@ -1,0 +1,135 @@
+Report of `patch-collect`, who read an earlier form of the patch for 2.3 and 2.4. All of its findings are taken in.
+
+W is the folder of the review (not published): W/y1 is e93d8dd, W/y6 e93d8dd with an earlier form of the patch, W/y10 the patch while it was being written, W/agents/NAME the material of a reader.
+
+## collect-1 A result that has a length but can be read only once loses all its tests (new in the patch)
+
+Place: src/pytest_waves/plugin.py:196 (`if not isinstance(children, Sized)`), with _Collection.add at line 706 and the two loops below it
+
+What: The patch takes 'has __len__' for 'can be read again'. Two kinds of object break that: one that has __len__ and passes on a generator (tqdm over a generator; tqdm has __len__ whatever it goes over), and an iterator with __len__. Such an object goes to _Collection.add as it is, and add reads it three times. The first reading empties it, so pytest finds nothing. The run ends with 'no tests ran', exit code 5, and no error, in a project without any setting or marker of pytest-waves. In a project with the keyword, no test of such a report is known to the check either. Where only some reports are like this, the rest should pass with nothing saying that tests are gone (this last point follows from the code; I did not run it).
+
+Rule: README line 68: "pytest-waves does nothing in a project that uses none of its settings and markers." Point 5: "pytest-waves must change nothing in a project that uses none of its settings and markers".
+
+Evidence: Project W/agents/collect/p/bar2: a pytest.ini with no setting, six tests in tests/, and a tryfirst pytest_make_collect_report that returns CollectReport(collector.nodeid, 'passed', None, tqdm(collector.collect(), desc=...)) for a pytest.Directory. Command: W/run/proj.sh SOURCE plugins -q, with the real tqdm 4.70.2.
+- W/y6: 'no tests ran', exit code 5
+- W/y1: '6 passed', exit code 0
+- --no-waves: '6 passed', exit code 0
+The same comes out in W/agents/collect/p/res with two small classes (SHAPE=bargen, SHAPE=iterlen) for a module's report: with latest, low311 (pytest 9.0.0) and pymain, W/y6 ends with 'no tests ran', while W/y1 and --no-waves give '4 passed'. tqdm over a list is fine on all three.
+
+How rare: A plausible conftest with a well-known library: a progress bar over collector.collect(), which is a generator for a directory. No known pytest plugin does it: of the about fifty in the plug environment only pytest-testmon implements this hook, and it only reads the result.
+
+Repair: `Sequence` in place of `Sized` in line 196, and drop the import of Sized. Tried: bar2 gives '6 passed', bargen and iterlen '4 passed', and the 111 sequential cases of tests/test_whole.py that touch these lines pass. A set, a dict or a dict view then becomes a list, as an iterable without a length already does; `(Sequence, Set, Mapping, MappingView)` should keep them (not tried). The entries that quote this line need the new text. See W/agents/collect/repairs.diff; test cases that fail on W/y6 and pass with the repair are in W/agents/collect/tests-that-are-missing.diff ("one with a length").
+
+## collect-2 A usage error that a hook raises in the check is lost when the session collects again (--looponfail), and a part of the group runs
+
+Place: src/pytest_waves/plugin.py:1035-1036 (`except (KeyboardInterrupt, pytest.exit.Exception, pytest.UsageError, pytest.Session.Failed): raise`)
+
+What: pytest_collectstart of pytest-waves has already noted the collector as one that reported, without children. The patch lets the UsageError pass and notes nothing in _failed. pytest-xdist's --looponfail catches a UsageError and collects again. The check then finds a collector that 'reported' with no tests, does not collect it, and the partial selection passes. When pytest itself collects the class, the hook raises again in the second collection and the run ends with the error. If the hook raises after its yield, the children are known, and the partial selection is reported in place of the usage error.
+
+Rule: Architecture line 53 (decision 25): "Such a collector stays failed for the session (decision 25): whenever the check reaches it again, at a later end of the same collection or in a later collection of the session, the error comes again". Point 6: "pytest.exit, UsageError, Session.Failed and Ctrl-C end the run as they do when pytest itself collects."
+
+Evidence: Project W/agents/collect/p/exc: a module with wave_group(by="module", no_partial_selection=True), test_a and TestC::test_c, and a conftest wrapper of pytest_make_collect_report that raises pytest.UsageError('no rows') for TestC. Command: EXC=usage PLACE=before W/run/proj.sh SOURCE latest -v --looponfail test_m.py::test_a.
+- W/y6: 'test_m.py::test_a PASSED ... 1 passed', then it waits for changes
+- W/y1: the same
+- --no-waves test_m.py: 'pytest.UsageError: no rows'
+Without --looponfail, W/agents/collect/p/twice (the pytest_collection of looponfail.py in a conftest) gives exit code 0 and '1 passed' on W/y6 and W/y1, for a hook of pytest_collectstart, a wrapper before its yield, a plain implementation and a result that raises when it is read. --no-waves on the whole file gives exit code 4 (tried with the wrapper).
+
+How rare: --looponfail is a feature of pytest-xdist, and a conftest whose collection hook raises pytest.UsageError is plausible. The two together are rare. It was so on W/y1 as well; the patch is what now decides how a UsageError ends.
+
+Repair: In that branch, before `raise`: `self._children.pop(id(collector), None)`, so that the check collects it again as pytest does. Tried: exit code 4 and 'ERROR: no rows' in all five places, and the 111 cases pass. A test for it (test_exception_of_a_hook_in_the_check_comes_again) is in W/agents/collect/tests-that-are-missing.diff: its two 'a usage error' cases fail on W/y6 and pass with the repair.
+
+## collect-3 Rules of points 5 and 6 that no test I ran holds
+
+Place: tests/test_whole.py:2850-2932 (results of a report) and 3175-3232 (NO_REPORT and the tests that use it)
+
+What: I made 28 small breaks of the changed lines. These break a rule and pass all 111 sequential cases that touch the lines:
+1. The tests of an iterator are given to pytest in reverse order. The tests only count what passed.
+2. The tests of a tuple, or of any result that has a length and is no list, are not counted for the check. On W/y1 every such result was made a list; the patch changed just that, and no test of the check gives one.
+3. The iterator of a report of anything but a Module or a Class is left to _Collection.add, which empties it, so its tests do not run.
+4. An exception of a hook is raised as the error but not noted in _failed, so at a second end of the collection a part of the group runs.
+5. The error is dropped where the exception came after the report was counted (a wrapper that raises after its yield), so the run speaks of the partial selection. NO_REPORT has no such place.
+6. After an exception of a hook, the collector is collected again at each later end.
+7. Session.Interrupted in the check is taken for a failure of the collector.
+8. A BaseException of one's own (as asyncio.CancelledError is one) still ends with an internal error.
+
+Rule: Point 7 (tests for these rules). For 1, README line 68. For 2, architecture line 36 (the tests of a group come from the reports of the collection). For 4 and 6, architecture line 53: "the error comes again, and the collector is not collected again". For 5, 7 and 8, point 6.
+
+Evidence: W/agents/collect/mut.py applies each break to a copy of W/y6/src and runs W/y6/tests/test_whole.py on the 50 test functions that touch these lines (names in out/sel.txt), without the parallel cases. Results in out/mut-seq.txt: '111 passed' for result-reversed, tuple-not-counted, set-not-counted, copy-given-is-add, class-result-only-iter, not-kept, children-count-before-failure, collected-again-each-time, interrupted-is-a-failure and own-baseexception. Nine other breaks were noticed, among them a text without the type, a lost exit code and an exception swallowed while a result is read.
+
+How rare: Gaps in the tests, not wrong behaviour of the patch, apart from what collect-1, collect-2 and collect-4 say.
+
+Repair: W/agents/collect/tests-that-are-missing.diff (about 50 lines): three kinds of result (an iterator, one with a length, a tuple) in the two tests of a result, the order of the tests in the sequential run, a wrapper that raises after its yield in NO_REPORT, and one test in which an exception comes again. Six of its cases fail on W/y6 (those of collect-1 and collect-2), and all 34 pass with the repairs. I ran breaks 1, 2, 4 and 5 against it, and it notices each. It does not notice 6 (that needs a count of the hook's calls, as test_collector_that_failed_to_collect_for_the_check_stays_failed has) and has nothing for 3, 7 and 8.
+
+## collect-4 A collector whose pytest_collectstart raises in a conftest file below the root is collected again at each later end of the collection
+
+Place: src/pytest_waves/plugin.py:1027 (`if id(collector) not in self._children:`)
+
+What: A conftest file that pytest registers during the collection comes before pytest-waves, so its pytest_collectstart raises before that of pytest-waves has noted the collector. The patch puts the error into _failed but nothing into _children, and line 1027 looks only at _children. So each later end of the collection calls the hooks for the collector once more. The error itself is kept.
+
+Rule: Architecture line 53: "the error comes again, and the collector is not collected again." Decision 25: "decision 4's error comes again, without collecting it again."
+
+Evidence: Project W/agents/collect/p/sub: d/conftest.py raises LookupError in pytest_collectstart for TestC, and the root conftest ends the collection twice more after the error. Command: EXC=exception PLACE=start W/run/proj.sh SOURCE latest -q --pyargs d.test_m::test_a -s. On W/y6: exit code 4 with the right error, but the hook is called 3 times. With the same hook in a conftest that is registered before pytest-waves it is called once. On W/y1 the same exception ends with an internal error (seen with the conftest at the root).
+
+How rare: Rare: a conftest file below the root that no argument names as a path, an exception in pytest_collectstart, and a session that ends its collection more than once, as with --looponfail. Only hooks and warnings come twice.
+
+Repair: `if id(collector) not in self._children and id(collector) not in self._failed:`. Tried together with the other two repairs: the hook is called once, and the 111 cases pass.
+
+## collect-5 A changed test passes when the hook that makes its shape is not called
+
+Place: tests/test_parallel.py:918-976 (WAIT_BEFORE_THE_VERDICT_IS_READ, test_waiting_test_is_not_reported_when_its_wave_ends_after_exitfirst_stops_the_run)
+
+What: The patch had to turn this hook into a wrapper, because the place where pytest-waves reads the verdict moved in front of it. Nothing in the test says whether the hook is called, or whether it still comes before that place. If either changes again, the test goes on passing, and whether it reaches its moment is chance, as its own comment says. tests/test_changes.py got a fixture for just this (every_hook_was_called).
+
+Rule: The comment of the test: "Without the wait, whether a verdict written at the same time is found would be a matter of chance."
+
+Evidence: I ran the test with a plugin that renames every pytest_ function of a project's conftest file, so that pytest calls none (W/agents/collect/srcn/nohook.py): PASSED. With the same plugin, all 40 cases of the new and changed tests of tests/test_whole.py fail, as they should.
+
+How rare: A weakness of a test, which was there before the patch in the same form.
+
+Repair: Let the hook leave a file once it has waited, and assert that the file is there. That it comes before the reading of the verdict can be held by an entry that moves that reading in front of the wrappers. Not tried.
+
+## Covered
+
+Everything is in W/agents/collect: projects in p/, results in out/, plus repairs.diff and tests-that-are-missing.diff. W/y6 and W/y1 are untouched, and none of my processes is left.
+
+**(a) Results of a report**
+- I ran 20 shapes: list, tuple, deque, UserList, dict, dict values, dict keys, set, generator, iter, map, reversed, an iterable without a length, one with only __getitem__, a __len__ that raises, an iterator with a length, a bar over a list and over a generator, a lazy sequence, None.
+- For a module's report I ran each on W/y6, W/y1 and --no-waves, for a whole file and for a node id. Four shapes were repeated with low311 and pymain.
+- 12 shapes were also run in a project with the keyword, in the reports of a file and of a class, with five selections. The check refuses and names the same tests as with a list, whatever the shape, including a set and a lazy sequence (the lazy one in a file's report only; my own lazy class cannot make parametrized cases). A set or an iterator for a node id gives the TypeError that pytest alone gives, where W/y1 hid it.
+- W/y6 is closer to pytest alone than W/y1 for iterators, sets and tuples.
+- Differences worth one line each:
+  - An iterable with neither a length nor __next__ becomes a list, so a node id passes where pytest alone says 'not reversible'.
+  - A __len__ that raises something other than TypeError ends with an internal error on W/y6 and W/y1, because list() asks for the length. That shape is made up.
+- None fails with pytest alone as well.
+
+**(b) Exceptions**
+- One process: 22 kinds from 11 places (242 combinations) on W/y6, W/y1 and --no-waves of the whole file.
+- W/y6 and W/y1 differ in exactly 120 combinations. Each is an internal error (3) on W/y1 and the configuration error that names the collector (4) on W/y6.
+- Ctrl-C, Interrupted, pytest.exit with its code, UsageError and Session.Failed from a hook end as with pytest alone.
+- Raised inside collect(), pytest.exit, UsageError and Session.Failed are a failed report for pytest too, and the check gives its error, as on W/y1.
+- An empty text, a __str__ that raises, an ExceptionGroup, GeneratorExit and BdbQuit give a sound message. A message of several lines, or a note, leaves only its last line (the recorded limit).
+- `-n 1`: 10 kinds from 6 places. W/y6 is as W/y1 or better. pytest.exit and Session.Failed from a hook end with pytest-xdist's own internal error there, as they do with pytest alone.
+- --pdb: q and c work as before.
+- A collector that was half counted (a wrapper that raises after its yield) gives the right error.
+- Kept at a second and a third end, and in a second collection: yes for LookupError, no for UsageError (collect-2).
+
+**(c) Tests**
+- The new and changed tests (102 cases) pass with low311, py313 and pymain.
+- With no hook called, all 40 cases of the new and changed tests in test_whole.py fail. The fixture in test_changes.py covers every module-level hook of its conftest files.
+- By reading, I found no dependence on the order of a set, on time or on the platform beyond what was there before. Names and comments are true. The comment of test_exception_that_ends_a_run_in_its_own_way_does_so_in_the_check does not say that its second run is with --no-waves.
+
+**(d) Entries: 1112 before, 1149 now, 72 changed or new, 9 names gone**
+- Eight of the nine are the same break under a new name, or have a successor for the new rule.
+- The ninth is 'a new test in the place of another has a place wherever it stands'. Its rule is still in README line 62 and no entry holds it now, but tests do: a break of it of my own fails 8 cases of test_test_that_is_not_in_a_place_of_its_group_ends_the_run_before_any_test.
+- I read the new entries for points 5 and 6, and each breaks what its name says.
+
+**(e) Own breaks:** see collect-3.
+
+## Not reached
+
+- The breaks that survived were run only against the 111 sequential cases that touch the changed lines, not the whole of tests/test_whole.py: at the load of the machine one run of that file would have taken more than 20 minutes.
+- Exceptions in parallel were tried with -n 1, not -n 2, and for 60 of the 242 combinations. Exceptions were tried with the latest versions only, not with pytest 9.0.0 or pytest's main branch.
+- I ran no entry of tests/mutation_check.py; I read them. Those outside points 5 and 6 I read only quickly.
+- Windows and macOS were judged by reading only. I did not repeat the new parallel tests many times to look for chance.
+- The added tests cover neither an iterator in the report of a directory, nor Session.Interrupted, nor a BaseException of one's own, nor the number of times a hook is called again.
+- Results from a wrapper that is registered after pytest-waves with trylast, and a report that is skipped or failed but has a result, I considered only by reading.

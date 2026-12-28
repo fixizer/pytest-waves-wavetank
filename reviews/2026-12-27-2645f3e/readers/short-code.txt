@@ -1,0 +1,152 @@
+Report of `a4-code`, who read the last change of the code but one (W/y14 to W/y16) with its tests and entries. All of its findings are taken
+in: the classes of pytest's exceptions are no longer looked up in functions that a plugin can replace (1 and 2; section 2.5 of the block), a
+late test that is skipped has a test and an entry (5), the test of 6 looks at the skip, the entries of 7 have the names and the changes that
+it proposes, and the block names the limits of 3 and 4. W/y1 is e93d8dd; the patch in `second.patch` is a later form (W/y18).
+
+**Report of a4-code: the change of the patch, 8dd1ff4..99df9d8**
+
+W is the folder of the review (not published), A = W/agents/a4-code (projects in A/p, copies of the source in A). Environment `latest` where nothing else is said. I changed nothing in the trees or in W/block; one run had W/block/projects/own-order/not-run as its working folder and left no file there.
+
+**Most important: finding 1 is a regression of this very change, and the patch should not be published without its repair.**
+- With pytest-robotframework, every run with a test that fails ends with an internal error. With `-n 2`, in a project without any setting of pytest-waves, it ends with exit code 0.
+- The repair is an import and one name (tried).
+- W/block/second.patch (09:56) still has the line, and W/block/2645f3e-early-review.txt (10:30) does not name it.
+- That form of 10:30 already has what I say under 3 and 4. The others I did not compare with it.
+
+**1. The new line asks `pytest.xfail` for its attribute `Exception`, which is gone where a plugin or a test has put a function of its own there**
+- Place: W/y16/src/pytest_waves/plugin.py:443 (`_made`), reached for every report through :555. The entry at tests/mutation_check.py:1119 quotes the line.
+- What is wrong: `skipped = ... isinstance(call.excinfo.value, pytest.xfail.Exception)` is worked out for every report, also of a test in its hook, in a worker, and in a run without a setting of pytest-waves. The attribute is looked up whenever a phase raised something that is no skip.
+- pytest-robotframework 4.7.0, which the block names, puts its own functions in the place of `pytest.fail` and `pytest.xfail` for the whole session (`_keywordify_pytest_functions`: `for method in ("fail", "xfail"): keywordify(pytest, method, ...)`). After that, `hasattr(pytest.xfail, "Exception")` is False. So an AttributeError comes out of the report hook, and the test has no report.
+- Against: block 1.1, "With `-n` its runs are right"; the page, "`plain`, pytest-robotframework, `-n 2` ... the same". pytest itself takes the class from `_pytest.outcomes` (skipping.py).
+- Evidence: `W/run/proj.sh STATE plugins -p pytest_robotframework._internal.pytest.plugin -q --tb=line [-n 2]`. The files are in the order of the waves, and one test of three (or of two) fails. The A/p/robot-plain rows were run once more at 10:31 with 8dd1ff4 and 99df9d8, with the same result.
+
+| project | 0.2.1 (one process), e93d8dd, 8dd1ff4, --no-waves (one process) | 99df9d8 |
+|---|---|---|
+| A/p/robot (waves), one process | exit 1, 1 failed, 2 passed | exit 3, 2 passed, internal error of the plugin ("robot failed with exit code 1 despite no tests failing") |
+| the same, `-n 2` | exit 1, 1 failed, 2 passed | exit 3, 1 passed |
+| A/p/robot-plain (no setting of pytest-waves; not run with 0.2.1), one process | exit 1, 1 failed, 1 passed | exit 3, 1 passed |
+| the same, `-n 2` | exit 1, 1 failed, 1 passed | **exit 0, 1 passed**, 5 of 5 runs |
+| a test marked xfail that fails as expected | exit 0 (e93d8dd) | exit 3 |
+
+- A copy that writes the exception down says "test_b_main.py::test_m1 call: AttributeError: 'function' object has no attribute 'Exception'".
+- Without any plugin:
+  - A test that has `monkeypatch.setattr(pytest, "xfail", ...)` and fails (A/p/patched, A/p/patched-plain): exit 3 and the AttributeError, in place of "1 failed, 2 passed".
+  - With `mock.patch("pytest.xfail")` (A/p/mocked): "TypeError: isinstance() arg 2 must be a type, ...", exit 3 with latest, low311 and pymain. With `-n 2` it is exit 0, "1 passed", every time, with pytest-xdist 3.8.0 as well.
+- Sure: yes. Rare: not with pytest-robotframework (every run with a test that fails or xfails); otherwise rare. The page hides it: its four runs of that plugin with "exit 3 in place of 0 or 1" end so anyway.
+- Repair (tried, A/src-fix): `from _pytest.outcomes import XFailed` beside the import of `collect_one_node`, and `isinstance(call.excinfo.value, XFailed)`.
+  - The class has this name in pytest 9.0.0, 9.2.0 and the development branch.
+  - All projects above are right again in one process and with `-n 2`, own-order/not-run stays "3 passed, 1 xfailed", and tests/test_changes.py passes (371).
+  - The comment above the line could be: "pytest makes the report of an xfail one of a skip only in a wrapper that comes after this one. The class is not taken from pytest.xfail: a plugin can put a function of its own there, as pytest-robotframework does."
+  - The entry at :1119 has to quote the new line.
+  - It needs an entry that puts `pytest.xfail.Exception` back, and this test (tried: it fails on 99df9d8 in both ways and passes with the repair on latest, low311 and pymain):
+```python
+@BOTH
+def test_failure_is_reported_where_a_plugin_puts_a_function_of_its_own_in_the_place_of_pytest_xfail(pytester, run):
+    # pytest-robotframework does so for the whole run, with one that has no attribute Exception.
+    project(pytester, hook("pytest_configure(config)", """
+    config.add_cleanup(lambda own=pytest.xfail: setattr(pytest, "xfail", own))
+    pytest.xfail = lambda reason: None
+    """), fails="test_d")
+
+    result = run()
+    assert (result.ret, result.errors) == (pytest.ExitCode.TESTS_FAILED, [])
+    assert result.outcomes == {**dict.fromkeys(TESTS, "passed"), D: "failed"}
+```
+- After the repair, pytest-robotframework has to be run once more with a failing test, in the right order and with `-n 2`.
+- Besides (no plugin known): pytest asks `call.excinfo and ...`, the new line asks `is not None`. A CallInfo of a plugin's own with `excinfo=False` or `""` passes in pytest and with 8dd1ff4, and is an AttributeError now (A/p/own-report).
+
+**2. The same in an older place, unchanged since bb9cd80: `pytest.fail.Exception` in classify.py**
+- Place: W/y16/src/pytest_waves/classify.py:475, `except (Exception, pytest.skip.Exception, pytest.fail.Exception):`.
+- Against its docstring: "Where that fails or skips, the class has the markers that its node has, and the run goes on as without pytest-waves: a wrong marker, as with pytestmark = "slow", is an error where the class is collected".
+- Evidence: A/p/robot-class, a module with `test_a` and a class with `pytestmark = "slow"`, run as `test_m.py::test_a` with pytest-robotframework.
+  - 0.2.1 and --no-waves: 1 passed.
+  - bb9cd80, e93d8dd and 99df9d8: exit 3, "AttributeError: 'function' object has no attribute 'Exception'".
+  - Without that plugin: 1 passed everywhere.
+- Sure: yes. Rare: yes (that plugin and a class whose reading fails).
+- Repair (tried, A/src-fix2): `from _pytest.outcomes import Failed, Skipped` and `except (Exception, Skipped, Failed):`. 1 passed again (plugins, latest, low311, pymain). `pytest.exit.Exception` at plugin.py:1110 is of the same kind; no plugin is known that replaces `pytest.exit`.
+
+**3. "No plugin is known that does any of them" is not true of limit (e): both asyncio plugins do it** (the form of 10:30 says so now)
+- Place: audit-4.txt 1.1, "Limits that are new", the parenthesis and (e).
+- a) pytest-asyncio-concurrent 0.5.2, without the hook. The setup passes, and the plugin itself skips the test in its call where it has the plugin's mark and is not async ("Marking a sync function with @asyncio_concurrent is invalid."). The same holds for an async one under `@unittest.skip`.
+  - A/p/conc (`gen.py sync` or `unittest`): that test is in wave setup, a plain one in main and one in late.
+  - 0.2.1, e93d8dd, --no-waves: exit 0, "2 passed, 1 skipped".
+  - 8dd1ff4 and 99df9d8: exit 4, "test_install: this test of wave 'setup' starts after a test of wave 'late'", though nothing of it runs.
+- b) pytest-asyncio-cooperative 0.40.0, with the hook. It runs the tests that a mark skips after its async ones.
+  - A/p/coop: the only test of setup has `skipif(True)`, and there are two async tests in main.
+  - 0.2.1, e93d8dd, --no-waves: exit 0, "2 passed, 1 skipped".
+  - 8dd1ff4 and 99df9d8: exit 4, "test_use_2: this test of wave 'main' starts while tests of wave 'setup' have not run yet"; no test ran.
+- `unittest.skip` is not the only shape without the hook. The others are a doctest of which every line is skipped (A/p/doct: exit 4 in place of "1 passed, 1 skipped"), a mark `xfail(run=False)` that a fixture puts on the test, and a `setUp` that skips. With pytest 9.0.0 `unittest.skip` on a class counts as well; with 9.2.0 the setup of its tests is skipped, so they do not start.
+- Sure: yes. Rare: a) rare, the plugin warns of it; b) a first wave that is skipped because something is not installed, with async tests after it.
+- Repair: the text of 10:30 covers these by its general words ("one whose setup passes and which is skipped in its call before its body begins"). What could still be added there is the shape of a): a test that is not async and has the mark of pytest-asyncio-concurrent.
+
+**4. This change has made a limit wider: a fixture that calls `pytest.xfail()`** (the form of 10:30 says so now)
+- Place: audit-4.txt 1.1: "a test that is not in the hook and is skipped by one of its fixtures, which does not count as started, though the fixtures before that one have run".
+- Evidence: A/p/conc, `gen.py fixture` (pytest-asyncio-concurrent, a fixture and then one that calls `pytest.xfail()`). 8dd1ff4 ended with the error; 99df9d8 passes ("2 passed, 1 xfailed"), though the first fixture ran after the test of late. In the matrix below the same holds for `setup_method`, `setup_module` and `setUpClass`.
+- Sure: yes. Rare: yes. Repair: "... and is skipped, or ended with `pytest.xfail`, by one of its fixtures".
+
+**5. No test holds the shape for which the change was made: a LATE test that is skipped or has `xfail(run=False)`**
+- Place: tests/test_changes.py:1084. Its cases start test_d too early; the comment there speaks of pytest-asyncio-concurrent, which "runs such tests after all others".
+- Evidence: A/m-late, a copy that takes a skipped setup for a start once a later wave has started. All 371 cases of tests/test_changes.py pass, and own-order/not-run ends with exit 4, the false error of the last audit.
+- Against CLAUDE.md: "if the behavior it breaks is in the documents, add a test".
+- Sure: yes.
+- Repair (tried): the test below. It passes on 99df9d8 with latest and, with the repair of 1, with low311 and pymain. Both cases fail with m-late, and that of xfail fails on 8dd1ff4. The change of m-late should become an entry: `or self._ordered is not None and test is not None and self.classification.waves.index(self._wave(test)) < self._latest` in the last condition.
+```python
+@pytest.mark.parametrize("mark", ['skip(reason="not here")', "xfail(run=False)"])
+def test_late_test_that_is_skipped_does_not_start_where_a_plugin_runs_it_without_the_hook(pytester, run, mark):
+    loop = """
+    *session.items, last = [*session.items[1:], session.items[0]]
+    for item in session.items:
+        item.config.hook.pytest_runtest_protocol(item=item, nextitem=None)
+    runtestprotocol(last, nextitem=None)
+    return True
+    """
+    first = module("test_a1", wave="setup").replace("def ", f"@pytest.mark.{mark}\ndef ")
+    project(pytester, hook("pytest_runtestloop(session)", loop), test_a=first)
+
+    result = run()
+    assert (result.ret, result.errors, ran(pytester)) == (pytest.ExitCode.OK, [], names([B1, B2, C1, C2, D]))
+```
+
+**6. `test_test_of_a_group_that_is_stopped_is_over_as_well` passes also where nothing is stopped (small)**
+- Place: tests/test_changes.py:1206.
+- Evidence: with a copy in which no group ever stops (A/m-nostop) it passes. With that and the change of its own entry (:1073) at once, it passes too. `{A1, *result.outcomes}` puts A1 in by hand, though it is reported. It is what point 4.4 of the block repaired elsewhere.
+- Sure: yes. Repair (not tried): `assert {*result.outcomes} == {*TESTS}` and `assert result.skip_reasons[A2] == f"group 'test_a.py' is stopped: {A1} failed"`.
+
+**7. Entries: two names, and two changes that break a second rule (small; all are noticed as they stand)**
+- tests/mutation_check.py:962, "a test of an earlier wave that a hook puts back into the run waited for before it starts", says what the right code does too. The change looks at the earlier waves at every start. Better: "the tests of the earlier waves looked at at the start of every test, not only at that of the first one of a wave".
+- :1073, "a test that pytest-waves skips over only with its protocol", reads as "skips over". Better: "a test that pytest-waves has skipped counts as over only with its protocol, also where ...".
+- :1047 also breaks the rule that has an entry of its own now ("... over only once a report of it is logged"): 13 cases fail, 6 of them without the hook. Narrower (tried, 7 cases fail, all of a test in the hook): in the branch of the teardown, `if test != self._current(): self._over.add(test)`.
+- :1113 (skipped before anything of it runs) also breaks the rule of :1119. Narrower (tried, only the three cases of `skip` fail): leave out `report.skipped or` in the line above.
+- Sure: yes.
+
+**8. Words in plugin.py (small)**
+- :442, "Only after this pytest makes the report of an xfail one of a skip.", is read as "after this pytest", and does not say why the exception is looked at. Words for it are under 1.
+- :353-354 (docstring of `compare`), "unless one of them has a place for all of the tests": "them" can be the tests. As in the block: "unless one of the collections has a place for all of them".
+
+**Checked**
+- A matrix (A/mx.py) of 56 kinds of a test, up to 7 ways to run it without the hook, 4 places in the order of the waves and 3 out of it, about 2,100 cases with latest. The kinds:
+  - skip and skipif;
+  - `xfail(run=False)` with and without reason, raises, strict and a condition that holds, does not hold or is broken, on a parameter and on a module;
+  - `pytest.xfail()` in a fixture, the body, setup_method, setup_module, setUp, setUpClass and a teardown;
+  - a setup that fails, also with pytest.xfail's exception as its cause, its context or in a group;
+  - unittest skip and expectedFailure on methods and classes;
+  - subTest and subtests, also in a fixture.
+- Results of the matrix:
+  - In the order: no error at all, the same ending as with --no-waves, and no internal error.
+  - Out of it: the error comes exactly where the setup neither was skipped nor ended with pytest.xfail.
+  - 19 of the kinds with low311 (329 cases) and 25 with pymain (525): the same, but for `unittest.skip` on a class (see 3).
+- `--runxfail`, five kinds in both orders: right (pytest's own stand-in for `pytest.xfail` has the attribute).
+- A CallInfo of a plugin's own with excinfo None: right. A report without `when`: pytest itself fails at it, the same with e93d8dd.
+- Of what I ran, no run in the right order ends with the error but those of 3.
+- All 26 entries that are new or not the same in the two trees, against the whole of tests/test_changes.py: each is noticed.
+  - The 13 new ones, the 4 changed ones and a renamed one: by 1 to 8 cases that belong to their rule. Six of them were run with low311 and pymain as well.
+  - The 8 that changed only by the word `skipped`: by 1 to 16 cases.
+- Every new test and case looks at the exit code. For five entries I read why the new tests fail: for the right reason.
+- The docstring of `_made` is right.
+
+**Not reached**
+- The other kinds of the matrix with low311 (37 of 56) and pymain (31 of 56).
+- The whole suite, and the projects of the page with a plugin each, with the repairs of 1 and 2 (only pytest-robotframework and own-order/not-run were run with them).
+- For the other new entries, why each test fails was judged by the names of the failing cases, not read.
+
+The tested copies, to take over from: A/src-fix (repair of 1), A/src-fix2 (repairs of 1 and 2), A/tree/tests (the two proposed tests), A/m-late (the change for the entry under 5).

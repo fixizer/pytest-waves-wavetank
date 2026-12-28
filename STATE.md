@@ -1,12 +1,11 @@
 # State
 
 Where the reviewer's work stands, for whoever takes it up next. Dates are those of the machine (KST).
-Updated on 2026-12-27.
+Updated on 2026-12-28.
 
 ## pytest-waves
 
-* `stage-8-whole-group-selection` is at 88418b5 (pushed on 2026-12-27; CI 52034187247, 10 of 10 jobs), `main` at 903aef4. The latest
-  release is 0.2.1.
+* `stage-8-whole-group-selection` is at 24ee0a0 (pushed on 2026-12-28; CI 52200296070, 10 of 10 jobs), `main` at 903aef4. The latest release is 0.2.1.
 * The full mutation check of 322bc21 passed on 2026-12-23 (326 killed). Its verdicts hold for that commit alone: `src/` has changed
   since.
 * Since 2026-12-24 the work runs in WSL2 on a PC with 32 processors (before: a board with 8).
@@ -30,17 +29,27 @@ Updated on 2026-12-27.
   `blocks/bb9cd80-after-handover-2.txt` follows it: the code of points 7 to 9 (`reviews/2026-12-26-handover/point-7/`), what the
   full check on four machines needs (`reviews/2026-12-26-handover/machines/`; `reviews/2026-12-25-use-of-the-pc/` has how that was
   decided), and the hand-over to the review. The user decided what was open in it the same day (`points.md` there, at its end).
-  The implementer is at it; its commit for points 7 to 9 is 3c9e676, not pushed yet (2645f3e before).
+  Points 7 to 9 are done (1debcf4 takes in the first of the two blocks below, e93d8dd is the commit for these points, and 0dd2d3e repairs
+  a test on Windows; f983d62, 2645f3e and 3c9e676 were earlier forms of e93d8dd). 24ee0a0 has the scripts for the check on four machines. The
+  second block below was published after that push.
 * The review reads the implementer's commits as they come, so that less is left for the hand-over. `reviews/2026-12-27-34b8bf6/` has the
   review of the first part (33203a9 and the form that eee6aec had in the evening of 2026-12-26), and `blocks/34b8bf6-early-review.txt`
   what comes of it: one internal error, thirteen rules without a test, some tests, entries and sentences.
-  `reviews/2026-12-27-2645f3e/` has that of the commit for points 7 to 9, so far with its first finding (section 7 of that block); the
-  rest comes as `blocks/2645f3e-early-review.txt`. The implementer looks for both files on its own. Not read yet: the scripts for the
-  four machines. Only read, without trials: what eee6aec and 88418b5 brought after the form that was read.
+  `reviews/2026-12-27-2645f3e/` has that of the commit for points 7 to 9, of what eee6aec and 88418b5 brought after the form that the
+  first review had read, and of a50797e once more. Its first finding is section 7 of that block, and the rest `blocks/2645f3e-early-review.txt`: what the user
+  decided on 2026-12-27 (a plugin's own order of the tests is an error; pytest-cleanslate stays one, with the way out in its text; a
+  session that collects twice with `-n` stays a limit), five points of the code, rules without a test, tests, entries and documents, with
+  a patch for all but the documents. The implementer took the first of the two files by itself; the second came after its push and its hand-over of
+  2026-12-28, so the user relays it. The scripts for the four machines (24ee0a0) are being read; what that shows comes as a block of its
+  own for the same round, with three more places in `src/` that the last reader of the patch found (`readers/last-change.txt` there, 1 to 3).
+* Not decided, and the reviewer asks the user: whether a failed test of a group that stops runs again when a plugin repeats the whole
+  list (1.4 of `blocks/2645f3e-early-review.txt`), and whether a result of a report that goes by what pytest has read of it already stays
+  a limit (2.3 there).
 
 ## Next
 
-1. The implementer's short hand-over after the second part; the review of what is new: each finding against its repair, the
+1. The implementer takes in `blocks/2645f3e-early-review.txt` and the block on the scripts that follows it, and hands over once more. Then
+   the review of what is new: each finding against its repair, the
    code of points 7 to 9 with more inputs than the block names, each new test and entry against its rule, CI on Windows, the
    script for the four machines. Then the trials, the documents and the report of the round.
 2. The full check on the commit after it, on the user's go; its records are committed (`docs/design/mutation-records/`).

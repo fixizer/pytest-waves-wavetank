@@ -1,0 +1,158 @@
+Report of `rest` on what eee6aec and 88418b5 brought after the form that the first review had read, at 3c9e676, with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at f983d62, F/base a50797e, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## R1 A report whose result is a tuple or another sequence that can be read again gets a new list, so a project that uses nothing of pytest-waves ends with an internal error or loses a test
+
+Place: src/pytest_waves/plugin.py:190-191 (docstring 182-184; docs/design/pytest-waves-architecture.md:36; docs/design/pytest-waves-architecture-open-items.md:757) (regression, certain, run)
+
+What: Line 190 replaces every result that is no `list`, not only one that can be read only once. A tuple, a collections.UserList or a deque can be read as often as one likes, and pytest takes them as they are. Two scenarios, both in projects without any setting or marker of pytest-waves:
+(a) p/res-tuple: a hook makes the report of its own file collector with a tuple as result, and a plugin registered in pytest_configure adds one row in a wrapper with `report.result = report.result + (Row...,)`. That wrapper is outside of the one of pytest-waves and now gets a list. With --no-waves, on eee6aec, bb9cd80, 322bc21 and 0.2.1: 4 passed. Since a50797e: exit code 3, `TypeError: can only concatenate list (not "tuple") to list`; with -n 2 exit code 3, `KeyError: <WorkerController gw0>`.
+(b) p/res-own: a hook gives a list class of its own (UserList) and appends a test to it in pytest_itemcollected while pytest goes through it. Everywhere else 4 passed; now 3 passed with exit code 0, so one test does not run and nothing says so (also with -n 2). p/res-userlist is the same the other way round: 2 passed everywhere, now 1.
+The three sentences on it take "no list" for "can be read only once", which is not so for these.
+
+Rule: README.md:68: "pytest-waves does nothing in a project that uses none of its settings and markers." Open items 757: "A list stays the object that it is, since the hook that gave it can still change it while pytest goes through it."
+
+Evidence: Projects and runner in F/agents/rest (A). `python3 A/run/t.py res-tuple -s none,A/srcs/eee6aec,A/srcs/a50797e,now,A/srcs/seq,rel --`: none `exit 0 4 passed`; eee6aec `exit 0 4 passed`; a50797e and now `exit 3 no tests ran INTERNALERROR> TypeError: can only concatenate list (not "tuple") to list`; seq (repair) `exit 0 4 passed`; rel `exit 0 4 passed`. With `-- -n 2`: none and rel `4 passed`, now `exit 3 INTERNALERROR> KeyError: <WorkerController gw0>`. `res-own`: none, eee6aec, seq, rel `4 passed`; now `exit 0 3 passed`. `res-userlist`: none, seq, rel `2 passed`; now `1 passed`. git blame: lines 190-191 are of a50797e. The same with the lowest supported versions (low311).
+
+Repair: Line 190: `if not isinstance(report.result, Sequence):`, or, closest to the documents' own reason, `if isinstance(report.result, Iterator):` (both names are imported already). Tried in A/srcs/seq and A/srcs/iter: res-tuple, res-own and res-userlist are as with pytest alone, and the 15 projects with an iterator (p/it-*) are as now; with the first form 92 tests around it pass in both modes. Then "what can be read only once" in place of "no list" in the docstring, architecture 36 and item 757; the entries that quote line 190 (mutation_check.py:1461-1494, 1645, 1657, 2910-2931) need the new line. It needs a test and an entry as well: the test at test_whole.py:2834 has a plain list only, so also the break `if type(report.result) is not list:` passes (52 passed). A test with a UserList is in A/nohook/now/tests/test_whole.py (test_tuple_or_sequence_of_its_own_...): it fails now and passes with the repair.
+
+Verdict: holds. Line 190 takes "is no list" for "can be read only once". So a tuple, a UserList or a set that a hook gives is exchanged for a new list, also in a project that uses nothing of pytest-waves. README.md:68 and the last sentence of item 757 are quoted right and stand there. Architecture 36 says the wrong thing outright: "A result that is no list, such as an iterator that a hook gives, can be read only once". It is no recorded limit. The user's decision (wavetank reviews/2026-12-26-handover/points.md:176) speaks only of a result "that can be read only once, as a generator", so a narrower condition stays inside it. Lines 190-191 are of a50797e. Three things lower its weight: pytest annotates the attribute as a list, pytest itself replaces an empty sequence (`result or []`), and with `+=` in the plugin in place of `+` nothing breaks.
+
+## R2 Two shapes of collectors made anew in each report still have no end: an internal error where the node id grows, a false error of the collection where a folder made in the class makes the modules
+
+Place: src/pytest_waves/plugin.py:982-984 with 883 (internal error, certain, run)
+
+What: The end of the check counts collectors with ONE node id on a way that stops at the first collector with the path of a directory. Two shapes go past it. In both, pytest alone passes for the node ids below, and its whole run ends with RecursionError, exactly as in the shape for which the rule was made.
+(a) The node id grows: a hook gives a collector for an attribute of the class, and its `collect` gives a collector of the same kind in itself (p/anew-grows-class; p/anew-grows with by="module"; p/anew-counter with a number in the name). No two have one node id, so nothing is counted. `pytest test_m.py::TestK::test_1 test_m.py::TestK::test_2`, the whole group, ends with exit code 3 and RecursionError, and so does `pytest test_m.py::test_3`.
+(b) A collector with the path of the folder that is no pytest.Directory, made in the class, makes a pytest.Module of each file of the folder (p/anew-folder-cls, p/anew-folder, p/anew-folder-other). `_way` stops at it (_of_directory), so never three are on the way. The same runs end after 1 to 6 seconds with exit code 4 and an error that says that the class or the module failed to collect with RecursionError, which it does not for pytest in this run.
+Neither depends on the place of the keyword: with the keyword on the class alone (p/anew-grows-own, p/anew-folder-own) the run of both tests of the class ends in the same way. bb9cd80 does the same. On 322bc21 the run of the whole group passes in both shapes, and `test_m.py::test_3` passes in (b) by class.
+
+Rule: Open items 684: "Now the loops have an end, and nothing else is changed"; architecture 39: "so once over fifty collectors with one node id have reported, one to which three others with it lead has no children for the check", given as what brings the check to an end where a hook makes a collector anew in each report. Neither shape is among the limits (item 754).
+
+Evidence: A = F/agents/rest. `python3 A/run/t.py anew-grows-class -s none,now,d3,r322 -- test_m.py::TestK::test_1 test_m.py::TestK::test_2`: none `exit 0 2 passed`, now and d3 `exit 3 INTERNALERROR> RecursionError: maximum recursion depth exceeded`, r322 `exit 0 2 passed`; `-- test_m.py::test_3`: none `1 passed`, now, d3 and r322 `exit 3 INTERNALERROR> RecursionError`. `anew-folder-cls`, both tests: none and r322 `2 passed`, now and d3 `exit 4 ERROR: test_m.py: collected to find the tests of a group that allows no partial selection, and it failed to collect: E   RecursionError: maximum recursion depth exceeded`; `test_m.py::test_3`: none and r322 `1 passed`, now and d3 `exit 4 ERROR: test_m.py::TestK: collected to find ... RecursionError`. With -n 2 the same exit codes.
+
+Repair: The smallest: both shapes among the limits of item 754, and at 684 and architecture 39 that the count ends the loop only where the collectors made anew have one node id and no folder between them. For (b) a change of the code was tried (A/srcs/par): count those around the collector as well, `before = {id(one): one.nodeid for one in (*self._way(collector), *collector.listchain()[:-1])}` and `[*before.values()].count(collector.nodeid) > 2`. The loop then ends in 0.2 to 2 seconds and 26 tests around it pass, but the run is still refused, with the error of the place of the keyword or with that of a partial selection that also names tests that the run has. For (a) no count by node id helps.
+
+Verdict: holds in part. Both shapes come out as described, and neither is recorded. Item 754 does not have them, and README.md:43 speaks of a configuration error, not of an internal one. What does not hold:
+- The quotation of 684 is cut short. The sentence goes on "where the reports lead back to a collector, each report is read once", and in these shapes nothing leads back.
+- For (a) nothing is promised, since the rule counts collectors with one node id.
+- For (b) the sentence of the count (684, architecture 39) really is not so: three collectors with the node id do lead to it, through a folder at which `_way` stops.
+- The file has no end with pytest alone either.
+- The finite form of (b) is refused in every run too, by the error about the place of the keyword, now and on bb9cd80. So only the text of the error is false there, not the refusal.
+- By the user's decision in item 750, "no further rule is written for shapes that only a hook or a collector of a project makes".
+
+## R3 No test notices when the way by the reports has no end in a loop that begins further out than the first collector on it
+
+Place: src/pytest_waves/plugin.py:883 (rule without a test, certain, run)
+
+What: `_way` takes each collector once. Changed so that it only stops when it comes back to the node itself or to the first collector on the way (`... and lister is not node and id(lister) not in [*way][:1]:`), every sequential case of tests/test_whole.py passes, but a run never ends where the way first goes some steps and then into the loop. The scenario, p/rho: a hook gives the module once more in the report of a class in it, and the group is by class of a class in that class. From the inner class the way goes to the outer one, to the module, to the first object of the outer class and back to the module. As it stands the code is right (4 passed, and the right error for `-k test_1`); with the change both runs go on for ever. bb9cd80 ends there with RecursionError. The two entries that held this for the old form of the code went with it, and the only new one (mutation_check.py:1539) takes the whole comparison away, which the short loops notice already.
+
+Rule: Open items 684: "where the reports lead back to a collector, each report is read once, also on the way to a collector". CLAUDE.md, on a change that goes undetected: "if the behavior it breaks is in the documents, add a test".
+
+Evidence: A/srcs/wfirst (A = F/agents/rest) differs from F/now in line 883 only; with it all sequential cases of tests/test_whole.py: `645 passed in 183.20s`. `python3 A/run/t.py rho -s none,now,A/srcs/wfirst,d3 -l 20 -- -- -k test_1`: without arguments none and now `exit 0 4 passed`, wfirst `exit 124` after 20 s, d3 `exit 3 INTERNALERROR> RecursionError`; with -k none `2 passed, 2 deselected`, now `exit 4 ... leaves out test_m.py::TestA::TestIn::test_2`, wfirst `exit 124`.
+
+Repair: One test and one entry with the changed line. The test is written and tried, test_class_in_a_class_in_which_a_hook_gives_the_module_once_more_is_read_once in A/nohook/now/tests/test_whole.py: the hook of the test at 7764, `class TestK: twice = True` with `class TestIn` that holds test_1 and test_2, `assert_all_passed(run(), 4)` and `assert_error(run("-k", "test_1"), left_out(f"{KEY}::TestIn", [f"{KEY}::TestIn::test_2"]))`. It names no command, since the command named there is a recorded limit. It passes now and fails with the change.
+
+Verdict: holds. The code is right and no test holds it. The rule stands at 684 as quoted, and CLAUDE.md asks for a test where an undetected change breaks documented behaviour. The two entries that held this for the older form ("only that which lists it", "only the outermost") are in 34b8bf6 and gone in eee6aec. The published tests-and-entries.patch does not cover it either.
+
+## R4 No test notices when the check stops at 29 collectors in place of fifty, or at two on the way in place of three
+
+Place: src/pytest_waves/plugin.py:554 and 983; tests/test_whole.py:8032 (rule without a test, certain, run)
+
+What: With `_MANY = 29` and `> 1` together all sequential cases of tests/test_whole.py pass. Alone, `_MANY` = 29, 30 or 59, `>= _MANY`, `> 1` and `> 3` each pass the 16 cases around the rule. The lower numbers make runs pass that leave out a test and are refused now. p/chain: 45 modules made one in the report of the other, all tests by their node ids but the last: refused now, and with 30 it passes. p/flatdeep: 55 modules beside each other and two more one in the other, without the tests of the last two: refused now, and with `> 1` it passes. The test at 8032 has thirty modules one in the other, which 29 still lets through, and sixty beside each other, of which none has another one of them on its way.
+
+Rule: Architecture 39: "once over fifty collectors with one node id have reported, one to which three others with it lead has no children for the check"; the same in open items 684. Item 684 rejects to go by the three alone since "a run that leaves out only these passed, which is the error on bb9cd80", which is just what the lower numbers bring back.
+
+Evidence: A = F/agents/rest; A/srcs/both (29 and > 1): `645 passed in 152.29s`. `python3 A/run/r4.py`: chain N=45 without the last: none `44 passed`, now `exit 4 ... leaves out test_m.py::test_44`, many30 `exit 0 44 passed`, both `exit 0 44 passed`, d3 `exit 4 ... leaves out test_m.py::test_44`. flatdeep without 56 and 57: none `56 passed`, now `exit 4 ... leaves out test_m.py::test_56`, gt1 `exit 0 56 passed`, both `exit 0 56 passed`, d3 `exit 4 ... leaves out test_m.py::test_56, test_m.py::test_57`.
+
+Repair: In the parameters at 8032 `("range(self.number + 1, 51)[:1]", 51)` in place of 30, and a third case `("range(1, 60) if self.number == 0 else [self.number + 1] if self.number == 59 else []", 61)`. Tried in A/nohook/now: both pass now, the first fails with 29, 30 and `>=`, the second with `> 1`. (With 59 and `> 3` the check only ends later; a test of that would assert the limit.) An entry for each number, and "thirty" in architecture 242 and in the name of the entry at mutation_check.py:1563 becomes fifty-one.
+
+Verdict: holds. The numbers fifty and three are in architecture 39 and item 684 as quoted, and lower ones bring back what item 684 gives as the reason to reject "by the three alone". No test notices.
+
+## R5 Where a hook makes the module anew in each report of its class, the run of every test by node id is refused, which no limit says, and the sentence that pytest comes to no end there is not so for these runs
+
+Place: docs/design/pytest-waves-architecture-open-items.md:754 and 684; docs/design/pytest-waves-architecture.md:39 (document missing, certain, run)
+
+What: This is the shape for which the count of fifty and three was made. `pytest test_m.py::TestK::test_1 test_m.py::TestK::test_2 test_m.py::test_3` has every test of the module and passes with pytest alone and on 322bc21. Now it is refused, the error names the same three tests as left out, and the command that it names, the path of the file, collects the whole class, which pytest ends with RecursionError. So such a group cannot be run in any way. It is the same by class: with the keyword on TestK alone, both tests of TestK by their node ids are refused, also with -n 2. Item 754 lists the shapes in which a run with every test is the error, four of them, and this is none of them; the two shapes that the published review adds (its 4.7) are others.
+And both documents say that pytest itself comes to no end "where it collects the class". For the node id of a test in the class pytest does collect the class, once, and passes. It comes to no end only where it goes through all that the class lists.
+
+Rule: Open items 754: "In four shapes a run with every test is the error." Architecture 39: "pytest itself comes to no end there where it collects the class, and the check, which collects it for the node id of another test, would come to none"; open items 684: "pytest itself ends with `RecursionError` where it collects the class, but by the node id of a test beside the class it does not".
+
+Evidence: A = F/agents/rest. `python3 A/run/t.py anew-module -s none,now,d3,r322 -l 25 -- test_m.py::TestK::test_1 test_m.py::TestK::test_2 test_m.py::test_3`: none `exit 0 3 passed`, now `exit 4 ERROR: group 'test_m.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_m.py::TestK::test_1, test_m.py::TestK::test_2, test_m.py::test_3: select the whole group, as with: pytest test_m.py`, d3 `exit 124` (no end), r322 `exit 0 3 passed`. `anew-module-own -- test_m.py::TestK::test_1`: none `1 passed`; both tests of TestK: none and r322 `2 passed`, now `exit 4 ... leaves out test_m.py::TestK::test_1, test_m.py::TestK::test_2`, with -n 2 the same; the run without arguments: none `exit 2 1 error` (RecursionError).
+
+Repair: One sentence at 754: where a hook makes the module anew in each report of a class in it, every run by node ids is the error, also that of every test, since each module made so counts (on 322bc21 it passes; on bb9cd80 it came to no end). And at 684 and architecture 39 "where it goes through all that the class lists" in place of "where it collects the class".
+
+Verdict: holds in part. The second half is right: for the node id of a test in the class pytest does collect the class, once, and passes. So "where it collects the class" at 684 and architecture 39 is not exact.
+
+The first half is not a missing limit. Naming every test by its node id is not "a run with every test" here, since each module that is made has tests of its own. In the finite form the whole run has 6 tests and the three node ids run 3, so the error is right by the measure of item 750: a group has the tests "that the whole run and a run of its file alone have of it with --no-waves". bb9cd80 refuses the finite form with the same error. The endless form is the same right answer, so it does not belong to the four shapes of 754.
+
+## R6 An iterator as result is now read to its end inside the hook, before pytest comes to its first test: one that goes by what happened with the tests before gives others, and what it raises meets other wrappers, also in a project that uses nothing
+
+Place: src/pytest_waves/plugin.py:190-191; docs/design/pytest-waves-architecture-open-items.md:757 (document missing, certain, run)
+
+What: pytest alone reads such a result step by step, while it already reports the tests that came before; pytest-waves reads all of it in its wrapper. Three effects, each in a project without any setting or marker of pytest-waves:
+(a) A `collect` that counts the tests that pytest has reported so far (p/it-counts, a limit of two tests for each file): 5 tests with pytest alone and with 0.2.1, 7 now (1 on bb9cd80 and 322bc21).
+(b) A module whose report has an iterator and which a class gives once more (random project fuzz/q3/p841093): 20 tests alone, 21 now, since pytest's `_collect_one_node` (_pytest/main.py:913) reads the rest of the earlier iterator there.
+(c) An exception that the iterator raises half way now comes up inside the hook, so a wrapper of pytest_make_collect_report of a plugin catches it: p/it-wrapper ends with an internal error alone and with 0.2.1, and now with exit code 0, `1 passed, 2 skipped`.
+The change is right all the same: without it the tests were lost. But the item says how the tests come back and not that these can be others.
+
+Rule: README.md:68: "pytest-waves does nothing in a project that uses none of its settings and markers." Item 757 gives this sentence as the reason of the change and records nothing that is left of it.
+
+Evidence: A = F/agents/rest. `python3 A/run/t.py it-counts -s none,now,rel --`: none `5 passed`, now `7 passed`, rel `5 passed` (d3 and r322 1 passed). fuzz/q3/p841093: none `20 passed`, now `21 passed`, d3 and r322 10. `it-wrapper`: none and rel `exit 3 INTERNALERROR> ConnectionError: lost`, eee6aec and now `exit 0 1 passed, 2 skipped`; with -n 2 none and rel exit 3, now exit 0.
+
+Repair: One sentence at item 757 as a limit, without a test: such a result is read to its end before pytest comes to its first test, so one that goes by the tests before, or raises, can end otherwise than with --no-waves.
+
+Verdict: holds. All three effects came out in projects of my own, and there is a worse fourth one, (d). pytest goes through a report's result again where the collector comes back while it is being read. With an iterator the inner pass goes on with the rest and then ends. With the list that pytest-waves now puts in its place it starts from the front each time and never ends.
+
+So a project that uses nothing of pytest-waves, and that passes alone, with 0.2.1, 322bc21, bb9cd80 and eee6aec, ends with an internal error since a50797e. That breaks README.md:68, which item 757 gives as the reason of the change.
+
+It is not recorded. For this very result the user rejected a limit (points.md, evening of 2026-12-26: "Rejected for both: a limit"). So a sentence alone is a question to the user and not simply the smallest repair. The weight stays low: no plugin is known that makes such a report.
+
+## R7 Behind the end of the check the error counts too few tests: "and 45 others" where 99 are left out
+
+Place: src/pytest_waves/plugin.py:982-984; docs/design/pytest-waves-architecture-open-items.md:754; docs/design/pytest-waves-architecture.md:242 (minor, certain, run)
+
+What: The fifth of the six shapes at 754 says that a run without the last tests of such a file passes. It does not say that the error of the runs that are refused is wrong as well. In a file of a hundred modules made one in the report of the other, `pytest test_m.py::test_0` leaves out 99 tests, and the error speaks of the first five "and 45 others"; bb9cd80 says "and 94 others". Architecture 242 says without this restriction, of the test with thirty modules, that the error counts every other test.
+
+Rule: Open items 449: "The error of a partial selection names the first five of the tests left out in the order of the collection, as in ... and 2 others"; README.md:43: the error "names the group and tests left out".
+
+Evidence: `python3 A/run/r4.py` (A = F/agents/rest), chain with N=100 and the first test: now `exit 4 ... leaves out test_m.py::test_1, test_m.py::test_2, test_m.py::test_3, test_m.py::test_4, test_m.py::test_5 and 45 others: select the whole group`; d3 `... and 94 others`.
+
+Repair: Half a sentence at the fifth shape of item 754: and the error of another run of that file counts only the tests up to there. No change of the code.
+
+Verdict: holds in part. The number is wrong as described, but it follows from what is recorded. The fifth of the six shapes at 754 says that the check makes an end there, so what lies behind it is known to nobody, the error included. Architecture 242 speaks of the test with thirty modules and is right for it. The quotations (item 449, README.md:43) are right.
+
+## R8 The time of a chain of collectors grows with the square of its depth, also in a project that uses nothing of pytest-waves
+
+Place: src/pytest_waves/plugin.py:687-708 (_through, called by add for each child made elsewhere) (minor, certain, run)
+
+What: The answer to the question of the task on time, no fault in a project that one can expect. Where each collector lists the next one, but all of them are made in the module, `add` walks the way by the reports back from each of them. It is felt from some hundred steps on: CPU seconds of the whole run with pytest alone, now and with 0.2.1 are 0.23/0.34/0.23 at depth 100, 0.30/0.72/0.30 at 200, 0.43/2.14/0.42 at 400 and 0.75/8.95/0.72 at 800. pytest itself ends with RecursionError not far above that depth. The same makes a run slower that pytest itself ends with RecursionError: p/anew-module-own without arguments takes 6.5 s in place of 0.8 s.
+
+Rule: README.md:68: "pytest-waves does nothing in a project that uses none of its settings and markers."
+
+Evidence: A = F/agents/rest. CPU times by A/run/prof.py for p/steps-nothing with N=100, 200, 400, 800, as above. Again at the end, times that pytest reports: N=200 none `201 passed in 0.10s`, now `in 0.52s`, rel `in 0.14s`; N=400 none `401 passed in 0.26s`, now `in 1.67s`, rel `in 0.28s`. anew-module-own: none `1 error in 0.78s`, now `1 error in 6.46s`.
+
+Repair: None needed for depths that occur. If one is wanted: find the way once for each report in place of once for each child.
+
+Verdict: holds in part. The growth is there, but it is no finding. It is as old as bb9cd80 and not from the three pieces under review. README.md:68 speaks of what the plugin does and not of time. The reader itself calls it no fault, and depths of some hundred collectors do not occur.
+
+## Covered
+
+Everything was run on F/now (3c9e676) against pytest alone (--no-waves), bb9cd80 (F/d3), 322bc21 (F/r322) and 0.2.1 (F/rel), in small projects under F/agents/rest, partly also with -n 2 and with the lowest supported versions. What is not named as a finding was right.
+
+Piece 1, loops: a module, a class, a file (also with a counter in the name) and a directory made anew in each report; the session or a directory given once or always from below; a second file given once or anew; two loops that share a collector; a ring of four; a collector in its own report; up to 100 others in the report of each other; chains and rows of up to 400 modules. No internal error, no run without end, and 1 to 1.4 times the time of pytest alone, but for R2 and R8. Nine directories that give each other take 0.65 s (41 s with the entry that reads them in every order; the document says 23 s for its machine). More than fifty collectors with one node id and three of them on one way although nothing leads back: I know no plugin that has it; the check then says nothing and takes the rest as not there, which is the recorded fifth of the six limits. That sentence is exact: with 51 modules (50 made by the module class beside the first) the run without the last test is still the error, from 52 on it passes.
+
+Piece 2, results: None, a report that failed or was skipped with a result, generators that raise ConnectionError, Skipped, SystemExit, pytest.exit, KeyboardInterrupt, UsageError or session.Failed or that set shouldstop or shouldfail, and a generator that uses session.genitems: exit codes as alone and with 0.2.1, but for R6 (c). Paths: py.path.local, PurePath, str and an os.PathLike in both orders pass; a path with ".." is known; None and bytes fail with pytest alone too. Two breaks of my own of the comparison of the paths are noticed (4 failed each).
+
+Random projects with new seeds (the generators of the last review, copied and pointed at F/now/src): four batches, the largest 592 judged runs of the seeds 841000 to 841150. No internal error but in one project in which pytest alone collects nothing either. What differs from pytest alone is R6 (2 runs); what the projects' own count judges otherwise falls under recorded limits (one part of a group passes, 29 whole runs are the error).
+
+Tests: each new test of the three pieces fails when a single hook of it is taken away, except for those known already and test_class_in_a_class_counts_in_each_of_many_modules... (8062), which passes when both of its hooks are gone, and then with the break of its entry too. None of the new tests asserts a recorded limit. The 87 cases of the three pieces pass in both modes with the lowest supported versions and with pytest's development version (174 passed each).
+
+Entries: all 22 new and all changed ones were tried one by one against the tests of their rule. Each is noticed by a test of its rule and not by a crash, except the two whose names say that the run ends with an internal error. The 11 entries that went belonged to code that is gone or was replaced, and others hold their rules, but for R3.
+
+Sentences: architecture 31, 36, 39, 192 and the test lists of section 6 (223 to 242), open items 684, 754, 757 and 758, and the docstrings and comments of the changed code were compared with the code and tried where a small project can show it. Of the four shapes in which a run with every test is refused all were rebuilt and hold, and of the six in which a run passes all but the third.
+
+## Not reached
+
+Windows and macOS. pytest-xdist's development version: I stopped that run of mine half way to keep to four processes. pytest-xdist 3.8.0 only through the environment with the lowest supported versions. The third of the six shapes of item 754: two variants of mine are refused rightly, so I cannot say whether the sentence holds. In the second of the four shapes bb9cd80 gives the same false error in my projects and not a run without end, as the parenthesis there says; I could not settle which form of the shape is meant. The numbers of the 4,800 random projects and of the rejected alternatives in item 684, and the statements on packages from PyPI, were not checked. Two early random batches ran into the time limit; what they printed until then was right. The whole suite and the mutation check were not run, as the brief demands: "645 passed" in R3 and R4 is tests/test_whole.py in its sequential cases only, so the same breaks with -n 2 and against the other test files were not tried. For the repairs, only the tests named with each were run.

@@ -1,0 +1,99 @@
+Report of `a2-code`, who read the code of the patch for 1.1 and 2.1 to 2.4 in an earlier form (W/y10), and tried the one after it (W/y13). The
+patch looks at the order where pytest makes the reports since then, as this reader proposed: `front-cached`, `silent-loop`, `conc-named`,
+`module-in-one-go` and `again` are right now. Limits, which the block names: a test that a loop passes over without a word (`shard`),
+`together-later`, `late-wrap` and `late-hook`. W/y1 is e93d8dd.
+
+Review of the SOURCE part of the patch (a2-code), handed back early as you asked.
+
+W is the folder of the review (not published), A = W/agents/a2-code.
+I read W/y10/src (md5 equal to A/src). After your message I read W/y13 (54e32d8) and ran my example projects and 400 random projects on a copy of it (A/src-y13).
+An example is run with `cd A && TMPDIR=A/tmp STATES=new,e93,off,src-y13,src-fix7 python3 scen/run.py scen/MODULE.py [NAME]`: new = y10, e93 = e93d8dd, off = --no-waves, src-fix7 = my own form. The projects are in A/p/NAME. All line numbers are of plugin.py.
+I changed nothing outside A.
+
+SHORT
+- y13 settles the false errors for reports of tests that do not run, and for loops that log no teardown.
+- Still wrong with y13: `front-cached` and `silent-loop` (false errors), `module-in-one-go` (an order not seen), `conc-named` (a false message, with a real plugin), `again` (a collection).
+- `together-later` is lost by y13: y10 sees this order, y13 does not.
+- My form is right on `front-cached`, `silent-loop`, `conc-named` and `together-later`, but wrong on `front-start`, where y13 is right. Do not take it as a whole.
+
+I. THE CHECK OF A PLUGIN'S OWN ORDER
+
+1. (weight 1) y10 takes a report for a start: a hook that only reports a test it does not run ends the run, though the waves hold. y13: settled but for `front-cached`.
+Place: y10 565-582 (`pytest_runtest_logreport` to `_outside`). Against 1.1: "when a test starts out of the order of the waves"; none does.
+Evidence (scen/reports.py, loops.py, cached.py):
+- `front` (reports the gpu tests as skipped, takes them out, pytest runs the others): y10 exit 4, "1 skipped" and the error before any test ran. e93, off and y13: exit 0, "4 passed, 1 skipped".
+- `lost`, `remote-all`, `remote-report`: y10 exit 4; e93 and y13 as without the check.
+- `not-run` with -x (a `pytest_sessionfinish` hook reports what did not run): y10 exit 4, and FAILURES and the summary are gone, so the real failure of test_a1 is never shown. e93 and y13: exit 1, "1 failed, 4 skipped".
+- STILL WRONG WITH y13, `front-cached`: a hook first reports kept results as passed ("call"), takes these tests out, and pytest runs the others. y10 and y13: exit 4, "1 passed", "test_b.py::test_b2: this test of wave 'main' starts while tests of wave 'setup' have not run yet". e93 and off: exit 0, "4 passed". Cause: y13 line 432 exempts skips alone.
+Certain (run). Rare: no such plugin among the about 50 installed, but a natural shape for a conftest file.
+Repair: a report without the attribute `waves` was made by a plugin and not by pytest. While no test runs, it is no start whatever its outcome, and the test counts as run. `complete()` (y13 543) sees this; tried in A/src-fix7.
+
+2. (weight 1) A loop that runs all tests in the right order but logs no passed teardown ends with the error. y13: settled. You have it from the other auditor.
+`call-only`, `call-only-start`, `failed-teardown-only` (scen/callonly.py): y10 exit 4; e93, off and y13 exit 0, "4 passed".
+
+3. (weight 1) Tests that a loop runs or passes over without a word. y13: not settled.
+- `silent-loop` (`runtestprotocol(item, log=False)` for some tests, in the right order): y10 and y13 exit 4, "no tests ran"; e93 and off exit 0.
+- `shard` (runs every second test and leaves the others in the list): y10 and y13 exit 4. By the first bullet of 1.1 that is so, but no document says it.
+All 13 false errors in my 400 random projects on y13 involve a silent test of an earlier wave.
+Repair: see "What is better in my form", or as a limit in line 724: "A test that a run loop runs without a word, or passes over, and leaves in `session.items`, never counts as run, so the first test of the next wave ends the run with this error. Such a loop has to take it out of the list or report it."
+
+4. (weight 3) NEW WITH y13: an order that y10 sees and y13 does not, `together-later` (scen/last.py).
+A loop logs the starts of all tests, runs them together in threads, and reports each once it has ended.
+- y10: exit 4 at test_b1, whose body never runs.
+- y13: exit 0, "2 passed". What ran: setup starts, main starts, main ends, setup ends.
+Cause: y13 goes by reports alone, and they come one test after the other. Against README/1.1: "the run ends at the first test that shows it".
+Certain. No plugin known; pytest-asyncio-concurrent logs each setup at once, so it is still seen. In five of my 400 random projects tests run together this way pass on y13 but not on y10.
+Repair: see below, or name it as a limit.
+
+5. (weight 3) A test that a hook runs inside the protocol of another, without the hook, is not seen though it is logged. y13: not settled.
+`module-in-one-go` (scen/inside.py: a tryfirst `pytest_runtest_protocol` runs the whole module at its first test): test_use of main runs before test_start of setup; y10 and y13 exit 0, "3 passed".
+1.1 has the condition ("as long as no test of the run runs in that hook"), but the words for line 724 ("what a plugin runs without the hook and without logging a start or a report") do not cover it: here both are logged. Certain; no plugin known.
+Repair: add to line 724 "or runs inside the protocol of another test".
+
+6. (weight 4) Tests that run together: the wrong test, a false statement, and too late. y13: not settled.
+Real plugin, pytest-asyncio-concurrent 0.5.2, two tests of two waves in one group: `conc-named` (scen/asyncs2.py). y10 and y13: exit 4, "1 passed", "test_m.py::test_install: this test of wave 'setup' starts after a test of wave 'main'". But test_install started first (traced), and both bodies had run by then: ['install starts', 'use starts', 'install ends', 'use ends'].
+Cause: the plugin takes its tests out of `session.items` before it runs them, so at the start of test_use nothing is left there (y13 417). Certain.
+Repair: note the tests that were let start since the collection (`_started`, set anew at y13 320), and look at them as well in the loop at 417. Then the run ends at test_use, before any body: "this test of wave 'main' starts while tests of wave 'setup' have not run yet". Words: "A test that has started is waited for until it is over, also once a hook has taken it out of `session.items`."
+
+What is better in my form (A/src-fix7, `diff A/src A/src-fix7`)
+- It looks at the order when pytest MAKES a report (`pytest_runtest_makereport`, y13 518, before its `yield`), and counts the test as run when the report of its teardown is made. pytest calls this hook for each test that it runs, logged or not; a plugin that builds a `TestReport` itself does not. This makes `silent-loop` right, and a silent loop in the wrong order (`rev-silent`) is seen. With the line in `complete()` it makes `front-cached` right, and with `_started` `conc-named`.
+- Marking the teardown there without looking at the order first is wrong: `rev-logs-later` then passes, though y10 and y13 see it.
+What is worse: it also takes every logged start for a start. That is how it sees `module-in-one-go` and `together-later`, but it gives a false error on `front-start` (a hook logs start and skip of a test that it leaves out): exit 4, where y13 is right. Leave that line out.
+Tried: 1,350 random projects (latest, low311, pymain) without a false error. Four differ from the model, and these four do so on y10 as well. 400 runs of diff12: 0 bad. tests/test_changes.py, test_node_ids.py, test_reruns.py and test_reports.py: 436 passed, with B1 changed to A2 in line 1066 of test_changes.py, which only the line to leave out needs.
+NOT tried: these parts put together with y13, or my form without that line.
+
+II. OTHER FINDINGS (all hold for y13 as well)
+
+7. (small) Collections: "the rule in full" says more than the code does.
+a) The order begins anew with each collection in `pytest_collection` (320): `anew-late` (scen/anew.py) passes with a test of setup after two of main, against "Once a test of a wave has started, none of an earlier wave may start any more". A test at test_changes.py:790 wants it so. Add: "since the last collection".
+b) "Once a plugin has the session collect at another time, nothing is looked at any more": it is again after the next `pytest_collection` (`anew-early`, exit 4). Add: "until the session collects in `pytest_collection` again".
+c) 232/236: `_collects` becomes False at the end of an inner `pytest_collection`. So `again` (scen/nestcoll.py: a hook calls the hook inside itself, then collects more) passes in reversed order. Repair, tried: `before, self._collects = self._collects, True`, and in the `finally` `self._collects = before`.
+d) `late-wrap`: a wrapper that a plugin registers in `pytest_sessionstart` and that collects after its `yield` is not looked at either, though it is in `pytest_collection`. Words are enough.
+Certain; no plugin known.
+
+8. (small, documents) Open items line 737: a tryfirst `pytest_runtest_protocol` registered after the collection, "with which a new test runs without the error", hides a wrong order as well (`late-hook`, reversed, exit 0). The block does not list this line for 1.1. Words: "a new test, or one out of the order of the waves".
+
+9. (weight 5) Docstrings, y13 lines:
+- Module docstring 42-47: the new error is missing.
+- `_in_order` 405: "what a plugin has the session collect while the tests run is left alone" says too little: from then on all tests are left alone, also those collected before.
+- `pytest_runtest_logreport` 570 does not say that it looks at the order and notes that a test has run; nor does `_Around.pytest_runtest_protocol` 655 say the latter.
+- `pytest_runtest_protocol_start` 669 says "a new or an early test"; it is a late one as well.
+
+CHECKED ON y10 AND FOUND RIGHT
+- diff12: 1,360 runs on latest, 300 each on low311 and pymain, 0 bad. Its model says what the text says, but for 7a. It did not reach nested tests, starts or reports without the hook, or tests taken out while they run.
+- My extended test adds these, with a judge that uses the real starts and ends: 4,580 runs on latest, 240 each on low311 and pymain. The projects that differ from its model come from nested tests or limit 5.12.
+- It sees errors: of ten broken copies of the source nine are reported (one only after I bettered the comparison). "Start not looked at" was not, since a setup report always followed.
+- 42 option sets (`-x`, `--maxfail`, `--sw`, `--lf`, `--ff`, `--nf`, `--deselect`, `--keep-duplicates`, `--setup-*`, `--collect-only`, `--pyargs`, `-n 0`, `-n 2` with each `--dist`, `-p no:...`): with waves as e93d8dd but for a line number in the text of a skip; without settings as --no-waves but for `-n 2` (white space) and `-n 2 -x` (which tests ran before the stop).
+- A module that cannot be imported, with and without `--continue-on-collection-errors`: as e93d8dd.
+- `pytest.main` six times in one process, `PYTEST_ADDOPTS`, no tests, `--looponfail`: right.
+- Wrappers of both kinds around 16 hooks: 120 jobs, all as e93d8dd.
+- 2.2: 240 random parallel projects, never "has no verdict" and no test lost (e93d8dd: 11 of 60).
+- 2.3: 22 kinds of results, 880 jobs. Without settings, the only differences from --no-waves come from pytest's own `reversed()` with node ids: an iterator fails alike, and a progress bar works where pytest alone ends with a TypeError.
+- 2.4: 17 exceptions at 7 places, 238 runs, all as the block says.
+- Plugins: rerunfailures, retry, flaky, flakefinder, repeat, stress, loop, run-parallel, forked (with pytest 9.0.0), parallel, rerun-all, asyncio-concurrent and -cooperative: as the block says, but for 6.
+- Time: waves times tests; 6,000 tests cost 0.02 s with 3 waves and 1.04 s with 100. No finding.
+
+NOT REACHED
+- y13 got only the example projects and the 400 random ones: no tests, no plugins but `conc-named`, no other versions. My model follows the words of 1.1 and not y13's rule, so I used only its judge there, and did not go through the 66 projects that differ from the model.
+- By reading only: y13 takes an xfailed call for a skip, so a loop that logs only call reports could start a later wave with an xfailed test without being seen.
+- pytest-robotframework, pytest-cleanslate and the buildkite runner; two tests with one node id in the random tests; Windows; the scheduler; the patch's own tests and entries beyond what I needed.

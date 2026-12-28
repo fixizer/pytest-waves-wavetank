@@ -1,0 +1,210 @@
+Report of `asked` on the commit for points 7 to 9 (f983d62, 2645f3e), with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at f983d62, F/base a50797e, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## A1 The body of a test that the stop has skipped runs after all when a plugin runs the list again and that test's teardown has failed
+
+Place: src/pytest_waves/plugin.py:501-502 with :428 (words: docs/design/pytest-waves-architecture.md:68, CHANGELOG.md:10) (regression, certain, run)
+
+What: _Run._failed takes every test of which a failed report comes, also one that the stop itself has skipped and whose teardown fails. The usual case is the last test of a module whose module fixture fails there. pytest_runtest_setup then lets that test through, so on the next pass its body runs although its group has stopped. This happens with real plugins. With pytest-stress 1.0.1 --seconds 1 --delay 1 (pytest 9.2.0), 0.2.1 and bb9cd80 skip test_2_delete_account again, and the tree gives PASSED. pytest-loop 1.0.13 --seconds (pytest 9.0.0) does the same. With the runner of buildkite-test-collector 1.11.0 the retry batch was 'skipped, skipped' on bb9cd80; on the tree the body of test_2 runs. The setup report of that run says 'passed' while its report.waves['skip'] says 'stopped'. There is a second way into the same state: a failure that a report with the outcome 'rerun' has taken back stays in _failed. With pytest-rerunfailures --reruns 1, a failed subtest in the first attempt and pytest-stress, test_1, which has passed, runs again in the second pass, where bb9cd80 skips it.
+
+Rule: Concept 5.6, line 195: 'Once a test of such a group counts as a failure (5.1), the remaining tests of the group do not run; they are reported as skipped'. README line 56 says the same. README line 84: '"skip": None, except on the setup report of a test that pytest-waves skips'. CHANGELOG line 10: 'Now a stop skips only the other tests of the group.' The skipped test is one of the others.
+
+Evidence: F/agents/asked/p3/stress-teardown: run/proj.sh STATE plugins -p pytest_stress.pytest_stress --seconds 1 --delay 1 -v. rel and d3: 'test_2_delete_account SKIPPED' in both passes, '1 failed, 3 skipped, 1 error'. tree: second pass 'test_2_delete_account PASSED', '2 failed, 1 passed, 1 skipped, 2 errors'. F/agents/asked/p3/skipped-teardown (HOW=after|once) and p3/bk (tools/bk.py, the real runner) give the same. With -p showwaves: 'REPORT test_2_delete_account setup passed skip={'kind': 'stopped', ...}'. F/agents/asked/p3/subrerun (-p pytest_rerunfailures -p pytest_stress.pytest_stress --reruns 1 --seconds 1 --delay 1): tree 'BODY of test_1, run 3', d3 'test_1 SKIPPED' in the second pass.
+
+Repair: Tried in F/agents/asked/fix3. Line 501: add 'test not in self._skips and' to the condition. Line 428: let the test through only while a failure of its own still counts, 'if id(item) in self._failed and self._failures.counts(group, test)', with a three-line method Failures.counts in state.py. All projects above are then right, the runner's retry of the really failed test still runs, and tests/test_changes.py, test_reruns.py, test_stop.py and test_state.py pass. It needs a test and an entry for each of the two conditions, and a word in architecture line 68.
+
+Verdict: confirmed. Same defect as D1; its second half is E3.
+
+## A2 A hook that puts the tests of two collections into the run gets no error, and a later wave runs before an earlier one: the implementer narrowed the user's decision by himself
+
+Place: src/pytest_waves/plugin.py:336-338 (orders per collection); recorded at docs/design/pytest-waves-architecture-open-items.md:729 and architecture:84; tests/test_changes.py:1146, 1157, 1164 (done and not asked, certain, run)
+
+What: A tryfirst pytest_runtestloop, or a tryfirst pytest_collection, that does session.items = first + session.perform_collect(['db']) adds tests before the first test starts. The public sentence and the user's decision make that an error. The tree compares each test only with the order of its own collection. So test_drop_the_database (wave late) runs, then test_create_the_database (wave setup) fails, and nothing is said. The trial ends this run with exit code 4 and no test run. This is not the repair of something that a rule promises. It is the case for which 'recording as limits' was rejected, and item 28 line 729 records it as a limit of the implementer's. The reason given, the runner of buildkite-test-collector, needs with_earlier but not this. The runner keeps a list of its own (pytest_runner.py, self.tests), session.items is always that of its last collection, and it refuses -n. The comment in test_changes.py:1147, 'As the runner of buildkite-test-collector does', is therefore not true of that project. I found no plugin among the fifty that has this shape.
+
+Rule: README line 62: 'when, before the first test starts, it adds a test or puts one in a place that is not its group's' (the same in concept 7.1, line 263). Item 28 line 716: 'Rejected: recording both as limits, where such a hook has a later wave run before an earlier one ... all without a word'. CLAUDE.md: 'contradicting a settled rule is not done this way: stop and ask'.
+
+Evidence: F/agents/asked/p3/batches. HOW=loop run/proj.sh tree latest -v app: 'test_app PASSED, test_drop_the_database PASSED, test_create_the_database FAILED', '1 failed, 2 passed' (rel and d3 the same). Trial (F/agents/asked/trial/src): 'ERROR: app/test_app.py::test_app: a hook put this test into the run ...', 'no tests ran'. HOW=collection gives the same. F/agents/asked/last compares with the order of the last collection only: both projects end with the error, and the real runner (p3/bk2) gives what it gives on the tree.
+
+Repair: Compare with the order of the last collection alone and keep with_earlier: four lines in _Run (F/agents/asked/last). Four cases of three tests assert the other behaviour and would go or change: test_session_that_collects_its_tests_in_batches_runs_those_of_each_in_their_waves, both cases of test_test_in_the_place_of_another_of_an_earlier_batch_counts_for_that_one, and test_plan_of_a_session_that_collects_its_tests_in_batches_has_the_marks_of_each_group. The other 201 cases pass. Otherwise ask the user, and then README line 62 and concept line 263 need the exception.
+
+Verdict: confirmed. README 62 and concept 263 make a hook that adds a test before the first one starts an error, and item 716 rejects a limit for a later wave that runs first without a word. For tests of an earlier collection the code gives none, and 729 records that as the implementer's limit. CLAUDE.md: contradicting a settled rule is to be asked. The runner of buildkite-test-collector does not need it: it keeps its own list and session.items is always the last collection's, so the comment at test_changes.py:1147 is not true of this project. I know no plugin of this shape.
+
+## A3 Item 28 says that every run with pytest-rerun-all ends with the error; with pytest 9.2 none does
+
+Place: docs/design/pytest-waves-architecture-open-items.md:717 (and :716, 'two plugins with which one does') (document false, certain, run)
+
+What: The text says that pytest-rerun-all 0.1.1 puts copies with node ids of their own at the end of the list, so that 'the run ends with the error once the first copy starts (read in its source, and tried with a hook that does the same)'. The plugin sets item._nodeid. Since 9.2 pytest keeps the node id in _id, so the copies keep the node id of their test, count for it, and the run passes. The sentence holds only with pytest before 9.2. In the project's own target environment three plugins, not four, had runs that ended with the error, and one of those that remain, not two, ends with it by the decision.
+
+Rule: Item 28 line 717: 'the run ends with the error once the first copy starts'.
+
+Evidence: F/agents/asked/p3/loops2, the plugin itself. pytest 9.2.0: run/proj.sh tree plugins -p pytest_rerun_all.plugin --rerun-iter 2 -v gives '4 passed', each test twice under its own node id. --rerun-iter 3, --rerun-fresh and --rerun-time pass as well. pytest 9.0.0 (side/env-loop0): d3 '4 passed' ([run0], [run1]); tree '2 passed', then 'ERROR: test_a.py::test_a[run1]: a hook put this test into the run ...'. The plugin's source, plugin.py:193-199, sets item._nodeid.
+
+Repair: Say 'with pytest before 9.2, where the plugin's way of giving a node id still works', and correct 'Four' and 'two plugins' accordingly.
+
+Verdict: confirmed. Same as S5. It is right that the counts 'Four' and 'two plugins' have to follow.
+
+## A4 'The waves hold' with pytest-robotframework is false: in one process it runs the files by their names, so a failed setup wave blocks nothing
+
+Place: docs/design/pytest-waves-architecture-open-items.md:766 (written by 33203a9); the limit at :723 names the plugin only for something else (document false, certain, run)
+
+What: pytest-robotframework 4.7.0 replaces the run loop once it is installed, also in a project without Robot files, and runs the files in the order of their names. With wave late in test_a_late.py, setup in test_b_setup.py and main in test_c.py, the late test runs first, and the failure in setup blocks nothing, without a word. So it is on 0.2.1, bb9cd80 and the tree. With -n 2 the same project is right. The waves hold only where the names of the files come in the order of the waves, or inside one file, which must be what was tried. The general limit on run loops covers the behaviour, but the document tells the reader the opposite of this plugin. It also matters for A5.
+
+Rule: Item 28 line 766: 'The waves hold (tried, with 0.2.1 as well).'
+
+Evidence: F/agents/asked/p3/robot, BREAK=1 run/proj.sh tree plugins -p pytest_robotframework._internal.pytest.plugin -v: 'test_a_late.py::test_l PASSED, test_b_setup.py::test_a1 FAILED, test_a2 PASSED, test_c.py::test_m1 PASSED, test_m2 PASSED', '1 failed, 4 passed'. With -n 2: '1 failed, 1 passed, 3 skipped'. p3/robot2 (files named in wave order) and p3/robot3 (one file): blocked as they should be.
+
+Repair: Correct line 766: they hold with -n, and in one process only where the files' names come in the order of the waves. Name the plugin at line 723 beside pytest-asyncio-cooperative.
+
+Verdict: confirmed. The document says the opposite of what happens in one process, for a plugin that acts as soon as it is installed. The sentence came with 33203a9.
+
+## A5 The undecided alternative (an error when a test starts before the waves before its own are over), now tried: it does less than line 735 says for repeated runs and more for plugins with a run loop of their own
+
+Place: docs/design/pytest-waves-architecture-open-items.md:735, with :728 and :723 (for the user, certain, run)
+
+What: The facts of line 728 are right (tried with pytest-stress, pytest-asyncio-cooperative and a test inside another). Line 735 says that the alternative has not been tried, and gives it as a replacement for the limit on late failures only. I wrote it on a copy: about 19 lines in plugin.py, for one process only, and it breaks none of the 318 cases of test_changes, test_order, test_reruns and test_plan. (1) In its own words it changes nothing for pytest-stress or pytest-loop --seconds: in a later pass all earlier waves are over, so a failure there still blocks nothing. To catch that takes a second rule (a wave's test may not start once a later wave has begun). That ends every such run after its first pass, contradicts the user's decision that pytest-loop --seconds is right, and breaks three cases of test_changes. (2) It also replaces the limit on run loops of a plugin's own. Runs in which the waves do not hold, and which pass today without a word, end with an error, also where nothing fails: pytest-asyncio-cooperative with the message and exit code 4, pytest-robotframework in one process and pytest-parallel --tests-per-worker with an internal error, of which that of pytest-robotframework quotes the message. (3) With pytest-asyncio-cooperative the error comes after the body of the later test has run, since that plugin calls the hook only when the coroutine is done. (4) A test run inside one of an earlier wave becomes a failure of the outer test, which then blocks rightly. Points 1 to 3 are missing in the text.
+
+Rule: Item 28 line 735: 'an error when a test starts before the waves before its own are over, in place of the limit above on a failure that comes once a later wave has run ... it has not been tried, and what it would mean for a plugin that runs the list of the tests several times is open as well.'
+
+Evidence: F/agents/asked/alt1 (the alternative) and alt2 (with the second rule), projects p4c/stress, p4c/coop, p4c/coop2, p4c/inside, p3/robot, p3/par. stress: tree and alt1 '1 failed, 5 passed'; alt2 '3 passed' and then 'ERROR: test_a.py::test_create: a plugin runs this test of wave 'setup' after wave 'late' has begun'. coop2 with nothing failing: tree '2 passed' with the main test first; alt1 'ERROR: test_b.py::test_main: a plugin runs this test of wave 'main' before wave 'setup' is over'. robot on alt1: 'INTERNALERROR> ... - test_a_late.py::test_l: a plugin runs this test of wave 'late' before wave 'setup' is over'. alt1: '318 passed'. alt2 on tests/test_changes.py: '3 failed, 202 passed' (test_run_loop_that_gives_each_test_another_node_id_before_it_starts_it_is_no_error and two cases of test_stop_does_not_reach_the_failed_test_when_a_plugin_runs_it_once_more).
+
+Repair: Put these results into line 735 before the user is asked. The choice is then: leave the limits (nothing changes); the first form (about 19 lines, runs with the three plugins end with an error instead of running in the wrong order); not the second rule, which contradicts a decision.
+
+Verdict: confirmed. Item 735 says that the alternative has not been tried and gives it as a replacement of the limit on late failures. It does nothing for a list that runs several times, and more elsewhere. The user needs that before he is asked.
+
+## A6 A failed test that the runner of buildkite-test-collector runs again now ends as 'skipped' where it passed with 0.2.1, because the groups of earlier collections stay known; the changelog does not say so
+
+Place: src/pytest_waves/classify.py:65 (with_earlier), used at src/pytest_waves/plugin.py:290; docs/design/pytest-waves-architecture-open-items.md:717; CHANGELOG.md:10 (for the user, certain, run)
+
+What: No rule promises that the groups of an earlier collection stay known in the run. Without it the new error would end the runner's retries, so something was needed. But it changes a result for users of 0.2.1. Batch test_b.py (wave main) fails, batch test_a.py (wave setup) fails, then both are retried and would pass. 0.2.1 and bb9cd80 report 'passed, passed'. The tree reports test_a passed and test_b 'skipped: wave main is blocked: wave setup failed', although setup's own retry has passed. A failed test that ends as skipped is what the same commit repairs for the stop (CHANGELOG line 10). By concept 5.2 the block is defensible. It is the implementer's choice, though, recorded in half a sentence of item 28, and not put to the user.
+
+Rule: CLAUDE.md: 'A change to the public interface, or to behavior that users see, adds an entry to the unreleased section at the top of CHANGELOG.md in the same commit' and 'Do not add behavior that has no basis in the concept document or in a settled decision. If the implementation needs such behavior, the user decides.'
+
+Evidence: F/agents/asked/p3/bk2: python3 -I tools/bk.py F/STATE/src PROJECT 1 test_b.py test_a.py (the real runner 1.11.0 against a local stand-in for bktec). rel and d3, third batch: 'passed | test_b.py, passed | test_a.py', '2 failed, 2 passed'. tree: 'skipped | test_b.py, passed | test_a.py', 'SKIPPED plugin.py:427: wave 'main' is blocked: wave 'setup' failed', '2 failed, 1 passed, 1 skipped'.
+
+Repair: List it under the decisions of the hand-over with its alternative (the block, like the stop, does not reach a test that has failed itself), and add a sentence to the changelog's entry on the runner.
+
+Verdict: confirmed. A result that users of the runner see has changed (passed before, skipped now), it rests on the implementer's choice, and only half a sentence of item 717 has it.
+
+## A7 pytest-cleanslate: the facts are right, but the text leaves out what decides the question: with --cleanslate the waves of the modules were never read
+
+Place: docs/design/pytest-waves-architecture-open-items.md:717 (last three sentences); src/pytest_waves/classify.py:712 (text of the error) (for the user, certain, run)
+
+What: Tried: in one process every run with --cleanslate ends with the error before the first test where it passed on 0.2.1 and bb9cd80; --no-waves helps; after a failed test that plugin runs no later module, with --no-waves as well. All as the text says. Missing: (1) The plugin puts one stand-in for each module into the list, which has none of the module's markers. So with 0.2.1 every module was in waves_default (without it: 'the test has no wave marker and waves_default is not set'), a module of wave setup ran after one of main, and a failed setup test did not block. An exception keeps such runs passing in which the waves are ignored without a word, which is the reason why limits were rejected in line 716. The waves hold only where a hook marks the stand-ins, for example by path. (2) With -n the plugin itself ends with an internal error, with --no-waves too, so the exception matters in one process only. (3) The error tells such a user to use pytest_collection_modifyitems or anyio_mode, which cannot help; only the changelog names --no-waves. The exception on a copy: four changed lines and about ten new ones in plugin.py (a wrapper of pytest_runtestloop that notes the outer test, no comparison there, its tests count for that one). None of 318 cases of four test files breaks.
+
+Rule: Item 28 line 717: 'Whether pytest-cleanslate is to be an exception is a point for the user. Such an exception would be a rule of its own: a run loop that begins inside a test is not compared, and its tests count for that one.'
+
+Evidence: F/agents/asked/p4a, p4a2, p4a3 with run/proj.sh STATE plugins -p pytest_cleanslate.plugin --cleanslate -v. p4a: rel '4 passed', tree 'ERROR: test_a.py::test_a1: a hook put this test into the run ...', copy F/agents/asked/exca '4 passed'. p4a2 -o waves_default=main on rel and exca: 'test_a_main PASSED, test_z_setup PASSED, test_fails FAILED, test_zz_main PASSED', '1 failed, 3 passed' (test_fails is in wave setup). p4a -n 2: rel, rel --no-waves and exca 'INTERNALERROR> AssertionError: ('test_a.py::test_a.py', <WorkerController gw0>)'. exca: test_changes, test_order, test_reruns, test_plan '318 passed'.
+
+Repair: Add points 1 and 2 to line 717 before the user is asked. If the error stays, name --no-waves in its text for a plugin that collects while the tests run.
+
+Verdict: confirmed. The facts of the text are right, but it leaves out what the user needs for the question: with that plugin the waves were never applied, so an exception would keep a run that ignores them.
+
+## A8 Fifth ending of item 26: the facts hold, and the first option is two lines that break no test of tests/test_parallel.py; the text does not say so
+
+Place: docs/design/pytest-waves-architecture-open-items.md:639 (options at :638); src/pytest_waves/scheduler.py:147 (schedule) (for the user, certain, run)
+
+What: Seven tests in four modules, three waves, a session that collects twice, -n 2, twelve runs each. No end in 2 (0.2.1), 6 (bb9cd80), 3 (tree) and 1 (tree, lowest versions). All others ended with 'Unexpectedly no active workers available', exit code 3, after 10 to 12 passed (the text says 11). A run that does not end stops after the first two tests, as described. With --no-waves: '7 passed' in 12 of 12, which the text does not say. First option ('if self._unfinished is not None: return' at the start of schedule, two lines): '7 passed' in 12 of 12 with the latest and 12 of 12 with the lowest versions. Second option (an error in add_node_collection when a worker sends its list again, two lines): exit code 4, 'no tests ran', in 12 of 12, for runs that are right with --no-waves. Neither breaks a case of tests/test_parallel.py. No plugin of the fifty makes a worker collect more than once, and the runner of buildkite-test-collector refuses -n. A second list that differs still ends with 'collected different tests' under the first option.
+
+Rule: Item 26 line 639: 'The decision stays until the user takes it up again; that a run can wait without end is a point for the user.'
+
+Evidence: F/agents/asked/p4b with tools/many.py 12 20 STATE ENV -n 2 -q; the counts are in F/agents/asked/out/item26.txt and item26-options.txt. Copies F/agents/asked/opt1 and opt2; tests/test_parallel.py on both: every case passed. opt2: 'ERROR: worker gw0 has sent its tests twice ...'.
+
+Repair: Give the user the cost (two lines, the docstring of schedule, architecture section 4 and item 26, one test) with the recommendation of the first option. Add the result of --no-waves, and '10 to 12 passed' for '11 passed'.
+
+Verdict: confirmed. The text has no result with --no-waves, '11 passed' is one of several, and what the first option costs is missing. That a run can wait without end is a point for the user, who needs both.
+
+## A9 The exemption from the stop also changes runs that repeat the list of tests, which neither the changelog nor item 28 says
+
+Place: src/pytest_waves/plugin.py:428; CHANGELOG.md:10; docs/design/pytest-waves-architecture-open-items.md:717 (document missing, certain, run)
+
+What: Both texts speak only of a plugin that runs a failed test once more, such as the runner of buildkite-test-collector. With pytest-stress --seconds, 0.2.1 skips the whole stopped group in every later pass. The tree runs the failed test again in every pass, alone, while the tests of its group before it, on which it can rest, are skipped. In the project the failed test then passes: the same test is reported as failed and as passed. By the words of concept 5.6 (the 'remaining tests' do not run) that can be right, but it is a change that users of 0.2.1 see. pytest-loop --loop 2, pytest-retry, pytest-rerunfailures, pytest-rerun-all and --looponfail give the same as before. flaky gives the same without a subtest; with a failed subtest its retry now runs where it was skipped.
+
+Rule: CLAUDE.md: 'A change to the public interface, or to behavior that users see, adds an entry to the unreleased section at the top of CHANGELOG.md in the same commit.'
+
+Evidence: F/agents/asked/p3/loops: run/proj.sh STATE plugins -p pytest_stress.pytest_stress --seconds 1 --delay 1 -v. rel: second pass 'test_1 SKIPPED, test_2 SKIPPED, test_3 SKIPPED', '1 failed, 1 passed, 6 skipped'. tree: 'test_1 SKIPPED, test_2 PASSED, test_3 SKIPPED', '1 failed, 2 passed, 5 skipped'.
+
+Repair: One sentence in the changelog's entry and in item 28 line 717, and the exemption among the decisions that the hand-over asks the user to confirm.
+
+Verdict: confirmed. The changelog line speaks of a plugin that runs a failed test once more, and items 717 and 728 say nothing of a list that runs again. A user of 0.2.1 sees the change.
+
+## A10 The commit message says that the changelog, README and concept have the words that the user read; the block shows it for none of them exactly
+
+Place: commit message of f983d62, seventh point; CHANGELOG.md:10, 13, 14, 15 (minor, certain, run)
+
+What: Section 4.1 of the block has words for README lines 62 to 64 and concept lines 184, 185 and 263 only. All seven quotations are in the tree word for word. It has none for the changelog, whose four new entries are the author's. And 4.1 itself says that the review narrowed the words of the public documents since the user read them. Item 28 line 716 says it correctly. In the same message, 'A report with an unknown node id counts for the test that is running' leaves out that this holds only for a report that pytest made for a test, as item 28 line 715 says.
+
+Rule: Commit message: 'README, concept 5.4 and 7.1 and the changelog have the words that the user read'. Block 4.1: 'the words of the public documents, which the review has made narrower since the user read them'.
+
+Evidence: F/agents/asked/words.py: README 62 (twice), 63, 64 and concept 184, 185, 263 'verbatim in the line: True'; no quotation of 4.1 is in CHANGELOG.md.
+
+Repair: If the commit is not pushed yet, change the sentence to 'README and concept 5.4 and 7.1 have the words of the block'. Otherwise say it in the hand-over.
+
+Verdict: confirmed. Section 4.1 of the block has words for README 62 to 64 and concept 184, 185 and 263, none for the changelog, and says that the review narrowed them since the user read them. The message also leaves out that a report with an unknown node id counts so only if pytest made it for a test (item 715).
+
+## A11 What 1.11 asks to run on the last form of the code is recorded nowhere in the tree
+
+Place: docs/design/pytest-waves-architecture-open-items.md:714-717 (asked and not done, suspected, run)
+
+What: 1.11 asks for new random projects, those of hooks.py, and by hand, 'for the record', schemathesis 4.36.5, anyio 4.16.0 and pytest-loop 1.0.13 with pytest 9.0.0 and --seconds, on the last form of the code. Item 28 has what the old code and the trial gave, and for the new code only what the review of about 30 plugins showed. The hand-over may still bring it. The results themselves are right: I ran all of them on the tree.
+
+Rule: Block 1.11: 'On the last form of the code, once more: ... and by hand, for the record, schemathesis 4.36.5 with a schema from a fixture, anyio 4.16.0 with a hook that adds its marker, and pytest-loop 1.0.13 with pytest 9.0.0 and --seconds.'
+
+Evidence: grep for 4.36.5, anyio 4.16.0 and pytest-loop 1.0.13 in docs/design: only sentences on 322bc21, bb9cd80 and the decisions. My runs: hooks.py with seeds 77001 to 77060, '120 runs, 1 left out, 0 otherwise than the model'; the schemathesis and anyio cases of cases.py as expected; pytest-loop --seconds with pytest 9.0.0 '1 failed, 2 passed, 5 skipped'.
+
+Repair: One line in item 28 under 'What was built', with versions and results, if the hand-over does not have it.
+
+Verdict: confirmed. The three runs of 1.11 with the new code are nowhere in the tree. The block says 'for the record' and not where; the hand-over can bring them, and nothing in the documents is false without them.
+
+## Covered
+
+PART 1, the words of 4.1. Compared by program with README 62 (both places), 63, 64 and concept 184, 185, 263: all seven are verbatim and in the asked place. No other line of README or concept changed against a50797e.
+
+PART 2, cases.py with F/tree/src.
+- Latest versions: 213 runs, 0 differ from what expected.txt gives for the trial (outcomes, exit codes, bodies, errors, report.waves).
+- pytest-xdist 3.8.0: 213 runs, 0 differ.
+- pytest 9.0.0 with pytest-xdist 3.8.0, PYTHONHASHSEED 0 and 1: 213 runs each, 0 differ.
+- The comparison itself was checked against the lines of bb9cd80: 151 differ.
+- tests/test_changes.py with the lowest versions and hash seeds 3 and 41: 205 passed each.
+- hooks.py with 60 new seeds in both ways: 0 of 119 otherwise than the model.
+
+DEMANDS
+- 1.1 done, except for several collections (A2): plugin.py compare :316, before :342, module-level pytest_runtestloop.
+- 1.2 done: _end :362, pytest_testnodedown, scheduler _plan :307.
+- 1.3 done in another way: a dict by id() that keeps the object, and the error in an implementation of its own.
+- 1.4 done: _test, scheduler add_report and mark_test_complete.
+- 1.5 done: _Around.pytest_runtest_logreport, _put_attribute.
+- 1.6 done: classify.py:703. 1.7 done: classify.py:712, 721.
+- 1.8 done, by reading: every kind of case of expected.txt has a test in test_changes.py or test_node_ids.py, with the stand-in for pytest-xdist 3.8.0 at test_changes.py:98-105. The 67 breaches were mapped to entries by name, not run.
+- 1.9 done. The two removed tests of test_whole.py have projects that are now the error. The entry at bb9cd80 line 5192 is still noticed (test_classes_of_one_node_id_in_two_files_are_one_group_without_a_copy_of_either_file). The entry on the skip has another change, as asked. 'scheduler does not note the start of an attempt' stays with a parallel test.
+- 1.10 done: all named architecture lines but the row on Node.name changed, and the new facts have rows of their own (151, 154, 159, 166, 173); items 359, 601, 605, 623, 713 to 717; changelog 13, 14, 15.
+- 1.11: see A11.
+- 1.12 done: items 719 to 734, the alternative at 735.
+- 4.1 done: items 714 and 716, with date and rejected alternatives.
+- 4.2 done: item 737, with 553, 678 and 681 changed.
+- First part: 2.2 is in 714, 2.3 in 713 with the note at 605, 2.5 in 736 with the note at 359.
+
+PART 3
+- _failed: in its words the repair of concept 5.6 ('the remaining tests'), but it reaches too far (A1) and shows elsewhere (A9).
+- with_earlier: a new behaviour, for the user (A6).
+- Comparison for each collection: a new behaviour against the decision (A2).
+- Second tryfirst pytest_runtest_protocol: only structure. pytest-asyncio-concurrent 0.5.2 gives the same on 0.2.1, bb9cd80, a50797e and the tree, with and without a failure.
+- Run on several states: pytest-loop --loop 2, pytest-rerunfailures, flaky, pytest-retry, pytest-rerun-all, pytest-stress, --looponfail (first a failure, then repaired, then the next wave broken: 0.2.1 and the tree the same).
+
+PART 4: all three points tried on copies, see A5, A7, A8.
+
+PART 5, found true:
+- 1,067 entries, 83 more.
+- Item 28 line 717 on pytest-asyncio-concurrent, on the runner (the retry was skipped on bb9cd80) and on pytest-cleanslate in one process.
+- Item 28 line 736: with --reruns 1 --rerun-except ValueError the teardown report has no waves on 322bc21 and bb9cd80 and has it on the tree, also with -n 1.
+- Item 28 line 715 on reports without waves, by reading.
+Found false: A3 and A10.
+
+## Not reached
+
+- The whole suite and the mutation check were not run (forbidden). The 67 breaches were compared with the entries by name only, not run.
+- The two forms of the alternative, the exception for pytest-cleanslate and the options of item 26 were tried against four test files, or tests/test_parallel.py, not against all; the alternative and the exception not with the lowest versions.
+- pytest-rerun-all was not tried with pytest 9.1, where by the source it should behave as with 9.0.
+- That the implementer's review ran 'about 30 plugins', and what the user has read of the changelog, cannot be checked from the tree.
+- What the real bktec does with a retried test that is reported as skipped is not known here; the runner was driven by a local stand-in.
+- 'Found besides' in item 28 was checked only for pytest-robotframework.

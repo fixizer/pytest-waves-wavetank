@@ -1,0 +1,244 @@
+Report of `entries` on the commit for points 7 to 9 (f983d62, 2645f3e), with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at f983d62, F/base a50797e, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## E1 Two entries are noticed by no test any more, so the full check would end with two survivors
+
+Place: F/tree/tests/mutation_check.py:4538 and :4653; the cause is F/tree/src/pytest_waves/scheduler.py:192 (entry, certain, run)
+
+What: The new line `self._started.add(test)` in `add_report` puts a test among the started ones with each of its reports. Entry 4538 ("test between two of its attempts taken for one that has not started, so that a crash there gives no crash item") discards the test at the report with the outcome "rerun"; the teardown's report comes right after that one (in the stand-in of tests/test_reruns.py as in pytest-rerunfailures 16.7) and adds it again. Entry 4653 ("crash in the second attempt of a test gives no crash item") takes the test out at its second start; the report of the subtest that passes in that attempt adds it again before the crash. In both cases the crash item is right, and both cases of test_worker_crash_at_a_test_that_is_run_again_fails_that_test (tests/test_reruns.py:454) pass with the broken copies. On a50797e each of the two cases noticed its entry. The commit adapted the text of the first entry and left the second; 1.9 of the block names only the entry at 3657 of bb9cd80 as one that no test notices. A full check of this commit (about 1970 minutes) ends with both as SURVIVED.
+
+Rule: CLAUDE.md line 20: "A stage is finished only when those tests pass and the mutation check below has been run, with every undetected change handled." Line 25: "When you change the code, update the script's list to match".
+
+Evidence: Entries applied to copies of F/tree/src and run against F/tree/tests. 4538: tests/test_reruns.py 61 passed; test_parallel, test_changes, test_stop, test_reports, test_failure 378 passed. 4653: test_reruns (whole), test_changes, and test_parallel -k "crash or goes_down or rerun or attempt or again or copy or once_more": 144 passed. The same two entries of F/base on F/base/src with F/base/tests/test_reruns.py -k crash: 1 failed, 2 passed each, [between the attempts] for the first and [in the second attempt] for the second: {'test_a.py::test_1': 'failed, rerun'}. No other test file has a test that is run again. Logs: F/agents/entries/out/sum_base.txt, sum_rep.txt.
+
+Repair: Tried, each noticed again and the test green without the entry: in the new text of 4538 `if report.when == "teardown":` in place of `if report.outcome == "rerun":` ([between the attempts] fails); for 4653 put the block with `os._exit(1)` in the project of tests/test_reruns.py:454 before `with subtests.test("one")`, so that no report of the second attempt has come when the worker crashes ([in the second attempt] fails).
+
+Verdict: confirmed. A full check of about 1970 minutes would end with two survivors. The new `self._started.add(test)` in add_report puts the test back among the started ones before the crash, in both cases.
+
+## E2 The setup report of a test that runs says that pytest-waves skipped it
+
+Place: F/tree/src/pytest_waves/plugin.py:474 (the notes are set at 426 and 433) (wrong behaviour, certain, run)
+
+What: The note of a skip is kept under the node id and is never taken back, while `_failed` goes by the object. Two tests of a stopping group may have one node id (two cases of stacked parametrize as here, or --keep-duplicates). The first fails, the stop skips the second, which leaves the note under their common node id. When a plugin then runs the first once more (pytest-stress 1.0.1 with --seconds, the runner of buildkite-test-collector), the stop leaves it alone since it has failed, it runs, and its setup report has `skip` "stopped" with the test itself as the cause, though the test passes its setup and runs. Before this commit the first report took the note, and a report never said so of a test that ran.
+
+Rule: README.md line 84: "`"skip"`: `None`, except on the setup report of a test that pytest-waves skips". docs/design/pytest-waves-architecture.md line 74: "a skip, which is None except on the setup report of a test that pytest-waves skips".
+
+Evidence: Folder F/agents/entries/p/stress; `F/run/proj.sh tree plugins -p pytest_stress.pytest_stress --seconds 1 -s -q --tb=no -rs`. Loop # 2 on the commit: "test_a.py::test_x[a-b-c] setup passed skip=stopped", "F", "test_a.py::test_x[a-b-c] call failed skip=None". On F/base in the same place: "s", "test_a.py::test_x[a-b-c] setup skipped skip=stopped" (the test was skipped, and the report was right). Without any plugin but one of the project that runs the failed tests again: F/agents/entries/tree/tests/test_extra.py::test_test_that_runs_has_no_skip_of_another_with_its_node_id fails on the commit with ('setup', 'passed', 'stopped') != ('setup', 'passed', None), in the environments latest, low311 and x380.
+
+Repair: Tried: `self._skips.pop(test, None)` right after `test = self._test_of(item)` in pytest_runtest_setup (plugin.py:413). With it the test named passes, and so do test_changes, test_reports, test_reruns and test_stop (330 passed). With the test and an entry that takes the line out.
+
+Verdict: confirmed. Same defect as S1, reached by pytest-stress as well.
+
+## E3 The stop no longer reaches a test whose failure was taken back and that passed when it was run again
+
+Place: F/tree/src/pytest_waves/plugin.py:501-502 and :428 (regression, certain, run)
+
+What: `_failed` is a second record of the failures beside `Failures`, and a report with the outcome "rerun" takes a failure back only in the latter. pytest logs a failed subtest at once as a failure of its test; a test that fails so in its first attempt and passes in the second (pytest-rerunfailures --reruns 1) therefore stays in `_failed`, although its failure counts for nothing any more. When another test then stops the group and a plugin runs the list again (pytest-stress --seconds), this test runs, though it has not failed and is one of the remaining tests of a stopped group. A test that passes at once is skipped in the same place (that is the rule of the two entries at mutation_check.py:225 ff.). On a50797e this one was skipped too.
+
+Rule: docs/design/pytest-waves-architecture.md line 68: "The stop uses the failures that the wave state uses (failed or error, setup and teardown included; skips and expected failures not, and not a failure of an attempt that is run again), not a copy of that rule". README.md line 56: "the group's remaining tests are reported as skipped".
+
+Evidence: Folder F/agents/entries/p/taken_back; `F/run/proj.sh tree plugins -p pytest_rerunfailures -p pytest_stress.pytest_stress --reruns 1 --seconds 1 -s -q --tb=no -rs`. Loop # 1 on both commits: test_1 failed (subtest), rerun, passed; test_2 rerun, failed. Loop # 2 on the commit: "test_a.py::test_1 setup passed skip=None", "test_a.py::test_1 call passed skip=None"; on F/base: "s", "test_a.py::test_1 setup skipped skip=stopped". Without plugins: tests/test_extra.py::test_stop_reaches_a_test_whose_failure_was_taken_back in agents/entries/tree: ['passed', 'passed', 'passed'] == ['passed', 'passed', 'skipped'] fails with the source of the commit and passes with that of F/base.
+
+Repair: Tried: note at pytest_runtest_logstart whether the test is in `_failed` already, and at a report of the running test with the outcome "rerun" discard its id() if it was not. With this and the repair of E2 all my 25 tests and the 330 of test_changes, test_reruns, test_stop and test_reports pass. The alternative is a limit in item 28, which the user would have to decide, since the two sentences promise the skip.
+
+Verdict: confirmed. _failed is a second record of the failures beside Failures, and a report 'rerun' takes a failure back only there. Architecture 68 says that the stop uses the failures of the wave state, 'not a failure of an attempt that is run again', and 'not a copy of that rule'. Base skips such a test.
+
+## E4 No test holds that a test may get the node id of another test of its own group
+
+Place: F/tree/src/pytest_waves/plugin.py:338; F/tree/tests/test_changes.py:352 (KEEPS) (rule without a test, certain, run)
+
+What: With `item.nodeid != test` in place of `groups[item.nodeid] != groups[test]` every other known node id is an error before the run loop, also where a hook exchanges the node ids of two tests of one group, which the documents allow. No test notices it, and no entry has it: the cases that keep running give a test no node id of another test. The project that shows it is that of tests/test_changes.py with a pytest_collection_finish that does put(items[0], "test_a.py::test_a2"); put(items[1], "test_a.py::test_a1"). On the commit all tests pass in the four ways to run; with the change the run ends with exit code 4, "test_a.py::test_a2: this test is not in a place of its group".
+
+Rule: README.md line 62: a configuration error comes "when, before the run loop begins, it gives one a node id that no test of its group has", so not when a test of its group has it.
+
+Evidence: The change alone: tests/test_changes.py -k "before_any_test or in_their_places or run_no_test or modifyitems" 64 passed. Together with eleven other changes of this list in one copy (E5 to E12 but for the key of E8 and the second of E12): 764 passed in test_changes, test_node_ids, test_state, test_parallel, test_failure, test_reruns, test_reports, test_stop, test_plan, test_order, test_classification, test_collection_errors, test_files, test_configuration and test_channel, and 54 passed in the fitting tests of test_whole (called COMB-A below; F/agents/entries/out/sum_comb.txt). My test_test_may_get_the_node_id_of_another_test_of_its_group (agents/entries/tree/tests/test_extra.py) passes on the commit in four ways to run; 4 failed with the change.
+
+Repair: One more case in KEEPS: "the node ids of two tests of a group for each other": (f'put(items[0], "{A2}")\nput(items[1], "{A1}")', []), and the entry.
+
+Verdict: confirmed. README 62 calls it an error only where no test of the group has the node id. No case gives two tests of one group each other's node ids.
+
+## E5 What a report counts for that is not one of the running test is held in the controller for no test of the run
+
+Place: F/tree/src/pytest_waves/scheduler.py:190 and :193; F/tree/tests/test_changes.py:964 (Outside) (rule without a test, certain, run)
+
+What: Two changes survive. (a) `else: return` in place of `elif self.classification is None or test not in self.classification.groups: return`: a failed report that a plugin makes in the controller for a test of the run counts for nothing, and the tests of the later waves run. (b) `if sent is not None:` in place of `if sent:`: a failed report that a worker sends when all its tests have ended, as from a check in pytest_sessionfinish, ends the run with an internal error (exit code 3) instead of counting. The plugin `Outside` in the tests logs only a report of something that is no test, and the tests at test_changes.py:904 and :935, which log one of a test of the run, run sequentially only.
+
+Rule: docs/design/pytest-waves-architecture.md line 89: "Any other report, that of a worker crash or one that a plugin makes in the controller, counts for the test that was classified under its node id". docs/design/pytest-waves-architecture-open-items.md line 719: "a report with the node id of the test that the worker ran last is reported and counts, as from a check in `pytest_sessionfinish`".
+
+Evidence: Each change alone: 421 passed in test_changes, test_reruns, test_failure, test_stop, test_parallel; both in COMB-A (see E4): 764 and 54 passed. My tests in F/agents/entries/tree/tests/test_extra.py pass on the commit and fail with the change: with (a) test_report_that_a_plugin_of_the_run_makes_for_a_test_counts_for_it[parallel], {'passed'} == {'skipped'} for the tests of the later wave; with (b) test_report_that_a_worker_makes_once_its_tests_have_run_is_one_of_the_last_test, INTERNALERROR in the output.
+
+Repair: These two tests and an entry for each: a plugin of the run whose pytest_runtest_logfinish logs a failed TestReport of test_a1, both ways to run; a pytest_sessionfinish of the worker that logs a failed teardown report of its last test, with -n 1.
+
+Verdict: confirmed. (a) is D7. (b): item 719 says that a report under the node id of the worker's last test counts, as from pytest_sessionfinish; no test has it, so an internal error there goes unnoticed.
+
+## E6 No test holds that a failed test whose wave is blocked by then is skipped when it is run again
+
+Place: F/tree/src/pytest_waves/plugin.py:424-429 (rule without a test, certain, run)
+
+What: With `if id(item) in self._failed: return` before the look at the block instead of after it, a failed test runs again in a wave that has been blocked in the meantime. No test and no entry has this order. Project F/agents/entries/p/blocked_again collects test_b.py (wave main) and runs it, then test_a.py (wave setup), then runs the failed tests once more, as the runner of buildkite-test-collector does. On the commit: test_b1 failed, test_a1 failed, test_b1 skipped with "wave 'main' is blocked: wave 'setup' failed", test_a1 failed. With the change test_b1 is 'failed, failed'.
+
+Rule: docs/design/pytest-waves-architecture-open-items.md line 717: "A failed test whose wave has been blocked in the meantime is skipped when it is run again, as every test of a blocked wave."
+
+Evidence: The change alone: 131 passed in test_changes, test_stop and test_reruns -k "stop or once_more or attempt"; in COMB-A (see E4) 764 and 54 passed. My test_failed_test_whose_wave_is_blocked_by_then_is_skipped_when_it_runs_again (agents/entries/tree/tests/test_extra.py) passes on the commit, 1 failed with the change.
+
+Repair: That test, and the entry with the two blocks exchanged.
+
+Verdict: confirmed. Item 717 states that such a test is skipped; no test and no entry has this order of the checks.
+
+## E7 In a session that collects more than once, no test holds the stop and the marks of a group of the last collection
+
+Place: F/tree/src/pytest_waves/classify.py:70; F/tree/tests/test_changes.py:1146 and :1164 (rule without a test, certain, run)
+
+What: `stops=earlier.stops` in place of `earlier.stops | self.stops` survives, and so does `wholes=earlier.wholes`. With the first, no group of the second or a later batch stops at its first failure, and the plan does not mark such a group; with the second the plan lacks the mark of a whole group of a later batch. The two entries at mutation_check.py:811 and :817 take out the side of the earlier collection only, and both tests look only at the group of test_a.py, which is in the first batch.
+
+Rule: README.md line 56: with stop_on_failure "the group's remaining tests are reported as skipped". docs/design/pytest-waves-architecture.md line 257 says of the test of these sessions: "which stops a group of the first batch as well and has the marks of its groups in the plan"; "as well" is what no test holds.
+
+Evidence: Each change alone: 7 passed (tests/test_changes.py -k "batch or collects or collection_of_a_session"); both in COMB-A (see E4) 764 and 54 passed. My tests in agents/entries/tree/tests/test_extra.py pass on the commit; with the first change test_group_of_the_last_batch_stops ('passed' == 'skipped') and test_plan_has_the_marks_of_a_group_of_the_last_batch fail (2 failed), with the second the latter (1 failed, 1 passed).
+
+Repair: These two tests, or the group of the last batch in the two that exist, and an entry for each side.
+
+Verdict: confirmed. The two entries take out the side of the earlier collection only, and both tests look only at the group of test_a.py.
+
+## E8 Two selected tests with one node id whose groups differ by the key alone, or by the kind alone, are tried by no test
+
+Place: F/tree/src/pytest_waves/classify.py:172; F/tree/tests/test_node_ids.py:551-593 (rule without a test, certain, run)
+
+What: The comparison without the key (`group._replace(key="")` on both sides) survives, and so does the one without the kind. The only case with two groups in one wave (the named group 'mine' and the module's group 'test_m.py') differs in both. With the first change, two cases of stacked parametrize with one node id, one with wave_group("mine") and one with wave_group("yours"), are no error: the run ends with exit code 0, 'passed, passed', and both count for the group of the first.
+
+Rule: README.md line 62: a configuration error comes for "two selected tests with the same node id in different groups or waves". Block bb9cd80-after-handover-2.txt, 1.6: "a node id that already has another group is the error".
+
+Evidence: Each change alone: 10 passed (tests/test_node_ids.py -k "two_tests or test_with"). The kind in COMB-A (see E4) 764 and 54 passed; the key with three others in one copy 463 passed in test_changes, test_node_ids, test_reports, test_stop, test_failure, test_classification, test_plan and test_reruns, and alone 68 passed in the fitting tests of test_whole with test_node_ids and test_classification. My test_two_groups_that_differ_by_the_key_or_the_kind_alone (agents/entries/tree/tests/test_extra.py) passes on the commit, 2 failed with each change.
+
+Repair: Two more cases in CASES of test_node_ids.py: `mine` and `yours`; a group named "test_m.py" beside the module's group. An entry for each.
+
+Verdict: confirmed. README 62 says 'in different groups'; the only case with two groups in one wave differs in kind and key at once.
+
+## E9 No test holds that the innermost test is the one that runs
+
+Place: F/tree/src/pytest_waves/plugin.py:573; F/tree/tests/test_changes.py:1114 (rule without a test, certain, run)
+
+What: With `run.running or item` in place of `item` the outer test stays the running one while a plugin runs another inside it. A failed report of the inner test that has another node id then counts for the outer test and its wave. The test at 1114 looks only at what comes after the inner test has ended. The project that shows it: a wrapper of pytest_runtest_protocol of test_b1 (wave main) runs test_a1 (wave setup) once more, which has another node id by then and fails. On the commit wave setup has failed and blocks main (test_b1 is skipped); with the change the failure is one of test_b1, and wave setup has none.
+
+Rule: docs/design/pytest-waves-architecture.md line 88: "The test that runs is the one whose protocol is running, the innermost where a plugin runs one inside another".
+
+Evidence: The change alone: 18 passed (tests/test_changes.py -k "inside or runs or goes_on"); in COMB-A (see E4) 764 and 54 passed. My test_report_of_a_test_that_runs_inside_another_counts_for_the_inner_one (agents/entries/tree/tests/test_extra.py) passes on the commit, 1 failed with the change.
+
+Repair: That test and the entry.
+
+Verdict: confirmed. Architecture 88 says 'the innermost'; the test at 1114 looks only at what comes after the inner test.
+
+## E10 That the stop does not reach the failed test itself is held only for a failure in the call under the test's own node id
+
+Place: F/tree/src/pytest_waves/plugin.py:501; F/tree/tests/test_changes.py (test_stop_does_not_reach_the_failed_test_when_a_plugin_runs_it_once_more) (rule without a test, certain, run)
+
+What: Two changes survive. (a) `... and report.when == "call"`: a test that has failed in its setup or teardown is skipped by its own stop when a plugin runs it once more ('error, skipped'; the commit gives 'error, passed'). (b) `self.running.nodeid == report.nodeid` in place of `self._test_of(self.running) == test`: so is a failed test whose report a hook gave another node id ('failed, skipped'; the commit gives 'failed, failed').
+
+Rule: docs/design/pytest-waves-architecture.md line 68: "(failed or error, setup and teardown included", "the stop does not reach the test itself", and "a failure counts for the test that made it, and for its group, also where a hook has given the test or the report another node id".
+
+Evidence: Alone: (a) 131 passed, (b) 132 passed in test_changes, test_stop and test_reruns -k "stop or once_more or attempt"; both in COMB-A (see E4) 764 and 54 passed. My tests in agents/entries/tree/tests/test_extra.py pass on the commit: test_stop_does_not_reach_a_test_that_failed_in_its_setup, 2 failed with (a); test_stop_does_not_reach_a_test_whose_report_has_another_node_id, 1 failed with (b).
+
+Repair: These tests and an entry for each.
+
+Verdict: confirmed. Architecture 68 says 'setup and teardown included' and 'also where a hook has given the test or the report another node id'. The test fails in the body only, under its own node id.
+
+## E11 No test holds that the first error names the first test whose wave is not known
+
+Place: F/tree/src/pytest_waves/plugin.py:333-335; F/tree/tests/test_changes.py:224 (NEW) (rule without a test, certain, run)
+
+What: With the notes gone through from the last to the first (`reversed(notes)` for the first error only) the error names the last test whose wave is not known. Every case of the test has only one such test. A project whose hook puts two new tests in the place of the last two gets the other name, sequentially and in parallel. For the second error the tests notice the same change (8 failed), but there is no entry (E13).
+
+Rule: docs/design/pytest-waves-architecture.md line 84: "each names the first test that it holds for". Block bb9cd80-after-handover-2.txt, 1.1: "The error names the first test that has such a node id".
+
+Evidence: The change alone: 43 passed in tests/test_changes.py -k "before_any_test or modifyitems"; in COMB-A (see E4) 764 and 54 passed. My test_error_names_the_first_test_whose_wave_is_not_known (agents/entries/tree/tests/test_extra.py), which replaces the last two tests by test_c.py::test_x and test_c.py::test_y and expects the first name, passes on the commit, 2 failed with the change.
+
+Repair: That test, or two new tests in one case of NEW, and the entry.
+
+Verdict: confirmed. Same as D10.
+
+## E12 No test holds the test of an earlier collection with another node id, nor the stop of a test that has the node id of another group's test
+
+Place: F/tree/src/pytest_waves/plugin.py:301 and :430; F/tree/tests/mutation_check.py:740 (rule without a test, certain, run)
+
+What: Two changes survive. (a) `self._tests = {...}` in place of `self._tests.update(...)` at 301: a test of an earlier collection that a hook gave another node id is not known when a plugin runs it again, and the run ends with the configuration error. (b) The group of the stop by the present node id, `self.classification.groups.get(item.nodeid, self.classification.groups[test])`: a test that has got the node id of a test of another group after the start runs although its own group has stopped. The entry at 740 changes the verdict and the stop at once, and for a node id that is known the tests notice only the verdict.
+
+Rule: docs/design/pytest-waves-architecture.md line 83: "The verdict, the stop of its group, the skip and the attribute of its reports go by that node id", and "the tests and the groups of an earlier collection stay known".
+
+Evidence: (a) alone 7 passed (-k "batch or collects or collection_of_a_session"), in COMB-A (see E4) 764 and 54 passed. (b) alone 64 passed, with three others in one copy 463 passed in test_changes, test_node_ids, test_reports, test_stop, test_failure, test_classification, test_plan and test_reruns. My tests in agents/entries/tree/tests/test_extra.py pass on the commit: test_failed_test_of_an_earlier_collection_with_another_node_id_is_known_when_it_runs_again, 1 failed with (a); test_stop_goes_by_the_group_of_the_test_and_not_of_the_node_id_that_it_has, ['test_a1', 'test_a2'] == ['test_a1'], with (b).
+
+Repair: Both tests and an entry for each.
+
+Verdict: confirmed. Architecture 83 states both. The entry at 740 changes verdict and stop at once, and the tests notice only the verdict.
+
+## E13 Rules of 1.1, 1.2 and 1.5 of the block that a test holds have no entry
+
+Place: F/tree/tests/mutation_check.py:514-620 (entry, certain, run)
+
+What: The list has no entry for these rules, though a test notices the change that breaks each: (1) the places of a group hold no more of its tests than it had there; (2) the second error names the first such test; (3) a worker compares when its run loop begins; (4) one process compares when its run loop begins (the two entries on what a worker compares at the first start are about that place only); (5) the counting stays in the plain hook, after a conftest that changes the outcome. Without an entry the check does not notice when the test of the rule goes, as happened with E1.
+
+Rule: Block bb9cd80-after-handover-2.txt, 1.8: "One entry at least for each rule of 1.1 to 1.6." The rules: 1.1 "each at most as often as it had tests there"; 1.2 "every worker makes these two comparisons at the same places"; 1.5 "The counting stays in the plain hook where it is".
+
+Evidence: My changes, each alone: (1) 4 failed, test_test_that_is_not_in_a_place_of_its_group_ends_the_run_before_any_test[each test twice-...]; (2) 8 failed, the same test with [the other way round-...] and others; (3) 7 failed, test_test_whose_wave_is_not_known_ends_the_run_before_any_test[another node id for a test-two workers, after they have sent their lists] and others; (4) 3 failed, the same test [another node id for a test-sequential]; (5) 1 failed, test_outcome_that_a_hook_changes_before_the_report_is_logged_counts[sequential]. All 1067 entries were gone through by program for the lines that these changes touch: none of them makes one of these changes. Logs: agents/entries/out/sum_own1.txt and sum_own2.txt.
+
+Repair: These five entries; the texts are M83, M80, M30, M31 and M90 in F/agents/entries/jobs_own.py and jobs_own2.py.
+
+Verdict: confirmed. 1.8 of the block asks for an entry for each rule. I read the entries on the comparison: one takes the first comparison out everywhere, none lets a group have more places than it had, none names the last test in the second error, none takes the comparison from one process or from the workers alone, none moves the counting.
+
+## E14 Two entries on the order of block and stop break further rules than their own
+
+Place: F/tree/tests/mutation_check.py:191 and :203 (entry, certain, run)
+
+What: The entry at 191 ("stop of a group checked before the missing verdict and the block") was not adapted: its new text still has `self.classification.groups[item.nodeid]` and `self._skips[item.nodeid]` and no look into `_failed`. A test that has another node id ends in a KeyError with it, so tests of another rule notice the entry, and its own test could go without a word of the check. The new text of the entry at 203 ("stop of a group checked before the block") leaves out `if id(item) in self._failed: return`, which is the rule of the entry at 225, so all tests of that rule notice this one as well.
+
+Rule: Docstring of tests/mutation_check.py, lines 7-8: "Every entry of MUTATIONS is one small change to the implementation that breaks one rule of pytest-waves."
+
+Evidence: 191 on tests/test_changes.py: 4 failed, 109 passed, among them test_tests_are_compared_once_more_when_the_first_one_starts[another node id for the first test-...] with "KeyError: 'sub/test_a.py::test_a1[x]'" at plugin.py:417 of the copy. 203 on tests/test_changes.py: 6 failed, 192 passed, all of them cases of test_stop_does_not_reach_the_failed_test_when_a_plugin_runs_it_once_more. The test of the rule of 203 in tests/test_stop.py, test_test_of_a_blocked_wave_keeps_the_block_as_its_reason_when_its_group_has_stopped, notices it too. Log: agents/entries/out/sum_e8.txt.
+
+Repair: Not run: in both new texts `groups[test]` and `self._skips[test]`, and `failed = self._failures.first(group) if group in self.classification.stops and id(item) not in self._failed else None`.
+
+Verdict: confirmed. Both break more than their name says: 191 by the node id (KeyError) and by leaving out the look into _failed, 203 by the latter. So the tests of other rules notice them, and their own could go.
+
+## E15 The name of the entry at 6138 says a rule that the commit has taken away
+
+Place: F/tree/tests/mutation_check.py:6138 (entry, certain, run)
+
+What: "of two selected tests with one node id only the last has its group checked": since 1.6 two such tests are always in one group, so there are no two groups of which one could go unchecked. What the change does now is that the first of the two tests counts as left out, and a run of everything is refused for a group with no_partial_selection. The test that noticed the old rule was removed by the commit; the entry is noticed by another test for this other rule.
+
+Rule: Block bb9cd80-after-handover-2.txt, 1.9: "look at 5192" (the line of this entry in bb9cd80). Docstring of tests/mutation_check.py: each entry "breaks one rule of pytest-waves"; section 1 of the task: the entry breaks the rule that its name says.
+
+Evidence: On F/tree test_classes_of_one_node_id_in_two_files_are_one_group_without_a_copy_of_either_file notices it: a run of all tests ends with "group 'suite' ... allows no partial selection ... leaves out suite::test_1, suite::test_2". On F/base test_module_is_checked_beside_a_test_of_another_group_with_the_node_id_of_one_of_its_tests noticed it, and this test is not in F/tree any more.
+
+Repair: Name it "of two selected tests with one node id the first counts as left out".
+
+Verdict: confirmed. Two selected tests with one node id are always in one group now (classify.py:172), so no group can go unchecked; the change makes the first of the two count as left out.
+
+## E16 Not every statement on the changes after the collection is exercised by the tests, as the document says
+
+Place: F/tree/docs/design/pytest-waves-architecture.md:81 (document false, certain, run)
+
+What: The paragraph says that the tests with this name exercise every statement below it. At least these statements below it can be broken while all these tests pass: line 83, the stop of its group goes by the node id under which the test was classified, and the tests of an earlier collection stay known (E12); line 84, each error names the first test that it holds for, for the first error (E11); line 88, the innermost test is the one that runs (E9); line 89, a report that a plugin makes in the controller counts for the test that was classified under its node id (E5).
+
+Rule: docs/design/pytest-waves-architecture.md line 81: "exercise every statement below unless it says otherwise", given there as what "verified by running" means; CLAUDE.md, "Statements marked 'verified from source' ... Confirm them with functional tests".
+
+Evidence: The changes of E5, E9, E11 and the first of E12 in one copy (COMB-A): 764 passed in 15 test files, test_changes.py among them, and 54 in test_whole. The second of E12 with three others: 463 passed in 8 files. Logs: F/agents/entries/out/sum_comb.txt and sum_own4.txt.
+
+Repair: The tests of E5, E9, E11 and E12 make the sentence true; without them the sentence has to say which statements were not run.
+
+Verdict: confirmed. Architecture 81 says that the tests exercise every statement below; those of E12 and T1 (line 83), E11 (84), T11 (85), E9 and T8 (88) and D7 (89) can each be broken without a failing test.
+
+## Covered
+
+Everything ran with F/run in copies below F/agents/entries (environment latest unless said otherwise); F/tree was not changed. `python -B tests/mutation_list.py` on the commit: 1067 entries, each applies exactly once.
+
+Part 1. All 90 new entries and the 36 changed ones were applied to copies by program and run against the tests that could notice them, and I read why the tests fail. Each is noticed for the rule in its name but for those of E1, E14 and E15. The one on a worker's start whose test ends in a crash in one case fails for its rule in another; the entries on the interruption of a hanging run and on internal errors say so in their names. I also ran 69 unchanged entries on the stop, the reports, the crash item, reruns and the wave state, since the new lines could have taken their effect: all are noticed but the one at 4653 (E1).
+
+Part 2. Of the seven that went, two (the skip noted for the first attempt only, blocked and stopped) are equivalent now, since the note stays; the note that is read and not taken, the collection errors that stop the plan and the start of an attempt have other entries; two are equivalent through 1.6. The other single entries of 1.9 have the new text and are noticed, but for 5192 (E15) and what E1 says.
+
+Part 3. Beside the survivors in the findings, these own changes are noticed: the order of the last collection only, `_failed` by node id, the test completed by the running one alone or by node id alone, the comparison at the loop in one process only or in the workers only, the second error with the last test, more tests in the places than the group had, the counting before all other hooks, the note renewed under the present node id, a late test that is found and not kept, the verdict alone by the present node id. Survivors that break no promise of a document, so no findings: which collection's order a test without a note gets when it is in both, a shallow copy of the note of a skip, the running test set before the comparison at the first start, the kind of a file group in the text of the error on two groups.
+My 25 tests in agents/entries/tree/tests/test_extra.py: 23 pass on the commit (also with low311 and x380) and each fails with the change it is for; two fail on the commit (E2, E3) and pass with the repairs.
+
+Part 4. All 67 breaches: each has an entry of the list with its rule, and a test of the repository notices each.
+
+## Not reached
+
+No full check. The survivors were run against all test files of the fifteen named in E4, but of test_whole.py only against the 54 to 68 tests that fit. Of the entries on whole-group selection only 153, 337, 425, 427, 434, 440, 444, 445, 849 and 854 (by index) were run again, five of them (337, 425, 434, 440, 444) with two test names only, which allows no conclusion. The unchanged entries on ordering, the plan, collection errors, the distribution of the tests and the channel were not run (indices 0, 1, 34-39, 129-135, 482-497, 503-525 without 504, 526-593 without 527, 610-613, 626-628). The entries and the changes ran with the latest versions only; low311 and x380 only with my own tests, nothing with the development versions of pytest-xdist and pytest. The new texts that E14 proposes were not run.

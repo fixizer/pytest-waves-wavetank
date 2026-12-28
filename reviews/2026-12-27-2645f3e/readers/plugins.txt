@@ -1,0 +1,86 @@
+Report of `plugins` on the commit for points 7 to 9 (f983d62, 2645f3e), with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at f983d62, F/base a50797e, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## P1 With -n and -x, a waiting test of a later wave is reported as an error ("pytest-waves malfunction") where a conftest below the root directory runs each test itself in a tryfirst pytest_runtest_protocol
+
+Place: src/pytest_waves/plugin.py:373-390 (_Run.pytest_runtest_protocol); it belongs into _Around.pytest_runtest_protocol_start, plugin.py:579-587 (wrong behaviour, certain, run)
+
+What: The implementation that leaves out a test released by the shutdown command without a verdict is still registered with _Run in pytest_configure. A conftest that pytest loads only while it collects is registered later, so its tryfirst pytest_runtest_protocol is called first. If that hook runs each test itself and returns True (as pytest-forked does), the parked test of the later wave reaches the setup without a verdict, and pytest-waves reports it as an error, a second failure that is none. Scenario: waves = setup main; sub/test_a.py (setup) fails, sub/test_b.py (main) passes; sub/conftest.py has such a hook; -n 2 -x. Result: `1 failed, 1 error`, with `ERROR sub/test_b.py::test_b - Failed: wave 'main' has no verdict, so the test ...` and `stopping after 2 failures`. Expected: `1 failed`. The body of the test does not run. With the hook plain instead of tryfirst the result is right. No regression: base and rel do the same. But this commit introduced _Around for exactly this order and moved only the error for a new test there. By reading, the same holds for an object with such a hook that a plugin registers in its own pytest_configure after that of pytest-waves; among the installed plugins only pytest-cleanslate --cleanslate does so, and that run ends with the configuration error anyway. After a worker crash (no -x) no such error is reported (tried).
+
+Rule: Architecture line 126: "A test released by the shutdown command has no next item; it is not run and not reported." Concept 5.4 (line 184): "Tests that do not run because pytest itself stopped the run (`-x`, `--maxfail`, a user interrupt) [...] are not reported, just as in plain pytest". Architecture line 90 gives the reason for _Around: "pytest registers a conftest below the root directory only when it collects that directory. So these come before those of every conftest". The limit in item 28 (line 734) names only hooks registered once the collection is over or in a later collection.
+
+Evidence: Project: F/agents/plugins/mal. `F/run/proj.sh tree latest -n 2 -x -q --tb=line`: `FAILED sub/test_a.py::test_a - assert False` / `ERROR sub/test_b.py::test_b - Failed: wave 'main' has no verdict, so the test...` / `stopping after 2 failures` / `1 failed, 1 error`; the same with base and rel. With my repaired copy (agents/plugins/fix/src): `1 failed`. Found by the random projects as well: `python3 run.py tree latest n2 SEED 1` in agents/plugins/rand, seeds 162, 270, 1402. As a test: test_waiting_test_is_not_reported_where_a_conftest_file_runs_each_test_itself in agents/plugins/tree/tests/test_parallel.py fails on f983d62 with latest and with low311, and passes with the repair. With the repair, `tests/test_parallel.py tests/test_changes.py`: 289 passed.
+
+Repair: Make _Run.pytest_runtest_protocol a plain method (leave_out) and call it from _Around.pytest_runtest_protocol_start(self, item, nextitem): `self._run.start(item); return self._run.leave_out(item, nextitem)`. Add the test above and bring the entry "test released by the shutdown command left out after other runtest hooks" up to date. The helper WAIT_BEFORE_THE_VERDICT_IS_READ (tests/test_parallel.py:920-929) relies on the present order, so it then has to wait in a tryfirst WRAPPER of the hook. Tried with the repair and the entry "verdicts written after pytest-xdist has shut the workers down": with the helper as it is, the entry is no longer detected (9 passed); with the wrapper it is (2 failed), and without the entry all pass (9 passed).
+
+Verdict: confirmed. Breaks architecture 126 and concept 184; nothing records it. It is older than this commit, but the object that this commit made for the order of the hooks is where it belongs, and the repair is small.
+
+## P2 In parallel, where a hook moves tests inside their group after the worker has sent its list, a crash is reported for another test of the group or for none; since this commit also for a test that never ran
+
+Place: docs/design/pytest-waves-architecture.md:89; src/pytest_waves/scheduler.py:171-197 (add_report, with its docstring) and 244-270 (crash_item); no such limit at docs/design/pytest-waves-architecture-open-items.md:722 (document false, certain, run)
+
+What: By the decision of 2026-12-26 a test may change places inside its group after the collection, and such a run is no error, also with -n. But the scheduler knows the running test by its place in the list that the worker sent before the hook changed the order, so a report of the test that runs counts for the one that stood in its place. Wave, group, blocking and stop stay right, since both are in one group; only the crash is wrong. Scenario: group test_1, test_2, test_3 in wave setup; a plain pytest_collection_finish of the root conftest (or a wrapper of pytest_runtestloop) puts test_2 first; -n 1. (a) The worker goes down in the body of test_2: tree reports `FAILED test_a.py::test_1 - worker 'gw0' crashed while running 'test_a.py::test_1'`, though test_1 never started; base and rel gave the error `worker gw0 went down with no test running on it`. (b) It goes down in the setup of test_2: `went down with no test running on it` in tree, base and rel. (c) It goes down in test_1, now second: test_2, which has passed, is reported as crashed, in all three. With --no-waves pytest-xdist names the same wrong test. The recorded limit speaks only of a test that got another node id.
+
+Rule: Architecture line 89: "A report of a worker counts for the first test that the worker has not finished, whatever node id it has, and the test has started with it: a worker sends only the reports of the test that it runs, and in their order". README line 76: "The running test is reported as failed and not run again [...]; an error is reported for the worker if no test was running." Concept 5.5: "the test that was running is reported as failed and the run ends. Tests that did not run are not reported".
+
+Evidence: Project: F/agents/plugins/place, `bash go.sh` (WHERE=loop for the run loop, E=low311 for the lowest versions, both with the same results). For `the tests run as test_2,test_1,test_3; the worker goes down in test_2:body`: tree `1 failed | FAILED test_a.py::test_1 | worker 'gw0' crashed while running 'test_a.py::test_1'`; base and rel `1 error | worker gw0 went down with no test running on it`; none (--no-waves) `FAILED test_a.py::test_1`. Found by the random projects with crashes, seeds 32004 and 32060 (profile crash, -n 2).
+
+Repair: Record it as a limit in item 28 beside the one on the node id at the start (line 722): with -n, where a hook moves tests inside their group after the worker has sent its list, a crash is reported for the test that stood in that place, or as "no test running", with --no-waves for the wrong test as well. In architecture line 89 and in the docstring of add_report, say that the report counts for the test that stood in that place in the worker's list, which is one of the same group. I see no small repair in the code (thought through, not tried): the controller gets only the node id, so it cannot tell a moved test from one that got the node id of another test of its group.
+
+Verdict: confirmed. Same as S4, with the three moments told apart; all three came out so.
+
+## P3 Item 28 says that a run of pytest-rerun-all ends with the error; with pytest 9.2.0 it does not
+
+Place: docs/design/pytest-waves-architecture-open-items.md:717 (document false, certain, run)
+
+What: The plugin gives its copies a node id by setting `item._nodeid`. Up to pytest 9.1 that is the node id. pytest 9.2.0 keeps it in `_id`, so the assignment has no effect: the copies keep the node ids of their tests, pytest-waves knows them by these, and the run passes with the right waves on every report. So the sentence holds with pytest 9.0.0 and not with the latest version. The item says itself that this was read in the source and tried with a stand-in hook, not with the plugin.
+
+Rule: Item 28, line 717: "And pytest-rerun-all 0.1.1 puts copies of the tests, with node ids of their own, at the end of the list while the tests run: the run ends with the error once the first copy starts (read in its source, and tried with a hook that does the same)." and "The other two run new tests, so their runs end with the error, as decided."
+
+Evidence: F/agents/plugins/plug, `STATES=tree,base,none MODES=one python3 plug.py "^old-rerun-all-flaky" "^rerun-all-flaky"` (--rerun-iter 2). pytest 9.2.0: tree, base and none each `exit [0] | 12 passed`, reports of tree and base alike. pytest 9.0.0: tree `exit [4] | 6 passed`, `ERROR: test_a.py::test_s1[run1]: a hook put this test into the run, or gave it this node id, after pytest-waves had read the tests ...`; base and none `12 passed` (in base the copies had no waves). With -n 2 each test runs once in every state. Source: pytest_rerun_all/plugin.py, _prepare_next_item (`item._nodeid = ...`).
+
+Repair: Say in line 717 that this holds where pytest keeps the node id in `_nodeid` (tried with 9.0.0), and that with 9.2.0 the copies keep the node ids of their tests and run as these.
+
+Verdict: confirmed. Same as S5.
+
+## Covered
+
+Everything is in F/agents/plugins (results in logs/).
+
+1. RANDOM PROJECTS (rand/, own generator and own model of the rules)
+Contents: all kinds of groups, stop_on_failure, waves_continue_on_failure, parametrize, classes, subtests. Hooks reorder, copy, remove, add, rename or exchange tests at about ten moments. Reports are renamed, made anew, turned or added; tests are rerun; -x and --maxfail are used.
+Compared: every report (node id, phase, outcome, wave, group, skip, cause, and that the first hook sees the attribute; in parallel also in the workers), the bodies that ran and their order, and the exit code.
+- One process: about 2,015 runs on latest, 200 on low311, 148 on dev.
+- -n 2: 423 runs on latest plus 56 with a worker crash, 34 on low311, 28 on dev.
+- All runs other than the model were looked into. What remains is P1 (3 runs) and P2 (2 runs). The rest were errors of my model, pytest's own behaviour (its count of failed subtests by node id) or a recorded limit.
+- Not seen outside the recorded limits: an internal error that pytest alone has not, a test that ran though blocked or stopped, a failure that blocks nothing, a lost test, a configuration error without a forbidden change, a report without waves or with wrong ones.
+
+2. PROJECTS WHOSE HOOKS CHANGE NOTHING (plain/), tree against base
+- About 130 on latest and 60 on low311 in one process, 40 with -n 2.
+- 0 differ in reports, exit code, terminal output and JUnit file (times, worker names and line numbers of plugin.py normalised).
+- 12 projects without any setting of pytest-waves, with the plugin against `-p no:waves`: 0 differ.
+
+3. REAL PLUGINS (plug/), a failing test in the first wave and a stopping group
+- Same in tree, base and rel, waves block and groups stop, in one process and with -n 2: rerunfailures, retry, flaky, repeat, flakefinder, run-parallel, asyncio, trio, tornado, anyio with its marker in the file or anyio_mode=auto, robotframework, cleanslate without its option. forked works only with pytest 9.0.0 (with 9.2.0 it fails in every state).
+- Same in tree and base, one process: order, ordering, randomly, random-order, dependency, split, shard, testmon, group-by-class, html, json-report, reportlog, junitxml, instafail, sugar, allure, timeout, cov, check, subtests, describe, bdd, hypothesis, regressions, markdown-docs, playwright, mypy, ruff; doctestplus with the same documented error in both. Of these also with -n 2: randomly, testmon, html, json-report, reportlog, junitxml, instafail, sugar, timeout, check, subtests, playwright.
+- --dist loadgroup with xdist_group marks on latest, x380, low311 and dev: same.
+- Differences that the documents name: anyio with a marker from a hook and cleanslate --cleanslate end with the configuration error.
+- The runner of buildkite-test-collector (against a stub, 9 scenarios): right inside each batch, a failed test runs again; waves in the wrong order of batches run, as recorded.
+- Recorded limits seen as described: asyncio-cooperative, robotframework with its own file order, a run loop before that of pytest-xdist.
+- pytest-parallel with 2 workers or 2 threads runs the waves at the same time, so nothing blocks, in tree and base alike. Item 28 covers this in general (own run loop) but does not name the plugin.
+- Only to mention: with pytest-stress --seconds the failed test of a stopped group now runs again in every later pass (tree `141 failed, 1 passed, 704 skipped`, base `1 failed, 1 passed, 1282 skipped`). This follows from the decision that a stop does not reach the failed test; no document names this effect.
+- Hand-written conftests in one process and with -n 2 (renamed reports, turned outcomes, shouldstop, pytest.exit, SystemExit, KeyboardInterrupt, odd parametrize ids, duplicates, nested sessions): right, and the renamed reports that base missed or that ended it with KeyError are right in tree.
+
+4. pytest-loop AND schemathesis
+- pytest-loop --seconds with pytest 9.0.0, one process: waves block, the group stops, every report has the right waves and cause in both passes (`2 failed, 1 passed, 9 skipped`); base and rel blocked nothing and had no waves. With pytest 9.2.0 the plugin fails by itself (`no attribute '_nodeid'`), also with --no-waves.
+- schemathesis 4.36.5 with a schema from a fixture, one process and -n 2: `1 failed, 2 passed, 4 skipped` in both, subtest reports with the right waves and causes, also with waves_continue_on_failure and with --reruns 1; base and rel blocked nothing in one process and ended with KeyError with -n 2.
+
+## Not reached
+
+- django and twisted are not installed in the plugin environment, so they were not run.
+- Not usable with -n by themselves, in every state: pytest-loop (no test runs), asyncio-concurrent (internal error), asyncio-cooperative (assertion of pytest-xdist). pytest-parallel was tried only in one process.
+- The order and report plugins were compared with base only, not with rel. With -n 2 these were not run: order, ordering, random-order, dependency, split, shard, group-by-class, allure, cov, describe, bdd, hypothesis, regressions, markdown-docs, mypy, ruff, doctestplus.
+- Random runs with -n 2 on low311 (34) and dev (28) are few. In the crash profile no plugin reruns tests and there is no -x.
+- The generator leaves out what the documents record as limits, whole-group selection together with a change before the check, and a few combinations that my model does not cover (subtests with reruns, copies of a test whose node id has changed, extra reports together with changed node ids).
+- P1 was not tried with an interrupt of the controller. Its repair was tried only with tests/test_parallel.py and tests/test_changes.py on latest, not with the mutation list beyond the one entry named.

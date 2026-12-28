@@ -1,0 +1,8 @@
+What the one who tried to refute the findings on f983d62 found besides.
+
+F is the folder of the review: F/tree is the clone at f983d62, F/base a50797e, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+
+
+All paths below are in F/agents/verify. (1) The repairs of S1, D1, E3, S3, A2 and P1 in one copy (fixall/src): test_stop, test_reruns, test_reports, test_parallel, test_node_ids and test_plan 305 passed; in test_changes and test_state only the four cases fail that assert the joined list of A2. My own tests give the same with the lowest versions. These repairs change lines that entries hold (191, 203, 225 and the one after it, 382, and those on plugin.py:338 and 501), and E10 and E14 touch the same lines, so do them together. (2) The repair that A2 itself proposes (compare with the last order alone) also ends a right run in which a plugin has the session collect something and then puts its own tests back; the form 'tests of more than one collection in the list' does not. (3) pytest-loop 1.0.13 with --seconds and pytest 9.2.0 ends with an internal error of its own in every state (AttributeError on _nodeid), so what the documents say of it can be tried only with an older pytest (I used 9.0.0). (4) My tests for the rules without a test (D4, D7, D10, E4 to E12, T1, T3, T8, T11) are in tree/tests/test_mine.py and test_mine2.py, the one for E1 in test_mine3.py, the checks of T4 and T5 in test_changes_both.py, and the changes that they notice in tools/muts.py. (5) Not got to: Windows itself (T15), pytest-parallel (A5), the exception for pytest-cleanslate (A7), the second option of item 26 (A8), and tests/test_whole.py with my changes: that they survive there as well is the readers' word.
+

@@ -1,0 +1,126 @@
+Report of `a4-text`, who compared the last changes but one of the block and of findings.md with the documents and the runs. All of its findings
+are taken in. W/y1 is e93d8dd, W/y16 the patch in an earlier form.
+
+Report of `a4-text`: the changed words of the block (`W/block/audit-4.txt`; line numbers are of that file) and of the page (`W/block/audit-4-findings.md`).
+
+W is W, M is W/agents/a4-text. My projects are in M/p. They run with `M/s/lim.sh PROJECT STATE ENV HOW ARG...`, or with `M/s/plug.sh PROJECT STATE ARG...` for the environment with the plugins. "Patch" is W/y16 (99df9d8), "the form before" is W/y14 (8dd1ff4), e93 is W/y1. "Certain" means that I ran it and tried to refute it.
+
+**In short**
+- I found no error in the code of the patch and no wrong count, and the named lines fit.
+- One changed sentence is false, and it is one the user is to be told (1).
+- Some sentences on the limits say too little or can be read the wrong way round (2 to 6).
+- One sentence of the page is out of date (7). The rest is small.
+
+**1. Limit (e) comes with three plugins that 1.1 itself names, so "no plugin is known that does any of them" is false**
+- Place: line 32, the bracket.
+- Goes against: "These end a run whose order is right ... (no plugin is known that does any of them; the reviewer tells the user)".
+- Evidence: three runs in which no body and no fixture ran out of the order, and which passed before.
+  - pytest-asyncio-concurrent 0.5.2. An async test is in setup, and late has one test that is not async and has the mark `skip`. `plug.sh conc3 y16 -p pytest_asyncio_concurrent.plugin -W ignore`: 0.2.1, e93 and `--no-waves` give exit 0, "1 passed, 1 skipped". The patch gives exit 4, "test_a_setup.py::test_s1: this test of wave 'setup' starts after a test of wave 'late'".
+  - pytest-robotframework 4.7.0 in one process. All tests of test_a_late.py have the mark `skip`; then come test_b_setup.py and test_c_main.py. `plug.sh robot y16 -p xdist.plugin -p pytest_robotframework._internal.pytest.plugin`: e93 and `--no-waves` give exit 0, "2 passed, 1 skipped". The patch gives exit 3 with the error for test_a_late.py::test_l1.
+  - pytest-asyncio-cooperative 0.40.0. One of the two async tests of setup has the mark `skip`. `plug.sh coop y16 -p pytest_asyncio_cooperative.plugin --max-asyncio-tasks 1`: e93 gives exit 0, "3 passed, 1 skipped", bodies s1, m1, l1. The patch gives exit 4 after "1 passed", "test_m1: this test of wave 'main' starts while tests of wave 'setup' have not run yet".
+- Lines 21 to 23 name these endings already, so only the bracket is wrong. But the user would not learn that such a run ends although nothing was out of the order.
+- Certain. Rare: all tests that are out of the order have to be skipped, as by `skipif` on one machine.
+- Repair, for the bracket: "(no plugin is known that does (a) to (d) or (f). (e) comes with plugins named above, where every test that is out of the order is skipped, as by `skipif` on one machine: with pytest-asyncio-concurrent where those are the tests of the later waves that are not async, with pytest-robotframework where they are those of a file whose name comes too early, and with pytest-asyncio-cooperative where they are tests of an earlier wave. Such a run passed and ends now with exit code 4, or 3 with pytest-robotframework (tried). The reviewer tells the user)".
+
+**2. Limit (e) names too few tests**
+- Place: line 32, "without it one with `unittest.skip`, whose setup passes and which pytest skips in its call".
+- a) Two more kinds have a setup that passes and a body that never begins: a doctest whose examples all have `+SKIP`, and a test to which a fixture adds the mark `xfail(run=False)`.
+  - `WHICH=late_doc.sample` (or `test_added`, `test_unittest`) with `lim.sh e y16 latest alone --doctest-modules . late_doc.py`: exit 4 each, and e93 exit 0. low311 and pymain give the same.
+  - `unittest.skip` on a class (`WHICH=test_unittest_class`) is of this kind with pytest 9.0.0 only (low311: exit 4). With 9.2.0 and pytest's main branch the skip comes in the setup (exit 0).
+  - The added mark does it with a real plugin too, pytest-asyncio-concurrent (`plug.sh conc2 ...`): e93 exit 0, "2 passed, 1 xfailed"; patch exit 4.
+- b) A skipped test of an EARLIER wave that is taken up late ends the run without the hook as well, also with the mark `skip`. It stands in `session.items` when the next wave begins.
+  - `WHICH=test_skip AT=end lim.sh early y16 latest alone` (a loop with `runtestprotocol`): e93 exit 0, "5 passed, 1 skipped, 1 xfailed"; patch exit 4 after "1 passed, 1 xfailed". With `hook` in place of `alone` it is the same. The third run of 1 is of this shape.
+- Certain. Rare.
+- Repair: "(e) a test that is skipped, where a plugin takes it up out of the order: with the hook any such test (also one that a hook leaves out by returning True); without it one of an earlier wave as long as it stands in `session.items`, and one whose setup passes and that is skipped in its call before its body begins, as a method with `unittest.skip` (with pytest 9.0 also one of a class with it), a doctest whose examples all have `+SKIP`, or a test to which a fixture gives the mark `xfail(run=False)`;".
+
+**3. A seventh shape that ends a right run is missing in (a) to (f)**
+- Place: line 32. Line 14 has the reason: "A test whose protocol ends with an exception before the report of its teardown is made ... has not run".
+- What is missing: a run loop that goes on in the order of the waves after such an exception.
+- Evidence: M/p/own. A tryfirst hook runs the body itself, the failure leaves the hook, the loop notes it and goes on. `lim.sh own y16 latest own`: e93 exit 0, all six bodies run; patch exit 4 at test_m1, "starts while tests of wave 'setup' have not run yet".
+- In the matrix of `a3-code` these are 6 of the false errors (`hook_own`, callskip and callfail), with both forms. So the page's "Each is of a shape that 1.1 of the block names" (line 227) is true for them only through line 14.
+- Certain. Rare: I know no plugin that does it. (pytest-robotframework goes on as well, but its run ends with an internal error then in any case.)
+- Repair: "(g) one that goes on after the protocol of a test has ended with an exception before the report of its teardown, as where a hook runs the test in a way of its own and lets its failure out: that test has not run (above)."
+
+**4. "is skipped by one of its fixtures": since the last change this is so for a fixture that calls `pytest.xfail` as well**
+- Place: line 32, "The others"; line 31 (729), "and that is skipped"; page, lines 225 to 228.
+- Evidence:
+  - M/p/conc2 with the module fixtures `(server, known)`, where `known` calls `pytest.xfail`: the form before gives exit 4. The patch gives exit 0, "2 passed, 1 xfailed", and `server` of a test of setup starts after the body of main.
+  - The matrix of 882 pairs, run again with the patch (M/log/mx-*.txt): 78 false errors in place of 89, and 26 wrong orders that pass in place of 19. The 7 new ones are this shape.
+  - For 729: M/p/conc with `BREAK=1 LATE=xfail` (the mark `xfail(run=False)`): "1 failed, 1 passed, 1 xfailed". Main runs although setup failed, on e93 and on the patch.
+- Certain. Rare.
+- Repair:
+  - Line 32: "a test that is not in the hook and whose setup one of its fixtures ends with `pytest.skip` or `pytest.xfail`, which does not count as started, though ...".
+  - 729: "and whose setup is skipped or ends with `pytest.xfail`".
+  - Page, at the end of line 228: "With the last form it is 78 and 26: a test whose fixture ends the setup with `pytest.xfail` does not count as started any more either (7), as the block says."
+
+**5. Limit (d) can be read the wrong way round**
+- Place: line 32, "but for that of a setup that was skipped: the test counts as started". It reads as if the test counted as started where its setup was skipped. It also leaves out that only a report of the setup or the call does it, and that a `pytest.xfail` in the setup is excepted too (line 13 says both).
+- Evidence: M/p/lim, `d-*`. Exit 4: a report of a setup that passed or failed, of a call (passed, skipped, xfailed, failed), and of all three phases. Exit 0: a report of a setup that was skipped or xfailed, and of the teardown alone.
+- The runs are certain; the wording is a matter of how it is read.
+- Repair: "(d) a plugin that has pytest make the report of the setup or of the call of a test that it does not run, as for a result that it has kept: the test counts as started, unless that report is one of a setup that was skipped or ended with `pytest.xfail`;".
+
+**6. 2.1, "a place for all of them", can be read as the tests of the earlier collection alone**
+- Place: line 44, "unless one of the collections has a place for all of them". Read so, the exception would always hold, since a collection has a place for its own tests. The docstring of `compare` has it right: "for all of the tests".
+- Evidence: M/p/twocoll. "db then app", the first collection and then the second: exit 4, though the first has a place for all of its own. "all then db", app of the first behind db of the second: exit 0.
+- Certain.
+- Repair: "unless one of the collections has a place for all the tests of the run;".
+
+**7. Page, line 13: "All runs with the patch are with its last form, but for those of the readers" is not so for the random projects**
+- Place: line 13, and lines 217 to 224.
+- Evidence: the last form is of 09:52 (99df9d8).
+  - Older than that are the 3,040 (W/logs/rand14, 09:12 to 09:16), the 400 (wild15, 09:17) and the 240 (par15, 09:22).
+  - With the last form there are 600 against the model (diff16: 3 x 160 with the latest versions, 120 with the lowest, 0 bad) and 120 of the odd ones (wild16, seeds 92000 and 92060), with the same results as the form before.
+- Certain.
+- Repair:
+  - End of line 13: "and most of the random projects".
+  - Line 217: "3,040 random projects in one process with the form before the last one, and 600 with the last one (480 with the latest versions, 120 with the lowest), against a model of the rule ...".
+  - At the 400: "with the form before the last one; 120 others end in the same way with both forms".
+  - At the 240: "with the form before the last one (what changed since then is in the sequential run alone)".
+
+**8. The endings of pytest-asyncio-concurrent have an exception now**
+- Place: line 22, "exit code 4 where a wave after that of an async test has a test that is not async, or where one group of the plugin has tests of two waves"; the same in 5.5 (line 83).
+- Goes against: the page's row `not-run` (exit 0), and line 31, "that is no error ... (tried with a group of pytest-asyncio-concurrent that has tests of two waves ...)".
+- Evidence: `not-run` with the patch gives "3 passed, 1 xfailed". M/p/conc with `LATE=skip` (one group with tests of setup and of late) gives exit 0, "2 passed, 1 skipped".
+- Certain.
+- Repair, in both places: "(but not where the async test that comes out of the order is skipped before its body, as with the marks `skip` and `xfail(run=False)`)".
+
+**9. The docstring of `pytest_runtest_logreport` lacks the teardown**
+- Place: W/y16/src/pytest_waves/plugin.py:595, "has run once a plugin logs its call, or a setup that did not pass".
+- Goes against: the code (`report.when != "setup" or not report.passed`), line 15 of the block, and the test `test_test_has_run_once_a_plugin_reports_its_call_its_teardown_or_a_setup_that_did_not_pass`. All three count a teardown too.
+- Certain.
+- Repair: "once a plugin logs its call or its teardown, or a setup that did not pass".
+
+**10. Small ones, in words**
+- a. Line 13, "(pytest makes the report of such an xfail one of a skip only in a wrapper that comes later ...)" is hard to read. Proposed: "(Only a wrapper of pytest that comes after that of pytest-waves turns the report of such an xfail into one of a skip, so the code looks at the exception.)"
+- b. Line 32, "The others:" does not say where they go. Proposed, if they are meant for line 724: "The others go to line 724:".
+- c. Lines 30 and 31, "the limits below" and "with the limits": in the architecture document nothing stands "below". Proposed: "what the new limits (the last bullet but one of 1.1) or line 729 of the open items say", and "with those new limits".
+- d. Line 31 (724), "without a report of pytest": by line 13 this is now "without a report of pytest of its setup or its call". A test of which pytest makes only the report of the teardown passes unnoticed (matrix, `td_only`, 9 cases).
+- e. Line 18, "as in `pytest_sessionstart`": "for instance in `pytest_sessionstart`".
+- f. If the two reports of this round are published too, "five more" and "three" (line 3; page, lines 5 and 6) become six and four. If the patch changes once more, "the form before the last one" (page, line 226; heads of readers/last-code.txt and last-text.txt) is no longer right.
+
+## Checked
+- **Limits**, each tried on the patch and right but for the above:
+  - (a) seven ways, also with `pytest_deselected`. The run is right again once the test is out of `session.items`, or its skip or call is logged.
+  - (b) with the test in and out of `session.items`; right once its call is logged.
+  - (c) a process for each file: logged at the end exit 4, logged at once exit 0.
+  - (d) eleven kinds.
+  - (e) fifteen kinds: with the hook all end with the error; without it see 2.
+  - (f) a plain implementation, tryfirst or not, the early test with the hook or without: exit 4. As a wrapper: exit 0 in all four.
+- **Other sentences of 1.1:** line 14 (a wrapper that raises before the test, and one that raises after it), line 18 (a late wrapper, tryfirst and not) and line 31 on 729 (without the skipped late test, main is blocked).
+- **2.1:** eight cases with two collections.
+- **Named lines:** architecture 91, 209, 227, 228, 233, 242, 255 and open items 56 to 61, 724, 727 to 732, 737, 738, 771 fit. The quotation of item 4 is in line 61.
+- **Page rows:** `not-run` on 0.2.1, bb9cd80, e93 and the patch gives "3 passed, 1 xfailed" (the form before: exit 4). `cooperative` and `concurrent` with `-n 2` give exit 3 on all four states and with `--no-waves`.
+- **Counts:**
+  - 2,159 tests in 0dd2d3e and 2,358 in the patch.
+  - 1,112 and 1,211 entries, each applies exactly once; 107 new, 31 changed, 8 gone. The logs show each of the 138 noticed.
+  - second.patch on 0dd2d3e gives 99df9d8 exactly.
+  - All eight suites on the last form have ended (read in the logs): 2,358 passed on seven, and pytest's development branch has the seven failures that the page names.
+- **Agreement:** the numbers of block and page agree with each other and with the logs: 187 + 4 + 7 = 198; 128 + 10 + 2 + 4 = 144; pytest-parallel 32 and 29, 20 and 18; 3,040; 240; 13; about 730 and 7,000; 882, 89 and 19; row 5.7. So do the counts of the readers.
+
+## Not reached
+- The 99 projects, the 53 plugins, pytest-parallel and the runner of buildkite-test-collector: I read their logs and did not run them again.
+- "e93d8dd differs from that model in 6 of 60" (page, line 219): not checked.
+- Whether each mutation entry breaks its own rule alone.
+- The unchanged parts of the block, read only as context. The errors I came across there are 8 and 10d.
+
+I wrote only below M. The trees y1 and y16 are as they were.

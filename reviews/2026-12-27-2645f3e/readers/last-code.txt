@@ -1,0 +1,147 @@
+Report of `a3-code`, who read the code, the tests and the entries of the patch in an earlier form (W/y14). All of its findings are
+taken in. A test that `xfail(run=False)` marks does not count as started any more (1), each rule of 7 and 10 has a test and an entry now, the
+four entries of 9 break their own rule alone, and the block names the rest as limits (2 to 6). W/y1 is e93d8dd.
+
+Audit a3-code: the code of the patch, its tests and its 46 entries.
+
+A = W/agents/a3-code, W is the folder of the review (not published). "new" = y14, "e93" = e93d8dd, "off" = --no-waves. Unless another environment is named, runs are on `latest`.
+Reproduce with `cd A && STATES=new,e93,off python3 -B scen/run.py scen/sN.py NAME`. My own changes of the source are in A/m1.py, m2.py and m3.py.
+I wrote only in A. y14 and $REPO are unchanged by me.
+
+The most important finding is 1: a false error with a real plugin, on a run that passed before. It has a small repair that I tried.
+
+## Findings
+
+**1. A test with `@pytest.mark.xfail(run=False)` that a plugin runs without the hook ends a right run with the error (real plugin; regression against e93)**
+- Place: W/y14/src/pytest_waves/plugin.py:442 (`_made`), called at the end of `_Run.pytest_runtest_makereport`; block 1.1, second bullet.
+- What is wrong: `_Run.pytest_runtest_makereport` is a trylast wrapper, so it resumes before the wrapper of pytest's `skipping`. The setup report still says "failed" there (`pytest.xfail.Exception`), and pytest makes it "skipped" only afterwards. `not report.skipped` is therefore true, and the test counts as started.
+- Against: "unless that says that its setup was skipped: then nothing of it runs", "Limits that are new. One ends a run whose order is right", and "no error came where the waves held".
+- Evidence:
+  - `s3.py conc-xfail-norun` (pytest-asyncio-concurrent 0.5.2; the async test of setup is xfail(run=False), the others are plain):
+    - new: exit 4, "3 passed", "ERROR: test_m.py::test_install: this test of wave 'setup' starts after a test of wave 'late': ...". Nothing of test_install ran.
+    - e93 and off: exit 0, "3 passed, 1 xfailed".
+  - `conc-skip` (the same with a mark `skip`): exit 0 in all three.
+  - Own run loop, `s1.py xfail-norun` and `xfail-norun-last`: new exit 4; e93 and off "6 passed, 1 xfailed". `xfail-norun` gives the same on low311 and pymain.
+- Sure: yes. Rare: needs a plugin that runs tests without the hook, and such a mark on a test out of the order.
+- Repair (tried, A/src-fix):
+  - Give `pytest_runtest_makereport` the argument `call` and hand it to `_made`.
+  - The condition becomes `(report.when != "setup" or not report.skipped and not _not_run(call))`, with `_not_run(call)` = `call.excinfo is not None and isinstance(call.excinfo.value, pytest.xfail.Exception)`.
+  - With it all three projects are right again, and the section passes (89 passed). I did not run the whole suite with it.
+  - A fixture that calls `pytest.xfail()` then counts as skipped too, so it falls under the limit of finding 2.
+  - Add a case with xfail(run=False) to `test_early_test_that_is_skipped_does_not_start_where_a_plugin_runs_it_without_the_hook` (tests/test_changes.py:989), and an entry.
+- Related: `@unittest.skip` on a TestCase method passes the setup, and pytest reports the skip in the call. Without the hook: new exit 4, e93 and off exit 0 (`s5.py unittest-skip-late`). By the words of the rule this is a start; say so, or name it as a limit.
+
+**2. "then nothing of it runs" is not true: a fixture can skip the test after other fixtures of it have run, and the wrong order goes unnoticed (real plugin)**
+- Place: docstring of `_made` (plugin.py:434-435); block 1.1, second bullet; the list for open items line 724.
+- Evidence:
+  - `s3.py conc-fixture-skips` (module fixture `database`, then `gpu`, which skips): exit 0, "2 passed, 1 skipped". After test_use of main the trace has "database emptied, database gone", from a test of setup.
+  - Own loop, `s1.py skip-in-fixture`: exit 0. Trace: "data of test_d made, test_d looks for what setup makes, data of test_d gone, test_a1, ...". The same on low311 and pymain.
+- Sure: yes. Rare: a fixture that skips, in a test that runs without the hook and out of the order. e93 does not notice it either.
+- Repair in words: "unless that says that its setup was skipped: then its body does not run (fixtures of it may have run, where a later one skips it: a limit)". Name it at line 724.
+- Tried and rejected: a plain `pytest_runtest_setup` of the module that notes each test that gets past the skip marks. It notices the own loop. It misses pytest-asyncio-concurrent, probably because that plugin's own implementation of the hook comes first. It also makes `test_tests_of_two_waves_that_a_plugin_runs_together_end_the_run` fail.
+
+**3. An early test that is skipped without the hook is no error, but it settles the verdicts, so a later failure of the earlier wave blocks nothing (real plugin; as on e93, but not named)**
+- Place: `_Run.pytest_runtest_setup` (plugin.py:479) calls `self._state.blocked_by(wave)` before pytest looks at the skip mark; block 1.1, the texts for open items line 729 and architecture line 91.
+- Against: "Line 91: a failure that comes once a test of a later wave has run is now only one in a later run of the same test, or where a plugin does what the limits below say", and "Line 729 is left with a later pass or a later run of the same test, and with the limits".
+- Evidence:
+  - `s3.py conc-verdict` (one group with a failing test of setup and a skip-marked test of late, then a test of main): "1 failed, 1 passed, 1 skipped". test_use of main ran although setup had failed.
+  - `conc-verdict-control`, without the skipped test: "1 failed, 1 skipped".
+  - Own loop: `skip-settles` "1 failed, 5 passed, 1 skipped"; its control "1 failed, 1 passed, 5 skipped".
+- Sure: yes. Rare: yes.
+- Repair: add to both lines "or where a plugin sets up a test of a later wave without the hook before the earlier waves are over and that test is skipped: its setup gives the verdicts". The alternative is code that settles no verdict while a test of an earlier wave is left; I did not try that.
+
+**4. A plugin that has pytest make the report of a test that it does not run ends a right run, and the text says that the test "starts" (no plugin known)**
+- Place: plugin.py:442-443; block 1.1, second bullet and the limits.
+- Shape: `item.ihook.pytest_runtest_makereport(item=item, call=CallInfo.from_call(...))` for a kept result or a left-out test. Only a skipped setup is excepted.
+- Evidence (`s2.py`):
+
+| Project | new | e93, off |
+|---|---|---|
+| `report-first-cached` | exit 4, "test_b.py::test_b2: this test of wave 'main' starts while tests of wave 'setup' have not run yet" | "7 passed" |
+| `report-late` | exit 4 | "1 failed, 6 passed" |
+| `report-late-skip-call` | exit 4 | "6 passed, 1 skipped" |
+| `report-late-fail-setup` | exit 4 | "6 passed, 1 error" |
+
+- Sure: yes. Of the plugins I read, pytest_subtests, schemathesis, pytest_asyncio_concurrent and flaky call that hook only for tests that they run. pytest-forked calls pytest's function directly.
+- Repair: name it as a second limit that ends a right run, at item 4 and line 724: "a plugin that has pytest make a report of a test that it does not run, other than that of a skipped setup".
+
+**5. The one limit that "ends a run whose order is right" is worded too narrowly (no plugin known)**
+- Place: block 1.1, "a run loop that passes over a test of an earlier wave, or runs it without the hook and without a report of pytest, says nothing of it and leaves it in `session.items`".
+- Also false errors:
+  - a) pytest makes the reports of setup and call, the loop logs none and tears down without a report. Taking the test out of `session.items` does not help, since `_started` waits for it. `s2.py no-teardown-report`: new exit 4 after test_a1 and test_a2; e93 and off run all seven.
+  - b) The loop reports a left-out test through `pytest_deselected` and leaves it in the list (A/matrix.py, way `deselected`).
+  - c) Each file runs in a process of its own, in the right order, and the parent logs all reports only at the end. `s5.py fork-at-end`: 2 of 7 tests ran, because each later child refuses. (Exit 0 there only because my loop swallows what the child raises.) Logging before the next child starts (`fork-at-once`) is right.
+- Sure: yes.
+- Repair, to add: "Once pytest has made a report of its setup or its call, taking it out of `session.items` does not help. So it is also where a loop only calls `pytest_deselected` for it, and where each file runs in a process of its own and its reports are logged only at the end."
+
+**6. A test of which pytest makes only the report of the teardown is not looked at (small; no plugin known)**
+- Place: plugin.py:440; docstring "The first report says that such a test has started"; block "starts with the first report that pytest makes of it".
+- Evidence: `s2.py teardown-only`, all tests in reversed order: exit 0, no error.
+- Sure: yes.
+- Repair: "with the first report that pytest makes of its setup or of its call".
+
+**7. Sentences of the rule that no test holds**
+- Against CLAUDE.md: "if the behavior it breaks is in the documents, add a test".
+- Each was broken in a copy of the source, and everything that I ran passed. "Section" is the 89 cases on a plugin's own order.
+
+| Sentence, and how it was broken | Ran | Mine |
+|---|---|---|
+| "A test whose protocol ends with an exception ... has not run": counted as run for any exception but this error | changes, node_ids, reruns, reports, order, failure: 545 passed | S10 |
+| "nothing is looked at until the next one there": never again, also after the next collection of the run | changes, node_ids, reruns, reports: 503 passed | S14 |
+| A LATE test without the hook is the error (the very shape of pytest-asyncio-concurrent; every such test in the section is an early one) | changes, reruns, order: 432 passed | T7 |
+| The same where its setup fails | section | T12b |
+| "or be under way", for a test in the hook that a hook takes out once it has started | 432 passed | T6 |
+| "When the first test of a wave starts": looked at at every start | 432 passed | T1 |
+| The node id that the error names for a test without the hook (the present one, not that of the classification) | 432 passed | T2 |
+| `finally` in `pytest_collection`: the mark is not taken back after an exception | 432 passed | T9 |
+| The teardown report ends a test in the hook, also one that was skipped | section | T13 |
+
+- Also, the code counts a teardown report that a plugin logs itself as an end. The rule does not say so and no test holds it (S11, 503 passed). Add it to the fourth bullet, or drop it.
+- Sure: yes for the files named; I did not run the whole suite.
+- Repair: a case for each. The late test without the hook matters most.
+
+**8. Two cases pass for another reason than their name says**
+- Place: tests/test_changes.py:773, `test_test_of_the_next_wave_that_a_plugin_runs_inside_another_is_early_until_that_one_is_over[before it starts-without the hook]` and `[once it has started-without the hook]`.
+- What is wrong: test_b1 cannot be set up there. Its setup fails with pytest's own "AssertionError: previous item was not torn down properly", and the case passes because the report of a failed setup is a start too.
+- Evidence: `s4.py inside-before` and `inside-plain`: e93 and off give "7 passed, 1 error". With a source in which a failed setup is no start (T12), exactly these two cases fail. So they alone hold that rule, by accident.
+- Sure: yes.
+- Repair: give the inner test a `SetupState` of its own, and add a case of its own for an early test whose setup fails.
+
+**9. Four entries break more than their own rule, so tests of other rules notice them**
+- Against CLAUDE.md: "each of which breaks one rule". Lines are of W/y14/tests/mutation_check.py. I tried each clean form.
+  - **:898** "a test of the wave that is not over an error as well": its `break` also hides earlier-wave tests that stand further behind, so `test_order_that_a_hook_changes_while_the_tests_run_ends_the_run` fails too.
+    - Clean: `before = True` before the loop; in it `before = before and left != test` and the condition `< place + before`.
+    - Then only the 2 cases of `test_order_of_a_run_loop_that_keeps_to_the_waves_is_no_error` fail.
+  - **:941** "a test that a hook has taken out of the run waited for": also waits for tests of earlier collections, so `test_test_that_did_not_come_to_its_end_...` fails too.
+    - Clean: `for left in [test for _, test in [*self._tests.values()][-len(self._orders[-1]) :]]:`.
+    - Then `test_test_that_a_hook_takes_out_of_the_run_is_not_waited_for` and `test_test_of_an_earlier_wave_that_starts_after_one_of_a_later_wave_ends_the_run` fail.
+  - **:1014** "a test over before the report of its teardown": with it a call report is no longer looked at, so `...without_the_hook_for_it_ends_the_run[no phase but its call]` and `test_early_test_of_which_a_plugin_runs_the_body_alone_...` fail too.
+    - Clean: look first (`if report.when != "teardown" and test != self._current() and (...)`), then `if report.when != "setup": self._over.add(test)`.
+    - Then only the 2 cases "before its last report" fail.
+  - **:1045** "a test over at its start": it adds the test before the check, so a refused test counts as run and `test_order_error_that_a_plugin_catches_...[the same one once more]` fails too. That is the rule of :1185.
+    - Clean: replace `self._started[test] = None` by `self._over.add(test)`. Then 5 cases of its own rule fail.
+- Sure: yes. All four are noticed as they stand, so nothing is undetected.
+
+**10. Rules without an entry, and one name**
+- No entry for: the rules of finding 7; the node id that the error names in the hook (T3: 2 cases notice it); and "the report of the teardown ends a test without the hook, unlogged" (T5: 5 cases notice it). :1022 holds that last one together with the case inside the hook.
+- Name of :1002, "a test of which a plugin reports a setup that passed over", reads as "passed over". Better: "a test over once a plugin reports that its setup passed".
+
+## By the rule itself, so no findings
+- With the hook, an early skip-marked test is the error although nothing of it runs.
+- A plain hook that runs a waiting test of an earlier wave when a later one is called is refused (`auto-run`: new exit 4). As a wrapper it is right.
+
+## Checked
+- **Section on six environments:** 89 passed each on latest, low311, x380, dev, pymain and py313. The waiting test of test_parallel.py passed on the five other than latest.
+- **Own matrix (A/matrix.py):** 882 cases of ways to run a test, kinds of test, before and after another wave, in and out of the list. 385 right, 389 errors that are due, 89 false errors, 19 not noticed, no internal error. The false and missed ones are the classes above and the two notes.
+- **A project without waves:** the same cases, 294 of 882 run. Exit code, output and what ran are the same as with --no-waves in all of them.
+- **Parallel run (read, not run):** in a worker `_ordered` stays None, so nothing is looked at.
+- **Other shapes, all as on e93:** subtests and unittest subTest with and without the hook, `pytest.main` inside a test, and `-p no:skipping -p no:logging -p no:warnings -p no:subtests`.
+- **Entries:** 34 of the 46 tried, each noticed.
+- **Sentences whose breaking is noticed:** looked at before every other implementation but after what wrappers do first; a late test in the hook that is not in the session; a report by a plugin is no start; only tests of earlier waves, all of them; under way without the hook.
+- **Error text and docstrings:** the text is right in all shapes but those of findings 1 and 4. The other new docstrings in src.diff are true as far as I read them.
+
+## Not reached
+- pytest-cleanslate, pytest-robotframework, pytest-parallel, pytest-asyncio-cooperative and the runner of buildkite-test-collector: not run by me.
+- Windows, and the scheduler.
+- Twelve entries, among them :886, :916, :922, :984 to :996, :1030, :1131, :1143, :1151 and :1185 to :1202.
+- The whole suite with the repair of finding 1, and that repair on other environments.

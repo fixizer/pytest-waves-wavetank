@@ -1,0 +1,146 @@
+Report of `source` on the commit for points 7 to 9 (f983d62, 2645f3e), with the verdict of the one who tried to refute each finding.
+
+F is the folder of the review: F/tree is the clone at f983d62, F/base a50797e, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## S1 A test that runs and passes can have report.waves["skip"] of another test with its node id: the note of a skip is never taken away
+
+Place: src/pytest_waves/plugin.py:474 (_put_attribute), with 433 (where the note is made) and 153 (wrong behaviour, certain, run)
+
+What: _skips is kept under the node id and, since this commit, stays for the rest of the run. Scenario: two tests of one group with stop_on_failure=True have one node id (two cases of stacked parametrize, or --keep-duplicates; both are allowed inside one group of one wave). The first fails and the stop skips the second. Then a plugin runs the first, failed one once more, which this commit newly lets run (lines 428-429). That test really runs and its setup report has the outcome 'passed', but its report.waves says skip = {'kind': 'stopped', 'cause': {..., 'test': <its own node id>}}. A tool that reads the attribute, as the README offers, takes a test that ran for one that pytest-waves skipped, with itself as the cause. On the parent commit only skipped reports had a skip. It happens with the real runner of buildkite-test-collector 1.11.0, the plugin for which the exception of the stop was made. One process only.
+
+Rule: README.md:84: '"skip"`: `None`, except on the setup report of a test that pytest-waves skips'. Also plugin.py:468: 'on a setup report with the skip of the test, if there is one'.
+
+Evidence: F/agents/source/p/s1 (stacked parametrize; its conftest runs failed tests again after the loop): run/proj.sh STATE latest -q --tb=no, last setup report. tree: ('test_m.py::test_a[1-2-3]', 'setup', 'passed', {..., 'skip': {'kind': 'stopped', 'cause': {..., 'test': 'test_m.py::test_a[1-2-3]'}}}); base: the same skip, but with outcome 'skipped'. F/agents/source/p/staleskip with --keep-duplicates test_m.py test_m.py: the same. Real runner, in F/agents/source/p/bk: ../../bk.sh tree test_m.py 'test_m.py::test_a[1-2-3]' -> ('test_m.py::test_a[1-2-3]', 'setup', 'passed', {'kind': 'stopped', 'cause': {...}}). My random projects (F/agents/source/model.py) show it by themselves: 22 such reports in 500 projects (pytest 9.2.0), 3 in 170 (9.0.0), 8 in 170 (pytest main).
+
+Repair: In pytest_runtest_setup, before the checks: self._skips.pop(test, None). Tried in F/agents/source/fix1, together with the repair of S3: the three projects give None, 300 random projects show none left and none wrong, and tests/test_changes.py (205), test_reports.py with test_reruns.py (79) and test_stop.py (46) pass. Add a test: two tests of one node id in a stopping group, the first run again after all others.
+
+Verdict: confirmed. README 84 and architecture 74 promise None except on the setup report of a test that pytest-waves skips. _skips is keyed by the node id and never emptied, so a test that runs gets the note of the other test with its node id. No limit of item 28 has it. Since this commit it is reachable in one process, because the failed test runs again.
+
+## S2 In a plugin's later pass over the list, the failed test of a stopped group runs again without the tests before it (pytest-stress, pytest-loop --seconds)
+
+Place: src/pytest_waves/plugin.py:428-429 and 501-502; docs/design/pytest-waves-architecture.md:68 (for the user, certain, run)
+
+What: The exception made for buildkite's single retry holds for every later start of the same object. Where a plugin or hook runs the whole list several times, the stop skips the tests before the failed one in each later pass, and the failed test itself runs, without its predecessors. Module [login, checkout (fails), refund] with stop_on_failure=True: with pytest-stress the second loop skips login and runs checkout; on the parent and on 0.2.1 it was skipped. The exception depends on how the plugin repeats: with the same objects the failed test runs again, with copies (copy.copy) the stop holds. The documents state the exception, but not this consequence. Item 28 mentions these two plugins only for a late failure that blocks no wave. The block (1.1 to 1.12) does not ask for the exception. The commit message has it apart from 'The user's decisions', and it is not named as a point for the user, as pytest-cleanslate is.
+
+Rule: README.md:56: 'once a test of the group fails or errors, setup and teardown included, the group's remaining tests are reported as skipped'; concept 5.6: 'the remaining tests of the group do not run'. CLAUDE.md: 'Do not add behavior that has no basis in the concept document or in a settled decision. If the implementation needs such behavior, the user decides.'
+
+Evidence: F/agents/source/p/stress, proj.sh STATE plugins -p pytest_stress.pytest_stress --seconds=1 -q --tb=no: base '1 failed, 1 passed, 703 skipped', tree '2 failed, 1 passed, 3 skipped'; with -s, tree: 'RUN login; RUN checkout, login ran ['login']; RUN checkout, login ran []', base only the first two. pytest-loop 1.0.13 --seconds=1 with pytest 9.0.0 (F/agents/source/both-tree, low311): tree prints the same three lines. General project F/agents/source/p/sweep with pytest-stress (sweep-one.txt): base '2 failed, 4 passed, 822 skipped, 1 error', tree '35 failed, 70 passed, 507 skipped, 34 errors'. F/agents/source/p/twice (items[:] = items * 3): tree '3 failed, 1 passed, 5 skipped', also with -n 2; base and 0.2.1 '1 failed, 1 passed, 7 skipped'; with COPIES=1 the tree gives the latter as well.
+
+Repair: The user decides. (a) Keep the exception, and record this consequence in item 28 beside the limit on pytest-stress and pytest-loop, and in the changelog entry. (b) Take the exception out and record buildkite's retry as a limit. (c) Let it end once the stop has skipped a test that stands before the failed one in its group, which tells a new pass from a retry (not tried).
+
+Verdict: partly. The behaviour is as told, and the block does not ask for the exemption, so the user ought to see it. But 'the documents do not state this consequence' holds only for item 28, the changelog and the commit message: architecture 257 says that where a plugin runs all tests twice the failed one runs again and 'one that has passed before the second time' is reached by the stop, and a test (TWICE, 'after all others') holds it.
+
+## S3 Only the first collection of a session is compared when its first test starts: a hook that moves tests in a later one is not noticed, though architecture 84 says it is
+
+Place: docs/design/pytest-waves-architecture.md:84; src/pytest_waves/plugin.py:351-353 and 302 (_compared is never reset) (document false, certain, run)
+
+What: A plugin that collects in batches and runs each test by the hook, as buildkite's runner does, gets only the comparison in before(), and _compared stays True after the first batch. Two batches of two modules each, wave one and wave two, with a hook in pytest_collection_finish that reverses the tests: if it does so in batch 1, exit code 4 with the error. If it does so in batch 2, exit code 0, and the test of wave two runs before that of wave one without a word. The recorded limits (a change once a test has started; waves hold only inside each batch) do not say this, and here the order inside a batch is wrong. The reviewer's trial (point-7/repair.patch) resets _compared in every pytest_collection_finish. The reverse, in the same place: when a plugin calls the hook pytest_runtestloop a second time after a fixture changed a node id for good, the run ends with 'a hook put this test into the run' (exit code 4; base passes), since the first comparison is made again with begun=False.
+
+Rule: architecture 84: 'Where a plugin has the session collect more than once, the tests of each collection are compared with the order of that one.' For the reverse, README.md:62: 'a node id that changes later is none'.
+
+Evidence: F/agents/source/p/batch2/w1 (first batch reversed): exit 4, 'this test is not in a place of its group'. F/agents/source/p/batch2/w2 (second batch reversed): tree exit 0, '4 passed', test_d.py::test_2 (wave two) before test_c.py::test_1 (wave one). With self._compared = False added after line 302 (F/agents/source/fix1): '..ERROR: test_c.py::test_1: this test is not in a place of its group'. F/agents/source/p/loop2: tree exit 4, base and 0.2.1 exit 0, '4 passed'.
+
+Repair: self._compared = False in pytest_collection_finish, after line 302 (tried: w2 ends with the error, and the test files named in S1 pass), with a test. Or say in architecture 84 that a later collection is compared only where the run loop's hook is called for it. For the reverse: compare(..., begun=self._compared) in pytest_runtestloop (not tried).
+
+Verdict: partly. The comparison of a later batch is not made, but item 726 records a change of session.items once a test has started as a limit, and README 62 promises an error for a moved test only before the first test starts. So only architecture 84 says more than is so. The reverse is wrong by README 62 ('a node id that changes later is none'), but needs a plugin that calls pytest_runtestloop a second time, and I know none except pytest-cleanslate.
+
+## S4 With -n, a crash is reported for the wrong test after a hook has changed places inside a group once the worker's list was sent
+
+Place: src/pytest_waves/scheduler.py:189-192 (add_report) with 260-272 (crash_item) (minor, certain, run)
+
+What: A test may change places inside its group. A plain pytest_collection_finish of the root conftest comes after that of pytest-xdist, so the list has been sent by then. The controller gives each report to the place in the sent list. When test_c, now first, ends its worker, the crash is reported for test_a, which never ran. The parent commit reported 'no test running on it', which was not right either, and pytest-xdist alone (--no-waves) names test_a as well. Nothing else goes wrong, since wave and group are the same. Item 28 lists the crashes that are reported for another test or for none, but not this one.
+
+Rule: README.md:76: 'The running test is reported as failed and not run again'. Architecture 89: 'a worker sends only the reports of the test that it runs, and in their order'.
+
+Evidence: F/agents/source/p/crashperm (session.items.reverse() in the root conftest; test_c does os._exit(9)), proj.sh STATE latest -q -rA -n 2: tree "FAILED test_m.py::test_a - worker 'gw0' crashed while running 'test_m.py::test_a'"; base 'ERROR gw0 - worker gw0 went down with no test running on it'; tree with pytest-xdist 3.8.0 and with the development version as with 3.9.0.
+
+Repair: One more sentence in the limits of item 28, beside the other crashes that are reported for another test.
+
+Verdict: confirmed. The controller knows the running test by its place in the list that was sent. A change of places inside a group is allowed, so after it the crash is given to the test that stood there. Item 722 has only tests with another node id. pytest-xdist alone names the wrong test too, so a limit is enough.
+
+## S5 Item 28 says that a run with pytest-rerun-all ends with the error; with pytest 9.2.0 and pytest's main branch it passes
+
+Place: docs/design/pytest-waves-architecture-open-items.md:717 (document false, certain, run)
+
+What: The plugin gives its copies a node id by setting item._nodeid. pytest 9.2.0 keeps the node id in _id, so the copies keep the node id of their test, are known by it, and run. The statement holds with pytest 9.0.0 and not with the version that the project tests as its latest. The item says itself that it was only read in the source and tried with a stand-in.
+
+Rule: The sentence itself: 'pytest-rerun-all 0.1.1 puts copies of the tests, with node ids of their own, at the end of the list while the tests run: the run ends with the error once the first copy starts (read in its source, and tried with a hook that does the same)'. Also 'The other two run new tests, so their runs end with the error'.
+
+Evidence: F/agents/source/p/rerunall, proj.sh tree plugins -v -p pytest_rerun_all.plugin --rerun-iter=2 (pytest 9.2.0): every test twice, '6 passed', the same on base and with --no-waves. The same plugin (F/agents/source/both, with a stand-in for dateparser) with low311 (pytest 9.0.0): '3 passed', then 'ERROR: test_a.py::test_a1[run1]: a hook put this test into the run'; with pymain '6 passed'.
+
+Repair: Say 'with pytest 9.0.0' there, and that with 9.2.0 the copies keep the node ids and the run goes on (tried).
+
+Verdict: confirmed. The sentence holds only where pytest keeps the node id in _nodeid (before 9.2). With the target version the run passes. The item says that the plugin itself was not run.
+
+## S6 Docstring and architecture name two kinds of 'any other report' in the controller; a worker's report after its last test is a third, which item 28 itself describes
+
+Place: src/pytest_waves/scheduler.py:183-186; docs/design/pytest-waves-architecture.md:89 (minor, certain, run)
+
+What: A check in a worker's pytest_sessionfinish that reports a failure under the node id of the test that ran last reaches add_report when the worker has no unfinished test left. It has report.node, is no crash, and was not made in the controller, and it counts by its node id. The code does what item 28 says; the two sentences say that such a report does not exist.
+
+Rule: scheduler.py:183: 'Any other report is that of a worker crash, or one that a plugin of the controller made'; architecture 89: 'Any other report, that of a worker crash or one that a plugin makes in the controller'. Against item 28 (open items, line 719): 'a report with the node id of the test that the worker ran last is reported and counts, as from a check in pytest_sessionfinish'.
+
+Evidence: F/agents/source/p/latereport, proj.sh tree latest -n 1 -s, with a print around add_report: 'ADD_REPORT without a sent test: test_m.py::test_b failed node <WorkerController gw0> -> failed now: {'one': {1: 'test_m.py::test_b'}, ...}', and in the summary 'FAILED test_m.py::test_b - the last check'.
+
+Repair: Add in both places: or one that a worker sends once it has finished all its tests.
+
+Verdict: confirmed. Two sentences say that no such report exists, and item 719 describes it. The next one to change add_report would take the branch for one of the controller alone.
+
+## S7 The error for a new test ends the run with exit code 1 and a traceback when a fixture that is still set up fails in its teardown
+
+Place: src/pytest_waves/plugin.py:357-371 (start, _end) and 1233-1234 (pytest_testnodedown) (minor, certain, run)
+
+What: The error for a new test comes while the fixtures of the tests before it are set up. pytest tears them down at the end of the session, and if one fails there, its exception takes the place of the UsageError. One process: exit code 1, a traceback of over 100 lines with the text of the error in its middle, no 'ERROR:' line and no summary. With -n and pytest-xdist 3.9.0 the worker never sends its output, so the controller reports 'worker gw0 went down with no test running on it'. With pytest-xdist 3.8.0 it is exit code 4 and the right error. In one process pytest does the same with any error out of a test's protocol (tried with --no-waves), so it is a limit and no fault of this code, but it is not recorded.
+
+Rule: CHANGELOG.md, Unreleased: 'Now such a change ends the run with a configuration error that names the test (exit code 4)'; README.md:62: 'A new test that a hook adds to the list of tests later is one when it starts'.
+
+Evidence: F/agents/source/p/latefix (a module fixture that raises in its teardown; the conftest puts test_new in while test_a is set up): proj.sh tree latest -q -> exit 1, 'pytest.UsageError: test_m.py::test_new: ...', 'During handling of the above exception, another exception occurred', 'RuntimeError: the server does not stop'. With -n 1: exit 1, 'ERROR gw0 - worker gw0 went down with no test running on it: Traceback', '1 passed, 1 error'. x380 with -n 1: exit 4 and the error. F/agents/source/p/lateplain with --no-waves (a UsageError raised by a conftest): exit 1 with the same traceback.
+
+Repair: Record it as a limit in item 28.
+
+Verdict: confirmed. The public texts promise the configuration error with exit code 4 for a new test. Where a fixture that is still set up fails in its teardown, pytest's own exception takes its place. pytest does so with any error out of a protocol, so it is a limit, but no document has it.
+
+## Covered
+
+Tree f983d62, untouched. All changed lines of src/ read with their functions as a whole. Numbers below are of my own runs in F/agents/source.
+
+1. RULES 1.1 TO 1.7
+- Read one by one against the code; each is done, but for S1 (1.5).
+- Random projects against a model that I wrote from the README and the architecture (model.py). They vary:
+  - the place in a group, removed tests, copies beside or in place of a test, the same object twice, a tuple or another list, node ids of the same or another group;
+  - four moments of the hook, node ids shown at protocol or setup and given back or not, reports made anew, reruns, a failed test run again later, stacked parametrize with one node id, groups in two waves.
+- Compared: exit code, error with its test, every report with report.waves, and which bodies ran. No deviation but S1:
+  - one process: 500 projects (latest), 170 (pytest 9.0.0), 170 (pytest main);
+  - -n 2: 90 (pytest-xdist 3.8.0), 110 (development version), 150 with changes after the list was sent (3.9.0). A further run of 160 with 3.9.0 was cut off by its time limit with none reported by then.
+- The reviewer's random/hooks.py with new seeds on 3.8.0: 140 runs, 0 otherwise.
+- Several collections in one session (p/multi): stop of a named group across batches, a blocked wave, a marker that changes in between, reruns, all tests run again: as documented. id() cannot be used again, since the notes keep the objects.
+
+2. ORDER OF EVENTS
+- dsession.py, remote.py and workermanage.py read for 3.8.0, 3.9.0 and the development version.
+- A worker's error while another worker is inside a wave and a third waits, with -n 2, -n 3, -x and --maxfail=1, and close to a failure under -x: always exit code 4.
+- The report of a crash is made after remove_node, so it counts by its node id.
+
+3. PYTEST'S SIDE
+- pytest 9.0.0, 9.2.0 and main; errors at the start of a new test, before the loop and in the loop. Tried: --setup-plan, --setup-only, --setup-show, --junitxml, --pdb, --trace, -x, --maxfail, --durations, --collect-only, --waves-plan; the options of the cache (--lf, --ff, --nf, --stepwise) with 9.2.0 only. No internal error; exit code 4 wherever the changed test is reached.
+- Node.__hash__ goes by the node id in 9.0.0 and no longer in 9.2.0, as the comment at plugin.py says.
+- --looponfail and --dist loadgroup, loadscope, worksteal, each: as the parent.
+
+PLUGINS
+- A project with each of the installed plugins, parent against tree: 55 in one process, 35 with -n 2. The same reports, but for pytest-stress (S2), pytest-randomly (its seeds) and pytest-forked, whose reports now have report.waves, as decided. Threads of pytest-parallel: no wrong attribute.
+
+4. COST
+- 20,000 tests in 400 modules, processor time, one process, three rounds: end of the collection to the first test 0.66-0.70 s (parent 0.45-0.49, 0.2.1 0.18-0.19); all tests 12.0-13.9 s (parent 10.8-13.0, 0.2.1 9.4-11.6), so about 0.06 ms more for each test.
+- -n 2, one round: a worker 18.5 s against 17.5, the controller 14.6 against 14.5. Nothing quadratic, by reading as well.
+
+5. COMMENTS
+- Every changed comment and docstring of src/ compared with the code: right, but for S6 and the one of _skips (S1). In the code beyond the block: the exception of the stop (S2) and with_earlier, both described in item 28.
+
+## Not reached
+
+- KeyboardInterrupt, pytest.exit and SystemExit raised inside compare() or beside the error for a new test: only read, not brought about.
+- The options of the cache with the new errors on pytest 9.0.0 and main: only 9.2.0. pytest 9.1 not run at all.
+- schemathesis with a schema from a fixture and anyio with a hook that adds its marker: not run by hand; both were loaded only with a project that has no tests of theirs.
+- 0.2.1 with -n 2 in processor time: only wall clock, which is noise at a load of 40 to 90.
+- A report from a worker's pytest_sessionfinish after -x, while the controller still has unstarted tests noted for that worker: by reading it counts for the next, never started test; not run, and I see no effect on the result.
+- Options (b) and (c) of S2 and the compare(..., begun=self._compared) of S3 were not tried.
+- No more than 2 or 3 workers. The whole suite and the mutation check were not run, as told; of the suite only tests/test_changes.py, test_reports.py, test_reruns.py and test_stop.py, with my two repairs in place.

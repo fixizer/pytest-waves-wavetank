@@ -1,0 +1,292 @@
+killed    stop of a group checked before the missing verdict and the block: tests failed: 1
+            tests/test_stop.py::test_test_of_a_blocked_wave_keeps_the_block_as_its_reason_when_its_group_has_stopped[sequential]
+killed    stop of a group checked before the block: tests failed: 1
+            tests/test_stop.py::test_test_of_a_blocked_wave_keeps_the_block_as_its_reason_when_its_group_has_stopped[sequential]
+killed    stop of a group reaches a failed test whose report has another node id where a plugin runs it once more (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_whose_report_has_another_node_id_when_a_plugin_runs_it_once_more
+killed    stop of a group goes by the node id that a test has when it starts, not by that under which it was classified (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_test_of_its_group_that_has_the_node_id_of_a_test_of_another[sequential]
+killed    stop of a group does not reach a test while which a failed report of another comes (open item 28): tests failed: 1
+            tests/test_changes.py::test_failed_report_of_the_test_before_stops_the_test_that_is_about_to_run
+killed    stop of a group does not reach a test that it has skipped and that failed then in the teardown of its module, where a plugin runs it once more (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_test_that_it_has_skipped_and_that_failed_then_in_the_teardown_of_its_module[sequential]
+killed    stop of a group reaches a test that failed in its setup or its teardown where a plugin runs it once more (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_does_not_reach_a_test_that_failed_in_its_setup_or_teardown_when_a_plugin_runs_it_once_more[in its setup-sequential]
+killed    test released by the shutdown command left out after other runtest hooks (runtest_protocol without tryfirst): tests failed: 1
+            tests/test_parallel.py::test_waiting_test_is_not_reported_where_a_conftest_file_runs_each_test_itself
+killed    changes after the collection: a test whose wave is not known no error before the first test (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_whose_wave_is_not_known_ends_the_run_before_any_test[another node id for a test-sequential]
+killed    changes after the collection: the error names the last test whose wave is not known, not the first (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_whose_wave_is_not_known_ends_the_run_before_any_test[another node id for two tests-sequential]
+killed    changes after the collection: a test that is not in a place of its group no error (open item 28): tests failed: 1
+            tests/test_changes.py::test_options_that_run_no_test_give_the_error[the other way round---collect-only-sequential]
+killed    changes after the collection: the node id of a test of another group no error for a test that stands in a place of its own (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_is_not_in_a_place_of_its_group_ends_the_run_before_any_test[the node id of its neighbour, of another group, for a test-sequential]
+killed    changes after the collection: the places of a group take any number of its tests (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_is_not_in_a_place_of_its_group_ends_the_run_before_any_test[each test twice-sequential]
+killed    changes after the collection: the error for a place names the last test that is not in one of its group (open item 28): tests failed: 1
+            tests/test_changes.py::test_options_that_run_no_test_give_the_error[the other way round---collect-only-sequential]
+killed    changes after the collection: only the node ids compared, not the order of the groups (open item 28): tests failed: 1
+            tests/test_changes.py::test_options_that_run_no_test_give_the_error[the other way round---collect-only-sequential]
+killed    changes after the collection: the waves compared, and not the groups in them (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_is_not_in_a_place_of_its_group_ends_the_run_before_any_test[two groups of one wave-sequential]
+killed    changes after the collection: the groups compared place by place, so that a test that is gone is an error (open item 28): tests failed: 1
+            tests/test_changes.py::test_options_that_run_no_test_give_the_error[the other way round---collect-only-sequential]
+killed    changes after the collection: a test that changes its place inside its group an error (open item 28): tests failed: 1
+            tests/test_changes.py::test_change_that_leaves_the_groups_in_their_places_is_no_error[a test in its group-sequential]
+killed    changes after the collection: the error for a place before that for a wave that is not known, so that one that was moved hides one whose wave is not known (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_whose_wave_is_not_known_comes_before_one_that_is_not_in_its_place
+killed    changes after the collection: a new test in the place of another has a place wherever it stands, also in one of another group (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_is_not_in_a_place_of_its_group_ends_the_run_before_any_test[a copy of a test in the place of one of another group-sequential]
+killed    changes after the collection: of three collections of the session only the orders of the first and of the last count (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_of_a_session_that_collects_three_times_come_in_the_order_of_one_collection[those of the second]
+killed    changes after the collection: copies of the tests of an earlier collection the error, also in the order of that one (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_of_a_session_that_collects_three_times_come_in_the_order_of_one_collection[copies of those of the second]
+killed    changes after the collection: the tests of the last collection of the session the error in the order of an earlier one (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_of_a_session_that_collects_three_times_come_in_the_order_of_one_collection[those of the last in the order of the second]
+killed    changes after the collection: one test too many no error where the session has collected the same tests twice (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_of_a_session_that_collects_three_times_come_in_the_order_of_one_collection[one copy too many]
+killed    changes after the collection: the tests compared when the run loop begins in one process only, not in a worker (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_whose_wave_is_not_known_ends_the_run_before_any_test[another node id for a test-two workers, after they have sent their lists]
+killed    changes after the collection: the tests compared when the run loop begins in a worker only (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_whose_wave_is_not_known_ends_the_run_before_any_test[another node id for a test-sequential]
+killed    changes after the collection: the node ids compared before the wrappers and the tryfirst hooks of pytest_runtestloop (open item 28): tests failed: 1
+            tests/test_changes.py::test_node_id_that_changes_before_the_run_loop_begins_is_an_error[a wrapper-sequential]
+killed    changes after the collection: the tests compared once more only after the other wrappers of pytest_runtest_protocol (open item 28): tests failed: 1
+            tests/test_changes.py::test_failure_of_a_test_with_another_node_id_counts_for_its_own_wave_and_group[of all tests in a tryfirst wrapper around the first, others with the same node ids since the loop-sequential]
+killed    an order of a plugin's own: a test that starts before the waves before its own are over no error (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_a_run_loop_starts_before_an_earlier_wave_is_over_ends_the_run[the last wave first]
+killed    an order of a plugin's own: a test that starts once one of a later wave has started no error (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_an_earlier_wave_that_starts_after_one_of_a_later_wave_ends_the_run
+killed    an order of a plugin's own: a test of the wave that is not over an error as well (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_of_a_run_loop_that_keeps_to_the_waves_is_no_error[another one inside each wave]
+killed    an order of a plugin's own: only the first test that has not run looked at, so that a hook can move the others while the tests run (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_a_hook_puts_back_into_the_run_is_waited_for_when_the_next_wave_begins
+killed    an order of a plugin's own: no error once a test of an earlier wave has failed (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_of_a_run_loop_is_an_error_after_a_failure_of_the_earlier_wave_as_well[that blocks the next one]
+killed    an order of a plugin's own: a wave in waves_continue_on_failure not waited for (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_of_a_run_loop_is_an_error_after_a_failure_of_the_earlier_wave_as_well[that blocks none]
+killed    an order of a plugin's own: a worker of a parallel run waits for the tests that other workers run (open item 28): tests failed: 1
+            tests/test_changes.py::test_change_in_pytest_collection_modifyitems_is_no_error[another node id for a test-parallel]
+killed    an order of a plugin's own: a test that has run an error when it runs once more after one of a later wave has started (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_has_run_can_start_again_after_a_later_collection_of_the_run
+killed    an order of a plugin's own: a test that a hook has taken out of the run waited for (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_an_earlier_wave_that_starts_after_one_of_a_later_wave_ends_the_run
+killed    an order of a plugin's own: a test that is under way not waited for once a hook has taken it out of the run (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_the_next_wave_that_a_plugin_runs_inside_another_is_early_until_that_one_is_over[once it is taken out of the run-with the hook]
+killed    an order of a plugin's own: a test in pytest_runtest_protocol not waited for once a hook has taken it out of the run (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_the_next_wave_that_a_plugin_runs_inside_another_is_early_until_that_one_is_over[once it is taken out of the run-with the hook]
+killed    an order of a plugin's own: the tests of the earlier waves looked at at the start of every test, not only at that of the first one of a wave (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_a_hook_puts_back_into_the_run_is_waited_for_when_the_next_wave_begins
+killed    an order of a plugin's own: a test that a hook adds while the tests run ends the run with an internal error when the next wave begins (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_comes_later_is_an_error_when_it_starts[another test in the place of the last one-sequential]
+killed    an order of a plugin's own: not looked at in a later collection of the run (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_of_the_waves_begins_anew_when_the_tests_of_the_run_are_collected_anew[out of it]
+killed    an order of a plugin's own: the last wave that has begun kept when the tests of the run are collected anew (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_of_the_waves_begins_anew_when_the_tests_of_the_run_are_collected_anew[in it]
+killed    an order of a plugin's own: what a plugin has the session collect while the tests run looked at as well (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_that_a_plugin_has_the_session_collect_while_the_tests_run_start_in_its_order[after a collection of the run]
+killed    an order of a plugin's own: a test of which a plugin reports a result of its own never over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_has_run_once_a_plugin_reports_its_call_its_teardown_or_a_setup_that_did_not_pass[by itself-call-passed-True]
+killed    an order of a plugin's own: a test of which a plugin reports only a setup that did not pass never over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_has_run_once_a_plugin_reports_its_call_its_teardown_or_a_setup_that_did_not_pass[by itself-teardown-passed-True]
+killed    an order of a plugin's own: a test of which a plugin reports only the teardown never over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_has_run_once_a_plugin_reports_its_call_its_teardown_or_a_setup_that_did_not_pass[by itself-teardown-passed-True]
+killed    an order of a plugin's own: a test of which a plugin reports only a setup that failed never over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_has_run_once_a_plugin_reports_its_call_its_teardown_or_a_setup_that_did_not_pass[by itself-setup-failed-True]
+killed    an order of a plugin's own: a test of which a plugin reports only a skip never over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_has_run_once_a_plugin_reports_its_call_its_teardown_or_a_setup_that_did_not_pass[by itself-setup-skipped-True]
+killed    an order of a plugin's own: a test over once a plugin reports that its setup passed (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_of_two_waves_that_a_plugin_runs_together_end_the_run
+killed    an order of a plugin's own: a test of which a plugin reports a result while another one is in pytest_runtest_protocol never over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_has_run_once_a_plugin_reports_its_call_its_teardown_or_a_setup_that_did_not_pass[in the hook of the next test-call-passed-True]
+killed    an order of a plugin's own: a test over before the report of its teardown (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_the_next_wave_that_a_plugin_runs_inside_another_is_early_until_that_one_is_over[before its last report-with the hook]
+killed    an order of a plugin's own: a test over only with its protocol, also where a plugin runs the next one before that is over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_the_next_wave_that_a_plugin_runs_inside_another_is_early_until_that_one_is_over[once it is over-with the hook]
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol over only once a report of it is logged (open item 28): tests failed: 1
+            tests/test_changes.py::test_early_test_that_is_skipped_does_not_start_where_a_plugin_runs_it_without_the_hook[no report-skip(reason="not here")]
+killed    an order of a plugin's own: a test over only with its protocol when its teardown fails, also where a plugin runs the next one before that is over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_does_not_pass_is_over_as_well[without the hook and a report-failed in its teardown]
+killed    an order of a plugin's own: a test that pytest-waves has skipped counts as over only with its protocol, also where a plugin runs the next one before that is over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_a_group_that_is_stopped_is_over_as_well
+killed    an order of a plugin's own: a test that a plugin runs without a report of pytest never over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_a_plugin_runs_in_a_way_of_its_own_is_over_when_it_has_run[without the phases of pytest]
+killed    an order of a plugin's own: a test over at its start, so that one of the next wave can run inside it (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_the_next_wave_that_a_plugin_runs_inside_another_is_early_until_that_one_is_over[once it has started-with the hook]
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol not looked at (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_the_next_wave_that_a_plugin_runs_inside_another_is_early_until_that_one_is_over[before it starts-without the hook]
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol looked at only where pytest makes the report of its setup (open item 28): tests failed: 1
+            tests/test_changes.py::test_early_test_that_a_plugin_runs_without_the_hook_for_it_ends_the_run[no phase but its call]
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol looked at only when it has run (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_the_next_wave_that_a_plugin_runs_inside_another_is_early_until_that_one_is_over[before it starts-without the hook]
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol taken for one that starts where it is skipped before anything of it runs (open item 28): tests failed: 1
+            tests/test_changes.py::test_early_test_that_is_skipped_does_not_start_where_a_plugin_runs_it_without_the_hook[each report as it comes-skip(reason="not here")]
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol taken for one that starts where its mark xfail says not to run it (open item 28): tests failed: 1
+            tests/test_changes.py::test_early_test_that_is_skipped_does_not_start_where_a_plugin_runs_it_without_the_hook[each report as it comes-xfail(run=False)]
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol taken for one that starts where it is skipped once one of a later wave has started (open item 28): tests failed: 1
+            tests/test_changes.py::test_late_test_that_is_skipped_does_not_start_where_a_plugin_runs_it_without_the_hook[skip(reason="not here")]
+killed    an order of a plugin's own: the exception of pytest.xfail looked up in the function that is there, which can be one of a plugin's own (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_that_do_not_pass_are_reported_where_a_plugin_replaces_functions_of_pytest[without the hook]
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol taken for one that does not start where its setup fails (open item 28): tests failed: 1
+            tests/test_changes.py::test_early_test_whose_setup_fails_has_started_where_a_plugin_runs_it_without_the_hook
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol looked at only until one of a later wave has started (open item 28): tests failed: 1
+            tests/test_changes.py::test_late_test_that_a_plugin_runs_without_the_hook_for_it_ends_the_run[that passes]
+killed    an order of a plugin's own: the error for a test that a plugin runs without pytest_runtest_protocol names the node id under which it was classified (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_of_the_waves_goes_by_the_tests_whatever_their_node_ids_are[of its own-without the hook]
+killed    an order of a plugin's own: a test of which a plugin runs the body alone not looked at where that is skipped (open item 28): tests failed: 1
+            tests/test_changes.py::test_early_test_of_which_a_plugin_runs_the_body_alone_ends_the_run_also_where_that_is_skipped
+killed    an order of a plugin's own: a test of which a plugin reports a result of its own taken for one that starts (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_a_hook_only_reports_does_not_start[call-passed-before the others]
+killed    an order of a plugin's own: a test whose start a hook logs taken for one that runs (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_a_hook_only_reports_does_not_start[setup-skipped-before the others]
+killed    an order of a plugin's own: tests that a plugin runs inside an object that is no test not looked at (open item 28): tests failed: 1
+            tests/test_changes.py::test_early_test_that_a_plugin_runs_together_with_others_ends_the_run
+killed    an order of a plugin's own: a test that a plugin runs without pytest_runtest_protocol inside that hook for another one not looked at (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_the_next_wave_that_a_plugin_runs_inside_another_is_early_until_that_one_is_over[before it starts-without the hook]
+killed    an order of a plugin's own: only the first early test of a wave the error where a plugin catches it (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_error_that_a_plugin_catches_comes_for_each_test_that_starts_too_early[others]
+killed    an order of a plugin's own: a test that has run an error when it runs once more after a later collection of the run (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_has_run_can_start_again_after_a_later_collection_of_the_run
+killed    an order of a plugin's own: a test that did not come to its end still waited for when the tests of the run are collected anew (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_did_not_come_to_its_end_is_not_waited_for_after_a_later_collection_of_the_run
+killed    an order of a plugin's own: the order still looked at once a plugin has had the session collect while the tests run (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_that_a_plugin_has_the_session_collect_while_the_tests_run_start_in_its_order[after a collection of the run]
+killed    an order of a plugin's own: not looked at in the run once a plugin has had the session collect before (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_of_the_waves_holds_for_the_run_also_where_a_plugin_has_had_the_session_collect_before
+killed    an order of a plugin's own: what a plugin has the session collect once a collection of the run has failed looked at as well (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_that_a_plugin_has_the_session_collect_while_the_tests_run_start_in_its_order[after one of the run that failed]
+killed    an order of a plugin's own: what a tryfirst wrapper of pytest_collection has the session collect not looked at (open item 28): tests failed: 1
+            tests/test_changes.py::test_what_a_hook_of_the_collection_has_the_session_collect_is_of_the_run[in a wrapper]
+killed    an order of a plugin's own: what a hook has the session collect once it has called pytest_collection inside that hook not looked at (open item 28): tests failed: 1
+            tests/test_changes.py::test_what_a_hook_of_the_collection_has_the_session_collect_is_of_the_run[after one inside it]
+killed    an order of a plugin's own: looked at only after the tryfirst hooks, so that one of them can run an early test (open item 28): tests failed: 1
+            tests/test_changes.py::test_early_test_is_an_error_before_a_hook_that_runs_each_test_itself
+killed    an order of a plugin's own: a test that has another node id by now not waited for (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_of_the_waves_goes_by_the_tests_whatever_their_node_ids_are[of its own-with the hook]
+killed    an order of a plugin's own: a copy of a test that has run an error when it starts after a test of a later wave (open item 28): tests failed: 1
+            tests/test_changes.py::test_copies_of_the_tests_can_run_once_all_others_have_run
+killed    an order of a plugin's own: a test that was refused taken for one that has run, so that a plugin that catches the error runs it when it starts it once more (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_did_not_come_to_its_end_has_not_run
+killed    an order of a plugin's own: a test whose protocol ends with an exception of a hook taken for one that has run (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_did_not_come_to_its_end_has_not_run
+killed    an order of a plugin's own: the error names the wave of the test in place of the one that is not over (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_a_run_loop_starts_before_an_earlier_wave_is_over_ends_the_run[the last wave first]
+killed    an order of a plugin's own: the error names the node id under which the test was classified (open item 28): tests failed: 1
+            tests/test_changes.py::test_order_of_the_waves_goes_by_the_tests_whatever_their_node_ids_are[of its own-with the hook]
+killed    an order of a plugin's own: the error names the wave of the test in place of the later one that has started (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_an_earlier_wave_that_starts_after_one_of_a_later_wave_ends_the_run
+killed    node ids that change: the tests not known by their objects from the end of the collection on (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_is_not_in_a_place_of_its_group_ends_the_run_before_any_test[the node id of its neighbour, which is gone, for a test-sequential]
+killed    node ids that change: a test known by an attribute of its own, which a copy of it has as well (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_that_comes_later_is_an_error_when_it_starts[a copy of a later test with a node id of its own-sequential]
+killed    node ids that change: a test that a hook puts in after the end of the collection unknown, also with the node id of one that was classified (open item 28): tests failed: 1
+            tests/test_changes.py::test_change_that_leaves_the_groups_in_their_places_is_no_error[another test with the same node id in the place of each-sequential]
+killed    node ids that change: a test that comes later not known by its object from its start on (open item 28): tests failed: 1
+            tests/test_changes.py::test_failure_of_a_test_with_another_node_id_counts_for_its_own_wave_and_group[of each test, others with the same node ids since the setup of the first one-sequential]
+killed    changes after the collection: a new test that a plugin runs inside another no error (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_its_own_that_a_plugin_runs_inside_another_is_an_error[before-sequential]
+killed    changes after the collection: the groups of the last collection of the session not stopped by their first failure (open item 28): tests failed: 1
+            tests/test_changes.py::test_plan_of_the_tests_of_one_of_two_collections_has_the_marks_of_its_groups[of the last one]
+killed    changes after the collection: the plan does not say which groups of the last collection of the session allow no partial selection (open item 28): tests failed: 1
+            tests/test_changes.py::test_plan_of_the_tests_of_one_of_two_collections_has_the_marks_of_its_groups[of the last one]
+killed    node ids that change: only the notes of the last collection kept, so that a test of an earlier one that has another node id since its run is an error when it runs once more (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_of_an_earlier_collection_that_has_another_node_id_since_its_run_can_run_once_more
+killed    changes after the collection: the tests compared with the order of all collections of the session, one after the other, so that those of an earlier one have places as well (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_of_an_earlier_collection_put_before_those_of_the_last_one_are_an_error[the tests-collects]
+killed    changes after the collection: the tests compared with the order of the first collection of the session (open item 28): tests failed: 1
+            tests/test_changes.py::test_plan_of_the_tests_of_one_of_two_collections_has_the_marks_of_its_groups[of the last one]
+killed    changes after the collection: the tests compared with the order of the last collection of the session alone, so that those of an earlier one that a hook puts back are an error (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_of_an_earlier_collection_that_a_hook_puts_back_alone_run[collects]
+killed    changes after the collection: the error for a place names the first test that is not in one in the order of the first collection of the session (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_of_each_batch_are_compared_when_its_first_test_starts[the second]
+killed    node ids that change: the outermost test taken for the one that runs where a plugin runs one inside another (open item 28): tests failed: 1
+            tests/test_changes.py::test_report_of_a_test_that_a_plugin_runs_inside_another_counts_for_the_inner_one
+killed    node ids that change: a start with the node id of another test taken for one of that test (open item 28): tests failed: 1
+            tests/test_changes.py::test_attempt_that_no_plugin_says_is_run_again_counts[sequential, with that of another test]
+killed    node ids that change: the start of an attempt told by its node id alone (open item 28): tests failed: 1
+            tests/test_changes.py::test_attempt_of_another_test_with_the_same_node_id_takes_nothing_back[in a tryfirst wrapper of pytest_runtest_protocol-sequential]
+killed    node ids that change: the test around another not the one that runs again where that one ends with an exception (open item 28): tests failed: 1
+            tests/test_changes.py::test_test_goes_on_after_one_that_a_plugin_runs_inside_it[raises]
+killed    whole-group selection: a collector whose own collection failed collected again for the check: tests failed: 1
+            tests/test_whole.py::test_collector_inside_a_class_that_failed_for_the_check_stays_failed[collects again]
+killed    whole-group selection: a result of a report that can be read only once read before pytest reads it, so that its tests do not run (open item 28): tests failed: 1
+            tests/test_whole.py::test_tests_of_a_report_that_can_be_read_only_once_run_in_a_project_that_uses_nothing_of_pytest_waves[an iterator-sequential]
+killed    whole-group selection: a list in place of a result of a report that can be read only once, so that a project that uses nothing of pytest-waves ends with an internal error where it leads back to its collector (open item 28): tests failed: 1
+            tests/test_whole.py::test_collector_that_gives_itself_in_a_report_that_can_be_read_only_once_is_read_once[sequential]
+killed    whole-group selection: a result of a report that can be read only once left to pytest, so that a test of it that is left out is missed (open item 28): tests failed: 1
+            tests/test_whole.py::test_tests_of_a_report_that_is_no_list_are_tests_of_the_group[an iterator-sequential]
+killed    whole-group selection: a new list made of each result of a report, so that pytest does not go through the list that a hook gave it and can still change (open item 28): tests failed: 1
+            tests/test_whole.py::test_report_keeps_the_list_that_a_hook_gave_it[list-sequential]
+killed    whole-group selection: a new list made of each result of a report that is no list, also of a sequence that a hook gave it and can still change (open item 28): tests failed: 1
+            tests/test_whole.py::test_result_of_a_report_that_can_be_read_again_stays_as_a_hook_gave_it[a tuple]
+killed    whole-group selection: a result of a report that has a length taken for one that can be read again, so that the tests of a bar over an iterator are lost (open item 28): tests failed: 1
+            tests/test_whole.py::test_tests_of_a_report_that_is_no_list_are_tests_of_the_group[a bar over an iterator-sequential]
+killed    whole-group selection: a list made of a set or of a dict that a hook gives a report (open item 28): tests failed: 1
+            tests/test_whole.py::test_result_of_a_report_that_can_be_read_again_stays_as_a_hook_gave_it[a set]
+killed    whole-group selection: a result that can be read only once read in the reports of modules and classes alone (open item 28): tests failed: 1
+            tests/test_whole.py::test_tests_of_a_report_that_can_be_read_only_once_run_in_a_project_that_uses_nothing_of_pytest_waves[an iterator of a directory-sequential]
+killed    whole-group selection: the tests of a result that can be read only once given to pytest in another order (open item 28): tests failed: 1
+            tests/test_whole.py::test_tests_of_a_report_that_can_be_read_only_once_run_in_a_project_that_uses_nothing_of_pytest_waves[an iterator-sequential]
+killed    whole-group selection: a usage error of a hook in the check lost when the session collects once more, so that a part of the group runs (open item 28): tests failed: 1
+            tests/test_whole.py::test_exception_of_a_hook_in_the_check_comes_again[a usage error-in a wrapper-collects again]
+killed    whole-group selection: a collector whose collection a hook ends with an exception before pytest-waves sees it start collected again at each later end (open item 28): tests failed: 1
+            tests/test_whole.py::test_exception_at_the_start_of_the_collection_for_the_check_comes_again[collects again]
+killed    whole-group selection: an exception of a hook that comes once the collector counts as one that reported no error (open item 28): tests failed: 1
+            tests/test_whole.py::test_collector_that_fails_for_the_check_without_a_report_is_a_configuration_error[in a wrapper after its yield-an exception-sequential]
+killed    whole-group selection: an exception of a hook that is no Exception, as asyncio.CancelledError, in the check ends the run with an internal error (decision 4): tests failed: 1
+            tests/test_whole.py::test_collector_that_fails_for_the_check_without_a_report_is_a_configuration_error[in a wrapper-one that is no Exception-sequential]
+killed    whole-group selection: a result of a report that can be read only once read when its collector is no longer being collected, so that what it has the session collect counts and every run is refused (open item 28): tests failed: 1
+            tests/test_whole.py::test_what_stands_in_place_of_a_module_that_the_session_collected_says_which_tests_it_has[a module that has them collected when its report is read-module-sequential]
+killed    whole-group selection: the reports followed only until they come back to the node or to the first collector on the way, so that a run does not end where they lead back to a later one (open item 28): tests failed: 1
+            tests/test_whole.py::test_class_in_a_class_in_which_a_hook_gives_the_module_once_more_is_read_once[sequential]
+killed    whole-group selection: thirty collectors taken for many, so that the tests of the last modules are missed that a module class gives one in the report of the other (open item 28): tests failed: 1
+            tests/test_whole.py::test_each_module_that_a_module_class_makes_for_a_test_of_its_file_counts[one in the other-sequential]
+killed    whole-group selection: the third of many modules, one in the report of the other, taken for one made without end, so that its tests are missed (open item 28): tests failed: 1
+            tests/test_whole.py::test_each_module_that_a_module_class_makes_for_a_test_of_its_file_counts[beside each other, and one in the last-sequential]
+killed    whole-group selection: each module of a file counted twice, when its collection starts and with its report, so that the last tests are missed of fifty-one modules made one in the report of the other (open item 28): tests failed: 1
+            tests/test_whole.py::test_each_module_that_a_module_class_makes_for_a_test_of_its_file_counts[one in the other-sequential]
+killed    whole-group selection: a collector that exits when it is collected for the check ends the run with an internal error (decision 4): tests failed: 1
+            tests/test_whole.py::test_collector_that_exits_when_it_is_collected_for_the_check_is_a_configuration_error[with a text-sequential]
+killed    whole-group selection: a hook that raises an exception when a collector is collected for the check ends the run with an internal error (decision 4): tests failed: 1
+            tests/test_whole.py::test_collector_that_fails_for_the_check_without_a_report_is_a_configuration_error[in a wrapper-an exception-sequential]
+killed    whole-group selection: a hook that calls pytest.skip outside of pytest's own report when a collector is collected for the check ends the run with an internal error (decision 4): tests failed: 1
+            tests/test_whole.py::test_collector_that_fails_for_the_check_without_a_report_is_a_configuration_error[in a wrapper-pytest.skip-sequential]
+killed    whole-group selection: a hook that calls pytest.fail outside of pytest's own report when a collector is collected for the check ends the run with an internal error (decision 4): tests failed: 1
+            tests/test_whole.py::test_collector_that_fails_for_the_check_without_a_report_is_a_configuration_error[in a wrapper-pytest.fail-sequential]
+killed    whole-group selection: pytest.exit in a hook when a collector is collected for the check a collector that fails to collect, so that the run does not end as it says (decision 4): tests failed: 1
+            tests/test_whole.py::test_exception_that_ends_a_run_in_its_own_way_does_so_in_the_check[pytest.exit]
+killed    whole-group selection: a usage error of a hook when a collector is collected for the check a collector that fails to collect (decision 4): tests failed: 1
+            tests/test_whole.py::test_exception_that_ends_a_run_in_its_own_way_does_so_in_the_check[a usage error]
+killed    whole-group selection: the end after so many failures a collector that fails to collect when it comes in the check (decision 4): tests failed: 1
+            tests/test_whole.py::test_exception_that_ends_a_run_in_its_own_way_does_so_in_the_check[the end after failures]
+killed    whole-group selection: Ctrl-C in the check a collector that fails to collect (decision 4): tests failed: 1
+            tests/test_whole.py::test_exception_that_ends_a_run_in_its_own_way_does_so_in_the_check[Ctrl-C]
+killed    whole-group selection: the exception of pytest.exit looked up in the function that is there, which can be one of a plugin's own, where the check collects (open item 28): tests failed: 1
+            tests/test_whole.py::test_pytest_exit_ends_the_run_in_the_check_also_where_a_plugin_replaces_it
+killed    whole-group selection: a collector counts as one that reported only where its report, or the exception, comes to the wrapper of pytest-waves (open item 28): tests failed: 1
+            tests/test_whole.py::test_collector_that_exits_and_of_which_a_wrapper_of_a_conftest_makes_a_report_is_not_collected_again[sequential-skipped-in a wrapper before its yield]
+killed    whole-group selection: what a hook gives of a class in the report of another class of the same name missed (open item 28): tests failed: 1
+            tests/test_whole.py::test_test_that_a_hook_gives_in_the_report_of_a_class_with_the_name_of_its_own_is_of_its_own_class[sequential]
+killed    whole-group selection: a module that a collector has the session collect twice counted, as if pytest had come to it the second time (open item 28): tests failed: 1
+            tests/test_whole.py::test_what_stands_in_place_of_a_module_that_the_session_collected_says_which_tests_it_has[a module-module-sequential]
+killed    whole-group selection: the doctests of a module that no report lists left out after a module whose collection ended with an exception, so that a part passes (open item 28): tests failed: 1
+            tests/test_whole.py::test_doctests_of_a_module_that_no_report_lists_count_where_none_of_them_is_selected[sequential]
+killed    report that a worker sends once its last test has ended ends the run with an internal error (open item 28): tests failed: 1
+            tests/test_changes.py::test_report_that_a_worker_makes_once_its_tests_have_run_is_one_of_the_last_test
+killed    whole-group selection: the markers of a class read before its object: tests failed: 1
+            tests/test_whole.py::test_keyword_at_module_level_on_a_test_that_is_left_out[sequential]
+killed    whole-group selection: a class whose markers cannot be read is an internal error, also where nothing asks (open item 28): tests failed: 1
+            tests/test_whole.py::test_class_whose_markers_cannot_be_read_asks_for_nothing[sequential]
+killed    whole-group selection: a class whose object skips when it is read is an internal error (open item 28): tests failed: 1
+            tests/test_whole.py::test_class_that_another_plugin_makes_in_the_module_without_an_object[the plugin skips-sequential]
+killed    whole-group selection: a class whose object fails with pytest.fail when it is read is an internal error (open item 28): tests failed: 1
+            tests/test_whole.py::test_class_that_another_plugin_makes_in_the_module_without_an_object[the plugin fails-sequential]
+killed    whole-group selection: the exceptions of pytest.skip and pytest.fail looked up in the functions that are there, which can be a plugin's own, where a class cannot be read (open item 28): tests failed: 1
+            tests/test_whole.py::test_class_whose_markers_cannot_be_read_asks_for_nothing_also_where_a_plugin_replaces_functions_of_pytest[sequential]
+killed    whole-group selection: of two selected tests with one node id the first counts as left out (open item 28): tests failed: 1
+            tests/test_whole.py::test_classes_of_one_node_id_in_two_files_are_one_group_without_a_copy_of_either_file[sequential]
+killed    two selected tests with one node id in two groups that differ by the key alone no error (open item 28): tests failed: 1
+            tests/test_node_ids.py::test_two_tests_with_one_node_id_in_two_groups_are_a_configuration_error[two cases in two named groups-sequential]
+killed    two selected tests with one node id in two groups that differ by the kind alone no error (open item 28): tests failed: 1
+            tests/test_node_ids.py::test_two_tests_with_one_node_id_in_two_groups_are_a_configuration_error[two cases in a named group and in one of its name-sequential]

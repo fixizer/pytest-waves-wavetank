@@ -1,0 +1,84 @@
+Report of `missing`, who looked for what the readers of f983d62 had not reached.
+
+F is the folder of the review: F/tree is the clone at f983d62, F/base a50797e, F/d3 bb9cd80, F/r322 322bc21, F/rel 0.2.1, F/agents/NAME the material of a reader (not published).
+
+## C1 A hook that takes tests out in pytest_collection_finish leaves a group with no_partial_selection=True partly run, exit code 0, and no document names this limit
+
+Place: docs/design/pytest-waves-architecture.md:84 (also :37 and :60); docs/design/pytest-waves-architecture-open-items.md:718-734 (limits of item 28); README.md:43; code: src/pytest_waves/plugin.py:316 (compare) (document missing, certain, run)
+
+What: The commit now compares the tests with the order that pytest-waves put, and says that tests may be gone. It does not say what that means for a group that may be selected only whole. The check for a partial selection is made in pytest_collection_finish of pytest-waves, which runs before that hook of a conftest, tryfirst or trylast. compare then sees that tests of the group are gone and lets them go.
+
+Scenario: one module with test_1, test_2 and test_3 in a group with no_partial_selection=True, and a conftest whose pytest_collection_finish does `del session.items[1:]`. Out comes `1 passed`, exit code 0, in one process and with -n 2, although two of the three tests never ran. --waves-plan prints the group as `(no partial selection)` with test_1 alone. The same project with `-k test_1` is the configuration error, exit code 4.
+
+A second form: `session.items[1] = session.items[0]` in the same hook gives `3 passed`. test_1 ran twice and test_2 never, and the comparison accepts it because the group has no more tests than it had.
+
+This is not a regression: a50797e does the same in every one of these runs. It is reported because this commit introduces the comparison that sees the missing tests, and writes the rule for them, without naming the effect on such a group. I know of no published plugin that does this. Only a hook of a project was tried.
+
+Rule: docs/design/pytest-waves-concept.md:320: "A selection that includes some of its tests but not all of them is then a configuration error, reported during collection, whatever made the selection". README.md:43: "a run that selects some but not all of its tests, whatever selects them (...), stops with a configuration error". The same README line also says "It is checked only when the tests are collected", and then lists the cases in which a partial selection can pass; this one is not among them. docs/design/pytest-waves-architecture.md:37 says of the comparison at the end of the collection "so it covers them all". docs/design/pytest-waves-architecture.md:84 (new in this commit): "tests may be gone, also a whole group".
+
+Evidence: Projects: F/agents/critic/p/whole-late2 (tryfirst), F/agents/critic/p/whole-late (trylast), F/agents/critic/p/whole-late3 (a test put in the place of another).
+
+In whole-late2, `F/run/proj.sh tree latest -q -rA --tb=no`:
+PASSED test_m.py::test_1
+1 passed in 0.05s
+(exit 0)
+The same with `-n 2`: `1 passed`, exit 0. The same in whole-late: `1 passed`, exit 0.
+
+`-q --waves-plan`, exit 0:
+wave main
+  group test_m.py (no partial selection)
+    test_m.py::test_1
+
+`-q --tb=no -k test_1`, exit 4:
+ERROR: group 'test_m.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_m.py::test_2, test_m.py::test_3: select the whole group, as with: pytest test_m.py
+
+whole-late3:
+PASSED test_m.py::test_1
+PASSED test_m.py::test_1
+PASSED test_m.py::test_3
+3 passed (exit 0)
+
+With `base` in place of `tree` the results and exit codes are the same (whole-late3 and whole-late in one process; whole-late2 also with -n 2, --waves-plan and -k). A search of the documents for `session.items`, `pytest_collection_finish` and tests that are gone found no sentence on this case. The only test in tests/test_changes.py with such a group (line 1165) looks at the plan of a run in batches, with no test missing.
+
+Repair: One sentence after "tests may be gone, also a whole group" in docs/design/pytest-waves-architecture.md:84, and one among the limits of item 28: tests that a hook takes out after pytest-waves has read them can also be tests of a group with no_partial_selection=True, whose rest then runs without an error. The alternative changes behaviour and is for the user to decide: compare ends the run where a group that allows no partial selection still has some of its tests, but fewer different ones than were put in order. That alternative has not been tried.
+
+## Covered
+
+Everything below was run on F/tree (f983d62) or on a clone of it in F/agents/critic, against F/base (a50797e) where a comparison is named. Apart from C1, nothing new came out of it.
+
+1. The two removed and two weakened tests of tests/test_whole.py. The 879 entries for plugin.py and classify.py whose names stayed were applied to the source of a50797e and run against the five one-process cases of these tests: 47 were noticed there. On the commit all 47 are still noticed, 41 by the two changed tests and 6 by other tests. None is lost.
+
+2. The 127 unchanged entries that no reader had run again: all are noticed on the commit. Some first looked undetected only because my -k filter left out the noticing test; run again with the right tests, they are noticed.
+
+3. My own one-point changes to every line that the commit changed in src/ (statements deleted, conditions forced, and/or, operands, comparisons, hook options, constants): 249, run against tests/test_changes.py, tests/test_node_ids.py, tests/test_state.py and tests/test_collection_errors.py. All are noticed but two: plugin.py:485 forced true, which changes no behaviour, and scheduler.py:193 forced true, which is known (T9, D7, E5).
+
+4. Groups that allow no partial selection together with hooks that change the tests, tree against base: 352 random projects in one process and 110 with -n 2 (another node id, the same node id, a copy, a test twice, a test gone, another order; with -k, node ids, --deselect, --keep-duplicates, -x, --waves-plan). Every difference is one of the new errors where it belongs. Two projects ended with an internal error, both the same in tree and base: one from my own conftest, one the recorded limit of open item 28 on a test taken out while the tests run. The random projects compared tree with base, so they could not show C1, which is the same in both; it came from a project written for it.
+
+5. Plugins: of 226 entry points 101 could be loaded. In one process tree and base give the same reports (pytest-randomly differs only by its seed). With -n 2, 94 are the same; the other 7 prove nothing (see not_reached).
+
+6. Python 3.15.3 with TMPDIR through a symbolic link to a folder with a space: all 264 cases of tests/test_changes.py (205) and tests/test_node_ids.py (59) passed, in two halves (128 in one process, 136 with -n).
+
+7. The ids of the new and changed tests can be given as arguments again. The names of the 90 new entries are unique, ASCII, and none is part of another.
+
+8. The new error under -W error, -p no:terminal, -qq, -s, --trace-config, -p no:logging, --import-mode=importlib, strict markers and config, and without the unraisable and thread exception plugins: exit code 4 and the error once, no internal error.
+
+9. Ctrl-C and pytest.exit in pytest_collection_finish or in a wrapper of the protocol, beside a new test: as on base.
+
+10. Two things recorded in the documents that readers had only read: the wrapper and the tryfirst pytest_runtest_protocol that a plugin registers once the collection is over (limits of item 28), and the two describe blocks of one name. Both behave as written.
+
+11. Read in pytest-xdist 3.8.0 and 3.9.0: after -x or shouldstop in a worker, a report that the worker's pytest_sessionfinish makes, and that counts for the next test that never started, has no effect in the controller. This was left open by reader S.
+
+12. 16,000 tests in one process: no measurable difference in user time between tree and base.
+
+## Not reached
+
+Still looked at by nobody, as far as the lists I was given show, or not possible here:
+
+- pytest 9.1: not on the machine outside the folder that may not be read. Windows and macOS.
+- The whole suite in one run, and the mutation check itself (both forbidden here).
+- About 735 entries of the whole-group selection were not run on the commit. I showed only that they do not depend on the removed or weakened tests.
+- The entries and my one-point changes with the lowest supported and the development versions of pytest and pytest-xdist. More than 3 workers.
+- Groups that allow no partial selection, with tests changed by a hook, together with a worker that crashes.
+- The conftest of item 28 that pytest loads only in a later collection of the session: read, not run.
+- 125 of the 226 plugins could not be loaded, for lack of their dependencies. pytest-django and pytest-twisted in real use. In my scan with -n 2, pytest-loop (four versions), pytest-random-order, pytest-randomly and pytest-retry ended with exit code 5 or 3 because of how I loaded them, so they prove nothing there. The real bktec runner. Free-threaded Python.
+- How much longer the full check gets. tests/test_changes.py is new, and alone in one process it took 334 s (138 s user time) at a load of about 89. WT/blocks/bb9cd80-after-handover.txt, line 19, gives 519 s for the whole suite of bb9cd80 on this PC. The list grew from 984 to 1,067 entries. From this I estimate, without having measured it on an idle machine, that a run takes roughly a fifth to a quarter longer, so the full check would rather take about 26 hours than 20. The time of one run should be measured on the idle machine before the parts are cut.
