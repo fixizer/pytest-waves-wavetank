@@ -1,0 +1,140 @@
+Report of `m-machines`, who read tests/mutation_machines.py of 24ee0a0, wrote a model of a check on several machines from the plan and followed it with
+that script over 631 made-up checks. Its findings 1 to 5 are 2.1 to 2.5 of the block, 6a is in 2.4, and 6b to 6d are in 2.6. M is its folder and
+W/w24 the commit; both are not published.
+
+----------------------------------------------------------------------------------------------------
+
+Report of m-machines: tests/mutation_machines.py at 24ee0a0
+
+- My trials are added to my clone's M/w/docs/design/machines_trials.py under names that begin with "m-". One runs with `cd M && nice -n 10 PYTHON -B w/docs/design/machines_trials.py run fm --jobs 1 NAME`. The logs are M/fm/runs/NAME.txt.
+- "WRONG: KEEP" in these logs is only my mark for keeping the directory.
+- Line numbers without a file are those of tests/mutation_machines.py. "Plan" is docs/design/pytest-waves-architecture-plan.md.
+
+I found two ways to exit code 0 with a run with pytest-xdist 3.8.0 missing (findings 1 and 2). All findings are rare or need a slip by hand. The rules of the look and the commands held in everything else that I tried.
+
+## Findings, by weight
+
+### 1. Exit code 0 although an entry survived and never ran with 3.8.0, once the record with that line was replaced or taken out
+
+**Place:** 1736-1776 (`with_both` knows only the copies in gathered/MACHINE/), 1241-1267 (`_replace`), 374 and 1608 (records that cannot be read).
+
+**What is wrong:** Such a line SURVIVED or BROKEN is told once, by `replace` or with the unreadable record. Nothing in state.json keeps it. From then on the look does not ask for the run with 3.8.0, and does not mention the survivor for the report either.
+
+**Rule:** Plan 223: "The look also names every entry that still needs a run with pytest-xdist 3.8.0 ... each entry with a line SURVIVED or BROKEN of a run of the check, also where that line does not count."
+- Plan 224 says only that such lines "are reported to the user, since nothing else would show them". Neither it nor the text of `replace` says that the run with 3.8.0 then has to be asked for by hand.
+- The look itself still prints "that an entry that survived has its line with pytest-xdist 3.8.0 (plan section 6; the same look names it)". That is not so here.
+
+**Evidence (a),** `m-survivor-of-a-replaced-copy-to-the-end`. The PC has gathered the line SURVIVED, then board-1 loses it in a power loss, and I follow what is printed:
+```
+look      -> "needs a run with pytest-xdist 3.8.0 as well ...: 1 'an entry of the trials, ...'"
+             "... put it in the place of the copy: replace board-1 part-1-of-2.txt"
+replace   -> "only the old copy has this line, report it to the user: ... | SURVIVED  an entry of the trials ..."  [3]
+look      -> only "runs again by name: 1 ... holds it and has no line of it"; 3.8.0 is not named any more
+add, run (killed), look -> "TO BE DONE / nothing", "5 killed",
+             "exit code 0: every list has run to its end, and tests/mutation_records.py ends with 0"
+```
+The state after and the run by name are records written by hand.
+
+**Evidence (b),** `m-survivor-in-a-damaged-record`. A whole record has zeros in its middle. The look names it as unreadable with "it holds this line, report it to the user: ... SURVIVED". It is taken out as plan 224 says, the part runs again, and the look ends with exit code 0.
+
+**Cost and likelihood:** The check passes without a condition of plan section 6. It needs a power loss that takes back lines which the PC already has, or that damages a record, with a survivor among them.
+
+**Repair:** Keep these names in state.json from `_to_report`. Count them as asked for in `with_both`, and tell them in every look as "told". At the least, let both texts and plan 224 say that the entry still needs its run with 3.8.0.
+
+### 2. A FILE that still has `entries` from the trials passes without the two entries of the versions having run with 3.8.0
+
+**Place:** 1841-1843 (the remark "this is a trial and no check" comes only for an empty `second`), 720, and `with_both` (asks only for `pc.entries`).
+
+**Rule:** Plan 223: "These are the two entries of the versions, and each entry with a line SURVIVED or BROKEN". The script's introduction says that "entries" is "for a trial with a narrowed list".
+
+**Evidence:**
+- M/sim/entries.py: a FILE with a real `second` and `entries = ["blocked tests not skipped"]`, and a list that holds both entries of the versions. The look says "TO BE DONE / nothing" and "exit code 0: every list has run to its end, ...", without a remark. It also still prints that it "names one that has none".
+- M/sim/entries_full.py: the real list of 1,112 entries takes the two names that the repository's own trials put into FILE (machines_trials.py 257). The PC's last line is then `xdist-3.8.0-1.txt env-xdist-3.8.0 --part 1/1 'blocked tests not skipped' 'report counted for the first wave, not for the wave of its test'`.
+
+**Cost and likelihood:** The check passes with two of its runs missing. Only somebody who reads the list of the runs with 3.8.0 would see it. It needs a slip, but a natural one: the trials on the four real machines come right before the check, with a FILE that can have this line.
+
+**Repair:** Print the same remark whenever `entries` is not VERSIONS.
+
+### 3. When the script of a part alone is killed, the look says first to write the state after, while the check still runs; that causes a false report to the user and a stop of all machines
+
+**Place:** 1537-1544 (the running check stands only in the status line, and at the end of the notice of a queue with lines left); 1581-1600 with 1081-1092 (the item with the `--state` command is not held back).
+
+**Rule:** Plan 231: "a kill of the script alone does not stop the part, whose check goes on to the end of the control run, or of the runs of the entry in progress ... and then ends and removes its own directory". Plan 252 names with a report to the user "a process of a check in a state after".
+
+**Evidence,** `m-state-at-once` (the same with a line left: `m-state-at-once-two`):
+```
+kill -KILL of tests/mutation_part.py on board-1
+look    -> first item: "board-1: part-1-of-2.txt #1 (...): no state after: write it before anything else" + command
+the command, given at once
+look    -> "board-1: report it to the user: ... its state after (the --state form of ...) shows a process of a check ..."
+           "Something is to be reported to the user: stop the other machines at once: ..."
+the check ended by its id; look -> the same report again
+```
+The repository's trial `script-killed` ends the check first. The look does not tell that order.
+
+**Cost and likelihood:** The other machines stop after their part and stand still until the user answers, for nothing. Rare: only the script is killed.
+
+**Repair:** While `alone` is not empty, name that first as an item of its own ("wait for its end, or end it by its id: ..., then look again"). Hold back the item without a state after, and its command, until then.
+
+### 4. `start` writes the versions and the given word only at its very end
+
+**Place:** 966 and 993 change them in memory; 917 writes them in the `finally` of `alone`. SIGKILL, SIGTERM (tried apart: `finally` does not run) and a power loss skip that.
+
+**Rule:** Plan 220: "When all have passed, it writes the versions down on the PC; a start that was interrupted before that is none", and "A later start compares only the machines that it starts".
+
+**Evidence:**
+- `m-start-killed`: the first start is killed after the queues of pc and board-1 had started. state.json: none. Later board-2 does not answer, and `start board-1` says "nothing was started: before the first part every machine has to be as it has to be" [3], although parts have run.
+- `m-word-lost`: `start --dealt-with board-1` is killed after its queue had started. The queue runs on, and the look says again "report it to the user ... stop the other machines at once".
+
+**Cost and likelihood:** Small, and rare (a window of seconds). A machine waits for another one that is away, or all are stopped for something that was dealt with. Giving the start again repairs it once all machines answer.
+
+**Repair:** Write state.json right after 966 and right after 993, before the first queue is started.
+
+### 5. The clock of a machine is compared with a tolerance that grows with the time its look takes
+
+**Place:** 646 (`time` is taken before the records are read at 663), 949-954 (`_off`).
+
+**Rule:** Plan 223: "First of all a machine whose clock differs from that of the PC by more than 10 seconds".
+
+**Evidence,** `m-clock-in-a-look`: board-1 is 15 s ahead and its queue does not run. The look says "the clock of board-1 is +15 s from that of pc" [3]. When reading the records takes 8 s there, the next look says nothing and ends with exit code 0.
+
+**Cost:** Small. It happens only where no queue runs, which is where `--state` is written. `start` asks for the clock alone and finds it.
+
+**Repair:** Ask for `clock` apart, as `start` does.
+
+### 6. Small things; none lets the check pass
+
+- **a.** `start --dealt-with` does not print what the word covers; `dealt` does (1119). Something that a `look --wait` in the background told a moment before is covered unseen. From the code; no log of a start shows such a line.
+- **b.** When a run by name did not start, one look gives two commands for the same entry: "write a further line ...: add board-3 by-name-1-again.txt ..." and "runs again by name: 5 ...". Given both, it runs twice, each time with a control (simulated: M/sim/log-3047.txt, 1401-1438). For 3.8.0 one line serves for both (plan 223).
+- **c.** "goes into the list of another machine: by-name-1.txt env ..." (1666) keeps the record's name. Given to the letter: "pc: could not do it: the name of the record is taken: by-name-1.txt" [3] (simulated: M/sim/kept-2049.txt, 1032). An `add` with a free name would help.
+- **d.** A changed file in the PC's own clone is told once for each machine: "board-1: the records cannot be read: ... the tree of this checkout is not clean ( M README.md)", exit code 4 (`m-dirty-clone-of-the-pc`). It should be one notice, of pc.
+
+## Checked, and found right
+
+- **The whole script** against 2.1, 2.3 to 2.6 and 4.3 and the plan lines named. By reading:
+  - locks between commands, stop during start and its taking back, and signals to a queue;
+  - `_write` with fsync, cut last lines, the copies ~2 and `_keep`;
+  - the list of another machine, machines that are gone, and quoting.
+- **Names:** all 1,112 real names with every kind of line went through every expression of the look (M/sim/names.py). None was mistaken, also not names with quotes, colons or brackets, or a name that is part of another. The command for one entry selects exactly that one, for all 1,112.
+- **Lists:** each of the 165 parts and each entry stands once. The 12 parts with scheduler.py come first on every machine (9 on pc, 1 on each board), also with other shares (M/sim/lists.py).
+- **False machines:**
+  - about 110 looks one after another while 39 short parts started and ended: none named a part that works;
+  - 94 starts, stops, looks and adds, three at a time: each line ran once, and nothing stood still;
+  - the PC down in the middle of the first start: the look named all of it rightly (I did not follow that one to the end).
+- **Chains to exit code 0:**
+  - By hand: `m-start-killed` and the two of finding 1.
+  - Simulated: 631 random histories with the unmodified script and the real mutation_records.py, on a simulated clock with fake parts. A follower gave to the letter what the look printed.
+  - Troubles, often several at once: power loss with the record as it was, cut, shorter, with zeros, empty or gone; a machine gone for good; no connection; a wrong clock; survivors; marks; failed controls; stray files, directories and processes; a tree that is not clean; the PC's script killed inside a command.
+  - Apart from the two below, each ended with exit code 0, or with "the check has not passed" and the reason. No exit code 0 lacked a killed line that counts or a 3.8.0 run, no machine stood still untold, and no chain was endless.
+  - The simulator stopped two histories (seeds 296 and 3047) for a line BROKEN that was "never told". Both are right by the plan: one line was cut (plan 250), the other entry had a later line that counts (plan 253).
+  - With six rules of the look taken out one at a time, the simulator noticed five. The sixth (what of a gone machine goes to others) ended there in a way that proves nothing.
+- **Right by plan 221, but it costs a part:** when a record is lost whose copy is whole, and its run again is refused, the look asks for the whole part once more, although every entry has a line that counts (`m-run-again-of-a-whole-copy-refused`). Very rare.
+
+## Not reached
+
+- Real ssh, real boards and real times there.
+- What `start` compares, in the random histories: it was always right there. I only read its refusals.
+- A connection that stalls in the middle of an answer, and a full disk of the PC while it gathers: read only.
+- The repository's own 66 trials: I did not run them again.
+
+All programs that I started have ended. Nothing outside my folder was changed.

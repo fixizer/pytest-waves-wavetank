@@ -1,0 +1,199 @@
+Report of `a-guard`, who read guard.patch in its first form ("g1") and the last changes of the rest, in the form of the evening of 2026-12-28. 1, 2, 4 and 6 are repaired: 1 as it proposes, and the others since the guard has another
+form now, which does not ask the scheduler; 3 is seen by that form; 5 is in third.patch, with its two entries; 7 is in the texts. T and A are folders that are not published, and so are the files that it calls
+"repairs-". The numbers of its table are those of its own forms. A paragraph and a sentence on its own runs are left out here.
+
+----------------------------------------------------------------------------------------------------
+
+T is the folder of the task, A is T/audit/a-guard. "g1" is T/g1, "f9" is T/f9, "24ee0a0" is T/w24. Python 3.15.2, pytest 9.2.0, pytest-xdist 3.9.0 where nothing else is said.
+
+All repairs below exist as files, tried:
+- A/repairs-third.patch applies to T/f9. It has two tests and two entries.
+- A/repairs-guard.patch applies to T/g1, also after the first one. It has the source, the tests and four entries.
+- A/repairs-third-known.txt and A/repairs-guard-known.txt are for `--known`.
+- A/repairs-words.diff has all words of finding 7 and those of 2 and 3, for sentences.txt, guard-sentences.txt, the block and findings.md.
+
+With them:
+- tests/test_parallel.py passes on 3.15, on 3.11 with pytest-xdist 3.8.0, and with the development version (93 cases each).
+- tests/test_channel.py passes on 3.15 (41 cases).
+- tests/mutation_list.py ends with 0.
+- tests/mutation_sweep.py, given the names of the 9 new or adapted entries, says 7 of 7 and 2 of 2.
+- The three document scripts pass with the changed sentences, with and without the guard.
+
+# FINDINGS
+
+## 1. guard.patch gives a stopped run an error that it must not give, where the marker names the wave with a member of an enum
+
+**Place:** g1/src/pytest_waves/plugin.py:492, `item.config.workeroutput[_LEFT_OUT] = (self._test_of(item), wave)`.
+
+**Wrong:** `wave` is what the marker has. For `@pytest.mark.wave(Wave.B)` with `class Wave(enum.StrEnum)`, or any subclass of str, execnet cannot send it. The worker then goes down at its end. `_plain` exists for this and is not used here.
+
+**Evidence:** A/enum has waves a and b. test_a fails after a second and test_b waits. With `-n 2 -x`:
+- 24ee0a0 and f9: "1 failed", exit 2.
+- g1: "1 failed, 1 error", exit 2, with "worker gw1 went down with no test running on it: ... DumpError: can't serialize <enum 'Wave'>".
+
+So guard-sentences 2 ("so nothing is reported") and 8 ("It cannot stop a right run by mistake") are not true now.
+
+**Repair:** `(self._test_of(item), _plain(wave))`. In `test_worker_that_leaves_out_a_test_whose_wave_has_a_verdict_is_an_error`, let the marker of test_b be a member of a StrEnum. That test fails with the source of g1 and passes with the repair. One entry: `_plain(wave)` -> `wave`.
+
+## 2. With guard.patch tests still vanish without a word where a conftest gives the scheduler in a wrapper
+
+**Place:** g1/src/pytest_waves/scheduler.py:366-368 (`has_verdict`) with the condition in plugin.py:1412.
+
+**Wrong:** With `@pytest.hookimpl(wrapper=True)` and `yield; return LoadScheduling(config, log)`, pytest-waves makes its scheduler and pytest-xdist does not use it. So `_scheduler` is not None, `_current` stays 0, and every later wave counts as one without a verdict.
+
+**Evidence:**
+
+| project | 24ee0a0 and f9 | g1 | repaired |
+|---|---|---|---|
+| A/wrapb: only wave b has tests, both fail; `-n 2` | exit 0, "no tests ran" | the same | 2 errors, both tests named |
+| A/wrap2: test_a passes, test_b fails; `-n 2` | exit 0, "no tests ran" | 1 error, nothing of test_b | both named |
+| A/wrap2, `-n 1` | 1 error (test_a) | the same, nothing of test_b | test_b named as well |
+| A/wrap4: four tests; `-n 2` | 2 errors | 3 errors, nothing of test_b2 | all four |
+
+**Repair:**
+```python
+    def has_verdict(self, wave: str) -> bool:
+        """Whether this wave has been given its verdict, or none is ever given, since pytest-xdist uses another scheduler.
+
+        A hook can put one of its own in the place of this one, which then
+        plans nothing.
+        """
+        return self._unfinished is None or self.classification.waves.index(wave) <= self._current
+```
+Parametrize the test with the scheduler of a conftest: `("tryfirst=True", "pass")` and `("wrapper=True", "yield")`. One entry: without `self._unfinished is None or `. A wrapper that only puts a proxy around the scheduler of pytest-waves is right in f9, g1 and with the repair (six command lines).
+
+**Words:**
+- "that is `tryfirst`, so that pytest-waves is not asked for one" (block 1.5) -> "that is `tryfirst` or a wrapper, so that pytest-xdist does not use that of pytest-waves, which then gives no verdict".
+- "or pytest-waves has no scheduler" -> "or pytest-xdist uses another scheduler" (block 1.5, sentences 11, guard-sentences 8 and 9).
+- The same thought stands in guard-sentences 1, 2 and 7, in the docstring at plugin.py:1403-1406 and in findings.md 1.5.
+
+## 3. A third cause that the guard does not see, and the texts say nothing of it
+
+**Place:** block 1.5 (a), sentences 11, guard-sentences 9.
+
+**Wrong:** One worker is shut down alone (`node.shutdown()`) while it waits with a test of a later wave. That wave has no verdict, as in a stopped run. The run goes on and passes. The texts hold against (b) that it does not see "one that nobody has thought of", so they have to name this one for (a).
+
+**Evidence:** `-n 2`, also with all repairs. With `--no-waves`, A/single gives 1 failed, 3 passed.
+- A/single: exit 0, "3 passed", nothing of the test that fails.
+- A/single2: exit 0, "1 passed", nothing of the test that fails.
+
+By its source pytest-xdist does this itself only together with an error. None of the about 50 plugins installed for the reviews calls `shutdown` on a worker (searched).
+
+**Repair:** words, as a limit in all three places: "it does not see a worker that a plugin shuts down alone while it waits with a test of a later wave: that wave has no verdict, as in a run that is being stopped, and the test is lost without a word (tried; no plugin is known that does so)". A repair in the code is not small: my try saw A/single and not A/single2.
+
+## 4. guard.patch: no test holds the `<` of `<=`
+
+**Place:** g1/src/pytest_waves/scheduler.py:368.
+
+**Wrong:** With `==` all 90 cases of tests/test_parallel.py pass. But where only the files of the channel go and the directory stays, a test of a wave that is over is lost again.
+
+**Evidence:** A/earlier, `-n 2`:
+- 24ee0a0 and f9: exit 0, "2 passed", the failing test lost.
+- g1: exit 1, the test named.
+- g1 with `==`: exit 0.
+
+In 2,500 played runs each: f9 41 pass with a lost test, g1 none, `==` 5.
+
+**Repair:** the test `test_worker_that_leaves_out_a_test_of_a_wave_that_is_over_is_an_error` and one entry, `<=` -> `==`.
+
+**Smaller, not in my patch:** `item.nodeid` for `self._test_of(item)` in plugin.py:492 passes all 90 cases too. It changes the name in the message (A/renamed: "test_b.py::test_b@again").
+
+## 5. third.patch: two rules that no test holds
+
+**a. f9/src/pytest_waves/plugin.py:663-666: a missing verdict is not kept.** With None kept, all 505 cases of test_channel.py, test_changes.py and test_parallel.py pass. A/early then gives 2 passed, 2 errors and one test lost without a word, where f9 gives 2 passed, 2 skipped, 1 error.
+
+**b. f9/src/pytest_waves/channel.py:54: the `""` in `_files.join(directory, "")`.** Without it all 505 pass. Every run then leaves its files (`pytest-waves-XXXXverdict-0.json` and the like) beside the directory in the temporary directory for good.
+
+**Repair:** two tests and two entries, killed on 3.15 and 3.11.
+- For a: `test_verdict_that_was_not_there_is_looked_for_again`.
+- For b: in `test_channel_is_a_directory_of_its_own_until_it_is_removed`, before `first.remove()`:
+```python
+    first.write_verdict(0, None)
+    assert [file.name for file in first.directory.iterdir()] == ["verdict-0.json"]  # so it goes with the directory
+```
+
+**Then these numbers change:**
+- Block section 1: fifteen new tests (31 cases), eighteen entries.
+- sentences 10: seven tests, nineteen cases, with "..., and one that was not there is looked for again for the next test".
+- findings.md line 76: 22 of 31 fail before, nine hold a rule.
+
+## 6. guard.patch: the error comes twice for a worker that ends with exit code 2
+
+**Place:** g1/src/pytest_waves/plugin.py:1411.
+
+**Wrong:** pytest-xdist calls `pytest_testnodedown` twice for such a worker. guard-sentences 2 says "one failed collection report".
+
+**Evidence:** A/twice, `-n 1`, where a plugin calls `pytest.exit` after the last test: "worker gw0 did not run test_a.py::test_a2" stands there twice.
+
+**Repair:** `test, wave = node.workeroutput.pop(_LEFT_OUT)`, a test and an entry.
+
+## 7. The texts
+
+**a. guard-sentences 2, 4, 6, 7 and 8: "in a run that is being stopped nothing is reported" is too much.** Where the verdict was given and the files are gone, a stopped run gets the error too, rightly. A/xgone2, `-n 2 -x`: 24ee0a0 "1 failed", g1 "1 failed, 1 error". Words:
+- 2: "In a run that is being stopped a test that waited for the verdict of its wave never gets it (next point), so nothing is reported for it".
+- 4: "if that verdict was given, or if none ever is".
+- 6: "although its wave has its verdict, or none is ever given".
+- 7: "none for a test that waited when the run was stopped".
+- 8: "gets an error if the scheduler has given the verdict for the wave of that test, or if pytest-xdist uses another scheduler".
+
+**b. Changelog (sentences 1, second entry; guard-sentences 1): "if another wave follows, the run ends with an internal error" is not so where only the files go.** A/earlier has a wave after it and ends with exit 0. Write "and if their directory is gone when another wave starts, ...". The user was shown the old words.
+
+**c. Block section 6 has no numbers for guard.patch, and those that it has change with finding 5:**
+
+| list | entries | 552 is | 21, 31, 34 are | parts of at most 7 | with scheduler.py |
+|---|---|---|---|---|---|
+| third.patch | 1,231 | 654 | 25, 35, 39 | 176 | 11 |
+| with finding 5 | 1,233 | 655 | 25, 35, 40 | 177 | 12 |
+| with guard.patch as it is | 1,236 | 655 | 25, 35, 39 | 177 | 12 |
+| with everything | 1,242 | 658 | 25, 35, 40 | 178 | 12 |
+
+"With 176 none has more than 7" holds for 1,231 entries only. In 1.5 (a), "two tests, five entries" becomes "four tests, nine entries".
+
+**d. With the guard, one test and one sentence say too little.** In g1/tests/test_parallel.py:790-793 and in architecture line 336 of 24ee0a0 the last test "is not reported". Its worker gets an error now.
+- Add `assert result.collection_errors == ["gw0"]` and say so in the comment.
+- For line 336, a sentence more in guard-sentences.txt: "is not reported, while its worker gets an error (§2, Scheduler)."
+
+**e. Block section 6, "No line is changed by both blocks".** 2.2 of the second block changes architecture line 126 too. The reviewer's draft of 20:05 has this already. But OLD of guard-sentences 4 is the very sentence that the implementer rewrites there. Say in the head of guard-sentences.txt: where it reads otherwise by then, put the new half sentence after it.
+
+**f. One run that ended before does not end now, and only findings.md says so.** It is Python 3.15, `-n 2`, the usual capture, and pyfakefs started by a fixture without its plugin. T/t1 ends 3 of 3 times with exit 1. f9 and g1 do not end within 25 seconds, 3 of 3. It is the accepted limit of item 27. Add it to the limits in sentences 11.
+
+**g. Two scripts in changes/.**
+- race.py: its docstring lacks its arguments (`RUNS SRC...`), and says "empties the temporary directory" where it removes `pytest-*`.
+- h.py: does not say that "f9" is the clone with third.patch.
+
+# CHECKED AND RIGHT
+
+**The patches**
+- guard.patch is the diff of g1, and third.patch the last commit of f9. Both apply to 24ee0a0 with second.patch, with and without `-3`, exit 0, with the same result.
+
+**No wrong error of the guard but finding 1**
+- Played workers over the real controller: 3,000 runs, and 700 each on 3.11 with 3.8.0, on 3.15 with 3.8.0 and with the development version.
+- With the channel lost, 3,000 and three times 700 more: none passes with a test lost and not named.
+- 340 random projects with real workers (-x, --maxfail, --sw, crash, exit, interrupt, `shouldstop`, groups that stop, more workers than groups, odd names) on three environments: the same exit codes on f9 and g1.
+- 21 plugins, among them rerunfailures, flaky, retry, forked and testmon: no difference.
+- `--no-waves`, an output that cannot be sent, and six odd node ids: right.
+
+**The forced race**
+- `-n 3`, 70 runs each: 24ee0a0 and f9 pass 28 times with a test lost. g1 fails 70 of 70 times and names each.
+
+**third.patch**
+- A kept verdict cannot be wrong later: it is written once for each wave (by reading). The absolute path is right.
+- Nothing works with T/t1 and not with f9 but 7f.
+
+**The tests and known-files**
+- The new tests pass on 3.11 to 3.15 and with pytest-xdist 3.8.0, 3.9.0 and the development version. They leave nothing behind (by reading).
+- 22 of 30 cases fail before the patch (19 on 3.11), as findings.md says.
+- Every line of guard-known.txt is true, and so is each of third-known.txt on channel.py and `_verdict`.
+
+**The numbers and sentences**
+- The tables of findings.md section 1 agree with what I ran, but for what stands under "Not reached".
+- 1,231 entries, 14 tests with 30 cases, 6 with 18, 654, the narrowed check, and 76 of 165 parts with 8 entries are right.
+- All 52 sentences and the 9 of the guard apply, each OLD once.
+
+# NOT REACHED
+
+- Windows and macOS: by reading only.
+- The numbers of race.py with `-n 8`: not repeated, since that needs more than four processes.
+- The whole suite, the whole sweep and the trials of docs/design: not run.
+- Not checked: the 17,100 runs of names.py, point 1.3, and sections 2 to 5 of findings.md.
+- The sentences of this block were not tried on top of those of the second one.

@@ -1,0 +1,197 @@
+Report of `a-last`, who read everything in the form of 16:04. Finding 1 is in 1.2 of the block, in a wider form (what writes the files as well); 2, 3, 6 and 7 are in the patch, the first three
+with a trial (2.1 and 2.6 of the block); 4 is in third-known.txt, 5 in the texts, and 8 left a paragraph out of patch-source.txt. A paragraph on this reader's own runs is left out here.
+
+----------------------------------------------------------------------------------------------------
+
+# Report of a-last: the final form of the patch, block, findings and sentences (2026-12-28, 16:04 to 16:33)
+
+T is the reviewer's folder, L that of this reader. "Final" is T/audit/last-tree, "24ee0a0" is T/w24. Line numbers are those of the final files. The placeholders (@...@) are left out.
+
+Eight findings. Finding 1 should go in before publishing.
+
+## 1. channel.py:51: a failing test can vanish and the run pass, where 24ee0a0 was right
+
+**What is wrong.** `self._directory = os.path.join(directory, "")` looks up `os.path.join` when the channel is made. In a worker that is in `pytest_configure` (plugin.py:158). A conftest has been imported by then, and its own `pytest_configure` runs first. If it has replaced `os.path.join` or `os.path` and puts it back before the tests run, the wrong directory is kept as text for the whole run, and no verdict is found. 24ee0a0 kept a `Path` and joined later, so it was right here.
+
+**Evidence.** I ran a conftest that starts `mock.patch("os.path.join", ntpath.join)` in `pytest_configure` and stops it in `pytest_sessionstart`. Python 3.15 and 3.11 gave the same results. Projects are L/vanish1, L/vanish and L/vanish2.
+
+| project | 24ee0a0 | final | final with the repair below |
+|---|---|---|---|
+| one test, which fails; -n 1, 2, 4 | exit 1, "1 failed" | **exit 0, "no tests ran"** | exit 1, "1 failed" |
+| two tests, the second fails; -n 1, 2, 3 | "1 failed, 1 passed" | "1 error"; the failing test is not reported | "1 failed, 1 passed" |
+| 4 + 4 tests in two waves; -n 1, 2, 4 | "2 failed, 2 passed, 4 skipped" | 6 or 7 errors | "2 failed, 2 passed, 4 skipped" |
+
+`mock.patch("os.path", ntpath)` from the import of the conftest until `pytest_sessionstart` goes wrong as well (L/chan/early.txt).
+
+**Cost.** It is rare; I know of no plugin that does it. But it is the same failure that 1.2 repairs, newly made by the repair. It also makes the end of the changelog entry untrue ("Now none of these replacements reaches pytest-waves, unless it is made before pytest loads pytest-waves").
+
+**Repair, channel.py** (tried in L/fixc):
+```python
+#: A fixture that is still set up when a worker reads a verdict can have replaced what reads files, as with mock.patch: so not
+#: Path.read_text and json.loads, which look up their functions when they are called.  Nor os.path.join, which a conftest can have
+#: replaced while the channel is made.
+_open, _join = open, os.path.join
+```
+and in `__init__`:
+```python
+        self._directory = _join(directory, "")
+```
+
+**Entry**, before "path of a verdict no text but a Path, ...":
+```python
+    Mutation(
+        "directory of the channel joined by the os.path.join that is there then, which a conftest can have replaced for a while",
+        "channel.py",
+        'self._directory = _join(directory, "")',
+        'self._directory = os.path.join(directory, "")',
+    ),
+```
+
+**Test**, in tests/test_channel.py after `test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files`:
+```python
+def test_verdict_is_found_where_os_path_join_was_replaced_while_the_channel_was_made(pytester, run):
+    pytester.makeini("[pytest]\nwaves = a b\n")
+    pytester.makeconftest(
+        """
+        import ntpath
+        import os
+        import posixpath
+        from unittest import mock
+
+        other = posixpath if os.path is ntpath else ntpath
+        replaced = mock.patch("os.path.join", other.join)
+
+
+        def pytest_configure():
+            replaced.start()
+
+
+        def pytest_sessionstart():
+            replaced.stop()
+        """
+    )
+    pytester.makepyfile(
+        test_a="""
+            import pytest
+
+
+            @pytest.mark.wave("a")
+            def test_1():
+                pass
+
+
+            @pytest.mark.wave("b")
+            def test_2():
+                pass
+        """
+    )
+
+    result = run("-n", "1")
+
+    assert result.ret == pytest.ExitCode.OK
+    assert result.outcomes == {"test_a.py::test_1": "passed", "test_a.py::test_2": "passed"}
+```
+- On 3.15 and 3.11 it passes with the repair, fails with the final source and passes with the source of 24ee0a0.
+- All 58 tests of test_channel.py and test_failure.py pass with the repair on both.
+- `tests/mutation_list.py` ends with exit code 0.
+- The entry gives the line of the final source, with which the test fails. A run of tests/mutation_check.py for it was cut by my time limit of 110 s, so it has no line for third-known.txt yet.
+
+**Texts that change with it:**
+- Block 1.2: "In the patch the module keeps `open`, `os.path.join` and `loads` as they were when it was imported, ..."
+- Block line 18: "The patch has seven new tests (17 cases), eight entries, ..."
+- Block line 54: 1,223 entries; "With 165 parts 68 would have 8 entries". The numbers 653 and 11, and "with 175 none has more than 7", stay (counted).
+- findings.md:47-48: "Of the seventeen cases of the seven tests of this section fifteen fail with the source of 24ee0a0 (fourteen with Python 3.11: `os.path.join`). Of the other two, `builtins.open` holds the rule for a module that reads its files with `open`, and the last test that for a directory that is joined when the channel is made."
+- findings.md:78: "eight new entries". Line 148: 1,223. Line 172: 2,383 tests, to be run again.
+- Sentence 2: "... by a path that is text and is made of what the channel keeps as text since it was made, joined with the `os.path.join` of the import."
+- Sentence 9: add ", and where a conftest had replaced `os.path.join` while the channel was made" before "(open item 28)".
+- Sentence 10, third point: "`channel.py` keeps `open`, `os.path.join` and the two functions of `json`".
+
+## 2. mutation_machines.py:1743-1744 (`Look.unreadable`): a board whose records cannot be read is told as the PC
+
+**What is wrong.** A reason that names no record is always told of the PC, also when the records of one board alone cause it. An example is a reading that does not end.
+
+**Evidence.** In my trial `endless-of-a-board` (L/x/mine.py:13) the copy of board-2 never ends, its queue runs, and pc and board-1 can be read.
+- Final: `pc: the records cannot be read: tests/mutation_records.py did not end within 15 s` (LIMIT set to 15).
+- Final with the function of 24ee0a0 put back: board-2 is named, which is right. But then `changed-clone-of-the-pc` is wrong, so going back is no repair.
+- `readings-that-fail` cannot notice it, because its endless copy lies in gathered/pc.
+
+**Cost.** The reader looks for the fault in the clone of the PC. While the queue of the board runs, nothing says that it is the board.
+
+**Repair:**
+```python
+        none = len(found) == len({record.parent.name for record in records})
+        for name, said in (found or {"": text}).items():  # where none can be read and no record is named, it is the clone of the PC
+            self.tell(self.check.pc if none and f"{self.check.gathered}/" not in said else name, "unreadable", self.short(said))
+```
+With it these are right: `endless-of-a-board`, `changed-clone-of-the-pc`, `readings-that-fail`, `damaged-on-two-machines`, `damaged-record`, `several-records-that-cannot-be-read` and `power-of-a-board`. Please take my trial in as well.
+
+**Texts:**
+- Block 2.6, end: "now a reason that keeps the records of all of them from being read, and names no record, is told once, of the PC."
+- Sentence 23: "(What keeps the records of every machine from being read and names no record, such as a clone of the PC that is not clean, is told once, of the PC: 2026-12-28, the review's.)"
+
+## 3. mutation_machines.py:1316 (`_keep`): a line SURVIVED that nobody tells
+
+**What is wrong.** `_survived(check, kept, _to_report(data))` returns the lines whose entry it cannot tell, and `_keep` drops them. So take a damaged record on a machine whose queue runs, with zeros right behind the verdict. The look says to take the record out and does not say that it holds a line SURVIVED. The machine says nothing of it either while its queue runs.
+
+**Evidence.** My trial `unclear-while-the-queue-runs` is wrong with the final script and right with the repair. The trials named in 2 stay right.
+
+**Cost.** Block 2.1 says "where it is not, the line itself is told", which is not true here. Whoever takes the record out as told loses the line. The part runs again, so only a survivor that does not come back is lost.
+
+**Repair:**
+```python
+            _survived(check, kept, held := _to_report(data))  # the machine says nothing of it while its queue runs
+            old.add(record)
+            told.append(Notice(name, "copy", f"{record}: the record is damaged on the machine, and its copy here has no state "
+                                             "after: take the record out of the records there, and its line runs again"
+                                             + "".join(f"; it{HELD}{line}" for line in held)))
+```
+
+## 4. third-known.txt lacks one entry
+
+It has 10 entries, but seven are new and four have new text. "verdicts of all waves written into one file" is missing. So the block's first paragraph (a test for each new or changed entry) and findings.md:78 ("Each is killed (`third-known.txt`)") are not true. The implementer's sweep would run this entry against all tests, unless its own known tests have it. Add (from T/me/sweep/out-all.txt:1559):
+```
+killed    verdicts of all waves written into one file: tests failed: 1
+            tests/test_channel.py::test_verdict_arrives_as_it_was_written
+```
+
+## 5. findings.md:158, the table of section 5, contradicts the block
+
+The row says 86 changes, 27 not noticed, 5 of those change nothing: that leaves 22. Block section 5 and sentence 46 say 25, and the text under the table names two that change nothing. Put 2 in place of 5.
+
+The block also says that these two "change nothing but a word", while findings.md and changes/machines.py say that they change nothing. In the block write: "the two that no trial notices change nothing (findings.md, 5)".
+
+## 6. mutation_machines.py:684 (`_here_look`): zeros at the end of queue.log reach the output of the look (old, 24ee0a0:647)
+
+After a loss of power, "its log ends with: \0\0..." makes the output binary for grep. My trial `zeros-in-the-log-of-the-queue` is wrong with the final script and right with:
+```python
+"log": re.sub("\0+", HOLE, lines[-1]) if lines else "",
+```
+
+## 7. docs/design/machines_trials.py:2241 (`wrong-file`): the trial names a folder in the root of the real file system
+
+With a script that does not refuse, as that of 24ee0a0, `start` makes `/another/check/gathered` on the machine itself before it fails. Such a folder has been on this machine since 12:28:02. Write:
+```python
+        ("another check than that of the script", text.replace(f'"{world.check}"', f'"{world.check}-other"'),
+```
+With this line the trial is right. With the refusal taken out it is wrong, as it has to be, and the folder comes into the directory of the trials.
+
+## 8. readers/patch-source.txt, "**The memory.**" with its four points
+
+It has process numbers of the reviewer's machine and an accident of that afternoon. Nothing in it is private, but it is of no use to the implementer. Leave the paragraph out.
+
+## Checked, and right
+
+- **The patches.** second.patch and third.patch on 24ee0a0 give last-tree exactly. third.patch also applies to the implementer's a3be90c, where the list has 1,222 entries and tests/mutation_list.py ends with 0.
+- **Numbers.** Right are 2,382 tests, 85 trials, the parts with 7 and 8 entries, 653, 11, 57 names with quotes, 142 changes, and 160 and 1,109 in 2.7. 15 of the 16 new cases fail with the source of 24ee0a0 on 3.15, and 14 on 3.11.
+- **Sentences.** Each OLD stands once in 24ee0a0 at its line and once in a3be90c, and each NEW once in last-docs. The three document scripts pass on a copy of last-docs.
+- **channel.py.** I replaced 34 things by a module fixture (3.15 and 3.11, -n 1 and -n 2). Nothing that was right in 24ee0a0 is wrong now. The warnings about `os.sep` and `os.name` are true. The runs with pyfakefs 6.3.2 are right.
+- **`_to_report` and `_survived`.** I cut all 1,222 names with both verdicts at every byte (557,531 cuts). No line was missed or kept wrongly.
+- **Trials with the final script.** The four that you named are right, and so are `several-records-that-cannot-be-read`, `hole-at-the-edge-of-a-line`, `survivor-in-a-record-that-is-taken-out`, `survivor-that-only-an-old-copy-has`, `replaced-copy` and `damaged-record`.
+- **`add`.** By reading only: what the look or the plan tells to add is accepted.
+- **Private things.** I found none in review/ or the block.
+
+## Not reached
+
+- The whole suite, the sweep and the other 75 trials, with or without my repairs.
+- Finding 1 with 0.2.1 or on Windows.
+- A relative temporary directory with a changed current directory on Python 3.11. By reading, it is the same as before.

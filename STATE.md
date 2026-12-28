@@ -40,15 +40,25 @@ Updated on 2026-12-28.
   decided on 2026-12-27 (a plugin's own order of the tests is an error; pytest-cleanslate stays one, with the way out in its text; a
   session that collects twice with `-n` stays a limit), five points of the code, rules without a test, tests, entries and documents, with
   a patch for all but the documents. The implementer took the first of the two files by itself; the second came after its push and its hand-over of
-  2026-12-28, so the user relays it. The scripts for the four machines (24ee0a0) are being read; what that shows comes as a block of its
-  own for the same round, with three more places in `src/` that the last reader of the patch found (`readers/last-change.txt` there, 1 to 3).
+  2026-12-28, so the user relays it.
+  `reviews/2026-12-28-24ee0a0/` has the review of the scripts for the four machines (24ee0a0) and of three more places in `src/`, and
+  `blocks/24ee0a0-machines-review.txt` what comes of it for the same round: two ways in which a check could pass without one of its runs
+  with pytest-xdist 3.8.0; what the look, the start and `add` say at a rare moment or after a slip; rules of the scripts that no trial held;
+  and in `src/` what a fixture or a conftest puts in the place of a function or a class, and a directory of verdicts that is gone. In every
+  release since 0.1.0 a test could vanish without a word that way, and the run passed although that test fails (`-n 2` and a fixture that
+  replaces `os.path.join`; `-n` and a test or a fixture that empties the temporary directory). Its patch, `third.patch`, has all but the
+  documents, for which it has the sentences. The user relays it with the second block. `guard.patch` there is for what remains of such
+  losses, and waits for the user's word.
 * Not decided, and the reviewer asks the user: whether a failed test of a group that stops runs again when a plugin repeats the whole
-  list (1.4 of `blocks/2645f3e-early-review.txt`), and whether a result of a report that goes by what pytest has read of it already stays
-  a limit (2.3 there).
+  list (1.4 of `blocks/2645f3e-early-review.txt`); whether a result of a report that goes by what pytest has read of it already stays
+  a limit (2.3 there); whether a test that a worker leaves out in a run that nothing has stopped is an error (1.5 of
+  `blocks/24ee0a0-machines-review.txt`, `guard.patch`); and whether the measure of the versions in `tests/mutation_records.py` is never a
+  run by name with pytest-xdist 3.8.0 (point F of the hand-over of 2026-12-28). The reviewer recommends: a retry alone runs again, a limit,
+  the error, yes.
 
 ## Next
 
-1. The implementer takes in `blocks/2645f3e-early-review.txt` and the block on the scripts that follows it, and hands over once more. Then
+1. The implementer takes in `blocks/2645f3e-early-review.txt` and `blocks/24ee0a0-machines-review.txt`, and hands over once more. Then
    the review of what is new: each finding against its repair, the
    code of points 7 to 9 with more inputs than the block names, each new test and entry against its rule, CI on Windows, the
    script for the four machines. Then the trials, the documents and the report of the round.

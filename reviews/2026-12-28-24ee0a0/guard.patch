@@ -1,0 +1,447 @@
+diff --git a/src/pytest_waves/plugin.py b/src/pytest_waves/plugin.py
+index e9b633d..58f2b6d 100644
+--- a/src/pytest_waves/plugin.py
++++ b/src/pytest_waves/plugin.py
+@@ -83,6 +83,8 @@ _CHANNEL = "waves_channel"
+ _WORKER = "waves_worker"
+ #: The key under which the controller finds, in the output of a worker, the configuration error with which the worker ended the run.
+ _ERROR = "waves_error"
++#: The key under which the controller finds, in the output of a worker, the test that it left out, and the wave of that test.
++_LEFT_OUT = "waves_left_out"
+ 
+ 
+ def pytest_addoption(parser: pytest.Parser) -> None:
+@@ -481,11 +483,13 @@ class _Run:
+         after a test only once the wave of the test has its verdict.  So a
+         test without a verdict and without a next item was released while it
+         waited for its wave: the run is being stopped, and the test is neither
+-        run nor reported.
++        run nor reported.  The controller is told of it, since only it knows
++        whether the run was stopped (_Controller.pytest_runtestloop).
+         """
+         if self.worker is not None and nextitem is None:
+             wave = self._wave(self._test_of(item))
+             if wave is not None and self._verdict(wave) is None:
++                item.config.workeroutput[_LEFT_OUT] = (self._test_of(item), _plain(wave))
+                 return True
+         return None
+ 
+@@ -1244,9 +1248,10 @@ class _Controller:
+ 
+     pytest-xdist calls its hooks in the process that distributes the tests
+     and nowhere else.  Without pytest-xdist they are unknown to pytest, which
+-    is why they are optional.  pytest calls pytest_sessionstart and
+-    pytest_runtest_logreport in every run, but without the scheduler nothing
+-    uses what they do, so in a sequential run nothing here is used.
++    is why they are optional.  pytest calls pytest_sessionstart,
++    pytest_runtestloop, pytest_runtest_logstart and pytest_runtest_logreport
++    in every run, but a sequential run has no scheduler and no worker that
++    leaves out a test, so nothing here is used in it.
+     """
+ 
+     def __init__(self, config: pytest.Config) -> None:
+@@ -1256,6 +1261,10 @@ class _Controller:
+         self._scheduler: WaveScheduling | None = None
+         #: The session, whose count of failed collection reports the scheduler reads.  Set when it starts.
+         self._session: pytest.Session | None = None
++        #: The tests that workers have left out: the worker, the test and its wave.
++        self._left_out: list[tuple[str, str, str]] = []
++        #: Whether a worker has gone down with an error, which ends the run.
++        self._crashed = False
+ 
+     def pytest_sessionstart(self, session: pytest.Session) -> None:
+         """Keep the session for the scheduler, which stops a run with collection errors (open item 18)."""
+@@ -1383,12 +1392,42 @@ class _Controller:
+         """
+         if _ERROR in getattr(node, "workeroutput", {}):  # a worker that has crashed has no output
+             raise pytest.UsageError(node.workeroutput[_ERROR])
++        if error is None and _LEFT_OUT in node.workeroutput:
++            self._left_out.append((node.workerinput["workerid"], *node.workeroutput[_LEFT_OUT]))
++        self._crashed = self._crashed or error is not None
+         if error is None or self._scheduler is None or self._scheduler.crash_item(node) is not None:
+             return
+         worker = node.workerinput["workerid"]
+         message = f"worker {worker} went down with no test running on it: {error}"
+         self._config.hook.pytest_collectreport(report=pytest.CollectReport(worker, "failed", message, []))
+ 
++    @pytest.hookimpl(wrapper=True, trylast=True)
++    def pytest_runtestloop(self) -> Generator[None, object, object]:
++        """Report an error for each test that a worker left out in a run that was not stopped (open item 4).
++
++        A worker leaves out the last test it was sent if it finds no verdict
++        for the wave of the test (_Run.leave_out).  That is right only in a
++        run that is being stopped.  Any other run could pass although the
++        test was neither run nor reported: a test has emptied the temporary
++        directory, and the channel is gone; a plugin has shut down this
++        worker alone while it waited; or a hook has given pytest-xdist
++        another scheduler, and nothing gives a verdict.
++
++        At the end of a run that it has stopped, pytest-xdist raises an
++        exception here, and only where a worker has crashed does it not.
++        Such a crash is a failure, unless the scheduler is another one: then
++        nothing may have reported it, and the run could pass.  The errors
++        come before the wrappers of other plugins go on, which may read how
++        many tests have failed.
++        """
++        result = yield
++        if not self._crashed or not self._session.testsfailed:
++            for worker, test, wave in self._left_out:
++                message = f"worker {worker} did not run {test}: it did not find the verdict for wave {wave!r} in {self._channel.directory}"
++                report = pytest.CollectReport(worker, "failed", message, [])
++                self._config.hook.pytest_collectreport(report=report)
++        return result
++
+ 
+ def _attribute(group: Group, skip: dict[str, object] | None) -> dict[str, object]:
+     """The value of the attribute waves for a report of a test of ``group``, a new dict (open item 19).
+diff --git a/tests/mutation_check.py b/tests/mutation_check.py
+index ffe1a91..2b7b4ad 100644
+--- a/tests/mutation_check.py
++++ b/tests/mutation_check.py
+@@ -440,8 +440,26 @@ MUTATIONS = [
+     Mutation(
+         "test released by the shutdown command without a verdict reported as an error",
+         "plugin.py",
+-        "            if wave is not None and self._verdict(wave) is None:\n                return True\n",
+-        "            pass\n",
++        "            if wave is not None and self._verdict(wave) is None:\n",
++        "            if False:\n",
++    ),
++    Mutation(
++        "controller not told of a test that a worker has left out",
++        "plugin.py",
++        "                item.config.workeroutput[_LEFT_OUT] = (self._test_of(item), _plain(wave))\n",
++        "",
++    ),
++    Mutation(
++        "wave of a test that a worker has left out told as the marker has it, which execnet cannot send where it is a member of an enum",
++        "plugin.py",
++        "(self._test_of(item), _plain(wave))",
++        "(self._test_of(item), wave)",
++    ),
++    Mutation(
++        "test that a worker has left out told by the node id that it has by then",
++        "plugin.py",
++        "(self._test_of(item), _plain(wave))",
++        "(item.nodeid, _plain(wave))",
+     ),
+     Mutation(
+         "test released by the shutdown command left out after other runtest hooks (runtest_protocol without tryfirst)",
+@@ -5199,6 +5217,48 @@ MUTATIONS = [
+         "            or (self._scheduler is not None and self._scheduler.crash_item(node) is not None)\n"
+         "        ):\n",
+     ),
++    Mutation(
++        "test that was left out looked for in the output of a worker that has crashed, which has none",
++        "plugin.py",
++        "        if error is None and _LEFT_OUT in node.workeroutput:\n",
++        "        if _LEFT_OUT in node.workeroutput:\n",
++    ),
++    Mutation(
++        "error for a worker that has left out a test also where a worker has crashed",
++        "plugin.py",
++        "        if not self._crashed or not self._session.testsfailed:\n",
++        "        if True:\n",
++    ),
++    Mutation(
++        "no error for a worker that has left out a test where another one has crashed and nothing has reported that",
++        "plugin.py",
++        "        if not self._crashed or not self._session.testsfailed:\n",
++        "        if not self._crashed:\n",
++    ),
++    Mutation(
++        "no error for a worker that has left out a test where another test has failed",
++        "plugin.py",
++        "        if not self._crashed or not self._session.testsfailed:\n",
++        "        if not self._session.testsfailed:\n",
++    ),
++    Mutation(
++        "crash of a worker forgotten when another one ends",
++        "plugin.py",
++        "        self._crashed = self._crashed or error is not None\n",
++        "        self._crashed = error is not None\n",
++    ),
++    Mutation(
++        "error for a worker that has left out a test also where pytest-xdist has stopped the run",
++        "plugin.py",
++        "        result = yield\n        if not self._crashed or not self._session.testsfailed:\n",
++        "        try:\n            return (yield)\n        finally:\n          if not self._crashed or not self._session.testsfailed:\n",
++    ),
++    Mutation(
++        "error for a worker that has left out a test after the wrappers of other plugins (runtestloop without trylast)",
++        "plugin.py",
++        "    @pytest.hookimpl(wrapper=True, trylast=True)\n    def pytest_runtestloop(self)",
++        "    @pytest.hookimpl(wrapper=True)\n    def pytest_runtestloop(self)",
++    ),
+     Mutation(
+         "hook of pytest-xdist not optional (pytest_testnodedown)",
+         "plugin.py",
+diff --git a/tests/test_changes.py b/tests/test_changes.py
+index c30b013..7f13bbb 100644
+--- a/tests/test_changes.py
++++ b/tests/test_changes.py
+@@ -1564,6 +1564,17 @@ def test_worker_leaves_out_a_test_with_another_node_id_that_has_no_verdict(pytes
+     assert result.collection_errors == []
+ 
+ 
++def test_test_with_another_node_id_that_a_worker_leaves_out_is_named_as_it_was_collected(pytester, run):
++    conftest = hook("pytest_runtest_protocol(item)", f"{SHOW}\nreturn (yield)", "wrapper=True")
++    body = "from xdist.scheduler import LoadScheduling\nreturn LoadScheduling(config, log)"
++    project(pytester, conftest + hook("pytest_xdist_make_scheduler(config, log)", body, "tryfirst=True, optionalhook=True"))
++
++    # No wave gets a verdict in a run with the scheduler of another hook, so the worker leaves out its last test.
++    result = run("-n", "1")
++    assert result.collection_errors == ["gw0"]
++    result.stdout.fnmatch_lines([f"worker gw0 did not run {D}: it did not find the verdict for wave 'late' in *"])
++
++
+ # -------------------------------------------------------------------------------------- reports that a plugin makes
+ 
+ LEAK = '''
+diff --git a/tests/test_parallel.py b/tests/test_parallel.py
+index cd30de1..a8263a1 100644
+--- a/tests/test_parallel.py
++++ b/tests/test_parallel.py
+@@ -790,8 +790,10 @@ def test_test_that_has_a_next_item_but_no_verdict_is_an_error(pytester, run, ver
+     # The worker runs a test only once it has received the item after it.  test_b1 and test_b2
+     # had their next items, so each is reported as an error, and neither runs.  test_b3 was
+     # released by the shutdown command, as the waiting tests of the other workers are when -x
+-    # stops the run: it is neither run nor reported.
++    # stops the run: it is neither run nor reported.  But nothing stops this run, so its worker gets
++    # an error.
+     assert result.ret == pytest.ExitCode.TESTS_FAILED
++    assert result.collection_errors == ["gw0"]
+     assert result.outcomes == {"test_a.py::test_a": "passed", "test_b.py::test_b1": "error", "test_b.py::test_b2": "error"}
+     assert [note.name for note in pytester.path.glob("ran-*")] == ["ran-test_a"]
+     result.stdout.fnmatch_lines(["ERROR test_b.py::test_b1 - *wave 'b' has no verdict*"])
+@@ -802,6 +804,214 @@ def test_test_that_has_a_next_item_but_no_verdict_is_an_error(pytester, run, ver
+         assert result.attributes[(nodeid, "teardown")] == in_b
+ 
+ 
++def test_worker_that_leaves_out_a_test_whose_wave_has_a_verdict_is_an_error(pytester, run, verdict_for_b_lost):
++    pytester.makeini("[pytest]\nwaves = a b\n")
++    # As pytest-cov does, which writes no report if tests have failed and --no-cov-on-fail is given.
++    pytester.makeconftest(
++        """
++        import pytest
++
++
++        @pytest.hookimpl(wrapper=True)
++        def pytest_runtestloop(session):
++            result = yield
++            if not hasattr(session.config, "workerinput"):
++                print("failed at the end of the loop:", session.testsfailed)
++            return result
++        """
++    )
++    pytester.makepyfile(
++        test_a="""
++            import pytest
++
++
++            @pytest.mark.wave("a")
++            def test_a():
++                pass
++        """,
++        test_b="""
++            import enum
++
++            import pytest
++
++
++            class Wave(enum.StrEnum):
++                B = "b"
++
++
++            @pytest.mark.wave(Wave.B)  # execnet cannot send a member of an enum
++            def test_b():
++                assert False
++        """,
++    )
++
++    result = run("-n", "1")
++
++    # The worker finds no verdict for its last test and takes the run for one that is being stopped.  Nothing has stopped it, so it
++    # does not pass as if test_b, which fails, were not there.
++    assert result.ret == pytest.ExitCode.TESTS_FAILED
++    assert result.outcomes == {"test_a.py::test_a": "passed"}
++    assert result.collection_errors == ["gw0"]
++    result.stdout.fnmatch_lines(
++        [
++            "*failed at the end of the loop: 1",
++            "worker gw0 did not run test_b.py::test_b: it did not find the verdict for wave 'b' in *pytest-waves-*",
++        ]
++    )
++
++
++@pytest.mark.parametrize("options, first", [("tryfirst=True", "pass"), ("wrapper=True", "yield")], ids=["first", "a wrapper"])
++def test_worker_that_leaves_out_a_test_where_a_conftest_gives_the_scheduler_is_an_error(pytester, run, options, first):
++    pytester.makeini("[pytest]\nwaves = a b\n")
++    # pytest-xdist takes the scheduler of the first hook that gives one, so pytest-waves is not asked.  A wrapper puts its own in the
++    # place of that of pytest-waves.
++    pytester.makeconftest(
++        f"""
++        import pytest
++        from xdist.scheduler import LoadScheduling
++
++
++        @pytest.hookimpl({options})
++        def pytest_xdist_make_scheduler(config, log):
++            {first}
++            return LoadScheduling(config, log)
++        """
++    )
++    pytester.makepyfile(
++        test_a="""
++            import pytest
++
++
++            @pytest.mark.wave("a")
++            def test_a():
++                pass
++        """,
++        test_b="""
++            import pytest
++
++
++            @pytest.mark.wave("b")
++            def test_b():
++                assert False
++        """,
++    )
++
++    result = run("-n", "2")
++
++    # Nothing gives a verdict in this run, and each test is the last one of its worker, so none runs.
++    assert result.ret == pytest.ExitCode.TESTS_FAILED
++    assert result.outcomes == {}
++    assert sorted(result.collection_errors) == ["gw0", "gw1"]
++    result.stdout.fnmatch_lines_random(
++        [
++            "worker gw? did not run test_a.py::test_a: it did not find the verdict for wave 'a' in *pytest-waves-*",
++            "worker gw? did not run test_b.py::test_b: it did not find the verdict for wave 'b' in *pytest-waves-*",
++        ]
++    )
++
++
++def test_worker_that_leaves_out_a_test_is_an_error_also_where_another_one_crashes_and_nothing_reports_it(pytester, run):
++    pytester.makeini("[pytest]\nwaves = a b\n")
++    # pytest-xdist reports no failure for a worker that crashes with no test running, and with the scheduler of a conftest pytest-waves does not know.
++    pytester.makeconftest(
++        """
++        import os
++
++        import pytest
++        from xdist.scheduler import LoadScheduling
++
++
++        @pytest.hookimpl(tryfirst=True)
++        def pytest_xdist_make_scheduler(config, log):
++            return LoadScheduling(config, log)
++
++
++        @pytest.hookimpl(tryfirst=True)
++        def pytest_sessionfinish(session):
++            if getattr(session.config, "workerinput", {}).get("workerid") == "gw0":
++                os._exit(1)
++        """
++    )
++    test = """
++        import pytest
++
++
++        @pytest.mark.wave("{name}")
++        def test_{name}():
++            assert False
++    """
++    pytester.makepyfile(**{f"test_{name}": test.format(name=name) for name in "ab"})
++
++    result = run("-n", "2")
++
++    # Neither test has run.  That of gw0 is not named, since a worker that crashes gives no output.
++    assert result.ret == pytest.ExitCode.TESTS_FAILED
++    assert result.outcomes == {}
++    assert result.collection_errors == ["gw1"]
++
++
++@pytest.mark.parametrize("others", [0, 2], ids=["the last test of its wave", "two others follow"])
++def test_test_of_a_worker_that_is_shut_down_alone_while_it_waits_is_an_error(pytester, run, others):
++    pytester.makeini("[pytest]\nwaves = a b\n")
++    # As a plugin could that ends a worker for which there is nothing to do.  test_a waits until that worker has ended.
++    pytester.makeconftest(
++        """
++        import pathlib
++
++        nodes = []
++
++
++        def pytest_testnodeready(node):
++            nodes.append(node)
++
++
++        def pytest_runtest_logreport(report):
++            if hasattr(report, "node") and report.nodeid == "test_a.py::test_a" and report.when == "setup":
++                for node in nodes:
++                    if node is not report.node:
++                        node.shutdown()
++
++
++        def pytest_testnodedown(node):
++            pathlib.Path(__file__).with_name("down").touch()
++        """
++    )
++    in_b = """
++        import pytest
++
++
++        @pytest.mark.wave("b")
++        def test_b():
++            pass
++    """
++    pytester.makepyfile(
++        test_a="""
++            import pathlib
++            import time
++
++            import pytest
++
++
++            @pytest.mark.wave("a")
++            def test_a():
++                end = time.monotonic() + 10
++                while not pathlib.Path(__file__).with_name("down").exists() and time.monotonic() < end:
++                    time.sleep(0.01)
++        """,
++        **{f"test_b{number}": in_b for number in range(others + 1)},
++    )
++
++    result = run("-n", "2")
++
++    # The run goes on without the test that waited in that worker, also if there is no other one in its wave.
++    tests = {f"test_b{number}.py::test_b" for number in range(others + 1)}
++    [left_out] = tests - set(result.outcomes)
++    assert result.ret == pytest.ExitCode.TESTS_FAILED
++    assert result.outcomes == dict.fromkeys(["test_a.py::test_a", *(tests - {left_out})], "passed")
++    assert len(result.collection_errors) == 1
++    result.stdout.fnmatch_lines([f"worker gw? did not run {left_out}: it did not find the verdict for wave 'b' in *pytest-waves-*"])
++
++
+ def test_missing_verdict_is_named_where_a_fixture_has_replaced_pytest_fail(pytester, run, verdict_for_b_lost):
+     pytester.makeini("[pytest]\nwaves = a b\n")
+     # test_a sets the fixture up, and it is still there when test_b1 comes.
+@@ -957,6 +1167,7 @@ def test_waiting_test_is_not_reported_when_exitfirst_stops_the_run(pytester, run
+     # interrupted.
+     assert result.ret == pytest.ExitCode.INTERRUPTED
+     assert result.outcomes == {SLOW1: "passed", SLOW2: "failed", QUICK: "passed"}
++    assert result.collection_errors == []
+ 
+ 
+ #: A conftest file for a directory of later tests.  Its runtest hook is a wrapper, so pytest calls it before the implementation in
+@@ -1023,6 +1234,7 @@ def test_waiting_test_is_not_reported_when_its_wave_ends_after_exitfirst_stops_t
+     # reported, as in a sequential run.
+     assert result.ret == pytest.ExitCode.INTERRUPTED
+     assert result.outcomes == {"test_1.py::test_slow": "passed", "test_2.py::test_fail": "failed"}
++    assert result.collection_errors == []
+     assert (pytester.path / "later" / "waited").exists()
+     assert not (pytester.path / "later" / "ran").exists()
+     times = result.times

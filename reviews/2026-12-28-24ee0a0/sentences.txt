@@ -1,0 +1,327 @@
+==================== CHANGELOG.md
+
+1. LINE 15: two new entries after the last one of "Unreleased" (shown to the user with these words)
+OLD
+Now pytest-waves knows a test that runs whatever its node id is.
+NEW
+Now pytest-waves knows a test that runs whatever its node id is.
+- Fixed: a function that a fixture of a class, a module or the session replaces, as with `mock.patch`, is still replaced when pytest-waves handles the next test, and pytest-waves called the replacement. With `os.path.join` replaced, in a run with pytest-xdist and Python 3.12 or later, a test got an error or was neither run nor reported, so that a run could pass although one of its tests fails (since 0.1.0). With `pytest.skip` replaced, the tests of a blocked wave ran (since 0.1.0), and so did the rest of a group with `stop_on_failure=True` (since 0.2.0). With pytest-xdist and `json.loads` replaced, tests were skipped although nothing had failed, and with `pathlib.Path.read_text` replaced, tests got an error or the run ended with an internal error, exit code 3 (both since 0.1.0). Where a conftest or a plugin had put a function in the place of the class `pytest.Class` or `pytest.Function`, a run with groups by class or by function ended with an internal error as well (since 0.1.0). Now none of these replacements reaches pytest-waves, unless it is made before pytest loads pytest-waves, as by a plugin given with `-p`.
+- Fixed: with pytest-xdist, the workers learn from files in the temporary directory which waves run. A test or a fixture that empties that directory, or removes what pytest has left in it (`pytest-*`), removes these files too. Then a test after it got an error, and the last test of each worker was neither run nor reported, so that a run could pass although one of its tests fails (since 0.1.0). Now a worker reads what it needs for a wave once, when it starts the first of its tests of that wave. If the files are gone before that, the last test of the worker is still lost, and if their directory is gone when another wave starts, the run ends with an internal error, exit code 3. The same loss came with `TMPDIR=.` and Python 3.11 where a fixture changes the current directory, and with pyfakefs where a fixture starts it and the run does not load its pytest plugin; it no longer does.
+
+==================== docs/design/pytest-waves-architecture.md
+
+2. LINE 112: §2, Channel: what the files are read and written with, a point of its own after this one
+NEW, a line of its own after it
+  * The files are read and written with `open`, `os.path.join`, `os.replace` and the two functions of `json` as they were when pytest-waves was imported, and all their paths are text, from the absolute path of the directory. A worker reads a verdict when it starts the first of its tests of the wave, while fixtures of the tests before can still be set up, and one of these can have put a mock in the place of such a function; so can a conftest for a while, also in the controller. The first three are held by an object, since pyfakefs puts functions of its own in the place of those that it finds among the names of a module. A `Path` looks up `os.path.join` (since Python 3.12) and what it opens a file with when it is used, not when it is made, and `os.name` when it is made. The worker keeps a verdict that it has read: a test can remove the directory, as one does that empties the temporary directory. Where a verdict is written to or looked for in another place, or is gone, a test counts as one without a verdict, and the last one released to a worker is left out without a report (open item 28; verified by running).
+
+3. LINE 126: §3, Parallel run, step 5: a worker keeps a verdict that it has read
+OLD
+When it starts a test, it reads the verdict for that test's wave from the channel. If the verdict is run,
+NEW
+When it starts a test, it reads the verdict for that test's wave from the channel, unless it has read it for a test before. If the verdict is run,
+
+4. LINE 155: §4: a row after that of `pytest_runtest_setup`, for the names of pytest
+NEW, a line of its own after it
+| The public names of pytest, those of `pytest.__all__`, as they were when pytest-waves was imported | All that `plugin.py` and `classify.py` use of pytest by these names. What a plugin, a conftest or a fixture that is still set up puts in the place of one afterwards, such as a mock for `pytest.skip` or a function for `pytest.File`, does not reach pytest-waves; what a plugin that pytest loads before it has put there does (open item 28) | Public | By running |
+
+5. LINE 207: §6, Configuration: the new test of tests/test_configuration.py
+OLD
+show the whole marker), a run that is left alone, `--no-waves`.
+NEW
+show the whole marker), a run that is left alone, also where a conftest puts functions in the place of the classes of pytest (open item 28), `--no-waves`.
+
+6. LINE 210: §6, Failure handling: the new test of tests/test_failure.py
+OLD
+also when the name of the failed wave is empty, which the cause in the report attribute gives as it is (open item 28), cascading blocks
+NEW
+also when the name of the failed wave is empty, which the cause in the report attribute gives as it is, and where a fixture that is still set up has replaced `pytest.skip` (both open item 28), cascading blocks
+
+7. LINE 212: §6, Stopping a group: the new test of tests/test_stop.py
+OLD
+* Stopping a group: the remaining tests of a group are skipped after a failure in setup, call or teardown, with a reason and a report attribute that name the first failed test, also after a later failure in the group, that of a test whose name comes first;
+NEW
+* Stopping a group: the remaining tests of a group are skipped after a failure in setup, call or teardown, with a reason and a report attribute that name the first failed test, also after a later failure in the group, that of a test whose name comes first; so they are where a fixture that is still set up has replaced `pytest.skip` (open item 28);
+
+8. LINE 218: §6, Selections: the new test of tests/test_whole.py
+OLD
+A selection that leaves out the whole group is not an error, and neither does a class
+NEW
+Where a conftest puts functions in the place of the classes of pytest, all tests run, and one test of two, in a group by module and in one by class, is the error (open item 28). A selection that leaves out the whole group is not an error, and neither does a class
+
+9. LINE 266: §6: the new test of tests/test_parallel.py
+OLD
+* A test that has a next item but no verdict is reported as an error (a test released by an item has a next item).
+NEW
+* A test that has a next item but no verdict is reported as an error (a test released by an item has a next item), also where a fixture that is still set up has replaced `pytest.fail` (open item 28).
+
+10. LINE 272: §6: the seven new tests of tests/test_channel.py, nineteen cases
+OLD
+* The workers find the verdict for a wave also when the wave's name cannot be used as a file name.
+NEW
+* The workers find the verdict for a wave also when the wave's name cannot be used as a file name, and where a fixture that is still set up has replaced `Path.read_text`, `Path.open`, `PurePath.__fspath__`, `os.path.join`, `io.open`, the built-in `open` or `json.loads`, or each `open` among the names of the modules of pytest-waves, as pyfakefs does. So they do where a conftest replaces `os.path.join` until the session starts, or that function or `json.dumps` while a worker collects, and where it replaces that function, `os.name`, `os.replace`, `Path.write_text` or `open` in the controller while the tests run. A verdict that a worker has read holds for its later tests of the wave once a test has removed the channel, and one that was not there is looked for again for the next test. The path of the channel is absolute where that of `tempfile.mkdtemp` is not (open item 28).
+
+==================== docs/design/pytest-waves-architecture-open-items.md
+
+11. LINE 761: item 28: a point of its own, before "Limits, recorded without a test and without a sentence in the README"
+OLD
+* Limits, recorded without a test and without a sentence in the README (the first two by the reviewer's proposal,
+NEW
+* What stands in the place of a function or a class when pytest-waves uses it (2026-12-28, found by the review and repaired, each case with a test and entries of the mutation check).
+  * A function that a fixture replaces for the tests after it. A fixture of a class, of a module or of the session that puts something in the place of a function, as `mock.patch` does, is still set up when pytest-waves handles the next test. pytest-waves skipped with `pytest.skip`, named a verdict that is not there with `pytest.fail`, and a worker read each verdict with `Path.read_text` and `json.loads`, and all of them were looked up at that moment. So with `pytest.skip` replaced, the tests of a blocked wave ran, in one process and in a worker that had run a test before (since 0.1.0), and so did the rest of a group that stops (since 0.2.0). With `Path.read_text` or `Path.open` replaced, a run with `-n 2` ended with an internal error (exit code 3) and one with `-n 1` gave tests an error (exit code 1), and with `json.loads` replaced it skipped tests as those of a blocked wave though none had failed, exit code 0. With `os.path.join` replaced and Python 3.12 or later, whose `Path` joins its parts only when it is used, a worker looked for the verdict in another place: a test got the error for one without a verdict, and the last one released to a worker, which is left out where there is no verdict, was neither run nor reported, so that a run with `-n 2` passed although this test fails (since 0.1.0; each tried on the releases).
+  * What a conftest replaces for a while. A worker writes its classification at the end of the collection, and the controller a verdict for each wave while the tests run, and both looked up at that moment what they write with. With `os.replace` replaced in the controller while the tests run, no verdict got its name: a test got the error for a missing one, and the last one of each worker was left out, so that a run of two tests with `-n 2` ended with exit code 0 and had run none (since 0.1.0). With `os.path.join` (Python 3.12 or later), `Path.write_text`, `PurePath.with_name` or `io.open` replaced there, or `os.path.join`, `os.replace`, `Path.write_text`, `PurePath.with_name` or `json.dumps` in a worker while it collects, the run ended with an internal error (exit code 3; each tried with 0.2.1).
+  * The directory of the channel. A worker read the verdict from it for each of its tests. A test, or a fixture of the session, that empties the temporary directory, or removes what pytest has left in it (`pytest-*`), removes the channel too. A test that then had a next item got the error for a missing verdict, and the last one of each worker was left out: where no wave followed, a run with `-n 1` or `-n 2` passed although that test fails (since 0.1.0). The same end had a run with Python 3.11 and `TMPDIR=.`, where `tempfile.mkdtemp` gives a relative path, once a fixture had changed the current directory, and one in which a fixture starts pyfakefs and the pytest plugin of pyfakefs is not loaded, which would take its file system away between two tests: the worker looked for the verdict in the false one (with `-s` or `--capture=sys`, without which pytest itself does not survive it; each tried on the releases).
+  * A class of pytest that a conftest or a plugin replaces before or during the collection. The check of whole-group selection asks of each collector whether it is a `pytest.File`, for example, in every run. So where a function stood there in the place of `pytest.Session`, `pytest.File`, `pytest.Collector` or `pytest.Directory`, or of `pytest.Item` in a run that leaves tests out, or a class of the project in that of `pytest.Session`, the run ended with an internal error (exit code 3), also in a project that uses nothing of pytest-waves; with 0.2.1 these runs pass. With groups by class or by function, a function in the place of `pytest.Class` or `pytest.Function` ended the run so since 0.1.0 (each tried).
+  * Now `plugin.py` and `classify.py` keep the public names of pytest, and `channel.py` keeps `open`, `os.path.join`, `os.replace` and the two functions of `json`, as they were when they were imported, the first three in an object, where pyfakefs does not find them; the paths of its files are text and absolute, and a worker keeps a verdict that it has read (architecture §2 and §4). `channel.py` and `scheduler.py` still look up `pytest.UsageError`: with a mock there, a configuration error of a run with `-n` ends it with exit code 3 in place of 4 (tried). None of 124 plugins puts anything in the place of a class that pytest-waves uses (searched). pytest-robotframework 4.7.0 puts functions of its own in the place of `pytest.fail`, `pytest.xfail` and the class `pytest.RaisesGroup` when the session starts; until now pytest-waves called the first for a verdict that is not there, and now it calls that of pytest (tried), and it uses none of the others. And the file system that pyfakefs 6.3.2 puts in the place of the real one for a class, a module or the session does not reach what pytest-waves reads: its pytest plugin takes it away between two tests (tried before the change and with it), and where that plugin is not loaded, it finds no function of pytest-waves to replace (tried with the change and Python 3.11, with `-s` and with `--capture=sys`).
+  * Left as a limit: what a plugin that pytest loads before pytest-waves, as one given with `-p`, has replaced by then is what pytest-waves gets. With a function in the place of one of the classes above, the run still ends with the internal error; with 0.2.1 it passes (tried with `pytest.File`). And a run with `-n` still ends with an error where a conftest has replaced `tempfile.mkdtemp`, with which the channel is made, or a conftest or a fixture a method of the classes of `json`, such as `JSONDecoder.raw_decode`, as with 0.2.1. A mock in the place of the built-in `id`, by which pytest-waves knows a test (architecture §4), or in that of `PurePath.relative_to` while pytest collects ends a run with an error, or lets a test of a stopped group run, which it does not with 0.2.1; nobody is known to do so (each tried). Where the directory of the channel is gone when a later wave would start, the controller cannot write the verdict for it, and the run ends with an internal error (exit code 3), as with 0.2.1. And where a fixture starts pyfakefs, whose pytest plugin is not loaded, a run with Python 3.15, `-n 2` and the usual capture does not end any more, where it ended with exit code 1 before: pytest fails with an internal error in the worker that runs a test in the false file system, and the other worker waits for the next wave (item 27; tried; without pytest-waves the run ends with exit code 3).
+  * Undecided (asked of the user on 2026-12-28): what a run does where a worker has left out its last test for the want of a verdict, and the run was not being stopped. Three causes are known, all since 0.1.0. The directory of the channel is gone before that worker has read the verdict, as with a fixture of the session that removes `pytest-*` from the temporary directory while other workers are about to start their first tests. Tried with a project of eight tests with such a fixture and `-n 8`, 160 runs each: without pytest-waves all are right; with 0.2.1 61 are wrong, and 8 of these pass; with the change above 49 lose a test, and 13 of these pass. A conftest gives pytest-xdist a scheduler of its own, with a `pytest_xdist_make_scheduler` that is `tryfirst` or a wrapper: pytest-xdist then does not use that of pytest-waves, and no wave gets a verdict; each test that has a next item gets the error for a missing one, and a run of two tests with `-n 2` ends with exit code 0, "no tests ran" (with neither, pytest-waves is asked first; no plugin is known that gives one). And a plugin shuts down one worker, with `node.shutdown()`, while it waits with a test of a later wave: that test is lost, and a run of two tests with `-n 2` passes although it fails (no plugin is known that does so). The alternatives: (a) a worker that leaves out a test tells the controller which test and which wave, with what pytest-xdist takes from it at its end (`config.workeroutput`), and at the end of a run that was not stopped, by pytest-xdist or by the crash of a worker, the controller reports an error for each such test, as for a worker that goes down (the reviewer's recommendation; tried with all three causes: each test that a worker has left out is named, and of 160 runs of the project above none passes; where a plugin shuts down a worker that waits with the first test of a group of several, or that still has tests of its group to get, the others of the group go to no other worker, and the run ends with pytest-xdist's internal error for a run that has no worker left, or does not end, with this change and without it (item 27)); (b) a worker reports a test without a verdict as an error also where it has no next item, if the directory is gone (two or three lines in place of about forty, most of which explain; the second and the third cause, and one that nobody has thought of, stay without a word); (c) as it is, a limit. For the second cause alone, a configuration error before any test runs would say more.
+  * Rejected: to import the classes by name, `File` for `pytest.File`, which helps as much, but changes the 45 lines of the code that look one up during a run and the entries of the mutation check that quote them, 176 at least; to take them from the modules of `_pytest`, which an earlier replacement does not reach, but which are not public; and to copy `vars(pytest)` in place of the names of `pytest.__all__`, which has a placeholder for each name that a module imports lazily, as Python 3.15 lets it. For the paths of the channel: to put them together with `os.sep` when they are used, to give `open` a `Path` of one part, or to join them once, with the `os.path.join` that is there when the channel is made: where a fixture or a conftest has replaced `os.sep`, `os.name` or that function by then, as one for the paths of Windows, the test would be lost in the same way (each tried). For a directory that is gone: an error where a file of the channel is looked for, which ends the session of the worker, so that a run with another worker parked on a later wave would not end (item 27; tried).
+* Limits, recorded without a test and without a sentence in the README (the first two by the reviewer's proposal,
+
+12. LINE 770: item 28, found besides: the first half is done
+OLD
+`tests/mutation_list.py` could refuse an entry whose change does not compile, and one whose change leaves the program as it is;
+NEW
+`tests/mutation_list.py` refuses an entry whose change does not compile since 2026-12-28 (the review's, after seven such entries of this round that only the sweep had shown), and could refuse one whose change leaves the program as it is, which the sweep shows as one that survives (half a minute to a minute more for each run of the script);
+
+==================== docs/design/pytest-waves-architecture-plan.md
+
+13. LINE 199: what tests/mutation_list.py says
+OLD
+, and whether every entry applies exactly once; it names the files of `tests/` that differ
+NEW
+, whether every entry applies exactly once, and whether its module compiles with it (the last since 2026-12-28, the review's: an entry with which it does not breaks the import and not its rule, and until then only a run showed it, as BROKEN); it names the files of `tests/` that differ
+
+14. LINE 219: the script refuses the FILE of another check
+OLD
+the introduction of the script has its form, the commands and their exit codes.
+NEW
+the introduction of the script has its form, the commands and their exit codes. The script has to lie in the CHECK that FILE names, else it does nothing and ends with exit code 2 (2026-12-28, the review's: with the FILE of another check, such as that of the trials, the script of one clone would write into the lists of the other).
+
+15. LINE 220: what a start compares: the list
+OLD
+every entry of the list applying exactly once, the same version of Python and the same `pip list` everywhere,
+NEW
+every entry of the list applying exactly once and compiling, the same version of Python and the same `pip list` everywhere,
+
+16. LINE 220: when a start writes down what it compared, and the word
+OLD
+When all have passed, it writes the versions down on the PC; a start that was interrupted before that is none.
+NEW
+When all have passed, it writes the versions down on the PC, before the first queue starts; a start that was interrupted before that is none. (Until 2026-12-28 it wrote them, and the word below, at its own end, so that a start that was killed once queues ran left neither: the review's.)
+
+17. LINE 220: start says what its word is for
+OLD
+and never for a run without a state after, since the `--state` form comes before anything else.
+NEW
+and never for a run without a state after, since the `--state` form comes before anything else; `start` says what that is (2026-12-28, the review's).
+
+18. LINE 221: what add refuses and says, and how a line is taken out
+OLD
+so whatever runs again, by name or with pytest-xdist 3.8.0 as well, is a further line.
+NEW
+so whatever runs again, by name or with pytest-xdist 3.8.0 as well, is a further line. `add` says which entries the line selects, and refuses a line that selects none, one of whose words does not select exactly one, or that has no word and is no part of the check, `--part K/N` with the N of FILE: a name that lost its quotes selects hundreds of entries, and a line whose name is missing all that its part has, days of a board (2026-12-28, the review's). Of a name that is part of others it says the `--part` with which its entry runs alone. A line that is not wanted is taken out of `CHECK/list.txt` by hand, before it has a record and while no queue runs on that machine.
+
+19. LINE 222: the exit code 0 of a trial
+OLD
+It ends with exit code 0 when every list has run to its end, nothing is to be done and that script ends with 0, and with 1 when
+NEW
+It ends with exit code 0 when every list has run to its end, nothing is to be done and that script ends with 0 (it says that this was a trial and no check where by FILE not both entries of the versions run with pytest-xdist 3.8.0: since 2026-12-28, the review's, also where FILE names others in their place, as that of a trial can), and with 1 when
+
+20. LINE 223: the clock of a machine that is slow; the check of a script that was killed
+OLD
+since what is written meanwhile, as by the `--state` form, gets a wrong time (2026-12-27, the implementer's).
+NEW
+since what is written meanwhile, as by the `--state` form, gets a wrong time (2026-12-27, the implementer's; since 2026-12-28 also where the machine needs long for its answer, as a board that reads its records, which until then hid as much of the difference: the review's). Where the script of a part alone was killed, its check goes on for a while (The record of a part), and a state after that is written meanwhile would show it, for a report to the user. So the look names that check, to be waited for or ended by its id, and asks for the `--state` form and for the start of the queue only once it has ended (2026-12-28, the review's).
+
+21. LINE 223: an entry that waits for a line that is written again
+OLD
+is named until a line of a machine's list that has not run yet selects it with the versions of the check.
+NEW
+is named until a line of a machine's list that has not run yet selects it with the versions of the check, or one that is named to be written again since its record holds no run (the second since 2026-12-28, the review's: until then both were asked for).
+
+22. LINE 223: the entries that run with 3.8.0 also when no copy has their line any more
+OLD
+and each entry with a line SURVIVED or BROKEN of a run of the check, also where that line does not count.
+NEW
+and each entry with a line SURVIVED or BROKEN of a run of the check, also where that line does not count, where it was cut (below), and when no copy holds it any more since `replace` or a hand took its record away (below): of the last two the PC keeps the names of the entries, from before the record goes, and every look tells them for the report to the user (2026-12-28, the review's: until then the check could pass without their run with 3.8.0).
+
+23. LINE 224: what the looks after replace say
+OLD
+The command tells the lines SURVIVED, BROKEN and STALE that only the old copy has, which are reported to the user, since nothing else would show them.
+NEW
+The command tells the lines SURVIVED, BROKEN and STALE that only the old copy has, which are reported to the user, since nothing else would show them; the looks after it only name the entries of the first two (above).
+
+24. LINE 224: one text for a reason that is that of the PC
+OLD
+As long as a record that cannot be read lies in `CHECK/gathered/`, the look tells no verdict of any machine.
+NEW
+As long as a record that cannot be read lies in `CHECK/gathered/`, the look tells no verdict of any machine. (What keeps the records of every machine from being read and names no record, such as a clone of the PC that is not clean, is told once, of the PC: 2026-12-28, the review's.)
+
+25. LINE 224: every record that cannot be read is named at once
+OLD
+With such a record its lines SURVIVED, BROKEN and STALE are told, which are reported to the user, since nothing else would show them. The line of the list has no record then
+NEW
+With such a record its lines SURVIVED, BROKEN and STALE are told, which are reported to the user, since nothing else would show them; the looks after it only name the entries of the first two (above). Every such record of a machine is named at once, by the look and by a start that is refused for them (2026-12-28, the review's: until then the first alone, so that the lines of another went without a word when both were taken out). A loss of power can leave zeros or damaged characters in such a line: it is told as long as its verdict is whole, with one mark for them, and its entry is kept as long as what stands of the name before the first of them is the beginning of one name alone; else whoever reports the line finds its entry and gives that a line with pytest-xdist 3.8.0. A line SURVIVED or BROKEN in which a record ends was cut, and is none of its run: its entry runs again by name (A part that is cut off, above), and is kept in the same way; where it is not clear whose the line is, every look tells the line itself (2026-12-28, the review's). The line of the list has no record then
+
+26. LINE 225: the name of the record of a line that goes to another machine
+OLD
+The look then names what goes, by hand, into the lists of the others:
+NEW
+The look then names what goes, by hand, into the lists of the others, with a name for its record that is free there:
+
+27. LINE 225: several machines that are gone
+OLD
+since none can be written any more, unless a line that has not run yet selects it.
+NEW
+since none can be written any more, unless a line that has not run yet selects it, one of (a) included, of whichever machine (2026-12-28, the review's: until then of the machines before it in FILE alone).
+
+28. LINE 227: (1): how the whole part before the check is started
+OLD
+Then one whole part of the real list, the same on both, runs on the PC and on a board (What was measured, below).
+NEW
+Then one whole part of the real list, the same on both, runs on the PC and on a board (What was measured, below), through the script of the machines (2026-12-28, the review's; a trial does the same: below). It has a FILE of its own for this, whose `check` is the directory for the trials, with its clone at the commit of the check and without what the trials left beside the clone and the environments (`list.txt`, `stop`, `queue.log` and the directories), and in which the PC has all parts and each board `share = 0`. `start` compares the machines, writes the lists and starts the first part of the PC. While that runs, `stop pc` keeps the PC from the next one, and `add board-1 RECORD env --part K/N`, with the first line of the PC's list, and `start board-1` have the board run the same part.
+
+29. LINE 228: what tests/mutation_list.py says before the first part
+OLD
+and every entry has to apply exactly once there;
+NEW
+and every entry has to apply exactly once and compile there;
+
+30. LINE 230: a name without its quotes
+OLD
+is quoted as the shell needs it.
+NEW
+is quoted as the shell needs it; `add` refuses a line with a name that is not (above), and the command of a part does not.
+
+31. LINE 231: what a stop ends (what the change of `_table` in tests/mutation_part.py repairs)
+OLD
+then it ends the check and every process below it, kills what is left after about a second, and writes the state after the part itself;
+NEW
+then it ends the check and every process below it, also when the check is at its own end and `/proc` gives neither its arguments nor its environment any more (since 2026-12-28, the review's: Linux 6.18 answers the reading of the second with an error then, for which the script passed over the check until then, so that a stop could leave its runs), kills what is left after about a second, and writes the state after the part itself;
+
+32. LINE 250: what the line of an entry is (tests/mutation_records.py does what the new sentence says)
+OLD
+The line of an entry is one of the list only when what follows its name is the ending that the check prints for its verdict; otherwise its name is one that the list lacks.
+NEW
+The line of an entry is one of the list only when what follows its name is the ending that the check prints for its verdict: with more between the two, its name is one that the list lacks, and a line that begins like one and has no such ending is output, so that its entry has no line.
+
+33. LINE 250: a file that holds only lines that were cut (the change of tests/mutation_records.py)
+OLD
+An empty file holds no run, and the script says so.
+NEW
+An empty file holds no run, and neither does one that holds only lines that were cut, such as the beginning of its first line; the script says so of each (of the second since 2026-12-28, the review's).
+
+34. LINE 262: the new trial on a board: how a process ends depends on the kernel
+OLD
+((a) to (f), (i) to (m), (p), (s) and (u) to (w)) on one board as well, with `--workers 4`
+NEW
+((a) to (f), (i) to (m), (p), (s), (u) to (w), and (aa), whose stand-in for the check has no workers) on one board as well, with `--workers 4`
+
+35. LINE 262: what the new trial needs
+OLD
+root for a mount namespace (`unshare -m`), an environment made as the test environment is
+NEW
+root for a mount namespace (`unshare -m`; (aa) makes itself one, and one of processes), an environment made as the test environment is
+
+36. LINE 262: the records of the new trial
+OLD
+whose records name the command of the helper that was typed (since 2026-12-15), run with `python -B`
+NEW
+whose records name the command of the helper that was typed (since 2026-12-15; those of (aa), which it does not keep, name the script), run with `python -B`
+
+37. LINE 262: beside what the new trial runs
+OLD
+No other check or trial runs beside them: the command lists every process of a check and every run of the helper on the machine, and refuses to start beside one.
+NEW
+No other check or trial runs beside them: the command lists every process of a check and every run of the helper on the machine, and refuses to start beside one. Only (aa) runs beside other work, in namespaces of its own, but while it runs no part starts on the computer itself, and a state that a part writes there meanwhile names its processes: it does not run beside a part whose record counts.
+
+38. LINE 265: (b): what these stops do not show
+OLD
+After SIGKILL to the group, the `--state` form, with the Python that ran the part, writes the state.
+NEW
+After SIGKILL to the group, the `--state` form, with the Python that ran the part, writes the state. All runs of the narrowed check end at a SIGTERM and are in the group of the part, so that these stops do not show whether the script ends a run that ignores the signal, or one in a session of its own: (aa) has both.
+
+39. LINE 268: (e): the cases of limits
+OLD
+a file of the eight names) and checks what it marks. The cases also set the wall clock back and forward, which does not change what `CLOCK_BOOTTIME` measures.
+NEW
+a file of the eight names), each once in the last sample of a run and once with a quiet sample behind it (the second since 2026-12-28, the review's: until then a script that read the last sample alone passed), and checks what it marks. The cases also set the wall clock back and forward, which does not change what `CLOCK_BOOTTIME` measures, and check that the samples have that clock (the second since 2026-12-28, the review's).
+
+40. LINE 289: A NEW LINE AFTER LINE 289 (which begins '* (z) The ways of a verdict and the import of the workers (s'): the new command, a trial of its own
+NEW, a line of its own after it
+      * (aa) The rules that no trial above reaches, with a stand-in for the check (since 2026-12-28, the review's, which broke one rule of the script after the other: 24 of 91 such changes showed in no trial). `python -B docs/design/part_trials.py rules`, in a clone at the commit, as root, starts itself again in a mount and a PID namespace of its own, with a `tmpfs` over `/tmp` and one over `/dev/shm`, in which its repository, with the script and the stand-in, and its records lie. It runs 14 trials there, on the PC in less than a minute, says of each what it shows and what was not so, and ends with exit code 0. No file of the eight names may lie in `/`, and the Python may not lie below `/tmp`. The stand-in says the lines of a check and starts processes of runs as each trial has it: the check gets none of the variables that are taken out, and every other one; a change that a hook of `core.fsmonitor` hides from `git status`, a `git status` that writes to its error output and a command of the state that a signal ended refuse a start each (exit code 2); a core that the machine does not have is refused beside one that it has, and nothing is written; a part whose descriptors 0, 1 and 2 are closed writes the lines that any other writes; a character that would end or break a line stands as `?` in a line of the check; a check that ends with exit code 2 or by a signal gets the line that says so, and the script exits with 4; the "this run" line that is held back stands before the line of a signal and before that of a failure, and comes soon when the check says nothing more; SIGHUP ends a part; a signal to the script alone ends an orphan in a session of its own whose environment has no TMPDIR; a signal to the whole group ends a run that ignores SIGTERM and one in a session of its own, while the check runs and when the script finds it at its very end, a moment that the stand-in holds by ending its main thread alone; of twelve command lines, those of a Python that runs one of the four scripts are told and no other; and a file of each of the eight names is found, in the temporary directory and above it.
+
+41. LINE 290: its trials
+OLD
+(both named, exit code 1); against an earlier commit
+NEW
+(both named, exit code 1); with an entry whose text has come to stand in a line of more spaces, so that its change does not compile any more, and one whose change leaves a bracket open (both named, with the error and its line, exit code 1; since 2026-12-28, the review's); against an earlier commit
+
+42. LINE 291: the cases of the script of the records: why there are more, and that a case can change its record
+OLD
+The cases for several machines, for `--workers`, for a run that took more than twice as long (2026-12-26), and for the rule of the five tests (2026-12-27, until then among those of the reviews above): `python -B docs/design/records_trials.py bb9cd80` makes the records of each in the form that the script of the part of the clone writes and for its list, without running a test, reads them with the script of the clone, which has to name what the case says and no more, and shows where
+NEW
+The cases for several machines, for `--workers`, for a run that took more than twice as long (2026-12-26), for the rule of the five tests (2026-12-27, until then among those of the reviews above), and for what else the script decides (2026-12-28, the review's, which broke one rule of the script after the other: 96 of 199 such changes broke a rule that none of the 120 cases showed until then, and 38 of these let a check pass that must not): `python -B docs/design/records_trials.py bb9cd80` makes the records of each in the form that the script of the part of the clone writes and for its list, without running a test, some of them changed after they were written, for what that script does not write by itself, reads them with the script of the clone, which has to name what the case says and no more, and shows where
+
+43. LINE 291: their number
+OLD
+Its 120 cases are: two machines of which one takes five times as long for every run;
+NEW
+Its 214 cases are: two machines of which one takes five times as long for every run;
+
+44. LINE 291: the new ones, at the end of the line
+OLD
+and one that is long after a first that does not count, or that counts and is not long.
+NEW
+and one that is long after a first that does not count, or that counts and is not long; and, since 2026-12-28: a run by name with a word that every name holds in the place of the last part (it holds nothing for the end of the check); a first line of the check that is that of another part or of a longer list (reported), and output behind the control that reads like one; a control with one test less, also with output behind it that reads like a whole one, one without a number, and one that failed in a run by name of two entries; a part that was cut off before the first line of the check, also by a signal behind which the line of a failure stands, a run by name that was cut off behind the first of its two entries, and a run of each kind with another run in its record in the place of its `--state` form; a part with 3.8.0 that was cut off (not named); the rule of the five tests with a second line that survives, with one behind which its run was cut off, and with output behind the failing tests that reads like another test; a run that did not start its check with another part after it, and with its command line once more but for an option of the script or the Python, and one whose `command:` line was cut (all named); a failure of the script of the part before the `command:` line, before the control, after it, after the end of the check and in the `--state` form (reported with its place), and one behind a survivor (whose line counts); another version of Python on one machine, the same version at another path, 3.8.0 with another pytest, and another `pip list` in a first run whose `--part` the check refuses (not the measure); a part that started though its state before shows a reason of the refusal, five of them, and one with the line of a refused start behind its `command:` line; a state after with another commit, a hidden file, another Python or another `pip list`, one that was cut in its last line or behind a process, that holds an answer that was not read, that has no commit, that has a line in the place of another or that stands twice, and a state before that stands behind the `command:` line (no line of the part counts); a `--state` form that shows the directory of the part (named as its own), one that did not look in `/tmp` (reported), one of a trial (none) and two of them (the first counts); a tree that is not clean after the last part of its machine (named once); a trial, a start with `--start-anyway` and a run of another commit, each with another `pip list` before every other run, with a line STALE and a name that the list lacks, with a failure of the script and with a process left; a line that is not UTF-8, one that continues none, one with an impossible time and one in no form of the script, a late signal with another exit code, a command line without a record or of another script, and an older and a later form (no record, exit code 2); an empty file, one that ends inside its first line and an output of the script (left out, which the script says); a record and its copy, whole, up to one of its lines, up to a place inside a line and from before its check started (exit code 2); a survivor whose run was cut off right behind its line and a later line "killed" (reported), a survivor with a later line behind a control with one test less (named to run again), a line "killed" without a failing test, and two lines of which the later one stands in the run that started first; a line STALE, also with 3.8.0 and in a run without a state before, and a name that the list lacks; and a line of an entry in front of the control or with more behind its ending (output), a second "this run" line behind that of an entry (none), and a line "not again" in front of the control (output). A case of the reviews above that stands among these is not made by hand again.
+
+45. LINE 292: how many trials, and what they compare
+OLD
+`list` names the 66 of them, each with what it shows. No output of the script may have an address or a name of a machine, and no look may change anything on a machine: every trial searches for the first and compares the machines for the second.
+NEW
+`list` names the 86 of them, each with what it shows. No output of the script may have an address or a name of a machine, and no look may change anything on a machine: every trial searches for the first and compares the machines for the second, where nothing runs there also the records and what the runs printed, by size and time (since 2026-12-28, the review's).
+
+46. LINE 292: a sweep beside these trials
+OLD
+a part, or a trial of the command of a part, does not start on the computer itself beside them, since it sees their processes.
+NEW
+a part, a sweep or a trial of the command of a part does not start on the computer itself beside them, since it sees their processes.
+
+47. LINE 292: what the new trials show
+OLD
+a real ssh to a closed port of the PC; and a failure of the script itself.
+NEW
+a real ssh to a closed port of the PC; and a failure of the script itself. Since 2026-12-28 also (the review's, which broke one rule of the script after the other: 25 of 86 such changes broke a rule that no trial showed): the whole part before the check, on the PC and on a board; a start that is killed once queues run, and the word that it was given; a survivor whose record is replaced, also where that command is killed, or taken out; several records that cannot be read, on one machine and on two; the zeros of a loss of power at the edge of a line and right behind a verdict or a name, also while the queue of that machine runs, and a record that ends in a line of a survivor; the clock of a board that needs long for its answer; a clone of the PC that is not clean, told once; lines that `add` refuses, also one without a name, and names with quotes in a list; a line that was refused beside others, on a machine that is gone and on one that is not; two machines that are gone, of which the one had a line for an entry of the other; a refused run beside a whole copy, and one with pytest-xdist 3.8.0; a start between the marks of a part; a part that begins while a look reads; SIGINT and SIGHUP to a queue; a sweep beside a part and beside a queue; and the FILE of another check.
+
+48. LINE 294: its trials
+OLD
+(the sweep ends with the line of that control and exit code 1);
+NEW
+(the sweep ends with the line of that control and exit code 1), also with one that fails without a change only where it runs alone (the same; since 2026-12-28, the review's);
+
+49. LINE 294: its trials, beside a part
+OLD
+and a part that is started while a sweep runs (refused, and the sweep is named).
+NEW
+a part that is started while a sweep runs (refused, and the sweep is named); and a sweep that is started while a part runs (refused, and the part is named, exit code 2; since 2026-12-28, the review's; beside a queue: the trials of `tests/mutation_machines.py`).
+
+50. LINE 296: its control
+OLD
+then these tests once against an unchanged copy, as a control,
+NEW
+then each of these tests once more alone, against an unchanged copy, as a control (alone since 2026-12-28, the review's: until then a test that fails whenever it runs alone was taken for a kill),
+
+51. LINE 296: beside a part
+OLD
+and not beside a part: its copies lie in a directory in `/tmp` that a part takes for one of a check.
+NEW
+and not beside a part or beside the queue of a machine, which starts the next one: there it does not start (exit code 2; since 2026-12-28, the review's). Nor does a part beside it: its copies lie in a directory in `/tmp` that a part takes for one of a check.
+
+==================== CLAUDE.md
+
+52. LINE 25: what tests/mutation_list.py says
+OLD
+`python -B tests/mutation_list.py` says whether every entry applies exactly once, and CI runs it at every push.
+NEW
+`python -B tests/mutation_list.py` says whether every entry applies exactly once and compiles, and CI runs it at every push.
+

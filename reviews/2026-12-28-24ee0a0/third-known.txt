@@ -1,0 +1,71 @@
+killed    names of pytest looked up when plugin.py uses them, where a plugin or a fixture that is still set up can have replaced one: tests failed: 4
+            tests/test_configuration.py::test_run_is_left_alone_also_where_a_plugin_replaces_the_classes_of_pytest[sequential]
+            tests/test_configuration.py::test_run_is_left_alone_also_where_a_plugin_replaces_the_classes_of_pytest[parallel]
+            tests/test_failure.py::test_blocked_test_is_skipped_where_a_fixture_has_replaced_pytest_skip[sequential]
+            tests/test_failure.py::test_blocked_test_is_skipped_where_a_fixture_has_replaced_pytest_skip[parallel]
+killed    names of pytest looked up when classify.py uses them, where a plugin can have replaced one: tests failed: 2
+            tests/test_whole.py::test_group_is_checked_also_where_a_plugin_replaces_the_classes_of_pytest[sequential]
+            tests/test_whole.py::test_group_is_checked_also_where_a_plugin_replaces_the_classes_of_pytest[parallel]
+killed    verdict read again for each test of its wave, also once a test has removed the channel: tests failed: 1
+            tests/test_channel.py::test_verdict_that_a_worker_has_read_holds_where_a_test_removes_the_channel
+killed    an order of a plugin's own: the exception of pytest.xfail looked up in the function that is there, which can be one of a plugin's own (open item 28): tests failed: 1
+            tests/test_changes.py::test_tests_that_do_not_pass_are_reported_where_a_plugin_loaded_first_has_replaced_functions_of_pytest
+killed    whole-group selection: the exception of pytest.exit looked up in the function that is there, which can be one of a plugin's own, where the check collects (open item 28): tests failed: 1
+            tests/test_whole.py::test_pytest_exit_ends_the_run_in_the_check_also_where_a_plugin_loaded_first_has_replaced_it
+killed    path of the channel relative where that of tempfile is, as with TMPDIR=. before Python 3.12: tests failed: 1
+            tests/test_channel.py::test_path_of_the_channel_is_absolute_where_that_of_tempfile_is_not
+killed    file of the channel written in place, not renamed: tests failed: 1
+            tests/test_channel.py::test_classification_is_there_under_its_name_only_when_it_is_complete
+killed    file of the channel written with Path.write_text, which a conftest can have replaced for a while: tests failed: 2
+            tests/test_channel.py::test_files_are_written_where_a_conftest_has_replaced_what_writes_them[os.name]
+            tests/test_channel.py::test_files_are_written_where_a_conftest_has_replaced_what_writes_them[pathlib.Path.write_text]
+killed    file of the channel written with the open that is there then, which a conftest can have replaced for a while: tests failed: 1
+            tests/test_channel.py::test_files_are_written_where_a_conftest_has_replaced_what_writes_them[builtins.open]
+killed    file of the channel written with json.dumps, which a conftest can have replaced for a while: tests failed: 1
+            tests/test_channel.py::test_files_are_written_where_a_conftest_has_replaced_what_writes_them[json.dumps in a worker]
+killed    file of the channel renamed with the os.replace that is there then, which a conftest can have replaced for a while: tests failed: 2
+            tests/test_channel.py::test_classification_is_there_under_its_name_only_when_it_is_complete
+            tests/test_channel.py::test_files_are_written_where_a_conftest_has_replaced_what_writes_them[os.replace]
+killed    all workers write the same file: tests failed: 1
+            tests/test_channel.py::test_worker_that_wrote_nothing_has_no_classification
+killed    verdict read as one to run, whatever it says: tests failed: 5
+            tests/test_channel.py::test_verdict_arrives_as_it_was_written
+            tests/test_changes.py::test_report_that_a_plugin_makes_anew_gets_the_attribute[a tryfirst wrapper-parallel]
+            tests/test_changes.py::test_failed_report_that_a_plugin_makes_in_the_process_of_the_run_counts_for_its_test[parallel]
+            tests/test_changes.py::test_attempt_that_no_plugin_says_is_run_again_counts[parallel]
+            tests/test_changes.py::test_attempt_of_another_test_with_the_same_node_id_takes_nothing_back[nowhere-parallel]
+killed    missing verdict read as one to run: tests failed: 4
+            tests/test_channel.py::test_wave_without_a_verdict_has_none
+            tests/test_changes.py::test_worker_leaves_out_a_test_with_another_node_id_that_has_no_verdict
+            tests/test_changes.py::test_test_that_comes_later_is_an_error_when_it_starts[another test in the place of one of its wave-two workers]
+            tests/test_changes.py::test_test_that_comes_later_is_an_error_when_it_starts[a copy of a later test with a node id of its own-two workers]
+killed    file of the channel read with Path.read_text, which a fixture that is still set up can have replaced: tests failed: 5
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[pathlib.Path.open]
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[pathlib.PurePath.__fspath__]
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[pathlib.Path.read_text]
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[io.open]
+killed    file of the channel read with the open that is there then, which a fixture that is still set up can have replaced: tests failed: 2
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[builtins.open]
+            tests/test_channel.py::test_files_are_written_where_a_conftest_has_replaced_what_writes_them[builtins.open]
+killed    open of the channel held by a name of its module, where pyfakefs finds it: tests failed: 1
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_open_in_every_module
+killed    file of the channel read with json.loads, which a fixture that is still set up can have replaced: tests failed: 1
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[json.loads]
+killed    path of a verdict joined when a worker reads it, by the os.path.join that a fixture that is still set up can have replaced: tests failed: 2
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[pathlib.PurePath.__fspath__]
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[os.path.join]
+killed    directory of the channel joined with the os.path.join that is there then, which a conftest can have replaced for a while: tests failed: 1
+            tests/test_channel.py::test_verdict_is_found_where_a_conftest_had_replaced_os_path_join_while_the_channel_was_made
+killed    path of a classification joined when it is used, by the os.path.join that a conftest can have replaced for a while: tests failed: 1
+            tests/test_channel.py::test_files_are_written_where_a_conftest_has_replaced_what_writes_them[os.path.join in a worker]
+killed    path of a verdict no text but a Path, whose methods and whose os.name a fixture that is still set up can have replaced: tests failed: 1
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[pathlib.PurePath.__fspath__]
+killed    verdicts of all waves written into one file: tests failed: 1
+            tests/test_channel.py::test_verdict_arrives_as_it_was_written
+killed    whole-group selection: the exceptions of pytest.skip and pytest.fail looked up in the functions that are there, which can be a plugin's own, where a class cannot be read (open item 28): tests failed: 1
+            tests/test_whole.py::test_class_whose_markers_cannot_be_read_asks_for_nothing_also_where_a_plugin_loaded_first_has_replaced_functions
+killed    missing verdict kept, so that it is not looked for again: tests failed: 1
+            tests/test_channel.py::test_verdict_that_was_not_there_is_looked_for_again
+killed    files of the channel beside its directory, where they stay: tests failed: 2
+            tests/test_channel.py::test_channel_is_a_directory_of_its_own_until_it_is_removed
+            tests/test_channel.py::test_verdict_that_was_not_there_is_looked_for_again

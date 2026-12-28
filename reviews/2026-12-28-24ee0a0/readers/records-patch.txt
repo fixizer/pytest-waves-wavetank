@@ -1,0 +1,53 @@
+Second report of `m-records`, who then wrote the repairs of its findings with their cases and trials, and thirteen of the sentences of the plan. T is the clone
+in which it did so, M its folder.
+
+----------------------------------------------------------------------------------------------------
+
+The patch for findings 1 to 4 is finished. It lies uncommitted in the working tree of T: four files, +1075/-47. It also applies to 24ee0a0 itself, where the 214 cases, `limits` and `rules` pass too.
+
+WHAT CHANGED
+1. tests/mutation_part.py: `_table` now reads a process that is ending without its environment, instead of passing over it. One docstring sentence is new.
+2. tests/mutation_records.py: 4 b was worth it. A file with only cut lines gets the note "holds only lines that were cut: it holds no run". The introduction says so, and a case holds it.
+3. docs/design/records_trials.py: 120 cases before, 214 now.
+   - All 38 rules whose break let a check pass have a case, and so do lines 1533, 1646, 1700 and 1702.
+   - `Records` can change a record after writing it, and a case can ask for a piece of the other output.
+   - Time with 4 threads: 13 s at load 16, 30 s at load 39. With bb9cd80: 24 s and 35 s.
+4. docs/design/part_trials.py:
+   - `limits` has 37 checks (18 before): each condition also with a quiet sample behind it, and the clock of the samples.
+   - The new command `rules [RULE ...]` runs 14 trials with a stand-in for the check. It takes 10 to 13 s at load 16, 17 to 29 s on a busier machine.
+   - `rules` makes its own mount and PID namespace. It needs root, `unshare`, `setpriv` and a Python outside /tmp, not a quiet /tmp.
+   - As root it ends every process that it sees, so it refuses to start where it sees any but the first one and itself. I tried that in a false machine.
+
+PROOF (on a clone of this code; afterwards I only rewrapped one docstring paragraph)
+- Reader: 202 of 208 changes are noticed (your 199, and 9 for what is new). Before, 97 of 199 were.
+- Script of the part: all 25 changes are noticed (the 24 rules without a trial, and the unrepaired `_table`). `limits` notices two (the clock, the highest load), `rules` the other 23; the unrepaired `_table` shows in its trial `stop`.
+- `rules` five times in a row: 14 of 14 each time. Stopped by SIGTERM, SIGKILL or Ctrl-C, it leaves no process.
+- `limits` 37 of 37; `output` with pipe, pty and stopped: exit 0; records_trials.py alone and with bb9cd80: all 214 as they have to be.
+- The three document scripts pass, also with my plan sentences applied in a scratch clone.
+- Not asked for: 16 trials of machines_trials.py pass with the changed files, 15 of them with records written by hand. I did not run its other trials.
+
+STILL NOT NOTICED (line in 24ee0a0 / in T). The first five change nothing that I could find:
+- stale-counts, 1254/1257: the two functions behind it give nothing for a line STALE.
+- later-equal, 1520/1523: a state shows the thing itself, so it cannot clear it.
+- runs-taken, 819/822: no state alone is ever offered to two runs.
+- line-listing, 879/882: the listed tests are used for lines "killed" only.
+- state-complete, 1034/1037: the code behind it needs the last line of the state as well.
+- checkout-list, 700/701: a real difference, but it needs a checkout with an empty list. It stays the case by hand of plan line 290.
+
+SENTENCES: M/plan-sentences.txt has 13 entries with OLD, NEW and line, and the places that I looked at and left. Please look at three things:
+- Entry 1 (line 250) corrects a sentence that the code contradicts: a line with another ending is output, not a name that the list lacks.
+- Entry 3 (line 231, what a stop ends) you did not ask for; it says what the repair changes.
+- Section 7 of the architecture document needs an entry for this round. I did not write it.
+
+NOT SURE
+- `rules` does not see a part that runs on the computer itself. No such part starts while it runs, and a state that one writes meanwhile names its processes. So do not run it beside a part whose record counts; the introduction names the effect, entry 7 the rule.
+- A file of the eight names in / makes the trials that start a part fail.
+- I did not try it on a board or an older kernel. An older kernel should give no error there, so `stop` would pass with the unrepaired script as well.
+- `stop` uses the number of a system call: 60 on x86_64, 93 elsewhere. That is right for aarch64, wrong for 32-bit machines.
+- The refusal without root is not shown: my try with another user failed earlier, because that user cannot read /root.
+
+NOT DONE
+- No document edited, nothing committed or pushed, pytest not run.
+- I did not run the other 67 changes of the part's script again.
+
+None of my processes is left. The proof logs are in M/lab/proof-c8, and a copy of the patch is M/patch-T.diff.

@@ -1,0 +1,122 @@
+Report of `m-records`, who read tests/mutation_records.py and tests/mutation_part.py of 24ee0a0 and the cases of docs/design/records_trials.py. Its
+finding 1 is 3.1 of the block, 2 and 3 are in 5.2 and 5.3 (changes/records.py and changes/part.py have the changes), and 4 is 3.2 and 3.3. M is its folder.
+
+----------------------------------------------------------------------------------------------------
+
+Report of m-records on 24ee0a0: `tests/mutation_records.py`, `tests/mutation_part.py`, `--workers`, `docs/design/records_trials.py`
+
+I found no set of records with which the check passes although it must not, and none in which the reader fails to name something that has to be done. There is one real defect, in the script of a part (1). Two findings are about what the trials do not notice (2, 3), and two are small (4).
+
+My files are in M below. I ran everything on clones in M, and the runs of parts inside false machines (`M/fm.sh`). No process of mine is left.
+
+## Findings
+
+**1. A stop by SIGTERM or SIGHUP to the group can leave processes of the part, because the script's own look for them finds none**
+
+Place: `tests/mutation_part.py` 1354-1356 (`_table`), and through it `_family` (1420) and `_end_processes`.
+
+What is wrong:
+- On this computer (kernel 6.18.58) `/proc/PID/environ` of a process that is ending cannot be opened any more. I tried it: `ProcessLookupError`.
+- `_table()` then drops the whole process. For a moment its children still name it as their parent. I measured 0.3-0.6 ms for a bare Python, 3-4 ms with 50 MB more and 11-13 ms with 200 MB more.
+- When the group gets the signal, the check is ending just when the handler looks. The chain from the script to the runs is broken and the family is empty. `_end_processes` returns at once, without SIGTERM and without SIGKILL.
+
+Rule:
+- Introduction of the script, lines 150-153: "it sends SIGTERM to the check and to every process of the part, the orphans of the part included, whose subreaper it is, kills what is left after about a second".
+- Plan line 231: "then it ends the check and every process below it, kills what is left after about a second".
+
+Evidence, with the script unchanged and a stand-in for the check (`M/lab/part_scen.py`, scenarios `term` and `rate`; output in `M/lab/rate-24ee0a0.txt`). The table gives the stops after which a process was left:
+
+| SIGTERM to the group | 24ee0a0 | with the repair |
+|---|---|---|
+| a run that ignores SIGTERM | 7 of 12 | 0 of 12 |
+| a run in a session of its own | 2 of 12 | 0 of 12 |
+| a run as usual | 0 of 12 | 0 of 12 |
+
+- With three such children at once (one as usual, two in sessions of their own, one of which ignores SIGTERM), each of the five stops by SIGTERM of the unchanged script whose output I kept left two processes. So did the one by SIGHUP.
+- A log of the first look in one of these stops shows the family `[]` while the table still holds the three children with the parent 36, which is itself missing from the table.
+- SIGTERM to the script alone and SIGINT left nothing.
+
+Cost in a real check: small today.
+- Four stops of the narrowed check with real runs of the tests, by SIGTERM to the group, left nothing. In `tests/` and `src/` I found nothing that starts a session of its own or ignores SIGTERM.
+- Where a process is left, the state after names it when its TMPDIR lies beside `control/`, and the next start is refused until somebody ends it by hand.
+- I do not know the kernels of the boards.
+
+Repair, tried in `M/pfix`:
+
+```python
+            try:
+                environment = (directory / "environ").read_bytes().split(b"\0")
+            except ProcessLookupError:  # it is ending; what it started still names it as its parent
+                environment = []
+```
+
+With it all my scenarios of the part are as they have to be. The unchanged script fails `term` and `sighup` only. A trial with a run that ignores SIGTERM belongs into plan line 265 (b), since nothing there reaches the SIGKILL.
+
+**2. `docs/design/records_trials.py` does not notice breaks of most older rules of the reader; 38 of those breaks let a check pass**
+
+I made 199 one-point changes of `tests/mutation_records.py` (`M/lab/mutants_reader.py`) and ran the 120 cases on each, in one process and with a list narrowed to 12 entries.
+- 97 are noticed and 102 are not.
+- 6 of the 102 change nothing that I could find. The other 96 change what the reader says: 95 shown by sets of mine, and the empty list, which I tried with the unchanged script only (exit code 2, as it has to be).
+- I ran 16 of the unnoticed ones with the script itself and the whole list. Each time it said "120 cases, 0 read otherwise than they have to". One noticed change, as a comparison, gave exit code 1.
+
+Plan line 291 says openly that the cases of the earlier reviews were made by hand and that the script has only those of this round. Line 262 says that the trials run again when the reader changes. So for the older rules somebody has to make those cases by hand again.
+
+Cost: none in a check with 24ee0a0, since the unchanged reader has these rules right. A later change of the reader can break one of them without anybody being told.
+
+The 38 with which the reader said exit code 0 for a set that needs 1 or 2 (line: change):
+- States: 360 files hidden from git are ignored; 415, 417, 418 a stray file, a process, another directory than /tmp is no hindrance; 740 a state that was cut stays one; 852 the state before may stand anywhere; 854 the first of several states after is taken; 1028 "not read" is accepted; 1151, 1153 another Python or pip list after the part is no difference.
+- Form of the file: 744 not UTF-8; 750 a line that continues none; 754 an impossible time; 762 a line of no form; 765 (two changes) a first line of two words, or of another script; 778 a late signal with a wrong exit code.
+- Runs: 516 a refused start counts as started; 1104, 1106 (two changes), 1121 the four rules for a run that is given twice; 1171 another version of Python is the same.
+- Lines: 952 a second control line replaces the first; 958 an entry before the control counts; 977 an ending with more behind it is accepted; 1241 the lines are not sorted across records; 1785 SURVIVED without its "this run" line does not count; 1790 "killed" without a listed test counts.
+- Verdict: 1193 a run without a state before is ignored for STALE and unknown names; 1248 STALE counts only from runs with the versions of the check; 1281 a run by name fills a missing part; 1300 STALE is not reported; 1418, 1424 a missing part, an unknown name does not set exit code 1; 1440, 1449 lines count in spite of a hindrance or a bad control; 1454 a control without a number is good.
+
+The other 58, by line (x2: two changes): 414, 416, 552, 572 x2, 700, 722, 725, 731, 733, 820, 825, 857, 871, 884, 913, 924, 936, 943, 968, 1038, 1070, 1137, 1175, 1193 x2, 1206, 1207 x2, 1224, 1253, 1260, 1263, 1532, 1533, 1554, 1564, 1567, 1574, 1588, 1597, 1598, 1601, 1626, 1636, 1646 x2, 1652 x2, 1665, 1674, 1679, 1691 x2, 1698, 1700, 1702, 1705. The ones that matter most are 1700 and 1702 (entries of a part without a line, or that can get no state after, are not named to run again), 1533 (a failure of the part's script is not reported) and 1646 (STALE is not reported).
+
+Repair: let `Records` in `records_trials.py` change the text of a file after it was written, and add cases for the 38 first. `M/lab/hand.py` has a set for each of 54 rules, some of them among the 38.
+
+**3. No trial in the plan reaches 24 rules of the part's script, among them the one that came with this commit**
+
+I made 91 one-point changes of `tests/mutation_part.py` (`M/lab/mutants_part.py`), each in a clone of its own with the repair of finding 1.
+- `part_trials.py limits` ran on all 91 and noticed 10. `output` I ran only on the change of how the output is opened, and it noticed that.
+- The `inject` trials noticed 12 of the changes for which I ran them, judged by plan lines 285-286. The other trials leave a record to be compared by hand.
+- From reading plan lines 263-289 I found no trial for the following 24. My scenarios noticed all of them but 1259, which I could not bring about, so in 24ee0a0 the other 23 rules hold.
+
+Line: change
+- 1386: `SWEEP` out of the names. A sweep that runs then refuses no start. This is the only change of the names that are told in this commit; trial (k) tries only that `tail -f tests/mutation_sweep.py` is not told.
+- 1379, 1381: `python -c`, and the value of `-X`.
+- 353: `setup.py` out of the eight names (the trials use `tox.ini` and `pytest.ini`).
+- 358, 359: CI; TMPDIR; PYTEST...; PYTHON... are not taken out (four changes).
+- 362, 836, 906: git without `core.fsmonitor=false`; a `git status` that writes to its error output; a command of the state that a signal ended.
+- 401: SIGHUP is not caught.
+- 474: closed descriptors are not opened.
+- 525: `--cores 0,999` starts on core 0 alone. The system itself refuses a core that is not there when it stands alone, as `--cores 32` in trial (h) does.
+- 1079, 1112, 1187: the "this run" line that waits is lost at a stop; at a failure; is not written after a second.
+- 1142, 1464: no subreaper; no SIGKILL.
+- 1201: control characters of the check go into the record.
+- 1225, 1255: the line and the exit code 4 of a check that ended otherwise.
+- 1259: `CLOCK_MONOTONIC` in place of `CLOCK_BOOTTIME`.
+- 1297: the last load of a run in place of the highest. `limits` puts each condition into the last sample only, and `conditions` does not bring about a load.
+
+Cost: none now; the same risk as in 2 at the next change.
+
+Repair: a third, quiet sample behind the condition in the cases of `limits`; a trial like `limits` for `_runs_a_script`, `_clean_environment`, `_configuration_files` and `_command`; and a stand-in for the check for the rest. `M/lab/part_scen.py` with the clone `M/p` does this in about five minutes.
+
+**4. Small things**
+- a) Plan line 250: "The line of an entry is one of the list only when what follows its name is the ending that the check prints for its verdict; otherwise its name is one that the list lacks." Not so when tried: `killed    alpha one: tests failed: 1 and more` is read as output and no unknown name is reported. The entry is named to run again because its part has no line of it, so the outcome is safe. Repair: say that such a line is output and its entry has no line.
+- b) `tests/mutation_records.py` 711-713 and 807: a record that holds only the beginning of its first line, as after a machine that went down right at a start, gives no run and no note, while an empty file gets one. Its entries show only as missing numbers. By reading, `tests/mutation_machines.py` line 1558 names such a line of a list, so a check on several machines is told there. Repair: a note when a file that is not empty holds no run.
+
+## Checked
+- `records_trials.py` alone and with `bb9cd80`: 120 cases, 0 read otherwise, exit code 0 both times. `mutation_list.py`: 1112 entries, exit code 0.
+- 35,000 random sets of records (several machines, 3.8.0, cut-offs, stray files, the five tests, long runs) against a model that I wrote from the plan: 2 differ, and in both I found the fault in my model, not in the reader.
+- One record cut at each byte, and with the `--state` form behind it; CRLF, BOM, UTF-16, zeros and wrong bytes: never a false pass. 400 sets with many lines in one second, each read in four arrangements: the same answer.
+- The real records of the check of 322bc21: 326 killed, and entry 177 sent back for its time, as plan line 244 says.
+- A changed list that is not committed, an untracked, a hidden and an assume-unchanged file: exit code 2. After a commit that changes an entry, the older record is listed apart, exit code 1.
+- `--workers`: 292,561 lists of arguments are read alike by the check and the reader. Refused numbers run for real end with exit code 1 before the control, and no missing control is named. The ways of a verdict (trial z) with `--workers 3`: `-n 3` in the runs with workers and in the lines "not again", verdicts as the plan says.
+- The part: SIGTERM, SIGINT, SIGHUP and SIGKILL, a second signal, the lock, the refusals, `--start-anyway`, a full /tmp, no setpriv, git and df that fail, the environment, cores and priority, a cut last line, closed descriptors, the limits brought about for real, a stall of 65 s, the 16 `inject` points. All as the documents say but for finding 1.
+- A git that hangs: the part refuses after 196 s, and the reader ends with exit code 2 after 65 s.
+
+## Not reached
+- A board or another kernel; a real suspend; a real loss of power.
+- The trials `conditions`, `blocked`, `blockmark` and `deadlock` as the plan gives them; a git that hangs in the state after a part.
+- The whole suite. The older by-hand cases of the reader in their original form.
+- How `tests/mutation_machines.py` uses the reader, beyond the lines named here.

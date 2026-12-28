@@ -1,0 +1,121 @@
+Second report of `m-machines`, on the repaired script. P is the clone with the patch at 12:44 ("the patch of 12:44") and at 13:26 ("the present script") of
+2026-12-28; `third.patch` is later than both. A is its folder. What it found is taken in, some of it in another form than it proposes: 1 (the block, 2.1), 2 (a
+line of the trial survivor-that-only-an-old-copy-has), each of the seven changes of 3 has a trial, 4 (2.7), 5 (2.6), 6 (4.2), and of 7 the zeros. The other half of
+7 stays; findings.md names it.
+
+----------------------------------------------------------------------------------------------------
+
+# Audit of the repaired tests/mutation_machines.py
+
+Read and tried: the working tree of t3 as of 13:26; its script and trials were unchanged at 13:41. My trials are in A/n/docs/design/machines_trials.py (the `m-` ones), their logs in A/evidence. The repairs for findings 1, 2, 4 and 5 are in A/proposed.patch. None of my processes is left.
+
+## Your three questions
+
+1. **The new places.** They do what they claim. m-two-damaged-records, m-damaged-record-and-changed-clone, m-start-before-a-look and m-damaged-in-the-line are all right now. So are several-records-that-cannot-be-read, survivor-in-a-record-that-is-taken-out and damaged-from-its-beginning. The new name match in `_survived` finds the right entry for all 1,221 names, with SURVIVED, BROKEN and STALE, and with text or zeros behind the line (10,989 cases). What is still lost is finding 1.
+2. **"board-N does not answer, and nobody is told" is my oracle, not the script.** There are five seeds: 10194, 11041, 11056, 12100, 12105.
+   - Shortest scenario: a `look --wait` runs, a board is silent for the first time, and the same look ends because of something else.
+   - Its status line says "board-2: does not answer; at ... it was so: ...", but TO BE DONE does not name it.
+   - That is the docstring's rule: "Before its end it tells of a machine that does not answer only when two looks in a row found it so." With the oracle corrected it did not come again.
+3. **m-sweep-between-two-parts** is finding 6.
+
+On your removed `check.keep`: I see no way in which the word is lost although a queue started by it. The remaining one stands before every `check.on(name, "start")`, and the earlier returns start nothing.
+
+## Findings
+
+### 1. A hole of zeros at the edge of a line SURVIVED still loses its entry (weight 1, very rare)
+- **Place:** `_to_report` (400), `_survived` (1180).
+- **Rule:** plan 224: "With such a record its lines SURVIVED, BROKEN and STALE are told ... since nothing else would show them."
+- **Evidence (both brought about, last look exit code 0):**
+  - m-hole-that-ends-in-the-time: the zeros cover the first 10 characters of the line; verdict and name are whole. The line is not told at all, since `OF_THE_CHECK.match` needs the whole time.
+  - m-hole-that-begins-in-the-name: the line is told, but its entry is not kept and nothing says so.
+- **Cost:** only the run with 3.8.0 is missing. A line wholly inside a hole is lost anyway, and that is the more likely case.
+- **Repair:** one expression for both places that also takes `| SURVIVED ...` behind a control character. For a cut name, keep the entry if only one name begins so. Both trials are right with it.
+
+### 2. `replace` that is ended right behind the write of the copy forgets the survivor (weight 1, very rare)
+- **Place:** `_replace` (1334 to 1336); state.json is written only at the end of `alone`.
+- **Rule:** the reason that you gave for change 4.
+- **Evidence:** simulated, seeds 60011 and 60029, also with the present script: the last look does not tell of the lost line. The line was printed once, by the command that was killed.
+- **Repair:** `check.keep(kept)` between `_survived(check, kept, lost)` and the first `_write`. Both seeds are right with it.
+
+### 3. Breaks of the new rules that no trial notices
+I put each break into the script and ran the trials that could see it. The first six were repeated against the present script and trials.
+
+| Break | Would do | Trial that is missing |
+|---|---|---|
+| NO_STATE held back for every machine while one check runs on | hides a state to be written elsewhere | script-killed with a second board that has a run without its state |
+| the queue of another machine told as waiting for that check | that machine stands still untold | the same, with a stopped queue there |
+| `_survived` leaves out BROKEN | the entry is forgotten | a lost line BROKEN |
+| `_survived` takes STALE | asks for 3.8.0 for ever | a lost line STALE |
+| "once, of the PC" although the texts differ | hides the damaged record of a board | two boards, each with a damaged record of its own |
+| a 3.8.0 line that is written again hides an entry to run by name (`waits`, 1751 in the first form) | the entry is not named | a 3.8.0 line without a run beside such an entry |
+| `_off` with the end of the answer for both bounds (first form only) | passes a clock 15 s **behind** on a slow board | clock-of-a-slow-board tries only +15 s; m-clock-behind tries -15 s |
+
+By reading: "a look waits ... > 5" seconds in script-killed also holds when a plain look takes that long on a busy machine.
+
+### 4. `add` refuses one real name with advice that was followed, and takes a wrong line (weight 4)
+- **Place:** `_add` (1154): only totals are compared.
+- **Rule:** plan 230: "An entry whose name is part of another's runs alone with `--part 1/2`".
+- **Evidence** (A/x/n_add.py, the real list):
+  - `--part 1/1 'distribution left on for the plan'` (654): "the line selects 2 of the 1221 entries by 1 words: give each entry by its name, in quotes".
+  - The same name beside a mistyped one is taken: "selects 2 of the 1221 entries: 654 to 655".
+  - It is also taken when the other word holds a newline. So the UNWRITABLE check that went was not wholly redundant: list.txt would then hold a broken line.
+- **Cost:** minutes. The look goes on naming the mistyped entry.
+- **Repair:** each word has to select exactly one entry, and the refusal gives `--part 1/2 '...'` for such a name. Tried over all names. wrong-lines then needs the new wording.
+
+### 5. Two machines gone: an entry goes to another one twice (small, old code)
+- **Place:** the loop at 1506 to 1508 and `gone` (1740), machine by machine.
+- **Rule:** plan 225 (b): "unless a line that has not run yet selects it"; the docstring of `gone`: "each once".
+- **Evidence:** seed 60026, also with the present script: an entry is told "by its name" of board-1, and board-3's line for it is told as well.
+- **Cost:** one needless run.
+- **Repair:** first the lines of all gone machines, then the entries. The seed and seven `gone-` trials are right with it.
+
+### 6. A sweep that starts between two parts is not refused (small)
+- **Place:** tests/mutation_sweep.py, `_part` (115): it looks for a part, not for the queue.
+- **Evidence:** the sweep ran to exit code 0. The next part was refused with exit code 2 and the queue of the PC stopped. The look then named both rightly.
+- **Rule:** plan 259 forbids a sweep then anyway, so this is only a net.
+- **Repair, if wanted:** look in the process table for `mutation_machines.py --here queue` too, but not through `_processes`, or a waiting look becomes a stray process.
+
+### 7. Small
+- A run by name whose control failed is named twice: "find the cause and run the part again" and "runs again by name: 5", "6". Given both, each entry runs twice (A/evidence/logs/log-23140.txt, 155 to 199).
+- A damaged line is printed with all its zeros (344 in one history). `grep` on a saved look then takes it for binary and prints no line without `-a`; that happened to me.
+
+## Checked, and found right
+
+- **`_off`:** never a false alarm. At most it passes 10 s plus the way back (ahead), or 10 s plus the time until the script starts there (behind). That is about 1 to 2 s here, and up to the login time of a slow sshd.
+- **"alone":** it kept no check from ending. Such a process ends by itself, and the state is asked for afterwards.
+- **"written again":** it hid no entry that nothing runs, in 1,725 such notices.
+- **"once, of the PC":** it hides nothing. The texts differ as soon as a copy is damaged, and a board's own reading stands beside it.
+- **Change 8:** takes CHECK behind a link, `..`, a trailing slash, a relative path, and a start from `/`. It refuses the FILE of another check.
+- **`add`:** takes all 1,220 other names alone, all 1,221 in the form of `Look.alone`, `--workers`, and a whole part.
+- **The sweep:** rightly refuses beside a part, a part behind `nice`, a `--state` form (called "a part", but rightly refused) and part_trials.py. It does not refuse for an editor or another Python tool. When a part and a sweep start together, at least one is refused.
+- **Trials:** 19 changed or new ones were right at a load of 15 to 50, with the patch as it was at 12:44.
+
+## Histories
+
+| | Patch of 12:44 | Present script |
+|---|---|---|
+| Histories / looks | 1,375 / 58,093 | 113 / 6,888 |
+| Ended with 0 / with a reason told / problem / error | 281 / 1,069 / 23 / 2 | 2 / 111 / 0 / 0 |
+| Histories with a lost survivor | 194 | 44 |
+| Lines lost / the 3.8.0 run came before | 259 / 41 | 69 / 17 |
+| One entry lost on two machines | 1 | 3 |
+| Script killed / "alone" told | 2,243 / 2,011 | 247 / 252 |
+| "alone" beside a gone machine | 315 | 116 |
+| "alone" beside a report of the same / of another machine | 6 / 0 | 3 / 0 |
+| "written again" | 1,725 | 197 |
+| Records replaced / taken out | 1,813 / 3,009 | 374 / 507 |
+
+Except for the first three rows the numbers count events; I did not keep them for each history.
+
+- **The 23 problems:** 11 are the losses that you have repaired (seeds 21038, 21043, 23054 and eight where somebody started before looking). Three are findings 2 and 5. Nine are my oracle: the five above, 11014, and 23032, 23067, 23140.
+- **The 2 errors** are mistakes of my simulator.
+- **With the present script:** the eleven repaired ones came right. The three seeds of findings 2 and 5 are not in the 113; they still fail.
+
+**Breaks that the simulator noticed (11 of 12):** no survivor kept; kept by `replace` alone; kept by the look alone; kept but not told; the state asked for beside the check; "alone" for ever; the further line not told; names beside that line; the clock by its end alone; the clock by its beginning alone; a start during the check. It did not notice the 3.8.0 line of finding 3 (25 histories).
+
+## Not reached
+
+- "alone" on one machine while another has something for the user: it never came up in the histories.
+- The whole set of trials against the present script; I ran only those named here.
+- A reading that takes longer than LIMIT beside a damaged record: by reading, its lines are then not told.
+- The real boards.

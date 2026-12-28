@@ -1,0 +1,80 @@
+For guard.patch, once the user has decided for it: put the day of their word in the place of 2026-12-DD. Each OLD is a text as it is with
+sentences.txt taken in; the lines are those of 24ee0a0.  Where one reads otherwise by then, as that of 4 can, which is in a line that the
+second block changes too, put in what is new in NEW.
+
+==================== CHANGELOG.md
+
+1. the second new entry (shown to the user with these words)
+OLD
+If the files are gone before that, the last test of the worker is still lost, and if their directory is gone when another wave starts, the run ends with an internal error, exit code 3.
+NEW
+If the files are gone before that, the run ends with an error that names the last test of the worker, which has not run, and if their directory is gone when another wave starts, with an internal error, exit code 3. The same error comes where a conftest gives pytest-xdist a scheduler in the place of that of pytest-waves. Until now such a run could pass without the tests that had not run (since 0.1.0).
+
+==================== docs/design/pytest-waves-architecture.md
+
+2. §2, Scheduler, a point of its own before that of the shutdown command (line 107)
+OLD
+  * Once pytest-xdist has sent the shutdown command to all workers, whether because the run was stopped
+NEW
+  * A worker that finds no verdict for the last test it was sent leaves it out, as in a run that is being stopped (§3, Parallel run, step 5), and says in its output which test it was, by the node id with which the test was collected, and which wave it belongs to. In a run that is not stopped, no test may be left out, so at the end of such a run the controller issues one failed collection report for each of these tests, which names the worker, the test, its wave and the directory of the channel, and the run fails. A run counts as stopped if pytest-xdist ends its loop with an exception, as it does after `-x`, or if a worker has gone down with an error, which is a failure as well: then a test that waits never gets the verdict of its wave (next point), and nothing is reported for it. (With the scheduler of another hook, a worker can go down without a failure. Then the reports come too.) The reports come before the wrappers of `pytest_runtestloop` of other plugins go on, but for a trylast one that is registered later, so that a plugin that reads there whether tests have failed, as pytest-cov does, counts them (open item 4; verified by running).
+  * Once pytest-xdist has sent the shutdown command to all workers, whether because the run was stopped
+
+3. §2, Channel, the new point after line 112
+OLD
+Where a verdict is written to or looked for in another place, or is gone, a test counts as one without a verdict, and the last one released to a worker is left out without a report (open item 28; verified by running).
+NEW
+Where a verdict is written to or looked for in another place, or is gone, a test counts as one without a verdict, and for the last one released to a worker, which is left out, the worker gets an error at the end of the run (Scheduler, above; open item 28; verified by running).
+
+4. §3, Parallel run, step 5 (line 126)
+OLD
+A test that has a next item but no verdict indicates a malfunction,
+NEW
+The worker tells the controller of such a test, and if the run was not stopped, the controller reports an error for it at the end (§2, Scheduler). A test that has a next item but no verdict indicates a malfunction,
+
+5. §4, the row of the output of a worker (line 173)
+OLD
+| The configuration error that a worker finds after the collection (§2, Changes after the collection; open item 28) |
+NEW
+| The configuration error that a worker finds after the collection (§2, Changes after the collection; open item 28); the test that it left out for the want of a verdict, with its wave (§2, Scheduler; open item 4) |
+
+6. §4, the row of `pytest_testnodedown` (line 177)
+OLD
+| Worker crashes without a crash item; ending the run
+NEW
+| Worker crashes without a crash item; taking in the test that a worker has left out (open item 4); ending the run
+
+7. §4, a row of its own after that of `pytest_runtestloop` (line 163)
+OLD
+| `session.testsfailed` and the value of the `continue_on_collection_errors` option |
+NEW
+| `pytest_runtestloop` in the controller (wrapper, trylast), and that the loop of pytest-xdist ends with an exception if it has stopped the run, but for the crash of a worker | The errors for the tests that workers have left out in a run that was not stopped (§2, Scheduler; open item 4) | The hook is public, the exception undocumented (`DSession.pytest_runtestloop`, `xdist/dsession.py:143` in 3.8.0, `:150` in 3.9.0) | By running |
+| `session.testsfailed` and the value of the `continue_on_collection_errors` option |
+
+8. §6, the new tests of tests/test_parallel.py and tests/test_changes.py (line 266)
+OLD
+also where a fixture that is still set up has replaced `pytest.fail` (open item 28).
+NEW
+also where a fixture that is still set up has replaced `pytest.fail` (open item 28). For the last test of a worker, which has no next item and is left out, the worker gets an error where the verdict was given and is not there, with a marker that names the wave with a member of an enum, where pytest-xdist uses the scheduler of a conftest, which gives it first or in a wrapper, where a conftest shuts down that worker alone while it waits, with and without other tests in its wave, and where the scheduler is that of a conftest and another worker crashes at its end, which nothing reports. The error names the test as it was collected, also where it has another node id by then, and a wrapper of `pytest_runtestloop` in a conftest counts it. A test that waits when the run is stopped or a worker crashes has none (open item 4).
+
+9. §6, what the test of a missing verdict shows (line 336)
+OLD
+and the last one, released by the shutdown command, is not reported.
+NEW
+and the last one, released by the shutdown command, is not reported, while its worker gets an error (§2, Scheduler).
+
+==================== docs/design/pytest-waves-architecture-open-items.md
+
+10. item 4, a point of its own after the one exception
+OLD
+## 5. Handling of options, settings and other plugins (concept §7.1, concept §4)
+NEW
+* A second exception (2026-12-28, proposed by the review; decided by the user on 2026-12-DD): a worker that leaves out its last test for the want of a verdict gets an error at the end of a run that was not stopped. Until then such a test was neither run nor reported, and a run could pass with it missing, which is what the first exception is there to prevent for all other tests (item 28 has the cases). It cannot make a right run fail: in a run that is not stopped, a worker gets its last test released only after the verdict for its wave has been written (item 1), and a run that pytest-xdist stops ends with an exception, or after the crash of a worker, which has an error of its own (item 10); then no such test is reported. A plugin that ends a run early by shutting down all its workers, which pytest-xdist does not take for a stop, gets these errors too, since the run would pass with tests missing; none is known.
+
+## 5. Handling of options, settings and other plugins (concept §7.1, concept §4)
+
+11. item 28, the point that was undecided
+OLD
+  * Undecided (asked of the user on 2026-12-28): what a run does where a worker has left out its last test for the want of a verdict, and the run was not being stopped. Three causes are known, all since 0.1.0. The directory of the channel is gone before that worker has read the verdict, as with a fixture of the session that removes `pytest-*` from the temporary directory while other workers are about to start their first tests. Tried with a project of eight tests with such a fixture and `-n 8`, 160 runs each: without pytest-waves all are right; with 0.2.1 61 are wrong, and 8 of these pass; with the change above 49 lose a test, and 13 of these pass. A conftest gives pytest-xdist a scheduler of its own, with a `pytest_xdist_make_scheduler` that is `tryfirst` or a wrapper: pytest-xdist then does not use that of pytest-waves, and no wave gets a verdict; each test that has a next item gets the error for a missing one, and a run of two tests with `-n 2` ends with exit code 0, "no tests ran" (with neither, pytest-waves is asked first; no plugin is known that gives one). And a plugin shuts down one worker, with `node.shutdown()`, while it waits with a test of a later wave: that test is lost, and a run of two tests with `-n 2` passes although it fails (no plugin is known that does so). The alternatives: (a) a worker that leaves out a test tells the controller which test and which wave, with what pytest-xdist takes from it at its end (`config.workeroutput`), and at the end of a run that was not stopped, by pytest-xdist or by the crash of a worker, the controller reports an error for each such test, as for a worker that goes down (the reviewer's recommendation; tried with all three causes: each test that a worker has left out is named, and of 160 runs of the project above none passes; where a plugin shuts down a worker that waits with the first test of a group of several, or that still has tests of its group to get, the others of the group go to no other worker, and the run ends with pytest-xdist's internal error for a run that has no worker left, or does not end, with this change and without it (item 27)); (b) a worker reports a test without a verdict as an error also where it has no next item, if the directory is gone (two or three lines in place of about forty, most of which explain; the second and the third cause, and one that nobody has thought of, stay without a word); (c) as it is, a limit. For the second cause alone, a configuration error before any test runs would say more.
+NEW
+  * A worker that has left out its last test for the want of a verdict although the run was not being stopped. Three causes are known, all since 0.1.0. The directory of the channel is gone before that worker has read the verdict, as with a fixture of the session that removes `pytest-*` from the temporary directory while other workers are about to start their first tests. Tried with a project of eight tests with such a fixture and `-n 8`, 160 runs each: without pytest-waves all are right; with 0.2.1 61 are wrong, and 8 of these pass; with the change above 49 lose a test, and 13 of these pass. A conftest gives pytest-xdist a scheduler of its own, with a `pytest_xdist_make_scheduler` that is `tryfirst` or a wrapper: pytest-xdist then does not use that of pytest-waves, and no wave gets a verdict; each test that has a next item gets the error for a missing one, and a run of two tests with `-n 2` ends with exit code 0, "no tests ran" (with neither, pytest-waves is asked first; no plugin is known that gives one). And a plugin shuts down one worker, with `node.shutdown()`, while it waits with a test of a later wave: that test is lost, and a run of two tests with `-n 2` passes although it fails (no plugin is known that does so). Now a worker that leaves out a test tells the controller which test and which wave, with what pytest-xdist takes from it at its end (`config.workeroutput`), and at the end of a run that was not stopped, by pytest-xdist or by the crash of a worker, the controller reports an error for each such test, as for a worker that goes down (item 4; the reviewer's recommendation, decided by the user on 2026-12-DD; tried with all three causes: each test that a worker has left out is named, and of 160 runs of the project above none passes; where a plugin shuts down a worker that waits with the first test of a group of several, or that still has tests of its group to get, the others of the group go to no other worker, and the run ends with pytest-xdist's internal error for a run that has no worker left, or does not end, with this change and without it (item 27)). A limit: a worker that crashes takes the name of its test with it. With the scheduler of a conftest nothing reports such a crash, so where each worker that has left out a test then crashes at its end and nothing else fails, the run passes as before (tried). Rejected: that a worker reports a test without a verdict as an error also where it has no next item, if the directory is gone, which takes two or three lines in place of about forty, most of which explain, but sees neither the second and the third cause nor one that nobody has thought of; to report only a test whose wave has a verdict by the time a worker ends, which misses the last test of a worker that is shut down alone where no other one is in its wave (tried); and to leave it as a limit. For the second cause alone, a configuration error before any test runs would say more.
+

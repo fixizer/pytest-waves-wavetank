@@ -1,0 +1,40 @@
+killed    test released by the shutdown command without a verdict reported as an error: tests failed: 24
+            tests/test_changes.py::test_worker_leaves_out_a_test_with_another_node_id_that_has_no_verdict
+            tests/test_changes.py::test_test_with_another_node_id_that_a_worker_leaves_out_is_named_as_it_was_collected
+            tests/test_parallel.py::test_worker_that_leaves_out_a_test_whose_wave_has_a_verdict_is_an_error
+            tests/test_parallel.py::test_test_of_a_worker_that_is_shut_down_alone_while_it_waits_is_an_error[two others follow]
+killed    controller not told of a test that a worker has left out: tests failed: 8
+            tests/test_changes.py::test_test_with_another_node_id_that_a_worker_leaves_out_is_named_as_it_was_collected
+            tests/test_parallel.py::test_worker_that_leaves_out_a_test_where_a_conftest_gives_the_scheduler_is_an_error[first]
+            tests/test_parallel.py::test_worker_that_leaves_out_a_test_where_a_conftest_gives_the_scheduler_is_an_error[a wrapper]
+            tests/test_parallel.py::test_worker_that_leaves_out_a_test_is_an_error_also_where_another_one_crashes_and_nothing_reports_it
+killed    wave of a test that a worker has left out told as the marker has it, which execnet cannot send where it is a member of an enum: tests failed: 1
+            tests/test_parallel.py::test_worker_that_leaves_out_a_test_whose_wave_has_a_verdict_is_an_error
+killed    test that a worker has left out told by the node id that it has by then: tests failed: 1
+            tests/test_changes.py::test_test_with_another_node_id_that_a_worker_leaves_out_is_named_as_it_was_collected
+killed    test that was left out looked for in the output of a worker that has crashed, which has none: tests failed: 44
+            tests/test_changes.py::test_worker_that_crashes_while_its_test_has_another_node_id
+            tests/test_changes.py::test_worker_that_crashes_in_a_test_that_got_another_node_id_before_its_start[by pytest-xdist]
+            tests/test_changes.py::test_worker_that_crashes_in_a_test_that_got_another_node_id_before_its_start[by a plugin]
+            tests/test_parallel.py::test_worker_that_leaves_out_a_test_is_an_error_also_where_another_one_crashes_and_nothing_reports_it
+killed    error for a worker that has left out a test also where a worker has crashed: tests failed: 10
+            tests/test_changes.py::test_worker_that_crashes_while_its_test_has_another_node_id
+            tests/test_changes.py::test_worker_that_crashes_in_a_test_that_got_another_node_id_before_its_start[by pytest-xdist]
+            tests/test_changes.py::test_worker_that_crashes_in_a_test_that_got_another_node_id_before_its_start[by a plugin]
+            tests/test_parallel.py::test_worker_that_goes_down_without_a_crash_item_gets_an_error[no item left]
+killed    no error for a worker that has left out a test where another one has crashed and nothing has reported that: tests failed: 1
+            tests/test_parallel.py::test_worker_that_leaves_out_a_test_is_an_error_also_where_another_one_crashes_and_nothing_reports_it
+killed    no error for a worker that has left out a test where another test has failed: tests failed: 2
+            tests/test_changes.py::test_test_with_another_node_id_that_a_worker_leaves_out_is_named_as_it_was_collected
+            tests/test_parallel.py::test_test_that_has_a_next_item_but_no_verdict_is_an_error
+killed    crash of a worker forgotten when another one ends: tests failed: 10
+            tests/test_changes.py::test_worker_that_crashes_while_its_test_has_another_node_id
+            tests/test_changes.py::test_worker_that_crashes_in_a_test_that_got_another_node_id_before_its_start[by pytest-xdist]
+            tests/test_changes.py::test_worker_that_crashes_in_a_test_that_got_another_node_id_before_its_start[by a plugin]
+            tests/test_parallel.py::test_worker_that_goes_down_without_a_crash_item_gets_an_error[no item left]
+killed    error for a worker that has left out a test also where pytest-xdist has stopped the run: tests failed: 3
+            tests/test_changes.py::test_worker_leaves_out_a_test_with_another_node_id_that_has_no_verdict
+            tests/test_parallel.py::test_waiting_test_is_not_reported_when_exitfirst_stops_the_run
+            tests/test_parallel.py::test_waiting_test_is_not_reported_when_its_wave_ends_after_exitfirst_stops_the_run
+killed    error for a worker that has left out a test after the wrappers of other plugins (runtestloop without trylast): tests failed: 1
+            tests/test_parallel.py::test_worker_that_leaves_out_a_test_whose_wave_has_a_verdict_is_an_error

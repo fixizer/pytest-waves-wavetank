@@ -1,0 +1,153 @@
+Report of `a-block`, who read the block and this folder in the form of 14:39. All of it is taken in; what stands in its 12 without a change is named in findings.md. "B n" and "F n" are lines of that form.
+
+----------------------------------------------------------------------------------------------------
+
+Report of a-block: the third block, findings.md, readers/, projects/, changes/
+
+The block can be followed as written: the patch applies in every way asked, and I found no error in the code. There are 11 wrong statements, 3 gaps and 4 groups of unclear words. Question 5 is answered in finding 12.
+
+"B n" is a line of block/draft.txt (14:39), "F n" a line of block/findings.md. The row and the sentence on "131 changes" are left out, as you asked. My results from 14:58 to 15:06 were repeated after 15:06.
+
+## Wrong
+
+**1. Sentence 10 contradicts the second block on pytest-robotframework**
+- Place: sentences.txt 67 and 68 (open items, item 28).
+- Wrong: "No plugin is known that replaces one of them so", and in the limit "as pytest-robotframework wants it for `pytest.fail`". But 2.5 of the second block says that pytest-robotframework 4.7.0 replaces `pytest.fail` and `pytest.xfail` for the whole run. It does so in `pytest_sessionstart` (its plugin.py 436-437, 635-654), after pytest-waves was imported, so the limit does not cover it.
+- Evidence: I ran a test with that plugin.
+  - 24ee0a0: "pytest.fail is pytest's own: False | that of plugin.py: False | that of classify.py: False"
+  - Patch: "False | True | True"
+- Cost: the open items contradict themselves, and nobody is told that pytest-waves now calls pytest's own `fail` beside this plugin.
+- Text for 67: "No plugin is known that puts anything in the place of a class: none of 124 does (searched). pytest-robotframework 4.7.0 puts functions of its own in the place of `pytest.fail` and `pytest.xfail` when the session starts, after pytest-waves was imported; pytest-waves uses those of pytest now (tried). The file system that pyfakefs 6.3.2 puts ..." (the rest as it is).
+- Text for 68: take out ", and as pytest-robotframework wants it for `pytest.fail`".
+
+**2. The range in 2.7 is wrong**
+- Place: B27, "selects between 603 and 1,109 of the 1,112 entries, four to eight days of a board".
+- Wrong: 1,109 is the median (F83 says "the name in the middle"), and 603 is not the smallest.
+- Evidence, computed on the list of 24ee0a0: smallest 6 (`--no-waves ignored`), median 1,109, largest 1,112. 20 names select fewer than 603, 489 more than 1,109, and 160 select all.
+- Text: "A name that lost its quotes selects 1,109 of the 1,112 entries or more in half of the cases, about eight days of a board, and nothing said so."
+
+**3. A wrong line in 1.2**
+- B15 says "channel.py:104". At 24ee0a0 that is `except FileNotFoundError:`. `Path.read_text` is in 103, `json.loads` in 106.
+- Text: "channel.py:103 and 106".
+
+**4. "Where the second block changes the same line, both changes go in": there is no such line (question 4)**
+- Place: B52.
+- sentences.txt changes:
+  - CHANGELOG 15
+  - architecture 112, 155, 207, 210, 212, 218, 266, 272
+  - open items 761, 770
+  - plan 199, 219-225, 227, 230, 231, 250, 262, 265, 268, 289-292, 294, 296
+  - CLAUDE.md 25
+- The second block changes:
+  - CHANGELOG 14, and new entries after 15
+  - architecture 10, 20, 24, 31, 36, 39, 53, 65, 83-84, 87, 89-91, 120, 126, 144, 146-147, 156-157, 161, 164-166, 195-196, 209, 227-228, 233, 242, 249, 252-257, 544, 556
+  - open items 63, 84, 134, 322, 399, 433, 639, 669, 684, 715, 717-718, 720, 724, 727-732, 737-738, 756, 759, 769
+  - plan 92
+- Only the changelog gets entries of both after line 15. After the second block the line numbers have moved (architecture 112 to 118, 266 to 280; open items 761 to 785).
+- Cost: the implementer looks for a conflict that does not exist, and at wrong lines.
+- Text: "No line is changed by both blocks; only the changelog gets entries of both after its line 15. Go by the words of OLD, since the line numbers are higher after the second block."
+
+**5. The head of readers/documents.txt points to the wrong places**
+- It says "1, 3 and 4 are in 2.7, 4.1 and 4.2 ... and the rest is in sentences.txt". In the report, 5 is the control of the sweep (4.1), 6 the sweep beside a part (4.2), and 3 and 4 are about the trials (5.1).
+- Text: "Its findings 1, 5 and 6 are in 2.7, 4.1 and 4.2 of the block, 3 and 4 in 5.1; the 22 rules of 2 have a trial each (changes/machines.py); of 7 the first is in section 6, the second in 2.8, the third in the patch."
+- "A trial each" is true only with your new gone-with-a-line-that-was-refused. The form in third.patch passes with `gone-whole-part-by-name` (repeated at 15:07).
+
+**6. "All 83 trials right (17 minutes ...)"**
+- Place: F146.
+- logs/trials-final.txt says "83 trials of commit 48ce987..., 1 not as they have to be": broken-list was WRONG. It passed later, alone, after its text was corrected.
+- Since 15:05 the trials file in t3 differs again from third.patch.
+- Text, unless all run once more on the final patch: "82 of the 83 right in one run (17 minutes, nine at a time), and broken-list after its own text was corrected."
+
+**7. "Of the 6 of the second row"**
+- Place: F137. The 6 stand in the third row (mutation_records.py). The second row is the sweep.
+
+**8. Who repaired and who tried**
+- B3 says that the reviewer repaired each point and that the first and the last reader tried the repairs. F5-7 and readers/records-patch.txt say that m-records wrote the repairs of section 3, with their cases and trials, and the reviewer read them.
+- Text: "The reviewer then tried each point once more and repaired it, but for section 3 with its cases and trials, which the last of these readers wrote and the reviewer read; the first one tried the repaired script of the machines."
+
+**9. "The four scripts"**
+- Place: B3. The patch changes five (machines, part, records, sweep, list), also the introduction of mutation_check.py and a comment in .github/workflows/tests.yml, which nothing in the block names.
+- Text: "five scripts of tests/ and the introductions, that of tests/mutation_check.py too, a comment in .github/workflows/tests.yml, and the trials".
+
+**10. changes/machines.py itself (beside the row and the sentence you are rewriting)**
+- Its head says "All of them are noticed." That text is fixed in assemble.py, as is "131".
+- Four changes name only trials that do not notice them. Your rerun of 15:00 has the right ones, but me/brk/breaks.py is still that of 13:52:
+  - `gone-one-is-commanded`: gone-during-a-part
+  - `asked-without-a-second-environment`: gone-during-a-part
+  - `word-for-no-state`: power-of-a-board
+  - `code-of-a-part-ignored`: stray-file
+- In `stop-seen-before-the-reading` (178-182) the trial stands in the place of `new`, so by the list no trial runs. Write `[(...), (...)], "", "stop-at-any-moment"`.
+- findings.md should name the changes that stay unnoticed. After your two new checks I expect three: `lines-left-are-nothing`, `named-while-the-queue-runs`, `word-holds-for-ever`. The five of the records script are named only in readers/records-patch.txt.
+- I tried t3's new trials (15:06): `gone-whole-part-by-name` and `no-python-not-said` are noticed now, and both trials are right with the script as it is. The new check in `hang` I did not try.
+
+**11. Small numbers in findings.md**
+- F44, "one of the eight but `Package`": nine classes are named, so "one of the nine but `Package`".
+- F52, "750 runs": 75 of these jobs return without a run, so 675.
+- F127, "the trials ran with it": not so for mutation_part.py. By readers/records.txt `limits` ran on all 91, `output` and `inject` on some, and the rest was judged by reading.
+- F135 names the unrepaired `_table`; changes/part.py does not have that change.
+
+## Missing
+
+**12. Reader remarks that are named nowhere (question 5)**
+None breaks a rule. (a) to (c) deserve a word in "Left as it is"; the others can be one line there.
+- (a) documents.txt 63: the look should print the whole `add` command for runs by name too. It prints it for 3.8.0 only.
+- (b) documents.txt 109-124: the trials still skip the comparison, without a word, for `look --wait`, between two parts, and where queue.log changed (`World.look`).
+- (c) records-patch.txt 45: on an older kernel `rules stop` should pass with the unrepaired script too (expected, not tried). So a pass on a board says nothing about 3.1. Add to 5.4: "On an older kernel `stop` is expected to pass without the repair as well."
+- (d) records-patch.txt 46: `stop` uses system call 93 on everything but x86_64, which is wrong on 32-bit machines.
+- (e) records-patch.txt 47: the refusal of `rules` without root was never shown.
+- (f) records-patch.txt 51: the other 67 changes of the part's script were not run again with the patch.
+- (g) machines.txt 132: a lost record with a whole copy, whose new run is refused, costs a whole part (right by plan 221).
+- (h) machines-again.txt 84: a clock that is behind passes with up to 10 s plus the login time of a slow ssh.
+- (i) machines.txt 138: a full disk of the PC while it gathers was only read. F179 leaves it out.
+
+**13. Gaps in "When" (no contradiction with the second block or with 3.2-3.4)**
+- Place: B5.
+- It does not say what runs before this block's commit when that is a commit of its own. Add: "Before that commit run what the second block names for its own: all tests once, the sweep (with second-known.txt, third-known.txt and the known tests that you have), tests/mutation_list.py and the three document scripts."
+- 5.4 does not say when `rules` runs on a board. Add: "with the trials of 3.4 that run on one board".
+- "The first part" is not defined: "blocks/bb9cd80-after-handover.txt".
+- second.patch needs its path: "reviews/2026-12-27-2645f3e/second.patch".
+- `git apply -3` prints "error: repository lacks the necessary blob ... Falling back to direct application" for classify.py and plugin.py and still ends with 0. One clause saves a question.
+
+**14. The changelog words in the hand-over**
+- The second block asks to name its changelog words "as those that the reviewer has shown them". Section 7 here does not, and B9, "They are told the entry of the changelog (1)", can be read as a task for the implementer.
+- Text for B9: "The reviewer tells the user the entry of the changelog (1)."
+- Text for section 7: "Name the entry of the changelog as one whose words the reviewer has shown the user."
+
+## Misleading
+
+**15. changes/ names files that are not there**
+- The three classes files explain `W` and `PYTHON`, which they do not use, and not `REVIEWER`, which classes.py uses. They call themselves run.py, old.py and fixture.py, and two of them read `run.py`. records.py:253 imports a module `harness` that is not published.
+- Text for the note: "REVIEWER is the folder of the reviews on the reviewer's machine; classes.py is run.py there, by which name the other two read it."
+
+**16. Leftovers in readers/**
+- "M = M." (machines.txt 9), "A = A." (machines-again.txt 10), "in `M`, called M" (records.txt 10), "in `D`, called D" (documents.txt 14).
+- `t3` (machines-again.txt 10) and `t-rec` (records-patch.txt 29) are not explained. They are P and T of the heads.
+
+**17. Two heads in sentences.txt that only the reviewer understands**
+- 29: "(not asked for; ...)".
+- 30: "the reader's code" means tests/mutation_records.py.
+
+**18. Sentences of the block**
+- B22, "unless both of these are among them": "unless `entries` names both entries of the versions".
+- B38, "Now the control runs each of them alone as well" sounds like a second control: "Now the control, too, runs each of them alone."
+- B57, "the limit of 1.3": add "(what a plugin loaded before pytest-waves has replaced)".
+- B61, "1,488 with the patch": these are 1,375 and 113 with two earlier forms. Say so, and add the final number.
+- B61, "wrong clocks and words": "wrong clocks, words given with `--dealt-with` and `dealt`".
+
+## Checked
+- **Patch:** second.patch, then third.patch, apply to 24ee0a0 with `git apply` (19 files), giving the tree of audit/patched. On the implementer's a3be90c, plain and with `-3`: exit 0. mutation_list.py: 1,220 entries, exit 0 in both. The 14 new cases pass on a3be90c with the patch (repeated 15:07).
+- **Sentences:** each of the 50 OLD texts stands exactly once, at its line, in 24ee0a0, and once in the implementer's documents. The three document scripts pass in both trees.
+- **Projects:** my own 30 runs (0, 1 and 2 workers, before and patch) are as in the table of section 1. The releases agree with your logs. I ran classes-releases.py myself, reduced to one process: as F says.
+- **Numbers:** 83 trials, 214 cases, 14 rules, 37 limits, six tests with 14 cases, five new and three changed entries, 64,981 looks, 86/22, 199/96/38, 91/24, and the suite totals are as in the logs and reports.
+- **changes/:** all 131, 2, 208 and 91 apply once and compile, but for the one in records.py that needs `harness`; every trial named exists. The reasons given for "noticed" in me/brk/logs fit their rules.
+- **third-known.txt (14:55):** complete, eight entries. The copy in review/ still has six.
+- **Section 2** of the block says what the diff of mutation_machines.py does. The heads of the other four reports are right.
+- **Private things:** none found (no paths below /root, no persons, hosts or real addresses).
+
+## Not reached
+- The other trials of machines_trials.py, and no whole suite.
+- The 45 lines and 176 entries, the 124 plugins, and the pyfakefs runs.
+- Whether the seven failures with pytest's development version also come without the patch.
+- Everything that belongs to the other two readers.
+
+I wrote only in audit/a-block, and no process of mine is left.

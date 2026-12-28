@@ -1,0 +1,105 @@
+Second report of `a-guard`, on the last form of guard.patch but one ("g2"). 1 is repaired as it proposes, with a test of the reviewer's after its own and two entries; 2 and 4 are in the sentences and in 1.5 of the block; 3 stays (findings.md, 1.5).
+A sentence on its own runs is left out here.
+
+----------------------------------------------------------------------------------------------------
+
+T and A are as before. "f9" is T/f9, "g1" the last form of the guard, "g2" the new one. I ran copies: A/nf (f9), A/ng1 (g1), A/n (g2) and A/nr (g2 with the repairs of 1 and 3). Python 3.15.2 and pytest-xdist 3.9.0 where nothing else is said.
+
+**In short:** I found no false error in a run that pytest-xdist stops. There is one hole through which a run still passes, and g1 did not have it in this form (1). The third cause is only half closed, and the texts say more than is so (2). The rest is small.
+
+# FINDINGS
+
+## 1. A run can pass without having run a test: `_crashed` hides the errors although nothing reports the crash
+
+**Place:** g2 src/pytest_waves/plugin.py, `pytest_runtestloop`, `if not self._crashed:`.
+
+**Wrong:** Where a conftest gives the scheduler first (`tryfirst`), `_scheduler` is None. So `pytest_testnodedown` gives no "went down" error, and a crash without a crash item is no failure at all. But it sets `_crashed`, and that hides the left-out tests.
+
+**Evidence:** two tests in two waves, LoadScheduling given with `tryfirst`, and gw0 dies in its `pytest_sessionfinish`:
+
+| | f9 | g1 | g2 | repaired |
+|---|---|---|---|---|
+| `-n 2` and `-n 3` | exit 0, "no tests ran" | exit 1, the test of the other worker named | exit 0, "no tests ran" | exit 1, the test of the other worker named |
+
+**Repair:** `if not self._crashed or not self._session.testsfailed:`
+
+- The test is `test_tests_that_were_left_out_are_errors_also_where_a_worker_goes_down_that_nothing_reports` in A/nr/tests/test_parallel.py. It fails with g2 and passes with the repair, on 3.15 with 3.9.0 and on 3.11 with 3.8.0.
+- One entry: the repaired line -> `if not self._crashed:`. The entry "error for a worker that has left out a test also where a worker has crashed" quotes this line, so its text changes. I did not run tests/mutation_list.py for this.
+- With both repairs 1,500 played runs give the same as f9, and 16 ways with a crash or `-x` end as with f9.
+
+**What stays:** the test of the worker that dies is not named, since its output is gone. With `-n 1` such a run still passes, with the repair as well.
+
+## 2. A worker shut down alone: only a waiting test that is alone in its group is named
+
+**Place:** guard-sentences 1 and 11; "Undecided" in words.py ("tried with all three causes: each lost test is named").
+
+**Wrong:** If the group of the waiting test has more tests, these were never sent, and nothing sends them to another worker.
+
+**Evidence:** the same with f9, g1 and g2, on 3.9.0 and 3.8.0, also with `--dist loadfile`:
+
+| wave b | end |
+|---|---|
+| modules of one test, `-n 2` and `-n 3`; also two of three workers shut down | exit 1, each named |
+| one or three modules of three tests, `-n 2` | exit 3, "Unexpectedly no active workers available" |
+| the worker runs a test of wave a and has more of that group | no end within 20 seconds |
+
+In 3,000 played runs, 1,549 of them with a worker shut down alone, 588 end with exit 3 and 136 do not end. f9 has the same numbers. None passes with a test lost.
+
+**Repair:** words.
+- After "each lost test is named" in both places: "; where the group of the test that waits has more tests, a run of the third cause ends with pytest-xdist's internal error for a run that has no worker left, or does not end, as after a worker that ends by itself (item 27), with this change and without it".
+- In the changelog leave out ", or a plugin shuts down one worker while it waits for a later wave". No plugin is known that does so, and it is true for a group of one test only.
+
+## 3. If the loop runs twice, each test is named twice
+
+**Place:** the same hook, `for worker, test, wave in self._left_out:`.
+
+**Evidence:** a conftest whose wrapper calls `pytest_runtestloop` once more: g2 "4 errors" for two tests, g1 2. I know no plugin that does so in the controller.
+
+**Repair:** `while self._left_out:` and `worker, test, wave = self._left_out.pop(0)`. With it, 2 errors.
+
+## 4. The other sentences
+
+- **2:** "The reports come before the wrappers of `pytest_runtestloop` of other plugins go on" has an exception. A trylast wrapper that a conftest registers in `pytest_configure`, after pytest-waves, sees `testsfailed` 0, and a plain one sees 2. Add "but for a trylast one that is registered later".
+- **2, with repair 1:** "or if a worker has gone down with an error" -> "or if a worker has gone down with an error and a failure has been reported".
+- **7:** pytest-xdist also stops the run after a crash, without an exception. Add "(after a worker crash it ends without one)".
+- **10:** "or after the crash of a worker, which is an error of its own (item 10)" is not so in the case of 1. Write "or after the crash of a worker, after which these errors come only if nothing else has failed (item 10)".
+- **11 and "Undecided":** "and in which no worker has crashed" needs the same change.
+- **Docstring of `_Controller`:** it names the hooks that pytest calls in every run, and says that without the scheduler nothing uses what they do. `pytest_runtestloop` is one of these hooks now, and with the scheduler of a conftest it is used.
+
+The line numbers 143 and 150 in sentence 7 are right. I found nothing else in the architecture, the concept or the README that contradicts the new rule (searched by words, not read in full).
+
+## 5. To know: a plugin that stops the run by shutting the workers down
+
+With `DSession.triggershutdown()`, or `node.shutdown()` for every worker (`-n 3`), the loop ends normally. f9 ends with exit 0 and two or three tests lost. g2 ends with exit 1 and as many errors. I take that as right, since otherwise the run passes with tests missing. None of the 57 plugins installed for the reviews does it.
+
+# TRIED AND RIGHT
+
+**False errors (1)**
+- **Played runs:** 4,000 on 3.9.0, and 1,000 each on 3.8.0, on the development version and on 3.11 with 3.8.0. Seed by seed the same as f9, no error of the guard. 1,213 of them left out a test, all stopped or after a crash.
+- **69 ways to end a run, `-n 2` and `-n 3`, on 3.9.0 and 3.8.0:**
+  - Among them are -x, --maxfail, --exitfirst, `shouldstop` and `shouldfail` in a worker and in the controller, `pytest.exit` with eight codes in both, signals, crashes, usage errors and collection errors.
+  - Only the ways of 5 differ. Two others race with f9 as well (24 runs each show both ends on both trees): `--sw`, and `session.shouldstop` or `shouldfail` in a worker.
+- **20 plugins and --junitxml:** in 26 settings, among them reruns, timeouts by signal, thread and session, and `--no-cov-on-fail`; each plain, with `-x` and with `--maxfail=2`. No difference.
+- **`--looponfail`:** alone, with `-n 2` and with `-x` as f9 (run with the repaired source, not with g2 itself).
+
+**Lost tests (2)**
+- Directory gone, 3,000 played runs, and only its files gone, 3,000: none passes with a test lost, and no run that was not stopped ends with exit 1 without naming it.
+- The six schedulers of pytest-xdist, given first or in a wrapper, `-n 1` and `-n 2`: each lost test is named.
+
+**`error is None` (3)**
+- pytest-xdist calls the hook without an error only after it has set `node.workeroutput` (by reading). None of the 57 plugins calls the hook itself.
+- A plugin that puts another dict in the place of `config.workeroutput` changes nothing. One that empties it ends the run with exit 3, with f9 as well.
+
+**The tests (5)**
+- I tried eleven other changes of the new code. Eight are noticed.
+- Two of the other three change nothing that a rule says: the wrapper returns nothing, and `getattr` in place of `error is None`.
+- The third, a crash that counts only with the scheduler of pytest-waves, is the gap of 1.
+
+# NOT REACHED
+
+- My random projects with real workers were not run again. You asked for them first; I used the played runs and the 69 ways instead.
+- The 69 ways and the causes were not run on the development version, only the played runs.
+- My words were not applied with words-guard.py, and the document scripts were not run on them.
+- Workers with a temporary directory of their own: my try did not hide the files, so it says nothing. README line 74 rules out other machines anyway.
+- pytest-cleanslate did not start with my options.
+- One waiting worker of three with a single module in wave b: my own hook failed there. `-n 3` is covered by three modules.

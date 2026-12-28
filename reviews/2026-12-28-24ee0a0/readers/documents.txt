@@ -1,0 +1,201 @@
+Report of `m-docs`, who went through a full check four times on false machines with the documents alone, and then read the trials and the sweep. Its findings 1, 5 and 6 are
+in 2.7, 4.1 and 4.2 of the block, 3 and 4 in 5.1; the 22 rules of 2 have a trial each (changes/machines.py); of 7 the first is in section 6, the second in 2.8 and the
+third in the patch. D is its folder, C that of the
+implementer's trials on the reviewer's machine; both are not published.
+
+----------------------------------------------------------------------------------------------------
+
+Report of m-docs on 24ee0a0: the documents, `tests/mutation_sweep.py`, `docs/design/machines_trials.py`
+
+I went through a full check four times on four false machines with the documents alone, and every step went as the text says. I found nothing with which the check passes although it must not. I saw nothing of section 2 of the second part that is missing or decided otherwise without saying so.
+
+- The point that can cost most is 1: `add` does not say what a line selects.
+- Finding 2 names 22 rules of `tests/mutation_machines.py` that no trial I ran noticed when I broke them. As far as I can see the script keeps all of them today.
+
+My files are in D below. "Plan N" is line N of the plan document. Nothing outside D was changed, and no process of mine is left.
+
+## Findings
+
+**1. `add` does not say what a line selects, so a name without its quotes can keep a board busy for days**
+
+Place: `tests/mutation_machines.py` 680-705 (`_here_add`), 1105-1108 (`_add`), 1654-1677 (`gone`), 1695-1701 (`again`); plan 230.
+
+What is wrong:
+- `add` takes any line whose record name is free and whose environment exists. It answers "is in the list", exit code 0, and does not say how many entries the line selects.
+- For a run by name with the versions of the check, the look gives only the name, so this line is written by hand. For 3.8.0 it gives the whole command.
+- No look tells the number later, and no document says how a line is taken out of a list again.
+
+Rule, plan 230: "A word selects every entry whose name contains it: use a part of a name that stands in no other name, and put `--part 1/1` before the words, which makes the check print at once how many entries they select". With a queue, that print stands only in the record on the machine, after the run has begun.
+
+Evidence on false machines (`D/walk/three.in/0003.out`, `0005.out`; a list of five entries), with a name given without quotes:
+- `add` says "board-1: is in the list, whose queue does not run: start it", exit code 0.
+- The next look says only "runs again by name: 1 ... [in the list: board-1:by-name-1.txt]".
+- The record then has "part 1/1: entries 1 to 3 of the 3 selected".
+
+On the real list, counted with the check's own rule (`D/select.py`), a name without quotes selects:
+
+| Name | Entries of 1,112 |
+|---|---|
+| blocked tests not skipped | 603 |
+| skips count as failures | 666 |
+| worker ends with the configuration error itself | 1,014 |
+| median over all names | 1,109 |
+
+- From the 26 hours of the plan, an entry takes about 10 minutes on a board and 2 on the PC. So 603 to 1,109 entries are 4 to 8 days on a board, or 19 to 36 hours on the PC.
+- 50 names have an apostrophe. Put between single quotes, 21 of them are a shell error. 28 select nothing, and one selects 191 others.
+- `add` also takes a name that no entry has, `--part 9/5` and `--prt 1/5`, each with exit code 0. Those runs end at once, and the entry that was meant stays named.
+
+Cost and likelihood: hours to days of a machine. The look says only since when `by-name-1.txt` runs, which an attentive reader notices after some hours. Low to medium: the names as the look prints them work in a shell for all but 2 of the 1,112, so it takes a line typed by hand.
+
+Repair, the first part tried on false machines:
+
+```python
+    with check.alone():
+        code = _tell(check, [name], "add", line=line)
+    for read in _list(check, name, [shlex.join(line)]) if code == DONE else []:
+        numbers = [number for number, entry in enumerate(check.names, 1) if entry in read.entries]
+        _say(check, f"{name}: this line selects {len(numbers)} of the {len(check.names)} entries: "
+             f"{', '.join(map(str, numbers[:9]))}{', ...' if len(numbers) > 9 else ''}")
+    return code
+```
+
+- It said "selects 1 of the 5 entries: 1", "3 of the 5 entries: 1, 3, 4" and "0 of the 5 entries".
+- A line that selects nothing should be refused.
+- The look should print the whole `add` command for runs by name too, with `self.alone(name)`.
+- Plan 221 needs a sentence on taking a line out.
+
+**2. 22 rules of `tests/mutation_machines.py` that no trial I ran noticed**
+
+- I made 86 changes of one point, each of another rule, also in the script that the trials call (`D/breaks.py`, `D/brk.py NAME TRIAL ...`), and ran the trials that belong to each.
+- 59 were noticed and 27 were not. 5 of the 27 change nothing that matters, as far as I could find. The other 22 are below.
+- I did not run all 66 trials on each, so the last column says which ones passed with the change.
+
+| Rule | Change (line) | Trials that passed with it |
+|---|---|---|
+| A name with `'` or `"` goes into the list as it is, and stands so in the command that the look prints (plan 230) | `shlex.join` replaced by quotes put by hand (688; 1778) | with-the-lowest-version, wrong-lines; part-of-a-word, with-the-lowest-version |
+| A look changes nothing on a machine (plan 222) | `_here_look` writes a file into `output/` (635) | see finding 3 |
+| A command of ssh that cannot be started is a machine that does not answer | `except OSError` taken out (829) | real-ssh, failures, connection, machine-that-no-look-has-reached, wrong-file |
+| "Write a file whole or not at all" (296) | `_write` writes into the file itself (299) | full-disk, power-of-the-pc, word-for-one-machine, at-the-same-time |
+| A refused line is named "until a later line" has the same arguments (introduction) | any other line serves (1557) | stray-file, empty-record, no-record, marked, news, with-the-lowest-version, refused-with-the-second-environment |
+| Of a machine that is gone, only a later line of its list serves (plan 225 a) | earlier ones serve too (1664) | all seven trials whose names begin with gone- but gone-list ones, that is: gone-during-a-part, -with-the-rest-of-its-list, -before-a-look, -one-after-another, -with-the-same-entries, -with-a-line-by-name, and word-for-a-machine-that-is-gone |
+| By name only entries of a part "whose copy has no state after" (plan 225 b) | the test for a whole copy taken out (1669) | the same seven, part-that-counts-for-nothing |
+| 3.8.0 is asked for only after a line "of a run of the check" (plan 223); three changes | "other versions", "a trial" and "started with --start-anyway" each taken out (1748) | killed-with-the-versions-of-the-check-alone, part-that-counts-for-nothing (they hold "another commit") |
+| More than half of the entries marked, "unless the machine was started again since"; two changes | the mark of the control counts (1342); the time of the last mark is taken (1365) | marked |
+| The new record beside an old copy is the one that is read (plan 224) | the oldest copy is read (1475) | replaced-copy, whole-copies, record-gone, old-copy-and-its-entries, shorter-record, damaged-record |
+| `replace` of a record that the machine does not have is told as such | that test taken out, so a failure of the script (1251) | replaced-copy, failures, shorter-record, old-copy-and-its-entries, damaged-record, record-gone |
+| CHECK does not lie below /tmp, also not by a link | `.resolve()` taken out (756) | wrong-file |
+| The queue also catches SIGINT and SIGHUP | only SIGTERM (446) | signal-before-a-part, hang, queue-that-does-not-end |
+| The command that stops the others is printed only while one is not told to stop | printed always (1494) | report-to-the-user |
+| A list has the lines of this check "in this order"; two changes | the order does not matter (594, 1467) | another-list, lines-taken-out |
+| Two moments of a part that begins: its record is made but not locked; records are listed before the locks | the wait taken out (636); locks first (349) | at-the-same-time, whole; stop-and-start, whole |
+
+The most important one is the first. No name in the trials has a quote, and 57 of the 1,112 real ones have.
+
+I tried four of these by hand with the script as it is, and all were right:
+- a line with `'`, `"`, `$`, a backquote, `\` and `*` came through `add`, the list, the queue and the record unchanged
+- a command of ssh that is not there
+- `replace` of a record that is not there
+- CHECK behind a link into /tmp
+
+Cost: none with this commit. The script will change in the next round, and then nobody is told.
+
+Repair, not tried:
+- Give one of the five narrowed entries a name with `'` and `"`.
+- Add to `killed-with-the-versions-of-the-check-alone`, beside its run of another commit, one run each with other versions, of a trial and with `--start-anyway`.
+- Lay the refused line behind the good one.
+- Lay a whole part with a survivor on a board that is gone.
+- In `marked`, mark a control, and start between the mark that passes the half and the last one.
+- Add a line each to `wrong-file`, `real-ssh` and `failures` for the link, the command of ssh and `replace`.
+
+**3. The trials do not compare all that a look could change on a machine**
+
+Place: `docs/design/machines_trials.py` 393-413 (`look`, `_files`).
+
+What is wrong:
+- They compare the names at the top of CHECK and the times of `list.txt` and `readings/*`, but not `records/` and `output/`.
+- The comparison is left out without a word for a look with `--wait`, between two parts, and where `queue.log` has changed. In the 8 looks of `news` it happened once, for one machine.
+
+Rule, plan 292: "no look may change anything on a machine: every trial searches for the first and compares the machines for the second".
+
+Evidence: with a look that writes `CHECK/output/seen`, these pass: at-the-same-time, word-for-one-machine, gone-with-a-line-by-name, news, second-start. A look that removes `stop` is noticed.
+
+Cost: none today, since I saw nothing in the look that writes there.
+
+Repair, tried (`D/rep3.py`): where no queue and no part runs, compare size and time of every file below `records/`, `output/` and `readings/` as well. `gone-with-a-line-by-name` then notices the change in 4 s. With the script as it is, five trials pass with it (gone-with-a-line-by-name, word-for-one-machine, something-left-at-the-end, stop-and-start, record-gone).
+
+**4. Two trials pass although their moment did not come**
+
+Place: `docs/design/machines_trials.py` 910-932 and 943-945.
+
+- `at-the-same-time` passes when its commands run one after another (`D/logs/var-at-once-one-after-another.txt`).
+- `stray-file` says "Its queue still reads the records", but passes when the reading takes no time (`D/logs/var-reading-takes-no-time.txt`).
+
+The other trials with such a moment wait for a sign of it. On this computer the moment of the first does come: it noticed both changes that take a lock away.
+
+Cost: small. A slow or changed computer could make them empty without a word.
+
+Repair, not tried: in `stray-file` the line `world.until("its queue reads the records", ...)`, as in 1187 and 1258; in `at_once` keep the times of the commands and expect that they overlap.
+
+**5. The sweep takes a test that fails only when it runs alone for a kill of every entry**
+
+Place: `tests/mutation_sweep.py` `main` and `_unchanged`. Step 1 ends with the failing test alone, but the control runs the noticed tests together, in shares.
+
+Rule, its introduction: "The tests that failed run once against a copy without a change, as the control of step 1".
+
+Evidence with a made-up test that needs a module which another test file imports (clone `D/sw/order`, FILE `D/sw/files/order2.txt`, `--jobs 1`, two entries). The first entry changes nothing, and yet:
+
+```
+killed    an entry of the trials, which survives where TRIAL_SURVIVES is set: tests failed: 1
+            tests/test_registration.py::test_c_needs_what_another_module_imports
+2 of 2 entries were noticed by a test that is known
+exit 0
+```
+
+Cost and likelihood: none today. All 712 tests with which the implementer's sweep noticed the entries pass alone without a change (`D/logs/alone.txt`). The full check would show such an entry.
+
+Repair, not tried: run each noticed test alone in the control too. The 712 took 223 s with four at a time.
+
+**6. Only the text keeps a sweep from running beside a part**
+
+Place: `tests/mutation_sweep.py`, end of the introduction; plan 296 "and not beside a part".
+
+- A sweep that began and ended while a part ran left nothing in its record but the load (`D/sw/rec-a`).
+- One that still ran at the end of the part was named there as a process of a check, to be reported to the user (`D/sw/rec-b`).
+- The other way round the part is refused, with exit code 2 (`D/sw/rec-c`).
+
+Cost: at a load of 16 or more, lines of the part are marked and run again. Low, since the sweep is run by hand.
+
+Repair, not tried: the sweep refuses with exit code 2 when `_processes()` of `tests/mutation_part.py` finds one.
+
+**7. Small points of the documents and the trials**
+
+- **First whole part on a board:** plan 227 (1) and 239 want one whole part of the real list on a board before the check, more than an hour. They do not say how it is started there. `tests/mutation_part.py` 145-148 says not to detach a part started by hand, "so that what stops the command that started it reaches it as well". Through ssh without a terminal I expect that not to hold. I did not bring this about.
+- **Where the script runs:** plan 219 says that `tests/mutation_machines.py` runs in `CHECK/clone`. A changed copy beside the clone wrote a line into a list without a word, so one from another checkout would do the same. Repair: refuse when it is not the file of `CHECK/clone`.
+- **Changes that are not committed:** `_head()` of `docs/design/machines_trials.py` (3112-3119) refuses them in `tests`, `src` and `part_trials.py`, but not in `machines_trials.py` and `records_trials.py` themselves.
+
+## Checked
+
+- **The whole procedure on false machines:**
+  - to the end with exit code 0, with the run with 3.8.0
+  - with a survivor: `look --wait` told it after 61 s with the command for 3.8.0; two `add`, two starts, and the end with exit code 1 and "the check has not passed: report it to the user"
+  - with lines by name
+  - with a board gone for good
+- **Commands and numbers:**
+  - The example of FILE in the introduction is read, and the command of plan 242 works.
+  - Right as written: 1,112 entries, 165 parts of 6 or 7, 12 parts with `scheduler.py`, entry 552 as the only one whose name is part of another's, and 66 trials.
+  - A look over 166 records takes 1.2 s.
+- **Section 2 of the second part:** 2.1 to 2.10 are found again in plan 169, 180, 196, 202-205, 210-231, 239, 243-245, 248, 252-261 and 292-296. The other number of parts is explained in plan 196.
+- **The sweep:**
+  - Names are compared whole. A test that is gone sends its entry to a run by name, and one with other parameters is taken.
+  - A test that fails without the change ends the sweep with "FAILED control", exit code 1.
+  - Its own output as FILE and two sweeps at once are fine.
+  - `tests/mutation_records.py` refuses its output (exit code 2), so nobody can take it for a check there.
+  - SIGTERM and SIGKILL leave its directory, as the text says. A run that hangs is a limit named in plan 296.
+- **59 rules that a trial holds,** in all commands, among them: the locks of two starts and two `add`, a stop at any moment, the word and what it does not cover, clocks both ways, hidden files, `gone`, and the exit codes.
+
+## Not reached
+
+- A real ssh to a machine, the setting up of real machines, and plan 293.
+- All 66 trials on each unnoticed change.
+- Two of my 88 changes were too crude to count.
+- I did not run the implementer's own breaks in `C`; I only compared them with mine.

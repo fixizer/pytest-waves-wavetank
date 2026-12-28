@@ -1,0 +1,156 @@
+Report of `a-source`, who read src/ of the patch, its new tests and entries, section 1 of the block and the sentences for the changelog, the architecture and item 28, all in the form of
+2026-12-28, 14:39. Finding 1 is in 1.2 of the block, in another form (findings.md says why), and 2 to 8 are in the sentences, the block and findings.md. A is its folder.
+
+----------------------------------------------------------------------------------------------------
+
+# Report of a-source: src/, the six new tests, the entries, section 1, and the sentences for the changelog, the architecture and item 28
+
+The change does what it is for and I found nothing that it breaks. But it leaves one place open, and there **a failing test disappears without a word and the run passes**. One line repairs it. Please take finding 1 in before you publish. Findings 2 to 7 are sentences.
+
+A is my folder; projects in A/p, logs in A/logs, the repaired clone in A/fix1.
+
+## Findings
+
+### 1. With `os.path.join` replaced, a failing test is neither run nor reported, and the run passes (exit code 0)
+
+**Place:** channel.py:117 of the patched tree, `return self.directory / f"verdict-{wave}.json"`; block 1.2 ("the module keeps `open` and `loads`"); sentences 1, 2, 9 and 10; findings.md section 1.
+
+**What is wrong:** since Python 3.12 a `Path` of several parts joins them only when it is used, with `os.path.join` (pathlib/__init__.py:340 in 3.15). That is in `_open(file)`, while the fixture is still set up. The worker then looks in a wrong place and takes the verdict for "not written yet". `leave_out` (plugin.py:472) leaves out the last test released to a worker without a report. Any other test gets the error "has no verdict (pytest-waves malfunction)".
+
+**Evidence:** A/p/lost has two tests in wave `setup`, of which the second fails, one test in wave `main`, and a module fixture with `mock.patch("os.path.join", return_value="/data/config.ini")`. Default options of pytest:
+
+| | without pytest-waves | 0.1.0, 0.2.0, 0.2.1, 24ee0a0 and the patch | with my line |
+|---|---|---|---|
+| `-n 2` | exit 1, 1 failed, 2 passed | **exit 0, "2 passed"** | exit 1, 1 failed, 1 passed, 1 skipped |
+| `-n 1` | exit 1, 1 failed, 2 passed | exit 1, 1 passed, 1 skipped, 1 error | exit 1, 1 failed, 1 passed, 1 skipped |
+
+- With the patch, 10 of 10 runs each way gave this result.
+- 0.2.1 and the patch do the same on Python 3.12, 3.13, 3.14 and 3.15. Python 3.11 is right.
+- `setUpClass` with `patcher.start()`, a usual way to patch for a class, gives the same (A/p/unittestjoin).
+- One process is right.
+
+**Cost:** a run passes although a test fails, in every release and after this patch. Sentence 2 ("or of what these look up; verified by running") would be false.
+
+**In its place** (tried; the diff is in A/fix1).
+
+channel.py, `_verdict`:
+```python
+        user chose the name, and it need not be a valid file name.  The path is
+        put together here: a Path of several parts joins them only when it is
+        used, with os.path.join, which a fixture that is still set up can have
+        replaced as well.
+        """
+        return Path(str(self.directory) + os.sep + f"verdict-{wave}.json")
+```
+tests/test_channel.py, the list of `test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files`: add `"os.path.join"` before `"json.loads"`.
+
+tests/mutation_check.py, before "verdicts of all waves written into one file":
+```python
+    Mutation(
+        "path of a verdict joined when it is used, with the os.path.join that a fixture that is still set up can have replaced",
+        "channel.py",
+        'return Path(str(self.directory) + os.sep + f"verdict-{wave}.json")',
+        'return self.directory / f"verdict-{wave}.json"',
+    ),
+```
+third-known.txt:
+```
+killed    path of a verdict joined when it is used, with the os.path.join that a fixture that is still set up can have replaced: tests failed: 1
+            tests/test_channel.py::test_verdict_is_read_where_a_fixture_has_replaced_what_reads_files[os.path.join]
+```
+Results with it:
+- tests/test_channel.py: 28 passed. Without the line, only the new case fails.
+- tests/mutation_list.py: exit 0. The six older channel entries are still noticed.
+- The 15 new cases pass in low311, py312, py313, py314, x380 and pymain (once each) and on 3.15 (3 times).
+
+Numbers that change:
+- Block 1: 15 cases, six entries.
+- findings.md: "Of the eleven cases ... ten fail", "six new entries".
+
+Block 1.2, at its end: "With `os.path.join` replaced, on Python 3.12 or later, the worker does not find the verdict: a test gets an error or is neither run nor reported, and a run with -n 2 passed without a test that fails; so on 0.1.0 to 0.2.1 as well. In the patch the module keeps `open` and `loads` as they were when it was imported, and puts the path of a verdict together itself."
+
+Sentence 2 (architecture line 112): "A worker reads the file for each of its tests, while fixtures of the tests before can still be set up, and one of these can have put a mock in the place of `Path.read_text`, `open`, `os.path.join` or `json.loads`. So it reads the file with `open` and `json.loads` as they were when pytest-waves was imported, and it puts the path together itself: since Python 3.12, a `Path` of several parts joins them with `os.path.join` only when it is used. With a wrong path a test would count as one without a verdict, and the last one released to a worker would be left out without a report (open item 28; verified by running)."
+
+Sentence 9 (line 272): "... the built-in `open`, `os.path.join` or `json.loads` (open item 28)."
+
+**For a later round, not tried:** the controller knows which waves have a verdict and which tests it sent. It could end the run with an error when such a test comes back without a report.
+
+### 2. "None of 124 plugins puts anything in the place of a class" and "no plugin is known that replaces a class" are false
+
+**Place:** end of block 1.3; findings.md section 1; sentence 10, third point.
+
+**Evidence:**
+- pytest-robotframework 4.7.0, installed here in the environment `plug`, puts a function in the place of the class `pytest.RaisesGroup` (`_internal/pytest/plugin.py:635-651`, called at :437). Printed in a run: `isclass False, <function RaisesGroup ...>`.
+- pytest-parallel 0.1.1 replaces `_pytest.runner.SetupState` and `_pytest.fixtures.FixtureDef` (`__init__.py:224`, `:227`).
+- pytest-waves uses none of these, so only the sentences are wrong.
+- "No plugin is known that replaces one of them so" also contradicts the next point of the item, which names pytest-robotframework for `pytest.fail`.
+
+**In its place:** in the block and findings.md "... of a class that pytest-waves uses". For the item, see 3.
+
+### 3. The limit in item 28 is wrong about pytest-robotframework, and leaves out that 0.2.1 passes
+
+**Place:** sentence 10, fourth point: "For a function that is as it was, and as pytest-robotframework wants it for `pytest.fail`".
+
+**Evidence:**
+- That plugin replaces `pytest.fail` at the start of the session, always after pytest-waves is imported. In both orders of loading, 24ee0a0 calls the plugin's function and the patch calls that of pytest. So the patch changes this, and the limit does not cover it.
+- A plugin given with `-p` that replaces `pytest.File`: 0.2.1 exit 0, 24ee0a0 and the patch exit 3, also in a project that uses nothing of pytest-waves (README line 68).
+
+**In its place,** the third and fourth points (they also cover 2, 4 and 6):
+
+"Now `plugin.py` and `classify.py` keep the public names of pytest, and `channel.py` keeps `open` and the two functions of `json`, as they were when they were imported, and puts the path of a verdict together itself (architecture §2 and §4). `channel.py` and `scheduler.py` still look up `pytest.UsageError`: with a mock there, a configuration error of a run with `-n` ends it with exit code 3 in place of 4 (tried). None of 124 plugins puts anything in the place of a class that pytest-waves uses (searched). pytest-robotframework 4.7.0 puts functions of its own in the place of `pytest.fail` and of the class `pytest.RaisesGroup` when the session starts; until now pytest-waves called the first for a verdict that is not there, and now it calls that of pytest (tried), and it does not use the second. And the file system that pyfakefs 6.3.2 puts ..." (the rest as it stands)
+
+"Left as a limit: what a plugin that pytest loads before pytest-waves, as one given with `-p`, has replaced by then is what pytest-waves gets. With a function in the place of one of the classes above, the run still ends with the internal error; with 0.2.1 it passes (tried with `pytest.File`). And what a conftest puts in the place of `os.replace`, `Path.write_text` or `tempfile.mkdtemp`, with which the channel is made and written, still ends a run with `-n` with an internal error, as with 0.2.1 (tried with mocks)."
+
+### 4. "pytest-waves keeps the public names of pytest" holds for two modules of four
+
+**Place:** sentence 10; channel.py:90 and scheduler.py:144, `raise pytest.UsageError(...)`.
+
+**Evidence:** a conftest that mocks `pytest.UsageError`, and an undeclared wave. With the patch, one process ends with exit 4 and the right error, and `-n 2` with exit 3, "TypeError: exceptions must derive from BaseException". The same statement in both modules gives exit 4 (tried). It would need its own entries and tests, and the case is very rare, so I would only say it (text in 3). The row of the architecture (sentence 3) names the two modules and is right.
+
+### 5. The entry of the changelog leaves out two faults of the releases, and its last sentence claims too much
+
+**What is wrong:**
+- Finding 1 is missing.
+- So is this one, which findings.md has itself: a function in the place of `pytest.Class` or `pytest.Function` ends a run with groups by class or by function with exit 3 on 0.1.0, 0.2.0 and 0.2.1. The patch passes.
+- "keeps the functions that were there when it was loaded" is not true of `os.replace` and the others in 6.
+- "and the classes of pytest as well" tells a user nothing.
+
+**In its place** (sentence 1):
+
+"- Fixed: a function that a fixture of a class, a module or the session replaces, as with `mock.patch`, is still replaced when pytest-waves handles the next test, and pytest-waves called the replacement. With `pytest.skip` replaced, the tests of a blocked wave ran since 0.1.0, and so did the rest of a group with `stop_on_failure=True` since 0.2.0. With pytest-xdist, since 0.1.0: with `os.path.join` replaced and Python 3.12 or later, a test got an error or was neither run nor reported, so a run could pass although one of its tests fails; with `json.loads` replaced, tests were skipped although nothing had failed; and with `pathlib.Path.read_text` replaced, tests got an error or the run ended with an internal error (exit code 3). Also since 0.1.0, where a conftest or a plugin put a function in the place of the class `pytest.Class` or `pytest.Function`, a run with groups by class or by function ended with an internal error. Now none of these replacements reaches pytest-waves, unless it is made before pytest loads pytest-waves, as by a plugin given with `-p`."
+
+The block says that the user is told this entry, so tell them the new text.
+
+### 6. Writing the channel is not covered, and nothing says so
+
+A conftest that puts a mock in the place of `os.replace`, `Path.write_text` or `tempfile.mkdtemp`: `-n 2` ends with exit 3 on 0.1.0, 0.2.1, 24ee0a0 and the patch. Without pytest-waves, 2 passed. It is no step back and it is rare, so a limit is enough (text in 3).
+
+### 7. Item 28: "With `Path.read_text` or `Path.open` replaced, a run with `-n` ended with an internal error" holds for `-n 2` only
+
+With `-n 1` it is exit 1: two errors and a skip, as block 1.2 and findings.md say.
+
+**In its place,** the end of the first point: "With `Path.read_text` or `Path.open` replaced, a run with `-n 2` ended with an internal error (exit code 3) and one with `-n 1` gave tests an error (exit code 1), and with `json.loads` replaced it skipped tests as those of a blocked wave though none had failed, exit code 0. With `os.path.join` replaced and Python 3.12 or later, whose `Path` joins its parts only when it is used, the worker looked for the verdict in another place: a test got the error for one without a verdict, and the last one released to a worker was neither run nor reported, so with `-n 2` a run passed although that test fails (since 0.1.0; each tried on the releases)."
+
+### 8. Small slips
+
+- Block 1.2, "channel.py:104": that is `except FileNotFoundError:` in 24ee0a0. `read_text` is line 103, `json.loads` line 106.
+- findings.md, "five of two small files each": `skipmock` has four files, the other four have three.
+
+My texts for sentences 1, 2, 9 and 10 are applied to a copy of audit/docs (A/docs2): check_docs, verify_interface and verify_order_hook each end with exit 0.
+
+## Checked
+
+- **Names:** `pytest.__all__` has 87 names in 9.0.0, 91 in 9.2.0 and 92 in 10.0.0.dev313. All eight environments give each name without a warning, also with `-W error` and `-O`, and each is pytest's own object. Every name that the two modules use is in it. By reading: hookimpl, annotations, reload, and the search for hooks and fixtures.
+- **Replaceable functions:** 285 names replaced from the import of the first test file on, and 258 by a conftest, each in one process and with `-n 1`. Where pytest itself still runs, what is left with the patch is `os.path.join` (1), the three functions of 6, `PurePath.with_name`, the methods `decode` and `raw_decode` of `JSONDecoder`, `id` and `_pytest.outcomes.Skipped`. `time`, `random`, `datetime`, `socket`, `subprocess`, `shutil` and all of `pytest.*` do no harm.
+- **The 14 cases:** 10 of 10 rounds pass with the patch. With the source of 24ee0a0, 13 fail in 10 of 10 rounds, for the right reason. The one that passes is `builtins.open`, as findings.md says.
+- **The entries:** each stands once and compiles, and each is noticed by the test named for it. Looking `dumps` up again is noticed by no test, but it makes no difference with default options.
+- **The projects of findings.md:** all five gave the values of its table on 0.1.0, 0.2.0, 0.2.1, before and with the patch.
+- **pyfakefs 6.3.2** with a module fixture and a rerun: it is paused at each reading of a verdict.
+- "45 lines" and "176 entries" are right. I found no contrary sentence in the README, the concept or the review document.
+
+## Not reached
+
+- The whole test suite and the sweep with the line of finding 1. Run them before it is published.
+- Windows, and the real boards.
+- freezegun, time-machine, pytest-socket and pytest-mock themselves. I only replaced the functions that they replace.
+- The search through the 124 plugins again as a whole. I looked for assignments to names of pytest in `plug`.
