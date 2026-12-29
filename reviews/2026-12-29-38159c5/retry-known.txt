@@ -1,0 +1,130 @@
+killed    stop of a group reaches the failed test itself where a plugin runs it once more, as the runner of buildkite-test-collector does (open item 28): tests failed: 38
+            tests/test_changes.py::test_stop_does_not_reach_the_failed_test_when_a_plugin_runs_it_once_more[parallel-at once-passes then]
+            tests/test_changes.py::test_stop_does_not_reach_the_failed_test_when_a_plugin_runs_it_once_more[sequential-after all others-fails again]
+            tests/test_changes.py::test_stop_does_not_reach_the_failed_test_when_a_plugin_runs_it_once_more[sequential-after all others-passes then]
+            tests/test_changes.py::test_stop_does_not_reach_the_failed_test_when_a_plugin_runs_it_once_more[sequential-at once-fails again]
+killed    stop of a group does not reach the failed test where a plugin runs its whole group once more, as pytest-stress does (open item 28): tests failed: 26
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group, the first of it]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group, the last of it]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group in one batch]
+killed    failed test that comes once more with its group skipped from then on, also where it comes by itself (open item 28): tests failed: 3
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself, the first of its group]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself, the last of its group]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself]
+killed    test that fails for the first time when its group comes once more skipped where a plugin runs it again at once (open item 28): tests failed: 4
+            tests/test_changes.py::test_test_that_fails_when_its_group_comes_once_more_is_skipped_only_when_the_group_comes_again[in one protocol-the last test]
+            tests/test_changes.py::test_test_that_fails_when_its_group_comes_once_more_is_skipped_only_when_the_group_comes_again[in one protocol-the first test]
+            tests/test_changes.py::test_test_that_fails_when_its_group_comes_once_more_is_skipped_only_when_the_group_comes_again[in two-the first test]
+            tests/test_changes.py::test_test_that_fails_when_its_group_comes_once_more_is_skipped_only_when_the_group_comes_again[in two-the last test]
+killed    failed test that comes by itself right after the others of its group taken for one that comes with them (open item 28): tests failed: 5
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself right after the others]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[after one that is new]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[after others that are new]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself]
+killed    failed test run again where its whole group comes once more in one row with the first time (open item 28): tests failed: 3
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group in one batch]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_when_a_run_of_one_group_comes_again_and_its_last_test_names_the_first[once each]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_when_a_run_of_one_group_comes_again_and_its_last_test_names_the_first[twice each at once]
+killed    failed test run again each time where the last test of a run of one group names the first, as with pytest-run-parallel (open item 28): tests failed: 3
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group in one batch]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_when_a_run_of_one_group_comes_again_and_its_last_test_names_the_first[once each]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_when_a_run_of_one_group_comes_again_and_its_last_test_names_the_first[twice each at once]
+killed    failed test run again each time where its whole group comes and two tests before it have one node id (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_failed_test_with_its_whole_group_where_two_tests_before_it_have_one_node_id
+killed    failed test run again each time where its whole group comes and each test of it twice at once (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_failed_test_when_a_run_of_one_group_comes_again_and_its_last_test_names_the_first[twice each at once]
+killed    failed test that a plugin runs again at once taken for one that comes with its group, whose next test it still names (open item 28): tests failed: 2
+            tests/test_changes.py::test_test_that_fails_when_its_group_comes_once_more_is_skipped_only_when_the_group_comes_again[in two-the first test]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_when_a_run_of_one_group_comes_again_and_its_last_test_names_the_first[twice each at once]
+killed    failed test that comes by itself right after its group, whose last one it is, taken for one that is run again at once (open item 28): tests failed: 1
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself, the last of its group]
+killed    failed test taken for one that comes once more with its group after others of it that come for the first time (open item 28): tests failed: 2
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[after one that is new]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[after others that are new]
+killed    failed test taken for one that comes once more with its group where others of it come for the first time (open item 28): tests failed: 3
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[after one that is new]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[after others that are new]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[before others of which the last one is new]
+killed    failed test taken for one that comes once more with its group where one of it that comes later has not come before (open item 28): tests failed: 1
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[before others of which the last one is new]
+killed    failed test taken for one that comes once more with its group after the first test of it, which comes for the first time (open item 28): tests failed: 1
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[after one that is new]
+killed    failed test taken for one that comes with its whole group where none of those before it comes (open item 28): tests failed: 5
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself, the last of its group]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself right after the others]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with one of the two before it]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with the one before it or the one after it]
+killed    failed test taken for one that comes with its whole group where of those before it only the last one comes (open item 28): tests failed: 2
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with one of the two before it]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_only_with_all_files_of_its_group_where_each_was_collected_by_itself[the second file]
+killed    failed test taken for one that comes with its whole group where of those before it only the first one comes (open item 28): tests failed: 1
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with one of the two before it]
+killed    failed test taken for one that comes with its whole group where the one that follows it there is not the next one (open item 28): tests failed: 8
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself, the first of its group]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[by itself twice in a batch]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with the one before it or the one after it]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with the one before it, before one of another group]
+killed    failed test that is the last of its group never taken for one that comes with it (open item 28): tests failed: 13
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[after others that are new]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group, the last of it]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_only_with_all_files_of_its_group_where_each_was_collected_by_itself[both files]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group after a later collection]
+killed    failed test taken for one that comes with its whole group where a plugin runs all tests with a failed report once more (open item 28): tests failed: 5
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[in one collection]
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[after a later one]
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[where each test gets another node id]
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[without a third one, which has none]
+killed    failed test taken for one that comes with its whole group where only a test of it that does not come has no failed report (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[without a third one, which has none]
+killed    failed test not taken for one that comes with its whole group where another one of it has a failed report (open item 28): tests failed: 3
+            tests/test_changes.py::test_stop_reaches_a_failed_test_after_one_that_passed_when_it_was_run_again_only_with_another_of_its_group[with one after them]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_after_one_that_passed_when_it_was_run_again_only_with_another_of_its_group[with one between them]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_after_one_that_passed_when_it_was_run_again_only_with_another_of_its_group[with one before them]
+killed    failed test that is the first of its group never taken for one that comes with it (open item 28): tests failed: 10
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group, the first of it]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[before others of which the last one is new]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group in one batch]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group, which came one by one]
+killed    failed test not taken for one that comes with its whole group where only one before it has no failed report (open item 28): tests failed: 13
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[after others that are new]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_only_with_all_files_of_its_group_where_each_was_collected_by_itself[both files]
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group, the last of it]
+            tests/test_changes.py::test_stop_reaches_a_failed_test_with_its_whole_group_where_two_tests_before_it_have_one_node_id
+killed    failed test not taken for one that comes with its whole group where the one right before it alone has a failed report (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_failed_test_after_one_that_passed_when_it_was_run_again_only_with_another_of_its_group[with one before them]
+killed    failed test not taken for one that comes with its whole group where of those before it the first one alone has a failed report (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_failed_test_after_one_that_passed_when_it_was_run_again_only_with_another_of_its_group[with one between them]
+killed    failed test run again each time where its whole group comes and another wave has a group of the same name (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_failed_test_with_its_whole_group_where_another_wave_has_one_of_the_same_name
+killed    failed test run again each time where its whole group comes and its wave has another group (open item 28): tests failed: 1
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group after a later collection]
+killed    next test that a plugin names asked for its node id where it is no test (open item 28): tests failed: 2
+            tests/test_changes.py::test_what_a_plugin_names_in_place_of_a_next_test_counts_for_none[False]
+            tests/test_changes.py::test_what_a_plugin_names_in_place_of_a_next_test_counts_for_none[with a chain alone]
+killed    next test that is no function, such as a doctest, taken for none, so that a failed one before it runs with its whole group (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_failed_test_with_its_whole_group_where_the_next_one_is_a_doctest
+killed    failed test taken for one that comes with its whole group only where the next test has the node id under which it was classified (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_failed_test_that_comes_once_more_with_its_group_where_each_test_gets_another_node_id
+killed    tests that have come forgotten when the session collects once more, as at each new file of the runner of buildkite-test-collector (open item 28): tests failed: 1
+            tests/test_changes.py::test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more[with its group after a later collection]
+killed    failed reports forgotten when the session collects once more, so that a test with one shows that a failed one comes with its group (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[after a later one]
+killed    failed test taken for one that comes with its whole group where a test before it has a failed attempt that was taken back (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_reaches_a_failed_test_after_one_that_passed_when_it_was_run_again_only_with_another_of_its_group[these two alone]
+killed    failed test taken for one that comes with its whole group where the failed report of the next one has another node id (open item 28): tests failed: 1
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[where each test gets another node id]
+killed    failed test taken for one that comes with its whole group where the next one was skipped, and the teardown of its module failed (open item 28): tests failed: 4
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[in one collection]
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[after a later one]
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[where each test gets another node id]
+            tests/test_changes.py::test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report[without a third one, which has none]
+killed    turn of a test noted only after the tryfirst hooks, so that a failed test runs with its group where one of them runs each test itself, as that of pytest-forked (open item 28): tests failed: 2
+            tests/test_changes.py::test_test_that_fails_when_its_group_comes_once_more_is_skipped_only_when_the_group_comes_again[in one protocol-the first test]
+            tests/test_changes.py::test_test_that_fails_when_its_group_comes_once_more_is_skipped_only_when_the_group_comes_again[in one protocol-the last test]
+killed    an order of a plugin's own: looked at only after the tryfirst hooks, so that one of them can run an early test (open item 28): tests failed: 1
+            tests/test_changes.py::test_early_test_is_an_error_before_a_hook_that_runs_each_test_itself
+killed    a worker gets three items in advance, not two: tests failed: 25
+            tests/test_parallel.py::test_wave_starts_when_the_earlier_wave_has_finished_and_a_group_runs_on_one_worker[load]
+            tests/test_parallel.py::test_parked_test_runs_when_its_wave_starts_and_its_wait_does_not_count[next wave]
+            tests/test_order.py::test_wave_order_holds_after_failed_first[parallel]

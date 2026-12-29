@@ -115,8 +115,9 @@ removes `pytest-*` from the temporary directory, 160 runs each:
 | 0.2.1 | 99 | 53 | 8 |
 | patch | 111 | 36 | 13 |
 | patch and guard.patch | 26 | 134, each lost test named in an error | 0 |
+| the same, measured once more on a quiet machine | 117 | 43, each lost test named in an error | 0 |
 
-How many are wrong depends on how close the first tests of the workers begin. The last row was measured later than the others, beside other work of the machine, and more
+How many are wrong depends on how close the first tests of the workers begin. The last row but one was measured later than the first three, beside other work of the machine, and more
 are wrong then; with an earlier form of guard.patch, measured beside the third row, it was 104, 56 and 0.
 
 A conftest gives the scheduler (`changes/sched.py`), with a `pytest_xdist_make_scheduler` that is `tryfirst` or a wrapper. Two waves, and one test in the second one fails; the

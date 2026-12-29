@@ -1,11 +1,11 @@
 # State
 
 Where the reviewer's work stands, for whoever takes it up next. Dates are those of the machine (KST).
-Updated on 2026-12-28.
+Updated on 2026-12-29.
 
 ## pytest-waves
 
-* `stage-8-whole-group-selection` is at 24ee0a0 (pushed on 2026-12-28; CI 52200296070, 10 of 10 jobs), `main` at 903aef4. The latest release is 0.2.1.
+* `stage-8-whole-group-selection` is at 38159c5 (pushed on 2026-12-29; CI 52352123734, 10 of 10 jobs), `main` at 903aef4. The latest release is 0.2.1.
 * The full mutation check of 322bc21 passed on 2026-12-23 (326 killed). Its verdicts hold for that commit alone: `src/` has changed
   since.
 * Since 2026-12-24 the work runs in WSL2 on a PC with 32 processors (before: a board with 8).
@@ -48,21 +48,24 @@ Updated on 2026-12-28.
   release since 0.1.0 a test could vanish without a word that way, and the run passed although that test fails (`-n 2` and a fixture that
   replaces `os.path.join`; `-n` and a test or a fixture that empties the temporary directory). Its patch, `third.patch`, has all but the
   documents, for which it has the sentences. The user relays it with the second block. `guard.patch` there is for what remains of such
-  losses, and waits for the user's word.
-* Not decided, and the reviewer asks the user: whether a failed test of a group that stops runs again when a plugin repeats the whole
-  list (1.4 of `blocks/2645f3e-early-review.txt`); whether a result of a report that goes by what pytest has read of it already stays
-  a limit (2.3 there); whether a test that a worker leaves out in a run that nothing has stopped is an error (1.5 of
-  `blocks/24ee0a0-machines-review.txt`, `guard.patch`); and whether the measure of the versions in `tests/mutation_records.py` is never a
-  run by name with pytest-xdist 3.8.0 (point F of the hand-over of 2026-12-28). The reviewer recommends: a retry alone runs again, a limit,
-  the error, yes.
+  losses.
+  The implementer has taken in the second and the third block in six commits (e6998da, a3be90c, 4ace928, 807ed97, b0b6164 and 38159c5; 2,397 tests, 1,233
+  entries) and handed over on 2026-12-29: `worker-reports/worker-report-handover-38159c5.md`.
+* On 2026-12-29 the user decided the four points E to H of that hand-over, each as the reviewer recommended: a failed test of a group that stops runs
+  again only where a plugin runs that test by itself once more, and not where the whole group is run once more (E); the measure of the versions in
+  `tests/mutation_records.py` is never a run by name with pytest-xdist 3.8.0 (F); a result of a report that goes by what pytest has read of it already stays
+  a limit (G); and a test that a worker leaves out in a run that nothing has stopped is an error (H, `guard.patch`).
+  `blocks/38159c5-review.txt` hands them on, together with what the review of the six commits found; `reviews/2026-12-29-38159c5/` has the
+  code, the tests, the entries and the sentences for them, and what was tried. The decision on E does not name the case where only a part of the group
+  comes once more with the failed test: that the failed test runs then (2.1 of the block) is the reviewer's choice, of which the user is told with the
+  block. On the same day the user gave the word for the full check: it starts once the review has
+  confirmed the last commit of this round. For the user's word remain `main`, the version and the release.
 
 ## Next
 
-1. The implementer takes in `blocks/2645f3e-early-review.txt` and `blocks/24ee0a0-machines-review.txt`, and hands over once more. Then
-   the review of what is new: each finding against its repair, the
-   code of points 7 to 9 with more inputs than the block names, each new test and entry against its rule, CI on Windows, the
-   script for the four machines. Then the trials, the documents and the report of the round.
-2. The full check on the commit after it, on the user's go; its records are committed (`docs/design/mutation-records/`).
+1. The implementer takes in `blocks/38159c5-review.txt` in one commit and goes on with 3.4 of `blocks/bb9cd80-after-handover-2.txt`: the trials
+   on the PC and on the four machines, the commit of the documents and the report of the round. Then the review of these, with CI on Windows.
+2. The full check on the commit that this review confirms (the user's go is of 2026-12-29); its records are committed (`docs/design/mutation-records/`).
    Reading it: both readers, and every entry that one test alone killed.
 3. Then main on the user's go, and 0.3.0, whose upload only the user approves.
 4. After 0.3.0: subwaves (0.4.0), decided by the user on 2026-12-22; the instruction is on the machine of the project.

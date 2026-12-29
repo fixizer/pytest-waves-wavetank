@@ -1,0 +1,851 @@
+diff --git a/docs/design/machines_trials.py b/docs/design/machines_trials.py
+index b27e49f..19acc9f 100644
+--- a/docs/design/machines_trials.py
++++ b/docs/design/machines_trials.py
+@@ -1239,7 +1239,8 @@ def _slow(seconds: int, command: str = "", *, after: bool = False) -> str:
+ 
+ @trial
+ def _sweep_beside_a_queue(world: World) -> None:
+-    """A sweep does not start beside a part, nor beside a queue that reads the records between two of them, which goes on."""
++    """A sweep does not start beside a part, nor beside a queue that reads the records between two of them, which goes on.  A
++    shell whose command names a queue is none."""
+     world.machines(pc=2)
+     first, second = world.records("pc")
+     world.on("pc", f"cd {world.check / 'clone'} && {_slow(15)}")
+@@ -1258,6 +1259,10 @@ def _sweep_beside_a_queue(world: World) -> None:
+     world.expect("the queue has not started its second part yet", not world.times("pc", second))
+     world.on("pc", f"cd {world.check / 'clone'} && {BACK}")
+     world.until_idle()
++    asks = "import mutation_sweep; print(repr(mutation_sweep._full_check()))"
++    said = world.on("pc", f"cd {world.check / 'clone'} && PYTHONPATH=tests ../env/bin/python -B -c '{asks}'; "
++                    "echo mutation_machines.py --here queue CHECK")
++    world.expect(f"a shell with these words is not taken for a queue: {said}", said.startswith("''\n"))
+     world.finish()
+ 
+ 
+diff --git a/docs/design/part_trials.py b/docs/design/part_trials.py
+index 3c0d9d3..0117291 100644
+--- a/docs/design/part_trials.py
++++ b/docs/design/part_trials.py
+@@ -197,10 +197,11 @@ in which everything that it writes lies, its records too.  So what else runs on
+ the computer or lies in its /tmp does not matter to it (only a file of the eight
+ names in / has every start refused), and it changes nothing there.  But a part
+ on the computer itself sees its processes, and to it they are those of
+-tests/mutation_part.py.  So rules does not start beside a check, a part, a sweep
+-or another trial (exit code 2), and no part starts while it runs.  With names it
+-runs these trials alone.  It prints of each what it shows and what was not so,
+-then with the record; the exit code is 1 when something was not so.
++tests/mutation_part.py.  So no part starts while rules runs, and rules does not
++start beside a check, a part, the queue of a machine, which starts the next part,
++a sweep or another trial (exit code 2).  With names it runs these trials alone.
++It prints of each what it shows and what was not so, then with the record; the
++exit code is 1 when something was not so.
+ 
+ standin sleeps for SECONDS: a Python that runs this helper, which the command
+ of a part tells as a process of itself, for trials (v) and (w).
+@@ -867,12 +868,14 @@ def _blocked(how: str, wait: float | None, record: Path, command: list[str], sho
+     else:
+         reader, output = pty.openpty()
+         filler = os.open(os.ttyname(output), os.O_WRONLY | os.O_NONBLOCK | os.O_NOCTTY)
+-        filled = 0
+-        try:
+-            while True:
++        filled, refused = 0, 0
++        while refused < 5:  # the system moves on what stands in it a moment after a write, and then it takes more
++            try:
+                 filled += os.write(filler, b"x" * 1024)
+-        except BlockingIOError:
+-            pass
++                refused = 0
++            except BlockingIOError:
++                refused += 1
++                time.sleep(0.1)
+         os.close(filler)
+         print(f"the output: a terminal that holds {filled} bytes, to the brim, and whose other side nobody reads",
+               flush=True)
+@@ -1509,8 +1512,13 @@ def _rules(names: list[str]) -> int:
+         print("rules needs root, unshare and setpriv of util-linux, and a Python that does not lie below /tmp")
+         return 2
+     # From the computer itself its processes can be seen, and a state that a part writes there would name them.
+-    if running := _script()._processes():
+-        print("rules does not start beside a check, a part, a sweep or another trial:", *running, sep="\n    ")
++    # Between two parts of a full check only the queue of the machine runs, which stops when its next part is refused.
++    script = _script()
++    queues = [f"{pid} {' '.join(arguments)}" for pid, (_, _, arguments, _) in script._table().items()
++              if "mutation_machines.py\0--here\0queue\0" in "\0".join(arguments)]
++    if running := script._processes() + queues:
++        print("rules does not start beside a check, a part, the queue of a machine, a sweep or another trial:", *running,
++              sep="\n    ")
+         return 2
+     # The shell is the first process there: it takes the processes that lose their parent.  The script passes over its
+     # ancestors, but not over the first process of all, and would take this helper there for another trial.
+diff --git a/src/pytest_waves/plugin.py b/src/pytest_waves/plugin.py
+index b50636f..adf6fd3 100644
+--- a/src/pytest_waves/plugin.py
++++ b/src/pytest_waves/plugin.py
+@@ -164,6 +164,15 @@ class _Run:
+         self._failures = Failures()
+         #: The skip of each test that this process skipped when it was last set up, with its cause, for the setup report.
+         self._skips: dict[str, dict[str, object]] = {}
++        #: For the stop of a group (take_turn): the tests of the present row by their id(), since two of a group can have one node id,
++        #: those of the rows before it, and the last test that came, with the one that it named as the next.
++        self._row: dict[int, str] = {}
++        self._came: set[str] = set()
++        self._last_pair: tuple[str | None, str | None] = None, None
++        #: The last test that came, if it has failed itself and came with its whole group once more.
++        self._with_group: str | None = None
++        #: The tests that have had a failed report, also one of an attempt that a plugin has run again.
++        self._had_failure: set[str] = set()
+         #: The note of each test of the run by its id(), since a hook can give it another node id, and before 9.2 pytest hashes a test
+         #: by its node id: the test itself, so that no later one has its id() once a hook has taken it out of the run, and the node id
+         #: under which it was classified.
+@@ -360,8 +369,8 @@ class _Run:
+         begins, a test may not have a node id either that no test of its
+         group had.  From then on (``begun``) it is known by its object: a run
+         loop of a plugin's own can give each test another node id right
+-        before it starts it, as pytest-loop does.  Where a plugin has the
+-        session collect more than once, it is the order of one of the
++        before it starts it, as pytest-loop 1.0.13 does.  Where a plugin has
++        the session collect more than once, it is the order of one of the
+         collections: tests of an earlier one that a hook puts beside those of
+         the last have no place, unless one of the collections has a place for
+         all of the tests.  A run loop begins anew after each.
+@@ -484,9 +493,12 @@ class _Run:
+         channel to the worker does the same.  The scheduler sends the item
+         after a test only once the wave of the test has its verdict.  So a
+         test without a verdict and without a next item was released while it
+-        waited for its wave: the run is being stopped, and the test is neither
+-        run nor reported.  The controller is told of it, since only it knows
+-        whether the run was stopped (_Controller.pytest_runtestloop).
++        waited for its wave, in a run that is being stopped, and is to be
++        neither run nor reported; or nothing stops the run, and then the test
++        is lost: the worker does not find the verdict that its wave has,
++        nothing gives one, or a plugin has shut down this worker alone.  Only
++        the controller knows whether the run was stopped, so it is told of
++        the test (_Controller.pytest_runtestloop).
+         """
+         if self.worker is not None and nextitem is None:
+             wave = self._wave(self._test_of(item))
+@@ -495,6 +507,49 @@ class _Run:
+                 return True
+         return None
+ 
++    def take_turn(self, item: pytest.Item, nextitem: pytest.Item | None) -> None:
++        """Take note that a test has come, and of a failed one whether it comes with its whole group (open item 28).
++
++        pytest gives each test the one that comes next, and so do the plugins
++        that repeat tests.  So the tests come in rows, each of which is what a
++        plugin runs in one go: a row ends where another test comes than the
++        last one has named, or one that is in the row.  Where a plugin runs a
++        test again at once, with the same next one, what its last turn has
++        shown still holds.
++        """
++        test, after = self._test_of(item), self._test_of(nextitem) if isinstance(nextitem, pytest.Item) else None
++        if after is not None and (test, after) == self._last_pair:
++            return
++        if test != self._last_pair[1] or id(item) in self._row:
++            self._came.update(self._row.values())
++            self._row = {}
++        self._last_pair = test, after
++        self._with_group = test if self._failures.first(id(item)) is not None and self._comes_whole(test, after) else None
++        self._row[id(item)] = test
++
++    def _comes_whole(self, test: str, after: str | None) -> bool:
++        """Whether a failed test comes with its whole group once more, as far as the tests before it and the next one show it.
++
++        Every test of the group has to have come in an earlier row, since a
++        plugin can run a failed test once more between tests that are new.
++        Those that stand before it in the order of the collection have to
++        come before it in this row, and the one that follows it there, if
++        there is one, has to be the next.  And one of these has to be without
++        a failed report: a plugin that runs the failed tests once more comes
++        to those that have one as well, also where the stop has skipped such
++        a test and a fixture of its module failed in the teardown.
++        """
++        groups = self.classification.groups
++        tests = [other for other in groups if groups[other] == groups[test]]
++        place = tests.index(test)
++        before, follower = tests[:place], tests[place + 1:place + 2]
++        return (
++            self._came.issuperset(tests)
++            and set(self._row.values()).issuperset(before)
++            and follower in ([], [after])
++            and not self._had_failure.issuperset(before + follower)
++        )
++
+     @pytest.hookimpl(tryfirst=True)
+     def pytest_runtest_setup(self, item: pytest.Item) -> None:
+         """Skip a test of a blocked wave, or of a stopped group, before any of its fixtures are set up.
+@@ -510,7 +565,9 @@ class _Run:
+         tests of the group: a plugin can run it once more and say so in no
+         report, as the runner of buildkite-test-collector does.  A test that
+         was skipped has not failed itself, also where a fixture of its module
+-        then fails in its teardown.
++        then fails in its teardown.  Where a plugin runs the whole group once
++        more, as pytest-stress does, the stop reaches the failed test as
++        well, which would run without the tests before it (take_turn).
+ 
+         A skip is noted with its cause, for the setup report (_put_attribute):
+         the wave that caused the block, as the reason names it, or the first
+@@ -534,7 +591,7 @@ class _Run:
+         if cause is not None:
+             self._skips[test] = {"kind": "blocked", "cause": _place(cause, None, None)}
+             pytest.skip(f"wave {wave!r} is blocked: wave {cause!r} failed")
+-        if self._failures.first(id(item)) is not None:
++        if self._failures.first(id(item)) is not None and test != self._with_group:
+             return
+         group = self.classification.groups[test]
+         failed = self._failures.first(group) if group in self.classification.stops else None
+@@ -619,6 +676,8 @@ class _Run:
+             running = self._current()
+             itself = test == running and test not in self._skips
+             self._failures.add(self.classification.groups[test], test, report, id(self.running) if itself else None)
++            if report.failed or report.outcome == "rerun":
++                self._had_failure.add(test)
+             if test != running and (report.when != "setup" or not report.passed):
+                 self._over.add(test)
+ 
+@@ -722,13 +781,16 @@ class _Around:
+     def pytest_runtest_protocol_start(self, item: pytest.Item, nextitem: pytest.Item | None) -> bool | None:
+         """End the run at a test that is new or out of the order of the waves, and leave out one that waits when the run is stopped.
+ 
+-        Both (_Run.start, leave_out) come before any other hook can run the
+-        test.  They are not in the wrapper: a plugin can enter the wrappers
+-        alone, with an object that is no test and never starts.
+-        pytest-asyncio-concurrent does so with one that stands for the tests
+-        that it runs together.
++        In between comes the note of its turn, for the stop of its group.  All
++        three (_Run.start, take_turn, leave_out) come before any other hook
++        can run the test, but for a tryfirst one that is registered later,
++        such as that of a conftest file that a later collection loads.  They
++        are not in the wrapper: a plugin can enter the wrappers alone, with an
++        object that is no test and never starts.  pytest-asyncio-concurrent
++        does so with one that stands for the tests that it runs together.
+         """
+         self._run.start(item)
++        self._run.take_turn(item, nextitem)
+         return self._run.leave_out(item, nextitem)
+ 
+     @pytest.hookimpl(wrapper=True, tryfirst=True)
+diff --git a/tests/mutation_check.py b/tests/mutation_check.py
+index 2b7b4ad..8b91a58 100644
+--- a/tests/mutation_check.py
++++ b/tests/mutation_check.py
+@@ -199,7 +199,7 @@ MUTATIONS = [
+         "        if self._state is not None:\n            cause = self._state.blocked_by(wave)\n",
+         "        group = self.classification.groups[test]\n"
+         "        failed = self._failures.first(group) if group in self.classification.stops else None\n"
+-        "        if failed is not None and self._failures.first(id(item)) is None:\n"
++        "        if failed is not None and (self._failures.first(id(item)) is None or test == self._with_group):\n"
+         '            self._skips[test] = {"kind": "stopped", "cause": _place(group.wave, group, failed)}\n'
+         '            pytest.skip(f"{title(group)} {group.key!r} is stopped: {failed} failed")\n'
+         "        if self._state is not None:\n"
+@@ -211,7 +211,7 @@ MUTATIONS = [
+         "        if cause is not None:\n"
+         '            self._skips[test] = {"kind": "blocked", "cause": _place(cause, None, None)}\n'
+         '            pytest.skip(f"wave {wave!r} is blocked: wave {cause!r} failed")\n'
+-        "        if self._failures.first(id(item)) is not None:\n"
++        "        if self._failures.first(id(item)) is not None and test != self._with_group:\n"
+         "            return\n"
+         "        group = self.classification.groups[test]\n"
+         "        failed = self._failures.first(group) if group in self.classification.stops else None\n"
+@@ -220,7 +220,7 @@ MUTATIONS = [
+         '            pytest.skip(f"{title(group)} {group.key!r} is stopped: {failed} failed")\n',
+         "        group = self.classification.groups[test]\n"
+         "        failed = self._failures.first(group) if group in self.classification.stops else None\n"
+-        "        if failed is not None and self._failures.first(id(item)) is None:\n"
++        "        if failed is not None and (self._failures.first(id(item)) is None or test == self._with_group):\n"
+         '            self._skips[test] = {"kind": "stopped", "cause": _place(group.wave, group, failed)}\n'
+         '            pytest.skip(f"{title(group)} {group.key!r} is stopped: {failed} failed")\n'
+         "        if cause is not None:\n"
+@@ -242,10 +242,250 @@ MUTATIONS = [
+     Mutation(
+         "stop of a group reaches the failed test itself where a plugin runs it once more, as the runner of buildkite-test-collector does (open item 28)",
+         "plugin.py",
+-        "        if self._failures.first(id(item)) is not None:\n"
++        "        if self._failures.first(id(item)) is not None and test != self._with_group:\n"
+         "            return\n",
+         "",
+     ),
++    Mutation(
++        "stop of a group does not reach the failed test where a plugin runs its whole group once more, as pytest-stress does (open item 28)",
++        "plugin.py",
++        " is not None and test != self._with_group:\n",
++        " is not None:\n",
++    ),
++    Mutation(
++        "failed test that comes once more with its group skipped from then on, also where it comes by itself (open item 28)",
++        "plugin.py",
++        "self._comes_whole(test, after) else None\n",
++        "self._comes_whole(test, after) else self._with_group\n",
++    ),
++    Mutation(
++        "test that fails for the first time when its group comes once more skipped where a plugin runs it again at once (open item 28)",
++        "plugin.py",
++        "self._with_group = test if self._failures.first(id(item)) is not None and self._comes_whole(test, after) else None\n",
++        "self._with_group = test if self._comes_whole(test, after) else None\n",
++    ),
++    Mutation(
++        "failed test that comes by itself right after the others of its group taken for one that comes with them (open item 28)",
++        "plugin.py",
++        "        if test != self._last_pair[1] or id(item) in self._row:\n",
++        "        if id(item) in self._row:\n",
++    ),
++    Mutation(
++        "failed test run again where its whole group comes once more in one row with the first time (open item 28)",
++        "plugin.py",
++        "        if test != self._last_pair[1] or id(item) in self._row:\n",
++        "        if test != self._last_pair[1]:\n",
++    ),
++    Mutation(
++        "failed test run again each time where the last test of a run of one group names the first, as with pytest-run-parallel (open item 28)",
++        "plugin.py",
++        "        if test != self._last_pair[1] or id(item) in self._row:\n",
++        "        if test != self._last_pair[1] or after in self._row.values():\n",
++    ),
++    Mutation(
++        "failed test run again each time where its whole group comes and two tests before it have one node id (open item 28)",
++        "plugin.py",
++        "        if test != self._last_pair[1] or id(item) in self._row:\n",
++        "        if test != self._last_pair[1] or test in self._row.values():\n",
++    ),
++    Mutation(
++        "failed test run again each time where its whole group comes and each test of it twice at once (open item 28)",
++        "plugin.py",
++        "        if after is not None and (test, after) == self._last_pair:\n"
++        "            return\n"
++        "        if test != self._last_pair[1] or id(item) in self._row:\n"
++        "            self._came.update(self._row.values())\n"
++        "            self._row = {}\n",
++        "        if test != self._last_pair[1] or id(item) in self._row:\n"
++        "            self._came.update(self._row.values())\n"
++        "            self._row = {}\n"
++        "        if after is not None and (test, after) == self._last_pair:\n"
++        "            return\n",
++    ),
++    Mutation(
++        "failed test that a plugin runs again at once taken for one that comes with its group, whose next test it still names (open item 28)",
++        "plugin.py",
++        "        if after is not None and (test, after) == self._last_pair:\n"
++        "            return\n",
++        "",
++    ),
++    Mutation(
++        "failed test that comes by itself right after its group, whose last one it is, taken for one that is run again at once (open item 28)",
++        "plugin.py",
++        "        if after is not None and (test, after) == self._last_pair:\n",
++        "        if (test, after) == self._last_pair:\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes once more with its group after others of it that come for the first time (open item 28)",
++        "plugin.py",
++        "        self._row[id(item)] = test\n",
++        "        self._row[id(item)] = test\n"
++        "        self._came.add(test)\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes once more with its group where others of it come for the first time (open item 28)",
++        "plugin.py",
++        "            self._came.issuperset(tests)\n"
++        "            and set(",
++        "            set(",
++    ),
++    Mutation(
++        "failed test taken for one that comes once more with its group where one of it that comes later has not come before (open item 28)",
++        "plugin.py",
++        "self._came.issuperset(tests)\n",
++        "self._came.issuperset(before + follower)\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes once more with its group after the first test of it, which comes for the first time (open item 28)",
++        "plugin.py",
++        "self._came.issuperset(tests)\n",
++        "self._came.issuperset(tests[1:])\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group where none of those before it comes (open item 28)",
++        "plugin.py",
++        "            and set(self._row.values()).issuperset(before)\n",
++        "",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group where of those before it only the last one comes (open item 28)",
++        "plugin.py",
++        "set(self._row.values()).issuperset(before)\n",
++        "set(self._row.values()).issuperset(before[-1:])\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group where of those before it only the first one comes (open item 28)",
++        "plugin.py",
++        "set(self._row.values()).issuperset(before)\n",
++        "set(self._row.values()).issuperset(before[:1])\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group where the one that follows it there is not the next one (open item 28)",
++        "plugin.py",
++        "            and follower in ([], [after])\n",
++        "",
++    ),
++    Mutation(
++        "failed test that is the last of its group never taken for one that comes with it (open item 28)",
++        "plugin.py",
++        "follower in ([], [after])\n",
++        "follower == [after]\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group where a plugin runs all tests with a failed report once more (open item 28)",
++        "plugin.py",
++        "            and not self._had_failure.issuperset(before + follower)\n",
++        "",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group where only a test of it that does not come has no failed report (open item 28)",
++        "plugin.py",
++        "            and not self._had_failure.issuperset(before + follower)\n",
++        "            and not self._had_failure.issuperset(tests)\n",
++    ),
++    Mutation(
++        "failed test not taken for one that comes with its whole group where another one of it has a failed report (open item 28)",
++        "plugin.py",
++        "            and not self._had_failure.issuperset(before + follower)\n",
++        "            and self._had_failure.isdisjoint(before + follower)\n",
++    ),
++    Mutation(
++        "failed test that is the first of its group never taken for one that comes with it (open item 28)",
++        "plugin.py",
++        "            and not self._had_failure.issuperset(before + follower)\n",
++        "            and not self._had_failure.issuperset(before)\n",
++    ),
++    Mutation(
++        "failed test not taken for one that comes with its whole group where only one before it has no failed report (open item 28)",
++        "plugin.py",
++        "            and not self._had_failure.issuperset(before + follower)\n",
++        "            and not self._had_failure.issuperset(follower)\n",
++    ),
++    Mutation(
++        "failed test not taken for one that comes with its whole group where the one right before it alone has a failed report (open item 28)",
++        "plugin.py",
++        "            and not self._had_failure.issuperset(before + follower)\n",
++        "            and not self._had_failure.issuperset(before[-1:] + follower)\n",
++    ),
++    Mutation(
++        "failed test not taken for one that comes with its whole group where of those before it the first one alone has a failed report (open item 28)",
++        "plugin.py",
++        "            and not self._had_failure.issuperset(before + follower)\n",
++        "            and not self._had_failure.issuperset(before[:1] + follower)\n",
++    ),
++    Mutation(
++        "failed test run again each time where its whole group comes and another wave has a group of the same name (open item 28)",
++        "plugin.py",
++        "if groups[other] == groups[test]]\n",
++        "if groups[other].key == groups[test].key]\n",
++    ),
++    Mutation(
++        "failed test run again each time where its whole group comes and its wave has another group (open item 28)",
++        "plugin.py",
++        "if groups[other] == groups[test]]\n",
++        "if groups[other].wave == groups[test].wave]\n",
++    ),
++    Mutation(
++        "next test that a plugin names asked for its node id where it is no test (open item 28)",
++        "plugin.py",
++        "self._test_of(nextitem) if isinstance(nextitem, pytest.Item) else None\n",
++        "self._test_of(nextitem) if nextitem is not None else None\n",
++    ),
++    Mutation(
++        "next test that is no function, such as a doctest, taken for none, so that a failed one before it runs with its whole group (open item 28)",
++        "plugin.py",
++        "self._test_of(nextitem) if isinstance(nextitem, pytest.Item) else None\n",
++        "self._test_of(nextitem) if isinstance(nextitem, pytest.Function) else None\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group only where the next test has the node id under which it was classified (open item 28)",
++        "plugin.py",
++        "self._test_of(nextitem) if isinstance(nextitem, pytest.Item) else None\n",
++        "nextitem.nodeid if isinstance(nextitem, pytest.Item) else None\n",
++    ),
++    Mutation(
++        "tests that have come forgotten when the session collects once more, as at each new file of the runner of buildkite-test-collector (open item 28)",
++        "plugin.py",
++        "            self._begun = self._compared = False\n",
++        "            self._begun = self._compared = False\n"
++        "            self._came = set()\n",
++    ),
++    Mutation(
++        "failed reports forgotten when the session collects once more, so that a test with one shows that a failed one comes with its group (open item 28)",
++        "plugin.py",
++        "            self._begun = self._compared = False\n",
++        "            self._begun = self._compared = False\n"
++        "            self._had_failure = set()\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group where a test before it has a failed attempt that was taken back (open item 28)",
++        "plugin.py",
++        '            if report.failed or report.outcome == "rerun":\n',
++        "            if report.failed:\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group where the failed report of the next one has another node id (open item 28)",
++        "plugin.py",
++        "                self._had_failure.add(test)\n",
++        "                self._had_failure.add(report.nodeid)\n",
++    ),
++    Mutation(
++        "failed test taken for one that comes with its whole group where the next one was skipped, and the teardown of its module failed (open item 28)",
++        "plugin.py",
++        '            if report.failed or report.outcome == "rerun":\n',
++        '            if itself and (report.failed or report.outcome == "rerun"):\n',
++    ),
++    Mutation(
++        "turn of a test noted only after the tryfirst hooks, so that a failed test runs with its group where one of them runs each test itself, as that of pytest-forked (open item 28)",
++        "plugin.py",
++        "        self._run.take_turn(item, nextitem)\n"
++        "        return self._run.leave_out(item, nextitem)\n",
++        "        return self._run.leave_out(item, nextitem)\n"
++        "\n"
++        '    @pytest.hookimpl(specname="pytest_runtest_protocol")\n'
++        "    def pytest_runtest_protocol_turn(self, item: pytest.Item, nextitem: pytest.Item | None) -> None:\n"
++        "        self._run.take_turn(item, nextitem)\n",
++    ),
+     Mutation(
+         "stop of a group reaches a failed test whose report has another node id where a plugin runs it once more (open item 28)",
+         "plugin.py",
+@@ -1299,9 +1539,11 @@ MUTATIONS = [
+         "an order of a plugin's own: looked at only after the tryfirst hooks, so that one of them can run an early test (open item 28)",
+         "plugin.py",
+         "        self._run.start(item)\n"
++        "        self._run.take_turn(item, nextitem)\n"
+         "        return self._run.leave_out(item, nextitem)\n",
+         "        if id(item) not in self._run._tests:\n"
+         "            self._run.start(item)\n"
++        "        self._run.take_turn(item, nextitem)\n"
+         "        return self._run.leave_out(item, nextitem)\n"
+         "\n"
+         '    @pytest.hookimpl(specname="pytest_runtest_protocol")\n'
+diff --git a/tests/mutation_machines.py b/tests/mutation_machines.py
+index b710d5b..b73defe 100644
+--- a/tests/mutation_machines.py
++++ b/tests/mutation_machines.py
+@@ -164,8 +164,8 @@ after yet.  It tells
+     read, until a run with pytest-xdist 3.8.0 has a line of them that only this
+     version keeps from counting, or a line that has not run yet selects them with
+     it.  Where such a line does not say any more whose it is, the line itself is
+-    told.  Every look names the entries of a line that was cut or that no copy
+-    holds any more, for the report to the user.
++    told.  Every look that can read the records names the entries of a line that
++    was cut or that no copy holds any more, for the report to the user.
+     A run of theirs that did not start, was cut off or had a control that failed
+     is named besides, and the one line that look gives as an example then serves
+     for that run and for all its entries
+diff --git a/tests/mutation_sweep.py b/tests/mutation_sweep.py
+index 54a7118..f11f4f1 100644
+--- a/tests/mutation_sweep.py
++++ b/tests/mutation_sweep.py
+@@ -119,8 +119,9 @@ def _full_check() -> str:
+     import mutation_part
+ 
+     parts = [process for process in mutation_part._processes() if "mutation_part.py" in process]
+-    queues = [f"{pid} {command}" for pid, (_, _, arguments, _) in mutation_part._table().items()
+-              if "mutation_machines.py --here queue " in (command := " ".join(arguments))]
++    # As arguments of their own: the command of a shell can have the same words.
++    queues = [f"{pid} {' '.join(arguments)}" for pid, (_, _, arguments, _) in mutation_part._table().items()
++              if "mutation_machines.py\0--here\0queue\0" in "\0".join(arguments)]
+     return next(iter(parts + queues), "")
+ 
+ 
+diff --git a/tests/test_changes.py b/tests/test_changes.py
+index 7f13bbb..ccbb02d 100644
+--- a/tests/test_changes.py
++++ b/tests/test_changes.py
+@@ -516,7 +516,7 @@ def test_run_loop_that_gives_each_test_another_node_id_before_it_starts_it_is_no
+     loop = '''
+ 
+     def pytest_runtestloop(session):
+-        """Runs the tests twice, with the number of the pass in the node ids, as pytest-loop does with --seconds."""
++        """Runs the tests twice, with the number of the pass in the node ids, as pytest-loop 1.0.13 does with --seconds."""
+         names = [item.nodeid for item in session.items]
+         for number in (1, 2):
+             for name, item, following in zip(names, session.items, [*session.items[1:], None]):
+@@ -1843,7 +1843,8 @@ def test_attempt_of_another_test_with_the_same_node_id_takes_nothing_back(pytest
+     assert {result.outcomes[nodeid] for nodeid in (B1, B2)} == {"skipped"}
+ 
+ 
+-#: Runs each test twice.  No report says of a failed attempt that its test is run again.
++#: Runs each test twice: once more by itself after all others, as the runner of buildkite-test-collector can do, or at once, in a
++#: tryfirst hook as that in which pytest-forked runs a test.  No report says of a failed attempt that its test is run again.
+ TWICE = {
+     "after all others": hook("pytest_runtestloop(session)", """
+     for item in session.items * 2:
+@@ -1856,8 +1857,28 @@ TWICE = {
+         runtestprotocol(item, nextitem=nextitem)
+         item.ihook.pytest_runtest_logfinish(nodeid=item.nodeid, location=item.location)
+     return True
+-    """),
++    """, "tryfirst=True"),
+ }
++#: A fixture of a module that fails in its teardown.
++TORN = '@pytest.fixture(scope="module", autouse=True)\ndef browser():\n    yield\n    assert False\n\n\n'
++
++
++def in_batches(*batches: str, last: str = "session", calls: int = 1) -> str:
++    """A run loop that runs these batches of tests, as the runner of buildkite-test-collector does.
++
++    A batch has the names of its tests without "test_", or it is a file, which is collected only then.  The last test of a batch
++    names the session as the next one, so its module is torn down then, or what LAST gives.  Each test comes CALLS times at once.
++    """
++    return hook("pytest_runtestloop(session)", f"""
++    known = {{item.name: item for item in session.items}}
++    for batch in {batches}:
++        tests = session.perform_collect([batch]) if batch.endswith(".py") else [known[f"test_{{name}}"] for name in batch.split()]
++        known.update((item.name, item) for item in tests)
++        for item, nextitem in zip(tests, [*tests[1:], {last}]):
++            for _ in range({calls}):
++                item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
++    return True
++    """)
+ 
+ 
+ @pytest.mark.parametrize("passes", [False, True], ids=["fails again", "passes then"])
+@@ -1881,6 +1902,188 @@ def test_stop_does_not_reach_the_failed_test_when_a_plugin_runs_it_once_more(pyt
+     assert A2 not in result.skip_reasons and result.attributes[A2, "setup"] == waves(A2)
+ 
+ 
++@pytest.mark.parametrize(
++    "fails, batches",
++    [
++        pytest.param("b2", ["b1 b2 -b3", "-b1 -b2 -b3", "-b1 -b2 -b3"], id="with its group"),
++        pytest.param("b1", ["b1 -b2 -b3", "-b1 -b2 -b3", "-b1 -b2 -b3"], id="with its group, the first of it"),
++        pytest.param("b3", ["b1 b2 b3", "-b1 -b2 -b3", "-b1 -b2 -b3"], id="with its group, the last of it"),
++        pytest.param("b1", ["b1 -b2 -b3 -b1 -b2 -b3"], id="with its group in one batch"),
++        pytest.param("b1", ["b2", "b3", "b1", "-b1 -b2 -b3"], id="with its group, which came one by one"),
++        pytest.param("b3", ["b2 b3", "-b1", "test_c.py", "-b1 -b2 -b3"], id="with its group after a later collection"),
++        pytest.param("b2", ["b1 b2 -b3", "b2", "b2", "-b1 -b2 -b3", "b2"], id="by itself"),
++        pytest.param("b1", ["b1 -b2 -b3", "b1", "-b1 -b2 -b3", "b1"], id="by itself, the first of its group"),
++        pytest.param("b3", ["b1 b2 b3", "b3", "-b1 -b2 -b3", "b3"], id="by itself, the last of its group"),
++        pytest.param("b1", ["b1 -b2 -b3", "b1 b1"], id="by itself twice in a batch"),
++        pytest.param("b3", ["b1 b2 b3", "-b1 -b2", "b3"], id="by itself right after the others"),
++        pytest.param("b3", ["b1 b2 b3", "-b1 b3", "-b2 b3"], id="with one of the two before it"),
++        pytest.param("b2", ["b1 b2 -b3", "-b1 b2", "b2 -b3"], id="with the one before it or the one after it"),
++        pytest.param("b2", ["b1 b2 -b3", "-b1 b2 a1"], id="with the one before it, before one of another group"),
++        pytest.param("b2", ["b2 -b3", "-b1 b2 -b3", "-b1 -b2 -b3"], id="after one that is new"),
++        pytest.param("b3", ["b3", "-b1 -b2 b3", "-b1 -b2 -b3"], id="after others that are new"),
++        pytest.param("b1", ["b1 -b2", "b1 -b2 -b3", "-b1 -b2 -b3"], id="before others of which the last one is new"),
++    ],
++)
++def test_failed_test_of_a_group_that_stops_is_skipped_only_when_its_whole_group_comes_once_more(pytester, run, fails, batches):
++    test_b = module("test_b1", "test_b2", "test_b3", fails=f"test_{fails}", stops=True)
++    project(pytester, in_batches("a1 a2", *(batch.replace("-", "") for batch in batches)), stops=True, test_b=test_b)
++
++    # A batch names its tests in the order in which they come, with a "-" before each one that the stop has to skip.
++    result = run("test_a.py", "test_b.py")
++    group = {"kind": "module", "key": "test_b.py"}
++    stopped = {"kind": "stopped", "cause": {"wave": "main", "group": group, "test": f"test_b.py::test_{fails}"}}
++    names = [name for batch in batches for name in batch.split() if "b" in name]
++    assert [report for report in result.reports if report[1] == "setup" and report[0].startswith("test_b.py")] == [
++        (f"test_b.py::test_{name[-2:]}", "setup", *(("skipped", waves(B1, stopped)) if name[0] == "-" else ("passed", waves(B1))))
++        for name in names
++    ]
++
++
++@pytest.mark.parametrize(
++    "fails, again, setup",
++    [("c2", "b1 b2 c1 c2", "skipped"), ("c2", "c1 c2", "passed"), ("b2", "b1 b2", "passed")],
++    ids=["both files", "the second file", "the first file, whose last test failed"],
++)
++def test_stop_reaches_a_failed_test_only_with_all_files_of_its_group_where_each_was_collected_by_itself(
++    pytester, run, fails, again, setup
++):
++    b, c = (module(*names, fails=f"test_{fails}", stops=True).replace('by="module"', '"x"') for names in (
++        ("test_b1", "test_b2"), ("test_c1", "test_c2")
++    ))
++    project(pytester, in_batches("test_b.py", "test_c.py", again), test_b=b, test_c=c)
++
++    result = run("test_a.py")
++    nodeid = f"test_{fails[0]}.py::test_{fails}"
++    assert result.attributes[nodeid, "setup"]["group"] == {"kind": "name", "key": "x"}
++    assert [report[2] for report in result.reports if report[:2] == (nodeid, "setup")] == ["passed", setup]
++
++
++def test_stop_reaches_a_failed_test_with_its_whole_group_where_two_tests_before_it_have_one_node_id(pytester, run):
++    loop = hook("pytest_runtestloop(session)", """
++    for item, nextitem in [*zip(session.items, [*session.items[1:], None])] * 2:
++        item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
++    return True
++    """)
++    project(pytester, loop, test_a=module("test_a1", "test_a2", "test_a3", wave="setup", fails="test_a3", stops=True))
++
++    # The file is given after one of its tests, so a second test_a2 stands right before the test that fails.
++    result = run("--keep-duplicates", A2, "test_a.py")
++    setups = [(report[0].split("::")[1], report[2]) for report in result.reports if report[1] == "setup"]
++    assert setups == [(f"test_{name}", outcome) for outcome in ("passed", "skipped") for name in ("a2", "a1", "a2", "a3")]
++
++
++def test_stop_reaches_a_failed_test_with_its_whole_group_where_the_next_one_is_a_doctest(pytester, run):
++    test_a = module("test_a1", wave="setup", stops=True).replace("():\n", '():\n    """\n    >>> 1\n    1\n    """\n')
++    project(pytester, in_batches(*["a a.test_a1 a1"] * 2), test_a=f'"""\n>>> 1\n2\n"""\n{test_a}')
++
++    # pytest puts the doctests of the module before its function.  The first one fails, and the next one is a test but no function.
++    result = run("--doctest-modules", "test_a.py")
++    setups = [(report[0], report[2]) for report in result.reports if report[1] == "setup"]
++    names = [f"test_a.py::{name}" for name in ("test_a", "test_a.test_a1", "test_a1")]
++    assert setups == [(names[0], "passed"), *((name, "skipped") for name in [*names[1:], *names])]
++
++
++def test_stop_reaches_a_failed_test_with_its_whole_group_where_another_wave_has_one_of_the_same_name(pytester, run):
++    a = module("test_a1", "test_a2", wave="setup", stops=True).replace('by="module"', '"x"')
++    b = module("test_b1", "test_b2", fails="test_b2", stops=True).replace('by="module"', '"x"')
++    project(pytester, in_batches("a1 a2", "b1 b2", "b1 b2"), test_a=a, test_b=b)
++
++    result = run("test_a.py", "test_b.py")
++    assert result.attributes[B2, "setup"]["group"] == {"kind": "name", "key": "x"} == result.attributes[A1, "setup"]["group"]
++    assert [report[2] for report in result.reports if report[:2] == (B2, "setup")] == ["passed", "skipped"]
++
++
++@pytest.mark.parametrize(
++    "later, shown, more",
++    [([], False, []), (["test_c.py"], False, []), ([], True, []), (["b3"], False, ["test_b3"])],
++    ids=["in one collection", "after a later one", "where each test gets another node id", "without a third one, which has none"],
++)
++def test_stop_does_not_reach_a_failed_test_that_comes_with_tests_that_all_have_a_failed_report(pytester, run, later, shown, more):
++    conftest = in_batches("a1 a2", "b1 b2", *later, "b1 b2")
++    if shown:
++        conftest += hook("pytest_runtest_protocol(item)", f"{SHOW}\nreturn (yield)", "wrapper=True")
++    test_b = module("test_b1", "test_b2", *more, fails="test_b1", stops=True).replace("def test_b1", f"{TORN}def test_b1")
++    project(pytester, conftest, stops=True, test_b=test_b)
++
++    # The fixture fails when the module is torn down after test_b2, which the stop has skipped.  So a plugin that runs all tests
++    # with a failed report once more comes to this one as well.
++    result = run("test_a.py", "test_b.py")
++    assert [report[2] for report in result.reports if report[0].startswith(B1) and report[1] == "setup"] == ["passed", "passed"]
++
++
++@pytest.mark.parametrize(
++    "names, flaky, fails, times",
++    [("a1 a2", "a1", "a2", 2), ("a1 a2 a3", "a1", "a2", 1), ("a1 a2 a3", "a1", "a3", 1), ("a1 a2 a3", "a2", "a3", 1)],
++    ids=["these two alone", "with one after them", "with one between them", "with one before them"],
++)
++def test_stop_reaches_a_failed_test_after_one_that_passed_when_it_was_run_again_only_with_another_of_its_group(
++    pytester, run, names, flaky, fails, times
++):
++    source = module(*(f"test_{name}" for name in names.split()), wave="setup", fails=f"test_{fails}", stops=True)
++    source = source.replace("import pytest\n", "import pytest\n\nSEEN = []\n")
++    ran = f'{flaky}.ran").touch()\n    '
++    source = source.replace(f"{ran}assert True", f"{ran}SEEN.append(1)\n    assert len(SEEN) > 1")
++    project(pytester, RERUNS + in_batches(names, names), test_a=source)
++
++    # A plugin that goes by the failed attempts runs these two tests once more.  With a third one it can only be the whole group.
++    result = run("test_a.py")
++    outcomes = [[report[2] for report in result.reports if report[:2] == (f"test_a.py::test_{name}", "call")] for name in (flaky, fails)]
++    assert outcomes == [["rerun", "passed"], ["rerun", "failed"] * times]
++
++
++@pytest.mark.parametrize("fails", ["a1", "a2"], ids=["the first test", "the last test"])
++@pytest.mark.parametrize("protocols", [1, 2], ids=["in one protocol", "in two"])
++def test_test_that_fails_when_its_group_comes_once_more_is_skipped_only_when_the_group_comes_again(pytester, run, protocols, fails):
++    source = module("test_a1", "test_a2", wave="setup", fails=f"test_{fails}", stops=True)
++    source = source.replace("import pytest\n", "import pytest\n\nSEEN = []\n")
++    source = source.replace("    assert False", f"    SEEN.append(1)\n    assert len(SEEN) <= {3 - protocols}")
++    loop = hook("pytest_runtestloop(session)", """
++    for item, nextitem in [*zip(session.items, [*session.items[1:], None])] * 3:
++        failed = session.testsfailed
++        item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
++        if session.testsfailed > failed:
++            item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
++    return True
++    """)
++    project(pytester, TWICE["at once"] + in_batches(*["a1 a2"] * 3) if protocols == 1 else loop, test_a=source)
++
++    # All tests come three times, and the test fails from the second time on.  One plugin runs each test twice at once, the other
++    # one that has failed.
++    result = run()
++    assert result.outcomes[f"test_a.py::test_{fails}"] == (
++        "passed, passed, failed, failed, skipped, skipped" if protocols == 1 else "passed, failed, failed, skipped"
++    )
++
++
++def test_stop_reaches_a_failed_test_that_comes_once_more_with_its_group_where_each_test_gets_another_node_id(pytester, run):
++    conftest = in_batches("a1 a2", "a1 a2") + hook("pytest_runtest_protocol(item)", f"{SHOW}\nreturn (yield)", "wrapper=True")
++    project(pytester, conftest, fails="test_a1", stops=True)
++
++    # pytest-loop 1.0.13 gives each test another node id right before it starts it, so the next test still has that of its last turn.
++    result = run()
++    setups = [report[2] for report in result.reports if report[0].startswith(A1) and report[1] == "setup"]
++    assert setups == ["passed", "skipped"]
++
++
++@pytest.mark.parametrize("calls", [1, 2], ids=["once each", "twice each at once"])
++def test_stop_reaches_a_failed_test_when_a_run_of_one_group_comes_again_and_its_last_test_names_the_first(pytester, run, calls):
++    project(pytester, in_batches("a1 a2", "a1 a2", last="tests[0]", calls=calls), fails="test_a2", stops=True)
++
++    # pytest-run-parallel and pytest-loop 2.0.4 repeat the list so.  A row ends when test_a1 comes again, not when it is named, and
++    # not when a test comes again at once.
++    result = run("test_a.py")
++    assert [report[2] for report in result.reports if report[:2] == (A2, "setup")] == ["passed"] * calls + ["skipped"] * calls
++
++
++@pytest.mark.parametrize("last", ["False", 'type("End", (), {"listchain": lambda end: [session]})()'], ids=["False", "with a chain alone"])
++def test_what_a_plugin_names_in_place_of_a_next_test_counts_for_none(pytester, run, last):
++    project(pytester, in_batches("a1 a2", "a1", last=last), fails="test_a1", stops=True)
++
++    # pytest takes both: it asks the next one only for listchain(), and only if it counts as true.
++    result = run("test_a.py")
++    assert [report[2] for report in result.reports if report[:2] == (A1, "call")] == ["failed", "failed"]
++
++
+ @BOTH
+ @pytest.mark.parametrize("fails", ["assert False", "yield\n    assert False"], ids=["in its setup", "in its teardown"])
+ def test_stop_does_not_reach_a_test_that_failed_in_its_setup_or_teardown_when_a_plugin_runs_it_once_more(pytester, run, fails):
+@@ -1895,9 +2098,8 @@ def test_stop_does_not_reach_a_test_that_failed_in_its_setup_or_teardown_when_a_
+ 
+ @BOTH
+ def test_stop_reaches_a_test_that_it_has_skipped_and_that_failed_then_in_the_teardown_of_its_module(pytester, run):
+-    fixture = '@pytest.fixture(scope="module", autouse=True)\ndef browser():\n    yield\n    assert False\n\n\n'
+     source = module("test_a1", "test_a2", wave="setup", fails="test_a1", stops=True)
+-    project(pytester, TWICE["at once"], test_a=source.replace("def test_a1", f"{fixture}def test_a1"))
++    project(pytester, TWICE["at once"], test_a=source.replace("def test_a1", f"{TORN}def test_a1"))
+ 
+     # The module is torn down after its last test, which the stop has skipped: a failure of a test that did not run.
+     result = run()
+diff --git a/tests/test_files.py b/tests/test_files.py
+index 553dd14..5a1d1e2 100644
+--- a/tests/test_files.py
++++ b/tests/test_files.py
+@@ -81,7 +81,7 @@ DATA = textwrap.dedent(
+ )
+ 
+ #: Stands in for a plugin whose tests of a file sit under collectors of its own, and whose names may hold "::",
+-#: as pytest-ruff's check test_m.py::ruff::format does: a collector for each line "section: name ..." of a
++#: as the check test_m.py::ruff::format of pytest-ruff 0.5 does: a collector for each line "section: name ..." of a
+ #: .sections file, with a test for each name under it, and a test of the whole file named "all::format".  BASE stands
+ #: for the class of these collectors.
+ SECTIONS = textwrap.dedent(
+diff --git a/tests/test_parallel.py b/tests/test_parallel.py
+index a8263a1..a76f0ee 100644
+--- a/tests/test_parallel.py
++++ b/tests/test_parallel.py
+@@ -730,8 +730,10 @@ def test_run_in_which_no_test_is_selected_ends_as_pytest_ends_it(pytester, run):
+ def verdict_for_b_lost(monkeypatch):
+     """A malfunction: the verdict for wave b, the second wave, never reaches the channel.
+ 
+-    A correct run never misses a verdict.  Only the controller, which runs in
+-    this process, is changed.  The workers are as they always are.
++    By itself a run that is not being stopped never misses one: it takes a test
++    or a plugin that interferes, such as a test that empties the temporary
++    directory (open item 28).  Only the controller, which runs in this process,
++    is changed.  The workers are as they always are.
+     """
+     write_verdict = Channel.write_verdict
+ 
+diff --git a/tests/test_whole.py b/tests/test_whole.py
+index 37b9b91..fb96a3c 100644
+--- a/tests/test_whole.py
++++ b/tests/test_whole.py
+@@ -2848,7 +2848,7 @@ def test_class_is_checked_only_when_a_test_directly_in_it_asks(pytester, run):
+ 
+ 
+ #: What a hook gives as the result of a report in place of a list.  An iterator can be read only once, and so can a progress bar over
+-#: one: it has a length, also where nobody knows the length, as that of tqdm.
++#: one: it has a __len__, also where nobody knows the length, as that of tqdm.
+ RESULTS = {
+     "an iterator": "iter(collector.collect())",
+     "a bar over an iterator": "Bar(iter(collector.collect()))",

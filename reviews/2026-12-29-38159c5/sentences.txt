@@ -1,0 +1,203 @@
+The sentences of blocks/38159c5-review.txt. The number before each name is the point of the block that it belongs to. Each OLD is a
+text as it is with sentences.txt and guard-sentences.txt of reviews/2026-12-28-24ee0a0 taken in, and stands there exactly once.
+
+==================== CHANGELOG.md
+
+1. 2: the entry on the runner of buildkite-test-collector
+OLD
+Now a stop skips only the other tests of the group.
+NEW
+Now that test runs again. Where a plugin runs the whole group once more, as pytest-stress does, the failed test is still skipped with the others. pytest-waves tells the two apart by the order in which the tests come, so there are exceptions: for example, the failed test of a group with one selected test runs each time, and where a plugin runs only the first part of a group once more, such as the first class of a module, the failed test is skipped unless it is the last one of that part.
+
+==================== docs/design/pytest-waves-architecture.md
+
+2. 2: §2, Group stop
+OLD
+but the stop does not reach the test itself, which is none of the remaining tests of the group (concept §5.6). That test is known by its object,
+NEW
+but the stop does not reach the test itself, which is none of the remaining tests of the group (concept §5.6). Where a plugin runs the whole group once more, as pytest-stress does, the stop reaches that test as well, which would run without the tests before it (open item 28, also for the limits; verified by running). Nothing says which of the two a plugin does, so the order in which the tests come has to show it. pytest gives each test the one that comes next (`nextitem`), and so do the plugins that repeat tests; what is no test there, such as the session, counts for none. So the tests come in rows, each of which is what a plugin runs in one go: a row ends where another test comes than the last one named, or one that is in the row already (told by its object, since two tests of a group can have one node id). A failed test comes with its whole group if each test of the group has come in an earlier row, those that stand before it in the group have come before it in this one, and the one that follows it in the group, if there is one, is the next. The order is the one in which the tests were put after the collection, those of an earlier collection first. And one of those before it, or this next one, has to be without a failed report, also without one of an attempt that was run again (with the outcome "rerun"): a plugin that runs the failed tests once more comes to a test that has one as well, also where the stop has skipped it (below). Where a test comes again at once with the same next one, what its last turn showed holds. Whether a test has failed itself is known by its object,
+
+3. 2: §2, the object of the implementations that come first
+OLD
+which in a worker also leaves out a test that waits for its wave when the run is stopped (§3, Parallel run, step 5), are tryfirst
+NEW
+which also takes note of each test that comes and of the next one that it names, for the stop of its group (Group stop, above), and in a worker leaves out a test that waits for its wave when the run is stopped (§3, Parallel run, step 5), are tryfirst
+
+4. 2: §3, Sequential run, step 3
+OLD
+and so does one that starts out of the order of the waves (§2, Changes after the collection). At the very start of each test's setup,
+NEW
+and so does one that starts out of the order of the waves (§2, Changes after the collection), and the plugin notes that the test has come and which one it names as the next (§2, Group stop). At the very start of each test's setup,
+
+5. 2: §4, the hook pytest_runtest_protocol
+OLD
+for one that starts out of the order of the waves (§2, Changes after the collection; open item 28); in a worker, not running a test
+NEW
+for one that starts out of the order of the waves (§2, Changes after the collection; open item 28); for the stop of a group, that a test has come and which is the next one (§2, Group stop); in a worker, not running a test
+
+6. 2: §6, Attempts, copies and sessions: a failed test that runs once more by itself
+OLD
+Where a plugin runs each test twice so, at once or, sequentially, once all have run, the stop does not reach the test that has failed,
+NEW
+Where a plugin runs each test twice so, at once or, sequentially, by itself once all have run, the stop does not reach the test that has failed,
+
+7. 2: §6, the same point: what comes once more with a failed test
+OLD
+And it reaches a test of its group that has the node id of a test of another one when it starts.
+NEW
+And it reaches a test of its group that has the node id of a test of another one when it starts. Sequentially, where a run loop runs the tests in batches, it reaches the failed test as well when that comes once more with its whole group: as one in the middle, the first or the last of it; also twice in one batch, where the tests came one by one before, after a later collection, where each test has got another node id since, where another wave has a group of the same name, where the group has the tests of two files that were collected one after the other, where two tests before it have one node id, where the next one is a doctest, and where a run has this group alone and its last test names the first as the next, also with each test twice at once. A failed test runs when it comes by itself, once or twice, as the first, the last or one in the middle of its group, also right after the others, which came without it. So it does when it comes with a part of its group that does not have all tests before it and the one after it (open item 28): with one of the two before it, with the one before it but not the one after it, with the one after it alone, and with the tests of its own file alone where the group has two files and it is the last of its file; when it comes before or after tests of its group of which one or more come for the first time; and when all before it and the next one have a failed report: as the first of its group with one that the stop has skipped and for which a fixture of the module failed in its teardown, also after a later collection, where each test has got another node id, and where a third test of the group, which does not come, has no failed report, and as the last one after one that passed when it was run again; with one more test before, between or after these two, the stop reaches it there. And a test that fails when its group comes once more runs again where a plugin runs it at once with the same next test, and is skipped when the group comes after that. What a plugin names in place of a next test counts for none: the session, and also `False` or an object that has only `listchain()`, both of which pytest accepts.
+
+8. 5.10: §2, another node id before a test starts
+OLD
+a run loop can give each test another one right before it starts it, as pytest-loop does.
+NEW
+a run loop can give each test another one right before it starts it, as pytest-loop 1.0.13 does (2.0.4, of 2026-12-14, does not).
+
+9. 5.10: §6, file groups: a name that holds "::"
+OLD
+as pytest-ruff's `ruff::format` does, with one line in the plan;
+NEW
+as the `ruff::format` of pytest-ruff 0.5 does, with one line in the plan;
+
+10. 5.3: §2, for which tests the order of the waves holds
+OLD
+that a plugin registers later than pytest-waves, for instance in `pytest_sessionstart`.
+NEW
+that a plugin registers later than pytest-waves, for instance in `pytest_sessionstart` (tried; a limit, recorded without a test).
+
+11. 5.5: §2, the tests of a group come from the reports of the collection
+OLD
+Whether a result has a length says nothing: `tqdm` over a generator has one and can be read only once.
+NEW
+Whether a result has a `__len__` says nothing: `tqdm` over a generator has one, also where it knows no length, and can be read only once.
+
+12. 5.5: §6, what is read and classified
+OLD
+or with a bar over one, which has a length and can be read only once as well,
+NEW
+or with a bar over one, which has a `__len__` and can be read only once as well,
+
+==================== docs/design/pytest-waves-architecture-open-items.md
+
+13. 2: item 28, What the implementer's review of the code added
+OLD
+one with a failure that counts and that came while the test was not skipped. Rejected for that:
+NEW
+one with a failure that counts and that came while the test was not skipped. (Not so where a plugin runs the whole group once more: decided on 2026-12-29, below.) Rejected for that:
+
+14. 2: item 28, when a test counts as started or as run: a failed test that a plugin runs once more without the hook
+OLD
+since which test runs is noted in the hook; one that failed inside the hook runs again also without it (both tried).
+NEW
+since which test runs is noted in the hook; one that failed inside the hook runs again also without it (both tried). Whether a failed test comes with its whole group (above) is noted in the hook as well, for the test for which it was called last. So a failed test that runs again without the hook runs also with its whole group, but is skipped also by itself if it is that last test and was skipped with its group. Both are so as well where a `tryfirst` implementation of the hook that is registered later runs each test itself, such as that of a conftest that a later collection loads, since that of pytest-waves comes after it (2026-12-29, each tried; no plugin is known that does either). Rejected: to note it in the wrapper of pytest-waves, which is entered before such an implementation (tried with such a conftest: the failed test was skipped with its whole group then, and ran by itself). pytest's own wrappers of this hook take only the item, not the next one. So a plugin that enters the wrappers by itself (architecture §2, Changes after the collection) can leave out the next one, and then the run ended with an internal error (tried with a stand-in; pytest-asyncio-concurrent 0.5.2, which enters them so, gives it).
+
+15. 2: item 28, the point on a failed test when a plugin repeats the whole list
+OLD
+    * Undecided (2026-12-27): whether a failed test of a group that stops runs again when a plugin repeats the whole list of the tests. As implemented it does, since the stop does not reach it (above). With pytest-stress 1.0.1, `--seconds 1` and a group whose test in the middle fails, 0.2.1 has one failure, and now there is one in each pass; the tests before it, which had passed, are skipped each time (tried). The alternatives: the failed test runs again by itself, but is skipped with the others where the whole group is repeated; or it is always skipped, as with 0.2.1, also when the runner of buildkite-test-collector runs it again.
+NEW
+    * Decided (2026-12-29, by the user, as the reviewer recommended; undecided since 2026-12-27): only a retry runs. A failed test of a group that stops runs again where a plugin runs only the failed tests once more; where it runs the whole group once more, all its tests are skipped, as with 0.2.1. With pytest-stress 1.0.1, `--seconds 1` and a group whose test in the middle fails, 0.2.1 has one failure; without this rule there was one in each pass, and the tests before it, which had passed, were skipped each time, so that it ran without them (tried). Rejected: that the failed test always runs again, as it was implemented, for that reason; and that it is always skipped, as with 0.2.1, since a failed test that a plugin runs again is then reported as skipped in the end (above). What the user knew: that it takes 5 or 6 lines of code and has the limit that a failed first test of a group runs once more. The form below takes about 30 lines and has other limits, not that one.
+    * How a test that comes again shows which of the two it is (2026-12-29, the reviewer's; architecture §2, Group stop). A plugin that runs the whole group once more comes to all tests of the group again, one after the other in their order. One that runs the failed tests once more comes to these alone. What a plugin runs in one go, a row, shows in the test that is to come next: pytest gives it to the hook `pytest_runtest_protocol` as `nextitem`, and so do pytest-stress, pytest-loop, pytest-run-parallel and the runner of buildkite-test-collector when they repeat tests (read in their sources; pytest-run-parallel, and pytest-loop 2.0.4 of 2026-12-14, give the first test after the last, and the runner the session after the last one of a batch). When the failed test comes, the tests before it in the row and the next one are known, and no more. So these have to be the ones that stand there in the group. The decision does not name the case where only a part of the group comes once more with the failed test. The failed test runs then, as far as these tests show it (the reviewer's choice): that runner can be given a test with parameters by its function, or one file of a group of two, and then it retries what failed there. Each test of the group has to have come before, since that runner can also be given a file in parts: then a failed test comes once more between tests that are new. And a test with a failed report shows nothing. A plugin that runs the failed tests once more can go on with one that the stop has skipped, since the failure of a fixture of the module in its teardown is reported for the last test of the module; and with pytest-rerunfailures it can begin with one that passed when it was run again. Without this, that runner had a failed test skipped that it was given with such a test, where these two were the whole group, or its first two with the failed one first, and it ended as skipped (tried). And where a test comes again at once with the same next one, its last turn decides, for a plugin that calls the hook again for a test that has failed (a stand-in; none is known that does).
+    * What comes of it with plugins (2026-12-29, tried). With pytest-stress the failed test of a group, in the middle of it or the first, fails once now and is skipped then, also together with pytest-rerunfailures 16.7 (but for the limits below); so it is with pytest-run-parallel 0.10.0 and `--forever`, with pytest-loop 2.0.4 and `--seconds`, and, with pytest 9.0.0, with pytest-loop 1.0.13 and with pytest-stress and pytest-forked 1.7.5 together, which with 9.2.0 fail without pytest-waves as well. Where the runner of buildkite-test-collector 1.11.0 is given failed tests without the others of their group, all tests that did not pass, a test with parameters by its function or one file of a group of two, the failed tests run each time (but for the limits below), also after it was given their whole files again and where it was given a file in parts. Where it is given all files of a group in one batch, they are skipped, but for the limits below (with a stand-in for its server).
+    * Rejected for it (2026-12-29, each tried). To go by the tests before the failed one alone, never by the next one: a failed first test then runs each time that its group comes, and a failed test that comes with those before it alone is skipped. That one test of its group before it is enough, and that the next one counts only where none has ever come before it in a row: then that runner, given a test with parameters by its function or one file of a group of two, had the failed test skipped, and it ended as skipped. And to go by the order in which the tests came for the first time, and by which of them have come since the failed one, without rows: a failed test was then skipped although it came by itself or only with others that had failed, where another one of its group had come after it in between, or ran with its whole group, where the tests had come in parts or in another order at first (in 22 of 400 random projects).
+    * Limits of it, without a test (each tried). A part of the group that has all tests before the failed one, and goes on after it with the one that follows it there, looks like the whole group, so the failed test is skipped with it. So it is where the runner of buildkite-test-collector is given only what stands first in the group, such as a test with parameters by its function, a class by its name or the first of two files, unless the failed test is the last one of it; and where a plugin runs once more all tests that did not pass and the first test of the group has failed, since the others were skipped and this is the whole group. A failed first test that comes by itself is skipped as well if the plugin still names the one after it in the group. The other way round, a failed test runs each time that its whole group comes, where all before it and the next one have a failed report, or where there are none, as in a group with one selected test (there a retry and a repetition of the whole group are the same; that it runs is the reviewer's choice); and where a test of the group has never come, such as one that a hook has taken out. It runs with its whole group also where not all tests before it have come before it in the same row, or where the one that it names as the next is not the one that follows it in the group. That can be so where the group comes in more than one row, as when that runner is given it in two batches; in another order than the one in which its tests were put after the collection, also where a hook has changed that order before the first test; with tests of other groups between its own, as when that runner has collected the two files of a group one by one and these have other tests as well; and where a plugin names another next test than the one that it runs next, or none. Where tests of the group have one node id, a failed one that is not the first of them, or that comes right before such a one, can run with its whole group, since the order of the classification has a place only for the first. Where a plugin names, for the last test of what it runs in one go, the first of other tests that it runs after that, both are one row: then a failed test can run with its whole group, and be skipped where it comes by itself (the plugins above that name a test there run the same tests again, and with them it holds). Where a plugin calls the hook twice at once for the last test of its list, which names no next one, the second call runs it also with its whole group. No plugin is known that names the next test so, calls the hook so or changes the order. A failed test that the session has collected anew is another object, so it is skipped also where it comes by itself, as with 0.2.1 (architecture §2, Group stop, has the reason). And without the hook nothing shows whether a test comes with its group (below).
+
+16. 3: item 28, the point on a result that is read to its end
+OLD
+    * Undecided (2026-12-28), and a limit until the user decides: such a result is read to its end before pytest comes to its first test.
+NEW
+    * Decided (2026-12-29, by the user, as the reviewer recommended; undecided since 2026-12-28): it stays a limit that such a result is read to its end before pytest comes to its first test.
+
+17. 3: item 28, the same point: the alternative
+OLD
+The alternative is to repair it, since it is of the kind for which the user decided the repair above. Each test would have to be noted when pytest takes it, where the places of all children of a report are taken at once now. No plugin or project is known that does this.
+NEW
+Rejected: to repair it, although it is of the kind for which the user decided the repair above. Each test would have to be noted when pytest takes it, where the places of all children of a report are taken at once now, and no plugin or project is known that does this.
+
+18. 5.10: item 28, the same in the user's decision on what comes before the first test
+OLD
+right before it starts it, as pytest-loop does with pytest 9.0.0. Rejected:
+NEW
+right before it starts it, as pytest-loop 1.0.13 does with pytest 9.0.0 (2.0.4, of 2026-12-14, does not). Rejected:
+
+19. 5.10: item 23, what was tried with the real plugins
+OLD
+(`conftest.py::mypy-status` in `conftest.py`). nbval 0.11.0:
+NEW
+(`conftest.py::mypy-status` in `conftest.py`). So it is with pytest-ruff 0.6, of 2026-12-28, whose check of `--ruff-format` is `test_m.py::ruff-format` (tried on 2026-12-29). nbval 0.11.0:
+
+20. 5.4: item 28, the order of the waves where the session collects in batches
+OLD
+only the order of the waves holds inside each batch alone: the tests
+NEW
+the order of the waves holds only inside each batch: the tests
+
+21. 5.5: item 28, which results these are
+OLD
+Rejected: to go by whether a result has a length. A bar of tqdm over a generator has one and can be read only once,
+NEW
+Rejected: to go by whether a result has a `__len__`. A bar of tqdm over a generator has one, also where it knows no length, and can be read only once,
+
+22. 5.8: item 13, a job may take 60 minutes
+OLD
+17 to 21 minutes a job on Windows, 9 to 16 on Linux.)
+NEW
+17 to 21 minutes a job on Windows, 9 to 16 on Linux. On 38159c5, on 2026-12-29 and with 2,397 tests: 17 to 24 and 10 to 18.)
+
+==================== docs/design/pytest-waves-architecture-plan.md
+
+23. 4: §6, the script of the records: the measure of the versions
+OLD
+where every run has 3.8.0, there is no measure, and each is listed apart (the implementer's).
+NEW
+where every run has 3.8.0, there is no measure, and each is listed apart (the implementer's; confirmed by the user on 2026-12-29, as an exception to the decision of 2026-12-15).
+
+24. 5.1: §6, (aa) in the point on how the command of a part is tried
+OLD
+and refuses to start beside one. So does (aa), before it goes into namespaces of its own:
+NEW
+and refuses to start beside one. So does (aa), also beside the queue of a machine, which starts the next part and stops when that is refused (the review's), before it goes into namespaces of its own:
+
+25. 5.1: §6, trial (aa)
+OLD
+beside a check, a part, a sweep or another trial it does not start (exit code 2).
+NEW
+beside a check, a part, the queue of a machine, a sweep or another trial it does not start (exit code 2).
+
+26. 5.1: §6, the trials of tests/mutation_machines.py
+OLD
+a sweep beside a part and beside a queue;
+NEW
+a sweep beside a part, beside a queue and beside a shell whose command names one;
+
+27. 5.6: §6, when the trials of a part are recorded
+OLD
+on the commit that changes it, and the next commit records them in architecture §7;
+NEW
+on the commit that changes it, and a later commit of the same round records them in architecture §7;
+
+28. 5.7: §6, what the look names
+OLD
+from before the record goes, and every look tells them for the report to the user
+NEW
+from before the record goes, and every look that can read the records tells them for the report to the user
+
+29. 5.7: §6, the copies of the records
+OLD
+where it is not clear whose the line is, every look tells the line itself
+NEW
+where it is not clear whose the line is, every look that can read the records tells the line itself
+
+30. 5.8: §6, the time limit of a job
+OLD
+the first with the tests of the round after the full check of 322bc21, at most about 21 on Windows and 16 on Linux.
+NEW
+the first with the tests of the round after the full check of 322bc21, at most about 21 on Windows and 16 on Linux, and in that of 38159c5 (2026-12-29), with 2,397 tests, at most about 24 and 18.
+
+==================== .github/workflows/tests.yml
+
+31. 5.8: the time of a job
+OLD
+and a job takes up to about 21 minutes on Windows (open item 13).
+NEW
+and a job takes up to about 24 minutes on Windows (open item 13).
+
