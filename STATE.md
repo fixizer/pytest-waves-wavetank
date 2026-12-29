@@ -74,7 +74,9 @@ Updated on 2026-12-29.
 ## Next
 
 1. The full check on c82f7fd, on the PC and three boards: under way since 2026-12-29 (about 34 hours, after about two hours of preparation); the reviewer
-   and the implementer run nothing else on these machines meanwhile. After it the implementer commits the records (`docs/design/mutation-records/`) and
-   then what `blocks/c82f7fd-documents.txt` asks for. Reading the records: both readers, and every entry that one test alone killed.
-2. Then main on the user's go, and 0.3.0, whose upload only the user approves.
+   and the implementer run nothing else on these machines meanwhile. After it, when it has passed, the implementer commits the records
+   (`docs/design/mutation-records/`), then what `blocks/c82f7fd-documents.txt` asks for, and then the commit that prepares 0.3.0
+   (`blocks/release-0.3.0-prepare.txt`), on a branch of its own. The user gave the word for that commit and its push on 2026-12-29.
+   The reviewer reads the records (both readers, and every entry that one test alone killed) and the three commits together.
+2. Then `main`, the tag and the upload of 0.3.0, for which there is no word yet: the user is asked after that review, and only the user approves the upload.
 3. After 0.3.0: subwaves (0.4.0), decided by the user on 2026-12-22; the instruction is on the machine of the project.
