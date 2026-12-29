@@ -1,0 +1,98 @@
+The sentences of blocks/c82f7fd-documents.txt. Lines are those of c82f7fd. Each OLD is a text of that commit and stands in its file exactly once; no two of them overlap.
+
+1. docs/design/pytest-waves-architecture-open-items.md: item 28, line 797, the second cause of a test that a worker leaves out
+OLD
+A conftest gives pytest-xdist a scheduler of its own, with a `pytest_xdist_make_scheduler` that is `tryfirst` or a wrapper:
+NEW
+A conftest or a plugin gives pytest-xdist a scheduler of its own, with a `pytest_xdist_make_scheduler` that is `tryfirst` or a wrapper:
+
+2. docs/design/pytest-waves-architecture-open-items.md: item 28, line 797, the same, in brackets
+OLD
+(with neither, pytest-waves is asked first; one plugin is known that gives one, `tryfirst`: pytest-xdist-load-testing 0.2.4 with its option `--load-test`, which runs tests picked at random until it is stopped, so that a test has a next item at first, and a run with waves failed before this change as well (tried on 2026-12-29)).
+NEW
+(with neither, pytest-waves is asked first, unless a hook that is not `trylast` is registered after its own; the next point says when that is so, and which plugins give pytest-xdist a scheduler).
+
+3. docs/design/pytest-waves-architecture-open-items.md: item 28, line 797, its last sentence
+OLD
+For the second cause alone, a configuration error before any test runs would say more.
+NEW
+For the second cause alone, a configuration error before any test runs would say more; one that names the cause follows in 0.4.0 (the next point).
+
+4. docs/design/pytest-waves-architecture-open-items.md: item 28, a new point right before "Rejected: to import the classes by name" (line 798)
+OLD
+  * Rejected: to import the classes by name, `File` for `pytest.File`,
+NEW
+  * The plugins on PyPI known here that give pytest-xdist a scheduler of their own (2026-12-29; the first found by the implementer's review, the others by the review). With the first three a run with waves fails. pytest-xdist-load-testing 0.2.4 gives one, `tryfirst`, with its option `--load-test`; it runs tests picked at random until it is stopped, so each worker has a next test at first, and the run failed before the change above as well (tried). pytest-timing 0.4.0 gives one, `tryfirst`, with `--timing-cpus`, with `--timing-memory`, and with `--timing-schedule` once the file that it names holds a recorded run, or with the settings or the environment variables of these names, where the distribution is `load`, as with `-n` alone, or `worksteal`. With `-n 2` each of 18 tests is an error then. With 0.2.1 of pytest-waves 16 were, two were neither run nor reported, and a run of two tests, one of which fails, passed without running them. With `--no-waves`, and with `--timing` alone, the run is right (tried). pytest-threadlanes 0.2.0, with `--lanes` and `-n`, puts one around that of pytest-waves, with a wrapper, and reads an attribute that the scheduler of pytest-waves does not have: the run ends with an internal error before any test, exit code 3. So it does with `--lanes` alone, where the plugin asks for the scheduler in one process (tried with pytest-xdist 3.8.0, with which `--no-waves` is right; the plugin does not run with 3.9.0). With five others pytest-waves distributes the tests: pytest-smoke 0.12.0, pytest-balance 0.1.0, pytest-persistence 0.1.12 and pytest-xstress 1.0.1 are asked after it, and pytest-boorst 0.1.6 gives none where another plugin has the hook (by their source). Of hooks that are neither `tryfirst` nor `trylast` nor a wrapper, the one registered last is asked first. So pytest-waves, which registers its own in its `pytest_configure`, is asked after one that is registered in the plain `pytest_configure` of a plugin that pytest loads before it, as with `-p`, in a `trylast` one, or in `pytest_sessionstart` (each tried with a stand-in). No plugin on PyPI is known that does so; two projects have one of their own, given with `-p` (by their source). The errors do not name the scheduler as their cause. The user decided on 2026-12-29 that the README of 0.3.0 says that another plugin's way to distribute the tests to the workers cannot be used in a run with waves, and that a configuration error that names the cause follows in 0.4.0, as the reviewer recommended. Rejected: that error in 0.3.0 already, since it changes the code and the tests that give pytest-xdist a scheduler of their own, so that the full check would have had to wait for it.
+  * Rejected: to import the classes by name, `File` for `pytest.File`,
+
+5. docs/design/pytest-waves-architecture-open-items.md: item 28, line 764, a hook that takes tests out in `pytest_collection_finish`
+OLD
+exit code 0, also with `-n` (found and tried by the review; on 322bc21 as well; no plugin is known that does this).
+NEW
+exit code 0, also with `-n` (found and tried by the review; on 322bc21 as well). pytest-zebrunner 1.6.2 does this where its server asks for some tests of an earlier run once more (by its source, read on 2026-12-29; before, this said that no plugin is known that does).
+
+6. docs/design/pytest-waves-architecture-open-items.md: item 28, line 802, a worker that goes down in `pytest_unconfigure`
+OLD
+on 0.2.1, on 322bc21 and now; no plugin that does so is known here).
+NEW
+on 0.2.1, on 322bc21 and now; no plugin that does so is known here, but for some that end the process there on purpose, with the exit code of pytest, as one of the CI of vLLM does).
+
+7. docs/design/pytest-waves-architecture-open-items.md: item 4, line 61
+OLD
+This never happens in normal operation, so it cannot stop a run by mistake.
+NEW
+This never happens in normal operation, so it cannot stop a run by mistake. (It does happen where a conftest or another plugin gives pytest-xdist a scheduler of its own: item 28, 2026-12-29.)
+
+8. docs/design/pytest-waves-architecture-open-items.md: item 5, line 94, at its end
+OLD
+is a configuration error (item 28, 2026-12-27).
+NEW
+is a configuration error (item 28, 2026-12-27). By the user's decision of 2026-12-29 the README of 0.3.0 says that another plugin's way to distribute the tests to the workers has no effect in a run with waves, or makes it fail (item 28).
+
+9. docs/design/pytest-waves-architecture.md: §3, Parallel run, step 5, line 134
+OLD
+A test that has a next item but no verdict indicates a malfunction, and it is reported as an error (open item 4):
+NEW
+A test that has a next item but no verdict indicates a malfunction, or a scheduler that a conftest or another plugin has given (open item 28), and it is reported as an error (open item 4):
+
+10. docs/design/pytest-waves-architecture.md: §3, Parallel run, step 1, line 130
+OLD
+  1. If `waves` is declared, the controller installs the scheduler and sets the worker restart limit to 0.
+NEW
+  1. If `waves` is declared, the controller installs the scheduler, unless a hook of a conftest or another plugin gives one in its place (open item 28), and sets the worker restart limit to 0.
+
+11. docs/design/pytest-waves-architecture.md: the introduction, line 3, what the document gained
+OLD
+where the whole group comes once more, and the error for a test that a worker leaves out in a run that is not stopped (§2; open items 4 and 28).
+NEW
+where the whole group comes once more, and the error for a test that a worker leaves out in a run that is not stopped (§2; open items 4 and 28). After the full check it gained that a missing verdict can also come from a scheduler given by a conftest or another plugin (§3; open item 28).
+
+12. docs/design/pytest-waves-architecture.md: the introduction, line 3, what the statements that open item 28 relies on were checked against
+OLD
+and tried with those plugins and with the others that open item 28 names; the tests of open item 28 confirm them,
+NEW
+and tried with those plugins and with the others that open item 28 names, but for those that it gives by their source alone; the tests of open item 28 confirm them,
+
+13. README.md: With pytest-xdist, line 73
+OLD
+- pytest-waves distributes the tests. `--dist` and the `xdist_group` marker have no effect.
+NEW
+- pytest-waves distributes the tests. `--dist` and the `xdist_group` marker have no effect. Where another plugin distributes the tests to the workers in a way of its own, that has no effect either, or the run fails, as it can with `--timing-schedule`, `--timing-cpus` and `--timing-memory` of pytest-timing: leave such an option or setting out, or run with `--no-waves`.
+
+14. docs/design/pytest-waves-architecture-open-items.md: the introduction, line 3
+OLD
+and that a test that a worker leaves out in a run that is not stopped is an error (items 4 and 28). The settled rules are in the architecture document and the README.
+NEW
+and that a test that a worker leaves out in a run that is not stopped is an error (items 4 and 28). With the start of the full check, the same day, the user decided what 0.3.0 does about a plugin that gives pytest-xdist a scheduler of its own: a sentence in the README, with a configuration error in 0.4.0 (item 28, with notes in items 4 and 5). The settled rules are in the architecture document and the README.
+
+15. docs/design/pytest-waves-architecture-plan.md: line 80, at its end
+OLD
+since the sweep had noticed every entry and the check of 322bc21 had found nothing).
+NEW
+since the sweep had noticed every entry and the check of 322bc21 had found nothing). With the start of the check, the same day, the user decided that the README of 0.3.0 says that another plugin's way to distribute the tests to the workers cannot be used in a run with waves, and that a configuration error for it follows in 0.4.0 (open item 28).
+
+16. CHANGELOG.md: line 17
+OLD
+The same error comes where a conftest gives pytest-xdist a scheduler in the place of that of pytest-waves.
+NEW
+The same error comes where a conftest or a plugin distributes the tests to the workers in the place of pytest-waves, as pytest-timing does with `--timing-schedule`, `--timing-cpus` and `--timing-memory`: leave the option out, or run with `--no-waves`.

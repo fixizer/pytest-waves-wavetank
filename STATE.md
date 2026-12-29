@@ -63,15 +63,15 @@ Updated on 2026-12-29.
 * The implementer took that block in with a4bf01f, added d5ae790 (seven rules of a4bf01f that no test looked at, found by a reader and a script of its own) and
   wrote the record of the round with c82f7fd, after the trials on the PC and on the four machines (2,450 tests, 1,287 entries, 184 parts).
   `reviews/2026-12-29-c82f7fd/` has the review of the three, and `blocks/c82f7fd-review.txt` what comes of it: c82f7fd is confirmed as the commit of
-  the full check, which starts when the user hands that block on. Some sentences of the reviewer's on which plugins are known to give pytest-xdist
-  a scheduler of their own, or to take tests out late, were wrong. Their corrections follow in `blocks/c82f7fd-documents.txt` while the check runs, and are
-  committed after it. What 0.3.0 says of such plugins is a question to the user (recommended: a sentence in the README, and a configuration error in
-  0.4.0); the text with which the block is handed on has the answer.
+  the full check, which began the same day on the user's word. Some sentences of the reviewer's on which plugins are known to give pytest-xdist
+  a scheduler of their own, or to take tests out late, were wrong. `blocks/c82f7fd-documents.txt` has their corrections, with `sentences.txt` and `plugins.md` in the
+  same folder; they are committed after the check. The user decided the same day that the README of 0.3.0 says that such a plugin's way to distribute the tests
+  cannot be used in a run with waves, and that a configuration error for it follows in 0.4.0.
 
 ## Next
 
-1. The full check on c82f7fd, on the PC and three boards, about 34 hours, after about two hours of preparation; the reviewer and the implementer run
-   nothing else on these machines meanwhile. Beside it the reviewer writes `blocks/c82f7fd-documents.txt`. The records are committed
-   (`docs/design/mutation-records/`). Reading them: both readers, and every entry that one test alone killed.
+1. The full check on c82f7fd, on the PC and three boards: under way since 2026-12-29 (about 34 hours, after about two hours of preparation); the reviewer
+   and the implementer run nothing else on these machines meanwhile. After it the implementer commits the records (`docs/design/mutation-records/`) and
+   then what `blocks/c82f7fd-documents.txt` asks for. Reading the records: both readers, and every entry that one test alone killed.
 2. Then main on the user's go, and 0.3.0, whose upload only the user approves.
 3. After 0.3.0: subwaves (0.4.0), decided by the user on 2026-12-22; the instruction is on the machine of the project.
