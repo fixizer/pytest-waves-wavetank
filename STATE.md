@@ -65,8 +65,11 @@ Updated on 2026-12-29.
   `reviews/2026-12-29-c82f7fd/` has the review of the three, and `blocks/c82f7fd-review.txt` what comes of it: c82f7fd is confirmed as the commit of
   the full check, which began the same day on the user's word. Some sentences of the reviewer's on which plugins are known to give pytest-xdist
   a scheduler of their own, or to take tests out late, were wrong. `blocks/c82f7fd-documents.txt` has their corrections, with `sentences.txt` and `plugins.md` in the
-  same folder; they are committed after the check. The user decided the same day that the README of 0.3.0 says that such a plugin's way to distribute the tests
-  cannot be used in a run with waves, and that a configuration error for it follows in 0.4.0.
+  same folder; they are committed after the check. Its second version, of the same evening, also puts right what the unreleased section of the changelog,
+  read against the code, had wrong or left out (`changelog.md` there), and completes the README in the same way (`readme.md`), since they become the notes and
+  the PyPI page of 0.3.0. One limit came to light with it: in a run with waves, `--sw` can leave out tests that have never run. The user decided the same day that
+  the README of 0.3.0 says that such a plugin's way to distribute the tests cannot be used in a run with waves, and that a configuration error for it
+  follows in 0.4.0.
 
 ## Next
 

@@ -61,11 +61,11 @@ OLD
 NEW
   1. If `waves` is declared, the controller installs the scheduler, unless a hook of a conftest or another plugin gives one in its place (open item 28), and sets the worker restart limit to 0.
 
-11. docs/design/pytest-waves-architecture.md: the introduction, line 3, what the document gained
+11. docs/design/pytest-waves-architecture.md: the introduction, line 3, what the document gained (changed in the second version)
 OLD
 where the whole group comes once more, and the error for a test that a worker leaves out in a run that is not stopped (§2; open items 4 and 28).
 NEW
-where the whole group comes once more, and the error for a test that a worker leaves out in a run that is not stopped (§2; open items 4 and 28). After the full check it gained that a missing verdict can also come from a scheduler given by a conftest or another plugin (§3; open item 28).
+where the whole group comes once more, and the error for a test that a worker leaves out in a run that is not stopped (§2; open items 4 and 28). After the full check it gained that a missing verdict can also come from a scheduler given by a conftest or another plugin (§3; open item 28), and that the marker of a single case comes after its function's (§2; open item 28).
 
 12. docs/design/pytest-waves-architecture.md: the introduction, line 3, what the statements that open item 28 relies on were checked against
 OLD
@@ -79,20 +79,198 @@ OLD
 NEW
 - pytest-waves distributes the tests. `--dist` and the `xdist_group` marker have no effect. Where another plugin distributes the tests to the workers in a way of its own, that has no effect either, or the run fails, as it can with `--timing-schedule`, `--timing-cpus` and `--timing-memory` of pytest-timing: leave such an option or setting out, or run with `--no-waves`.
 
-14. docs/design/pytest-waves-architecture-open-items.md: the introduction, line 3
+14. docs/design/pytest-waves-architecture-open-items.md: the introduction, line 3 (changed in the second version)
 OLD
 and that a test that a worker leaves out in a run that is not stopped is an error (items 4 and 28). The settled rules are in the architecture document and the README.
 NEW
-and that a test that a worker leaves out in a run that is not stopped is an error (items 4 and 28). With the start of the full check, the same day, the user decided what 0.3.0 does about a plugin that gives pytest-xdist a scheduler of its own: a sentence in the README, with a configuration error in 0.4.0 (item 28, with notes in items 4 and 5). The settled rules are in the architecture document and the README.
+and that a test that a worker leaves out in a run that is not stopped is an error (items 4 and 28). With the start of the full check, the same day, the user decided what 0.3.0 does about a plugin that gives pytest-xdist a scheduler of its own: a sentence in the README, with a configuration error in 0.4.0 (item 28, with notes in items 4 and 5). After that the review read the README and the unreleased section of the changelog against the code, since they become the PyPI page and the notes of 0.3.0: what the README gained is in item 28, and a limit with `--sw` in item 5. The settled rules are in the architecture document and the README.
 
-15. docs/design/pytest-waves-architecture-plan.md: line 80, at its end
+15. docs/design/pytest-waves-architecture-plan.md: line 80, at its end (changed in the second version)
 OLD
 since the sweep had noticed every entry and the check of 322bc21 had found nothing).
 NEW
-since the sweep had noticed every entry and the check of 322bc21 had found nothing). With the start of the check, the same day, the user decided that the README of 0.3.0 says that another plugin's way to distribute the tests to the workers cannot be used in a run with waves, and that a configuration error for it follows in 0.4.0 (open item 28).
+since the sweep had noticed every entry and the check of 322bc21 had found nothing). With the start of the check, the same day, the user decided that the README of 0.3.0 says that another plugin's way to distribute the tests to the workers cannot be used in a run with waves, and that a configuration error for it follows in 0.4.0 (open item 28). After that the review read the README and the unreleased section of the changelog against the code, since they become the PyPI page and the notes of 0.3.0. It completed the README (open items 5 and 28), and corrected and completed the changelog.
 
-16. CHANGELOG.md: line 17
+16. CHANGELOG.md: line 17, the end of the error for a test that a worker left out, and the same with another way to distribute the tests (changed in the second version)
 OLD
-The same error comes where a conftest gives pytest-xdist a scheduler in the place of that of pytest-waves.
+and if their directory is gone when another wave starts, with an internal error, exit code 3. The same error comes where a conftest gives pytest-xdist a scheduler in the place of that of pytest-waves. Until now such a run could pass
 NEW
-The same error comes where a conftest or a plugin distributes the tests to the workers in the place of pytest-waves, as pytest-timing does with `--timing-schedule`, `--timing-cpus` and `--timing-memory`: leave the option out, or run with `--no-waves`.
+and if their directory is gone when another wave starts, with an internal error, exit code 3, as before: let such a test or fixture remove only what it has made itself. Where a conftest or a plugin distributes the tests to the workers in the place of pytest-waves, as pytest-timing can with `--timing-schedule`, `--timing-cpus` and `--timing-memory`, each test is an error, now also the last one of each worker: leave out the hook, option or setting that does so, or run with `--no-waves`. Until now a run with such a test, fixture, conftest or plugin could pass
+
+17. CHANGELOG.md: line 17, at its end
+OLD
+and with pyfakefs where a fixture starts it and the run does not load its pytest plugin; it no longer does.
+NEW
+and with pyfakefs where a fixture starts it and the run does not load its pytest plugin; it no longer does. But such a run with pyfakefs can hang now with several workers, Python 3.15 and pytest's usual capture, with which pytest itself fails there; before, it ended with exit code 1.
+
+18. CHANGELOG.md: line 5
+OLD
+Nothing else in the reports changes: pytest-reportlog writes the attribute as well, and JUnit XML stays the same. `--no-waves` turns it off.
+NEW
+The attribute changes nothing else in the reports: pytest-reportlog writes it as well, and JUnit XML stays the same. (The skip reason of a stop does change for a named group and for a file group: next entry.) `--no-waves` turns the attribute off.
+
+19. CHANGELOG.md: line 7
+OLD
+nothing more is collected or classified than with 0.2.x, and none of these configuration errors comes up.
+NEW
+pytest-waves collects nothing itself and classifies only the selected tests, as 0.2.x does, and none of these configuration errors comes up.
+
+20. CHANGELOG.md: line 8
+OLD
+since 0.1.0: a failed wave did not block the next, and a stop crossed modules.
+NEW
+since 0.1.0: a failed wave did not block the next, and the stop of a group (0.2.0) crossed modules.
+
+21. CHANGELOG.md: line 9, its last sentence
+OLD
+Now only the last result of a test counts: a failure of an attempt that is run again, its subtests included, does not.
+NEW
+Now a failure of an attempt that the plugin reports as run again (with the outcome `rerun`), as pytest-rerunfailures does, does not count, its subtests included: only the last result of the test does.
+
+22. CHANGELOG.md: line 10
+OLD
+Now that test runs again. Where a plugin runs the whole group once more,
+NEW
+Now that test runs again. Its failed attempt still counts, also when it passes then: the rest of the group stays skipped, and its wave has failed. Where a plugin runs the whole group once more,
+
+23. CHANGELOG.md: line 11, its first sentence
+OLD
+the tests of all modules and of all other files of a wave were one group since 0.1.0: they ran one at a time,
+NEW
+the tests of all modules and of all other files of a wave, but for those in a group by class, by function or by name, were one group since 0.1.0: they ran one at a time,
+
+24. CHANGELOG.md: line 11, its last sentence
+OLD
+The groups of all other tests stay the same, except where the name of a file itself has `::`,
+NEW
+This changes no other group, except where the name of a file itself has `::`,
+
+25. CHANGELOG.md: line 14, what came before
+OLD
+its failure blocked no wave, and with pytest-xdist the run ended with an internal error (exit code 3) or left tests out without a word.
+NEW
+its failure blocked no wave and, since 0.2.0, stopped no group, and with pytest-xdist the run ended with an internal error (exit code 3) or left tests out without a word.
+
+26. CHANGELOG.md: line 14, the error
+OLD
+Now such a change ends the run with a configuration error that names the test (exit code 4), also where the run passed before; the README's section "Behavior" says when.
+NEW
+Now such a change ends the run with a configuration error (exit code 4), also with `--collect-only` and `--waves-plan`, and also where the run passed before; the README's section "Behavior" says when. The error names the test; where the hook moved tests or put one in once more, it can name another test than the one that the hook touched.
+
+27. CHANGELOG.md: line 21
+OLD
+where a conftest file below the root directory runs each test itself in a tryfirst `pytest_runtest_protocol`,
+NEW
+where a conftest file that pytest loads only while it collects, such as `tests/web/conftest.py` in a run of all tests, runs each test itself in a tryfirst `pytest_runtest_protocol`,
+
+28. CHANGELOG.md: a new entry after line 21, the last one of the unreleased section
+OLD
+Now it is not run and not reported, as any other.
+NEW
+Now it is not run and not reported, as any other.
+- Upgrading from 0.2.1 needs no change in how the settings and markers of pytest-waves are written: every form that 0.2.1 accepts is still accepted. But a run that passed with 0.2.1 can fail now. A test that had failed or had not run may have gone unnoticed, which the fixes above end. And the run can end with one of the errors above: where two files, or two selected tests in different groups or waves, have the same node id; where a hook or a plugin adds or moves tests after `pytest_collection_modifyitems`, or gives a test another node id after it and before the tests run; in a run without pytest-xdist, where a plugin runs the tests in an order of its own; and, with pytest-xdist, where a worker does not learn whether the wave of its last test runs. In some of these cases the waves and groups of the run were right nevertheless. The entries above say what to do. `--no-waves` turns pytest-waves off altogether, and these errors with it.
+
+29. docs/design/pytest-waves-architecture.md: §2, Changes after the collection, line 96
+OLD
+and pytest registers a conftest below the root directory only when it collects that directory. So these come before
+NEW
+and pytest registers a conftest that it does not load at its start only when it collects the conftest's directory. So these come before
+
+30. docs/design/pytest-waves-architecture.md: §4, line 148, in the row of the sorting
+OLD
+and so is that pytest registers a conftest below the root directory when it collects that directory,
+NEW
+and so is that pytest registers a conftest that it does not load at its start when it collects the conftest's directory,
+
+31. docs/design/pytest-waves-architecture-open-items.md: item 28, line 796, at its end
+OLD
+(item 27; tried; without pytest-waves the run ends with exit code 3).
+NEW
+(item 27; tried; without pytest-waves such a run fails as well, with exit code 1, or 3 with `-n 1`).
+
+32. README.md: Usage, line 13, the table of the settings
+OLD
+as in `waves = install web cleanup`):
+NEW
+as in `waves = install web cleanup`; in a `pyproject.toml` with `[tool.pytest.ini_options]`, put the settings into that table instead of `[tool.pytest]`, since pytest does not take both):
+
+33. README.md: Usage, line 23, the marker of a single case
+OLD
+The closest marker wins (function, then class, then module); between a class
+NEW
+The closest marker wins (function, then a single case of it, as in `pytest.param(..., marks=...)`, then class, then module); between a class
+
+34. README.md: Behavior, line 53, a test that is run again
+OLD
+- A wave fails if one of its tests fails or errors, setup and teardown included. Skips and xfails do not count.
+NEW
+- A wave fails if one of its tests fails or errors, setup and teardown included. Skips and xfails do not count, and neither does a failure after which pytest-rerunfailures runs the test again.
+
+35. README.md: Behavior, line 57, the tests of a blocked wave and `--lf`
+OLD
+Stopped tests are skipped, not failed, so `--lf` does not select them again and `--maxfail` does not count them.
+NEW
+Stopped tests, like those of a blocked wave, are skipped, not failed, so `--lf` does not select them again, even one that failed in an earlier run, and `--maxfail` does not count them.
+
+36. README.md: Behavior, line 60, the doctests of a text file
+OLD
+(`--doctest-modules`, `--doctest-glob`)
+NEW
+(`--doctest-modules`, and those in text files, as with `--doctest-glob`: a text file counts as a module)
+
+37. README.md: Behavior, line 61, `--sw`
+OLD
+A wave without selected tests counts as passed unless it is blocked.
+NEW
+A wave without selected tests counts as passed unless it is blocked. `--sw` leaves out every test that stands before the failed one in pytest's own order, also one of a later wave or group that has not run yet. So a run with it can pass although such tests have never run: run all tests afterwards.
+
+38. README.md: With pytest-xdist, line 74, the order of the tests in the workers
+OLD
+- All workers must collect the same tests, otherwise the run stops with an error.
+NEW
+- All workers must collect the same tests in the same order, otherwise the run stops with an error: sort a set before you parametrize over it.
+
+39. README.md: With pytest-xdist, a new item after line 74, the files in the temporary directory
+OLD
+Workers on other machines (`--tx`) are not supported.
+NEW
+Workers on other machines (`--tx`) are not supported.
+- The workers learn from files in the system's temporary directory which waves run. If a test or a fixture empties that directory, or removes `pytest-*` from it, the run can fail: let it remove only what it has made itself.
+
+40. README.md: With pytest-xdist, line 76, `--max-worker-restart`
+OLD
+- A worker crash ends the run. The running test
+NEW
+- A worker crash ends the run, also with `--max-worker-restart`. The running test
+
+41. README.md: What it does not do, line 92, a fixture with `params`
+OLD
+and session fixtures exist once per worker.
+NEW
+and session fixtures exist once per worker. One with `params` is set up again each time that the next test needs another parameter, which can be more often than without pytest-waves, since the tests of a group stay together.
+
+42. docs/design/pytest-waves-architecture.md: §2, Classification, line 27, the marker of a single case
+OLD
+(`Node.get_closest_marker`): between a class and its base classes pytest decides,
+NEW
+(`Node.get_closest_marker`): that of a single case, as in `pytest.param(..., marks=...)`, comes after its function's and before that of its class or module (`Function.__init__`, `_pytest/python.py:1726` in 9.2.0 and `:1648` in 9.0.0; open item 28), and between a class and its base classes pytest decides,
+
+43. docs/design/pytest-waves-architecture-open-items.md: item 5, a new point after line 78, `--sw`
+OLD
+so no option is rejected for it either (2026-12-05; item 17).
+NEW
+so no option is rejected for it either (2026-12-05; item 17).
+  * A limit of this since 0.1.0 (2026-12-29, found by the review when it read the README against the code): `--sw` leaves out what stands before the failed test in pytest's own order. It deselects those tests in `pytest_collection_modifyitems`, as passed already, and only after that pytest-waves puts the tests in order. A test of a later wave, or of a later group of the same wave, can stand before the failed test, and then it is left out though it has not run yet. With `waves = install web` and `waves_default = web`, a test in `test_api.py`, and two in `test_install.py`, which is in the wave install and whose second test fails, `pytest --sw` stops there. Once that test is repaired, the next `pytest --sw` runs it alone and passes, and the test of `test_api.py` has never run. The README says so, and to run all tests afterwards (the reviewer's proposal, of which the user was told). Whether pytest-waves is to do more, as to give `--sw` the tests in the order of the waves and groups, or to end such a run with an error, is undecided, for after 0.3.0, since it changes the code.
+
+44. docs/design/pytest-waves-architecture-open-items.md: item 28, a new point after line 804, what the README gained
+OLD
+The README and architecture §2 name both hooks since 2026-12-23.
+NEW
+The README and architecture §2 name both hooks since 2026-12-23.
+* What else the README says since 2026-12-29 (the reviewer's proposal, of which the user was told), besides the sentence on another plugin's scheduler, which the user decided (above). The README becomes the page of 0.3.0 on PyPI, so the review read it against the code. What it said of pytest-waves was right in the main case, but it left out some things that a user can meet. Nothing in the code has changed for them since 0.2.1 but in two: a failed subtest of the attempt in (2) counted there, and in (8) the last test of a worker could be lost there without a word (both above). (1) The settings go into `[tool.pytest.ini_options]` where a `pyproject.toml` has that table, since pytest does not take both. (2) A failure after which pytest-rerunfailures runs the test again does not count (above). (3) The marker of a single case comes after its function's and before that of its class or module (architecture §2, Classification). (4) The tests of a blocked wave are skipped as those of a stopped group are (item 17, decision 6), so `--lf` does not select them, and pytest takes a skipped test off its list of those that failed. (5) `--sw` (item 5). (6) A text file with doctests counts as a module (item 23, decision 1). (7) The lists of the workers have to agree in their order as well (item 2). (8) What a test or a fixture does to a run when it empties the temporary directory (above). (9) `--max-worker-restart` has no effect (item 5). (10) A fixture with `params` can be set up more often than in a plain pytest run, since pytest puts the tests in an order for it that the groups undo (concept §7.2). Left as it is: that a configuration error ends with exit code 4 is not in the README, since a plugin can make another one of it (above); and its example says of `by="module"` that it is the default, though `stop_on_failure` alone, without `by=`, is a configuration error, which names the right form.
+
+45. README.md: Behavior, line 56, what does not count for the stop of a group
+OLD
+the reason names the test that failed. Skips and xfails do not count. The other groups go on,
+NEW
+the reason names the test that failed. What does not count for the wave does not count here either. The other groups go on,
