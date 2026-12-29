@@ -5,7 +5,7 @@ Updated on 2026-12-29.
 
 ## pytest-waves
 
-* `stage-8-whole-group-selection` is at 38159c5 (pushed on 2026-12-29; CI 52352123734, 10 of 10 jobs), `main` at 903aef4. The latest release is 0.2.1.
+* `stage-8-whole-group-selection` is at c82f7fd (pushed on 2026-12-29; CI 52469077773, 10 of 10 jobs), `main` at 903aef4. The latest release is 0.2.1.
 * The full mutation check of 322bc21 passed on 2026-12-23 (326 killed). Its verdicts hold for that commit alone: `src/` has changed
   since.
 * Since 2026-12-24 the work runs in WSL2 on a PC with 32 processors (before: a board with 8).
@@ -60,12 +60,18 @@ Updated on 2026-12-29.
   comes once more with the failed test: that the failed test runs then (2.1 of the block) is the reviewer's choice, of which the user is told with the
   block. On the same day the user gave the word for the full check: it starts once the review has
   confirmed the last commit of this round. For the user's word remain `main`, the version and the release.
+* The implementer took that block in with a4bf01f, added d5ae790 (seven rules of a4bf01f that no test looked at, found by a reader and a script of its own) and
+  wrote the record of the round with c82f7fd, after the trials on the PC and on the four machines (2,450 tests, 1,287 entries, 184 parts).
+  `reviews/2026-12-29-c82f7fd/` has the review of the three, and `blocks/c82f7fd-review.txt` what comes of it: c82f7fd is confirmed as the commit of
+  the full check, which starts when the user hands that block on. Some sentences of the reviewer's on which plugins are known to give pytest-xdist
+  a scheduler of their own, or to take tests out late, were wrong. Their corrections follow in `blocks/c82f7fd-documents.txt` while the check runs, and are
+  committed after it. What 0.3.0 says of such plugins is a question to the user (recommended: a sentence in the README, and a configuration error in
+  0.4.0); the text with which the block is handed on has the answer.
 
 ## Next
 
-1. The implementer takes in `blocks/38159c5-review.txt` in one commit and goes on with 3.4 of `blocks/bb9cd80-after-handover-2.txt`: the trials
-   on the PC and on the four machines, the commit of the documents and the report of the round. Then the review of these, with CI on Windows.
-2. The full check on the commit that this review confirms (the user's go is of 2026-12-29); its records are committed (`docs/design/mutation-records/`).
-   Reading it: both readers, and every entry that one test alone killed.
-3. Then main on the user's go, and 0.3.0, whose upload only the user approves.
-4. After 0.3.0: subwaves (0.4.0), decided by the user on 2026-12-22; the instruction is on the machine of the project.
+1. The full check on c82f7fd, on the PC and three boards, about 34 hours, after about two hours of preparation; the reviewer and the implementer run
+   nothing else on these machines meanwhile. Beside it the reviewer writes `blocks/c82f7fd-documents.txt`. The records are committed
+   (`docs/design/mutation-records/`). Reading them: both readers, and every entry that one test alone killed.
+2. Then main on the user's go, and 0.3.0, whose upload only the user approves.
+3. After 0.3.0: subwaves (0.4.0), decided by the user on 2026-12-22; the instruction is on the machine of the project.
