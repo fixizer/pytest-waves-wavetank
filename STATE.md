@@ -70,13 +70,18 @@ Updated on 2026-12-29.
   the PyPI page of 0.3.0. One limit came to light with it: in a run with waves, `--sw` can leave out tests that have never run. The user decided the same day that
   the README of 0.3.0 says that such a plugin's way to distribute the tests cannot be used in a run with waves, and that a configuration error for it
   follows in 0.4.0.
+* On 2026-12-30 part 57 of that check hung on the PC, at entry 396, "a collector that reported collected again for the check", and took all of its
+  memory. The implementer ended the part by the procedure, and the check goes on without the entry. The code is not at fault: the entry, which is older
+  than two loops of this round, takes the end from them. The user decided the same day that its text changes once the check is over, and that it then
+  runs alone with all tests on that commit. The check is closed by hand then: `blocks/c82f7fd-entry-396.txt`.
 
 ## Next
 
 1. The full check on c82f7fd, on the PC and three boards: under way since 2026-12-29 (about 34 hours, after about two hours of preparation); the reviewer
-   and the implementer run nothing else on these machines meanwhile. After it, when it has passed, the implementer commits the records
+   and the implementer run nothing else on these machines meanwhile. After it the implementer changes entry 396
+   and runs it (`blocks/c82f7fd-entry-396.txt`). When the check has passed with that, it commits the records
    (`docs/design/mutation-records/`), then what `blocks/c82f7fd-documents.txt` asks for, and then the commit that prepares 0.3.0
    (`blocks/release-0.3.0-prepare.txt`), on a branch of its own. The user gave the word for that commit and its push on 2026-12-29.
-   The reviewer reads the records (both readers, and every entry that one test alone killed) and the three commits together.
+   The reviewer reads the records (both readers, and every entry that one test alone killed) and the four commits together.
 2. Then `main`, the tag and the upload of 0.3.0, for which there is no word yet: the user is asked after that review, and only the user approves the upload.
 3. After 0.3.0: subwaves (0.4.0), decided by the user on 2026-12-22; the instruction is on the machine of the project.
