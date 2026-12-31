@@ -1,0 +1,117 @@
+
+=== 0218: 11 failed, 11 read, {'internal error': 10, 'assertion': 1}
+   1 x test_test_that_comes_later_is_not_taken_for_one_that_is_gone
+        AssertionError: {'test_a.py::test_a1': 'passed', 'test_a.py::test_a2': 'passed', 'test_b.py::test_b1': 'passed', 'test_b.py::test_b2': 'passed', ...}
+
+=== 0415: 16 failed, 16 read, {'internal error': 10, 'assertion': 6}
+   2 x test_module_in_another_file_to_which_a_hook_gives_another_node_id_later
+        AssertionError: ERROR: group 'checks.py@web' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out checks.py::test_2: select the whole group, as with: pytest all.suite, which runs the other
+   2 x test_test_to_which_a_hook_gives_another_name_is_one_test
+        AssertionError: (<ExitCode.USAGE_ERROR: 4>, ["ERROR: group 'test_m.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_m.py::test_b[\\xe9]: select the whole group, as with: pytes
+   2 x test_every_copy_that_a_hook_makes_of_a_test_or_of_a_class_counts
+        AssertionError: (<ExitCode.USAGE_ERROR: 4>, ["ERROR: group 'test_m.py' of wave 'main' allows no partial selection (no_partial_selectio...ut the run leaves out test_m.py::test_a, test_m.py::TestK::test_1: select the whole group, as
+
+=== 0430: 414 failed, 414 read, {'internal error': 288, 'assertion': 126}
+   4 x test_error_names_the_directory_in_whose_report_a_hook_gives_a_test_with_a_path_of_its_own
+        AssertionError: ERROR: group 'smoke/test_checks.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out smoke/test_checks.py::row: select the whole group, as with: pytest smoke/test_check
+   2 x test_error_names_the_directory_in_whose_report_a_hook_gives_a_class_of_a_module_there_with_a_path_of_its_own
+        AssertionError: (<ExitCode.OK: 0>, [])
+   2 x test_error_names_the_directory_in_whose_report_a_hook_gives_a_test_of_a_module_in_a_file_of_a_plugin
+        AssertionError: ERROR: group 'checks.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out checks.py::test_2: select the whole group, as with: pytest all.suite::checks.py
+   6 x test_test_that_a_hook_gives_beside_the_class_around_its_own
+        AssertionError: ERROR: group 'test_m.py::TestK::TestInner' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_m.py::TestK::TestInner::test_1: select the whole group, as with: pytest
+   2 x test_error_gives_the_path_alone_for_a_class_that_the_report_of_the_one_around_it_does_not_list
+        AssertionError: ERROR: group 'test_m.py::TestK::Inner' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_m.py::TestK::Inner::test_2: select the whole group, as with: pytest test_m.
+   2 x test_collector_of_a_class_that_a_hook_gives_beside_it
+        AssertionError: ERROR: group 'test_m.py::TestK' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_m.py::TestK::block::works: select the whole group, as with: pytest test_m.py::Test
+   ... and 24 more tests
+
+=== 0626: 165 failed, 165 read, {'internal error': 12, 'assertion': 153}
+   4 x test_error_names_the_module_that_a_plugin_makes_in_a_file_of_its_own_not_a_block_in_it
+        AssertionError: ERROR: group 'document:first' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out document:first::it_works: select the whole group, as with: pytest test_x.doc, which runs 
+   2 x test_collector_with_no_file_above_it_is_collected_for_the_check_of_a_module_in_it
+        AssertionError: (<ExitCode.OK: 0>, [])
+   2 x test_file_that_two_classes_with_no_file_above_them_collect_is_one_in_each
+        AssertionError: (<ExitCode.OK: 0>, [])
+   4 x test_error_says_how_to_run_a_module_that_a_plugin_makes_in_a_file_of_its_own
+        AssertionError: ERROR: group 'test_x.doc::chapter::first' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_x.doc::chapter::first::test_2: select the whole group, as with: pytest t
+   2 x test_error_says_how_to_run_a_class_of_a_module_that_a_plugin_makes_in_a_file_of_its_own
+        AssertionError: ERROR: group 'document:first::TestK' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out document:first::TestK::test_2: select the whole group, as with: pytest test_x.doc,
+   2 x test_error_names_the_file_around_a_module_to_which_a_plugin_gives_another_path
+        AssertionError: ERROR: group 'test_x.doc::chapter::first' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_x.doc::chapter::first::test_2: select the whole group, as with: pytest t
+   ... and 47 more tests
+
+=== 0630: 64 failed, 64 read, {'internal error': 64}
+
+=== 0632: 30 failed, 30 read, {'internal error': 6, 'assertion': 24}
+   16 x test_error_names_the_directory_around_all_in_whose_reports_a_hook_gives_a_file
+        AssertionError: ERROR: group 'backends/shared/test_checks.py::TestK' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out backends/shared/test_checks.py::TestK::test_2: select the whole gr
+   2 x test_error_names_the_directory_around_all_where_a_hook_gives_a_test_of_the_module_in_a_file_as_well
+        AssertionError: ERROR: group 'checks.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out checks.py::test_2: select the whole group, as with: pytest checks.py
+   2 x test_error_names_the_directory_around_all_in_one_whose_path_pytest_takes_as_no_argument
+        AssertionError: (<ExitCode.OK: 0>, [])
+   2 x test_what_a_hook_gives_of_a_module_in_the_report_of_another_directory_is_not_all_of_it
+        AssertionError: (<ExitCode.OK: 0>, [])
+   2 x test_directory_that_the_session_collected_for_a_file_with_other_objects_of_its_tests_does_not_count
+        AssertionError: (<ExitCode.USAGE_ERROR: 4>, ["ERROR: group 'cases/test_m.py' of wave 'main' allows no partial selection (no_partial_se...leaves out cases/test_m.py::test_1, cases/test_m.py::test_2: select the whole group, as with:
+
+=== 0885: 65 failed, 65 read, {'internal error': 54, 'assertion': 11}
+   2 x test_configuration_error_for_tests_of_a_group_that_disagree_says_the_kind_of_a_file_or_named_group
+        assert ['ERROR: test... agree on it'] == ['ERROR: test... agree on it']
+   1 x test_worker_crash_in_a_file_group_after_the_module_of_its_path_stopped_fails_the_test_it_was_running
+        AssertionError: assert <ExitCode.USAGE_ERROR: 4> == <ExitCode.TESTS_FAILED: 1>
+   4 x test_module_that_stops_on_failure_beside_the_check_of_a_plugin_is_no_error
+        AssertionError: assert <ExitCode.USAGE_ERROR: 4> == <ExitCode.TESTS_FAILED: 1>
+   4 x test_test_that_answers_getparent_itself_is_in_the_file_group_of_its_file
+        AssertionError: assert {} == {'guide.rst::...'passed', ...}
+
+=== 0886: 93 failed, 93 read, {'internal error': 46, 'assertion': 47}
+   2 x test_configuration_error_for_tests_of_a_group_that_disagree_says_the_kind_of_a_file_or_named_group
+        assert ['ERROR: test... agree on it'] == ['ERROR: test... agree on it']
+   1 x test_worker_crash_in_a_file_group_after_the_module_of_its_path_stopped_fails_the_test_it_was_running
+        AssertionError: assert <ExitCode.USAGE_ERROR: 4> == <ExitCode.TESTS_FAILED: 1>
+   4 x test_module_that_stops_on_failure_beside_the_check_of_a_plugin_is_no_error
+        AssertionError: assert <ExitCode.USAGE_ERROR: 4> == <ExitCode.TESTS_FAILED: 1>
+   4 x test_test_that_answers_getparent_itself_is_in_the_file_group_of_its_file
+        AssertionError: assert {} == {'guide.rst::...'passed', ...}
+   8 x test_error_says_how_to_run_a_module_that_a_plugin_makes_in_a_file_of_its_own
+        AssertionError: (<ExitCode.OK: 0>, [])
+   2 x test_error_gives_the_path_alone_for_a_module_whose_node_id_another_has
+        AssertionError: (<ExitCode.OK: 0>, [])
+   ... and 10 more tests
+
+=== 0905: 6 failed, 6 read, {'internal error': 4, 'assertion': 2}
+   2 x test_file_that_a_plugin_collects_in_another_is_a_group_of_its_own
+        AssertionError: ('sub/first.cases::three', 'setup')
+
+=== 1020: 128 failed, 128 read, {'internal error': 70, 'assertion': 58}
+   2 x test_error_names_the_file_of_a_test_that_a_hook_gives_in_a_file_of_the_directory_above_it
+        AssertionError: ERROR: group 'sub/test_checks.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out sub/test_checks.py::test_2: select the whole group, as with: pytest ., which runs the
+   2 x test_error_names_the_file_of_a_module_of_which_a_hook_gives_a_class_in_another_directory
+        AssertionError: ERROR: group 'checks.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out checks.py::test_f: select the whole group, as with: pytest sqlite, which runs the other tests 
+   32 x test_what_stands_in_place_of_a_module_that_the_session_collected_says_which_tests_it_has
+        AssertionError: (<ExitCode.USAGE_ERROR: 4>, ["ERROR: group 'test_m.py::TestK' of wave 'main' allows no partial selection (no_partial_s...est_m.py::TestK::test_3: select the whole group, as with: pytest test_m.py, which runs the ot
+   2 x test_module_that_a_hook_has_the_session_collect_at_the_end_does_not_count_where_no_test_of_it_is_in_the_run
+        AssertionError: (<ExitCode.USAGE_ERROR: 4>, ["ERROR: group 'test_m.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out test_m.py::test_1, test_m.py::test_2: select the whole group, as
+   6 x test_what_a_hook_gives_of_a_module_in_the_report_of_another_directory_is_not_all_of_it
+        AssertionError: ERROR: group 'checks.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out checks.py::test_2: select the whole group, as with: pytest sub, which runs the other tests the
+   4 x test_tests_of_a_module_that_the_session_collected_for_another_directory_are_a_part_of_it
+        AssertionError: (<ExitCode.USAGE_ERROR: 4>, ["ERROR: group 'all/test_checks.py' of wave 'main' allows no partial selection (no_partial... out all/test_checks.py::test_2: select the whole group, as with: pytest ., which runs the ot
+   ... and 2 more tests
+
+=== 1082: 12 failed, 12 read, {'internal error': 4, 'assertion': 8}
+   2 x test_directory_that_a_plugin_collects_as_a_file_is_a_file_for_what_a_hook_gives_of_it_in_another
+        AssertionError: ERROR: group 'inner::Suite' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out inner::Suite::test_1, inner::Suite::test_2: select the whole group, as with: pytest ., whic
+   4 x test_error_names_a_directory_that_a_plugin_collects_as_a_file
+        AssertionError: ERROR: group 'scenario' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out scenario::test_2: select the whole group, as with: pytest ., which runs the other tests there a
+   2 x test_error_names_the_directory_that_a_plugin_collects_as_a_file_for_a_module_in_it
+        AssertionError: ERROR: group 'scenario/test_s.py' of wave 'main' allows no partial selection (no_partial_selection=True), but the run leaves out scenario/test_s.py::test_2: select the whole group, as with: pytest scenario/test_s.p
+
+=== 1264: 15 failed, 15 read, {'internal error': 14, 'assertion': 1}
+   1 x test_failure_of_another_test_during_an_attempt_that_is_run_again_stays
+        assert {} == {'test_b.py::...e 'a' failed"}
+
+=== 630 once more, in a form that finds the collector around the test all the same and so breaks the rule with fewer crashes (only the tests that failed above)
+=== 0630: 38 failed, 38 read, {'assertion': 2, 'internal error': 36}
+   2 x test_class_that_a_plugin_makes_with_no_file_above_it_in_two_objects_of_its_directory_is_one_class
+        AssertionError: (<ExitCode.USAGE_ERROR: 4>, ["ERROR: group 'pkg::Suite' of wave 'main' allows no partial selection (no_partial_selecti...e::test_1, pkg::Suite::test_2: select the whole group, as with: pytest pkg, which runs the ot

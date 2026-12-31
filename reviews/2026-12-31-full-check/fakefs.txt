@@ -1,0 +1,36 @@
+3.15 one process  usual capture  pytest alone  exit 1  1 warning, 2 errors in 0.29s  
+3.15 one process  usual capture  0.2.1         exit 1  2 errors in 0.30s  
+3.15 one process  usual capture  92abc7f       exit 1  2 errors in 0.29s  
+3.15 -n 1         usual capture  pytest alone  exit 3  2 warnings, 2 errors in 0.54s  INTERNALERROR> AssertionError: ('test_a.py::test_2', <WorkerController gw0>)
+3.15 -n 1         usual capture  0.2.1         exit 3  2 errors in 0.54s  INTERNALERROR> RuntimeError: Unexpectedly no active workers available
+3.15 -n 1         usual capture  92abc7f       exit 3  2 errors in 0.59s  INTERNALERROR> RuntimeError: Unexpectedly no active workers available
+3.15 -n 2         usual capture  pytest alone  exit 1  1 passed, 3 warnings, 2 errors in 0.55s  ERROR test_a.py::test_2 - OSError: [Errno 9] Bad file descriptor: '7'
+3.15 -n 2         usual capture  0.2.1         exit 1  1 skipped, 2 errors in 0.63s  ERROR test_a.py::test_1 - OSError: [Errno 9] Bad file descriptor: '7'
+3.15 -n 2         usual capture  92abc7f       exit HANGS (40 s)  ?  
+3.15 one process  -s             pytest alone  exit 3  1 passed, 1 warning in 0.08s  INTERNALERROR> ValueError: '$SP/fakefs/r-45pgzvmg/p' is not in 
+3.15 one process  -s             0.2.1         exit 3  1 passed in 0.08s  INTERNALERROR> ValueError: '$SP/fakefs/r-9_cwu3yq/p' is not in 
+3.15 one process  -s             92abc7f       exit 3  1 passed in 0.08s  INTERNALERROR> ValueError: '$SP/fakefs/r-k0bcht1j/p' is not in 
+3.15 -n 1         -s             pytest alone  exit 3  1 passed, 2 warnings in 0.31s  INTERNALERROR> RuntimeError: Unexpectedly no active workers available
+3.15 -n 1         -s             0.2.1         exit 3  1 passed in 0.32s  INTERNALERROR> RuntimeError: Unexpectedly no active workers available
+3.15 -n 1         -s             92abc7f       exit 3  1 passed in 0.34s  INTERNALERROR> RuntimeError: Unexpectedly no active workers available
+3.15 -n 2         -s             pytest alone  exit 1  1 failed, 2 passed, 3 warnings in 0.43s  
+3.15 -n 2         -s             0.2.1         exit 0  2 passed in 0.37s  
+3.15 -n 2         -s             92abc7f       exit 3  1 passed in 0.38s  INTERNALERROR> KeyError: <WorkerController gw0>
+3.11 one process  usual capture  pytest alone  exit 1  1 passed, 1 warning, 3 errors in 0.56s  ERROR test_a.py::test_2 - OSError: [Errno 9] Bad file descriptor: '5'
+3.11 one process  usual capture  0.2.1         exit 1  1 skipped, 3 errors in 0.56s  ERROR test_a.py::test_2 - OSError: [Errno 9] Bad file descriptor: '5'
+3.11 one process  usual capture  92abc7f       exit 1  1 skipped, 3 errors in 0.54s  ERROR test_a.py::test_2 - OSError: [Errno 9] Bad file descriptor: '5'
+3.11 -n 1         usual capture  pytest alone  exit 1  1 passed, 2 warnings, 3 errors in 0.74s  ERROR test_a.py::test_2 - OSError: [Errno 9] Bad file descriptor: '7'
+3.11 -n 1         usual capture  0.2.1         exit 1  1 skipped, 3 errors in 0.78s  ERROR test_a.py::test_2 - OSError: [Errno 9] Bad file descriptor: '7'
+3.11 -n 1         usual capture  92abc7f       exit 1  1 skipped, 3 errors in 0.76s  ERROR test_a.py::test_2 - OSError: [Errno 9] Bad file descriptor: '7'
+3.11 -n 2         usual capture  pytest alone  exit 1  1 passed, 3 warnings, 2 errors in 0.57s  ERROR test_a.py::test_1 - OSError: [Errno 9] Bad file descriptor: '7'
+3.11 -n 2         usual capture  0.2.1         exit 1  1 skipped, 2 errors in 0.70s  ERROR test_a.py::test_1 - OSError: [Errno 9] Bad file descriptor: '7'
+3.11 -n 2         usual capture  92abc7f       exit 1  1 skipped, 3 errors in 0.81s  ERROR test_a.py::test_2 - OSError: [Errno 9] Bad file descriptor: '7'
+3.11 one process  -s             pytest alone  exit 1  1 failed, 2 passed, 1 warning in 0.20s  
+3.11 one process  -s             0.2.1         exit 1  1 failed, 1 passed, 1 skipped in 0.21s  
+3.11 one process  -s             92abc7f       exit 1  1 failed, 1 passed, 1 skipped in 0.20s  
+3.11 -n 1         -s             pytest alone  exit 1  1 failed, 2 passed, 2 warnings in 0.40s  
+3.11 -n 1         -s             0.2.1         exit 1  1 passed, 1 skipped, 1 error in 0.27s  ERROR test_a.py::test_2 - Failed: wave 'setup' has no verdict, so the test wa...
+3.11 -n 1         -s             92abc7f       exit 1  1 failed, 1 passed, 1 skipped in 0.41s  
+3.11 -n 2         -s             pytest alone  exit 1  1 failed, 2 passed, 3 warnings in 0.43s  
+3.11 -n 2         -s             0.2.1         exit 0  2 passed in 0.33s  
+3.11 -n 2         -s             92abc7f       exit 1  1 failed, 1 passed, 1 skipped in 0.42s  

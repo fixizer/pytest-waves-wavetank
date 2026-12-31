@@ -1,0 +1,6 @@
+1284 entries; 4050 failures read of 4051 ; not all read: [(686, 1, 2)]
+failures: {'assertion': 3741, 'internal error': 309}
+ 1160 ('assertion',)
+   84 ('internal error',)
+   40 ('assertion', 'internal error')
+84 entries without a plain assertion among the listed failures

@@ -1,0 +1,59 @@
+1287 entries in the list; 189 runs of a part or by name, 1293 lines of entries
+verdicts: {('3.9.0', 'by name', 'killed'): 7, ('3.9.0', 'in a part', 'killed'): 1284, ('3.8.0', 'by name', 'killed'): 2}
+entries once in the parts: 1284 of 1287
+pc: 121 runs, 829 entries, 2026-12-29T10:21:19Z to 2026-12-30T23:03:27Z, 36.70 h; control 122 to 148 s; an entry 121 to 655 s, half of them below 127; load at most 14.68, waited at most 1.0 s, memory at least 58691 MB, /tmp at least 30111 MB, gap at most 15.1 s
+board-1: 23 runs, 155 entries, 2026-12-29T10:21:23Z to 2026-12-30T20:36:06Z, 34.25 h; control 667 to 677 s; an entry 666 to 1600 s, half of them below 675; load at most 7.57, waited at most 10.3 s, memory at least 12987 MB, /tmp at least 6984 MB, gap at most 15.1 s
+board-2: 23 runs, 155 entries, 2026-12-29T10:21:24Z to 2026-12-30T20:37:10Z, 34.26 h; control 668 to 672 s; an entry 668 to 3836 s, half of them below 672; load at most 7.35, waited at most 9.0 s, memory at least 14281 MB, /tmp at least 7565 MB, gap at most 15.1 s
+board-3: 22 runs, 154 entries, 2026-12-29T10:21:25Z to 2026-12-30T20:30:26Z, 34.15 h; control 665 to 669 s; an entry 661 to 3827 s, half of them below 668; load at most 7.61, waited at most 8.9 s, memory at least 14179 MB, /tmp at least 7494 MB, gap at most 15.1 s
+entries by the number of failing tests, 1 to 10: [142, 306, 43, 154, 21, 89, 18, 55, 12, 38] ; more than a tenth of the tests: 23
+lines 'not again': 0
+
+deviations: 39
+  1 x line 228 is a line of another kind
+      MACHINES/check/gathered/pc/part-057-of-184.txt: 2026-12-29T23:57:47Z cut off by signal 15
+  1 x the order of the lines
+      pc/part-057-of-184.txt: ['head', 'state', 'command', 'other', 'state']
+  1 x the states
+      pc/part-057-of-184.txt: ['state before', 'state after the part was cut off']
+  1 x state after the part was cut off: directories of a check in the temporary directory:
+      pc/part-057-of-184.txt:  /tmp/tmpygimfeqd
+  1 x the states differ in out-of-memory kills (oom_kill in /proc/vmstat):
+      pc/part-057-of-184.txt: (' 0', ' 2')
+  1 x the states differ in directories of a check in the temporary directory:
+      pc/part-057-of-184.txt: (' none', ' /tmp/tmpygimfeqd')
+  1 x the exit code
+      pc/part-057-of-184.txt: []
+  1 x the entries are not those of the part
+      pc/part-057-of-184.txt: 4 of 7
+  1 x the tally
+      pc/part-057-of-184.txt: (None, {'killed': 4})
+  1 x the out-of-memory kills of the samples
+      pc/part-057-of-184.txt: ['0', '1', '2']
+  1 x entries that the parts do not hold exactly once
+      all: 3
+  1 x 194 s between two runs
+      pc: ('pc/part-057-of-184.txt', 'pc/part-058-of-184.txt')
+  9 x more than twice as long as the shortest control
+      pc/by-name-1.txt: ('tests handed out before every worker has sent its test list', 332, 122, 74)
+      pc/by-name-1.txt: ('first wave without tests not passed when the tests are handed out, so that no wave after it starts', 292, 122, 7)
+      pc/by-name-1.txt: ('worker parks on the most distant wave, not the nearest', 655, 122, 25)
+      pc/part-104-of-184.txt: ('scheduler expects one worker less than there are', 274, 122, 72)
+      pc/part-109-of-184.txt: ('tests handed out before every worker has sent its test list', 298, 122, 82)
+      pc/part-111-of-184.txt: ('first wave without tests not passed when the tests are handed out, so that no wave after it starts', 290, 122, 7)
+      pc/part-112-of-184.txt: ('worker parks on the most distant wave, not the nearest', 655, 122, 25)
+      board-2/by-name-1.txt: ('run taken for one that ends as soon as one worker is shutting down', 3836, 668, 129)
+      board-3/part-115-of-184.txt: ('run taken for one that ends as soon as one worker is shutting down', 3827, 665, 129)
+  18 x more than twice as long as the shortest control (more than a tenth of the tests fail, or 'not again')
+      pc/part-019-of-184.txt: ('changes after the collection: the tests compared where nothing is classified, in a run that is left alone and in the controller, so that the run ends with an internal error (open item 28)', 440, 122, 1151)
+      pc/part-100-of-184.txt: ('collection errors: the run stops when collection has none (the condition on session.testsfailed dropped)', 480, 122, 813)
+      pc/part-102-of-184.txt: ('worker keeps the configuration error to itself', 357, 122, 668)
+      pc/part-102-of-184.txt: ('worker does not put its classification into the channel', 420, 122, 813)
+      pc/part-103-of-184.txt: ('every worker gets a channel of its own', 445, 122, 750)
+      pc/part-104-of-184.txt: ('scheduler not installed', 440, 122, 819)
+      pc/part-104-of-184.txt: ('scheduler does not get the classification', 420, 122, 813)
+      pc/part-112-of-184.txt: ('no verdict for the first wave', 407, 122, 784)
+      pc/part-119-of-184.txt: ('configuration error of a worker read as nothing', 356, 122, 670)
+      pc/part-135-of-184.txt: ('whole-group selection: a group that allows no partial selection kept nowhere', 316, 122, 953)
+      pc/part-135-of-184.txt: ('whole-group selection: a partial selection accepted', 316, 122, 951)
+      pc/part-135-of-184.txt: ('whole-group selection: the group of a test that is not selected taken by its key without its kind', 259, 122, 516)
+      ... and 6 more

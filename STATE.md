@@ -1,16 +1,18 @@
 # State
 
 Where the reviewer's work stands, for whoever takes it up next. Dates are those of the machine (KST).
-Updated on 2026-12-29.
+Updated on 2026-12-31.
 
 ## pytest-waves
 
-* `stage-8-whole-group-selection` is at c82f7fd (pushed on 2026-12-29; CI 52469077773, 10 of 10 jobs), `main` at 903aef4. The latest release is 0.2.1.
+* The latest release is 0.3.0, of 2026-12-31 (UTC): the tag `v0.3.0` on 8655840, PyPI, and the GitHub release. `main` is at 41d5d18, which records it.
+* The full mutation check of stage 8 has passed for b61c510 (2026-12-29 to 2026-12-31: 1,287 entries on the PC and three boards), and its verdicts hold for
+  8655840. Its records are in the project, `docs/design/mutation-records/stage-8/`.
 * The full mutation check of 322bc21 passed on 2026-12-23 (326 killed). Its verdicts hold for that commit alone: `src/` has changed
   since.
 * Since 2026-12-24 the work runs in WSL2 on a PC with 32 processors (before: a board with 8).
 
-## The round in progress
+## The round that led to 0.3.0
 
 * `reviews/2026-12-23-full-check/`: the check read; 55 gaps of the tests; four bugs of the unchanged code.
 * `blocks/322bc21-after-check.txt` asks the implementer for one round: the bugs, tests and entries for all gaps, a
@@ -74,14 +76,19 @@ Updated on 2026-12-29.
   memory. The implementer ended the part by the procedure, and the check goes on without the entry. The code is not at fault: the entry, which is older
   than two loops of this round, takes the end from them. The user decided the same day that its text changes once the check is over, and that it then
   runs alone with all tests on that commit. The check is closed by hand then: `blocks/c82f7fd-entry-396.txt`.
+* The check ended on 2026-12-31 with 1,286 of 1,287 entries killed on c82f7fd, and entry 396 was killed with its new text on b61c510. The implementer
+  committed the records (f719c97), what `blocks/c82f7fd-documents.txt` asks for (92abc7f) and the preparation of 0.3.0 (8655840).
+  `reviews/2026-12-31-full-check/` has the review of the records and of the four commits: nothing to change.
+* The user gave the word for the release on 2026-12-31 at 09:39 and approved the upload themselves. `blocks/release-0.3.0-publish.txt` had the steps, and
+  `reviews/2026-12-31-full-check/` has what the review saw of each. The implementer recorded it with a6d2a10 and 41d5d18.
 
 ## Next
 
-1. The full check on c82f7fd, on the PC and three boards: under way since 2026-12-29 (about 34 hours, after about two hours of preparation); the reviewer
-   and the implementer run nothing else on these machines meanwhile. After it the implementer changes entry 396
-   and runs it (`blocks/c82f7fd-entry-396.txt`). When the check has passed with that, it commits the records
-   (`docs/design/mutation-records/`), then what `blocks/c82f7fd-documents.txt` asks for, and then the commit that prepares 0.3.0
-   (`blocks/release-0.3.0-prepare.txt`), on a branch of its own. The user gave the word for that commit and its push on 2026-12-29.
-   The reviewer reads the records (both readers, and every entry that one test alone killed) and the four commits together.
-2. Then `main`, the tag and the upload of 0.3.0, for which there is no word yet: the user is asked after that review, and only the user approves the upload.
-3. After 0.3.0: subwaves (0.4.0), decided by the user on 2026-12-22; the instruction is on the machine of the project.
+1. 0.4.0, on the user's word: subwaves, decided by the user on 2026-12-22, and a configuration error where a plugin gives pytest-xdist a scheduler of its
+   own in a run with waves, decided on 2026-12-29. The documents come first. A draft of the block is on the machine of the project; it was tried with
+   prototypes on 8655840 and has not been audited.
+2. For the user to decide with it: whether pytest-waves does more about `--sw`, which can leave out tests that have never run (item 5 of the open items);
+   and whether steps 2 and 3 of "To publish a release" in CLAUDE.md name the two steps that a6d2a10 put into section 6 of the plan, with a script for the
+   comparison of the files in the project.
+3. With the first commit that changes the tests: the time limit of the tests has to ring again until the run has ended (what let entry 396 hang), and the
+   sentences that the README got on 2026-12-29 get tests.
