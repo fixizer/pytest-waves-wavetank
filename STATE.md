@@ -80,7 +80,8 @@ Updated on 2026-12-31.
   committed the records (f719c97), what `blocks/c82f7fd-documents.txt` asks for (92abc7f) and the preparation of 0.3.0 (8655840).
   `reviews/2026-12-31-full-check/` has the review of the records and of the four commits: nothing to change.
 * The user gave the word for the release on 2026-12-31 at 09:39 and approved the upload themselves. `blocks/release-0.3.0-publish.txt` had the steps, and
-  `reviews/2026-12-31-full-check/` has what the review saw of each. The implementer recorded it with a6d2a10 and 41d5d18.
+  `reviews/2026-12-31-full-check/` has what the review saw of each. The implementer recorded it with a6d2a10 and 41d5d18;
+  `worker-reports/worker-report-41d5d18.md` is its final report.
 
 ## Next
 
