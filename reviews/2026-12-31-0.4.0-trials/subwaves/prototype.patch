@@ -1,0 +1,321 @@
+diff --git a/src/pytest_waves/channel.py b/src/pytest_waves/channel.py
+index 7f1fa3f..9b523cb 100644
+--- a/src/pytest_waves/channel.py
++++ b/src/pytest_waves/channel.py
+@@ -77,6 +77,7 @@ class Channel:
+             "continue_on_failure": sorted(classification.continue_on_failure),
+             "groups": classification.groups,
+             "stops": sorted(classification.stops),
++            "parents": classification.parents,  # PROTOTYPE (subwaves)
+         }
+         self._write(self._classification(worker), value)
+ 
+@@ -99,7 +100,9 @@ class Channel:
+             raise pytest.UsageError(value["error"])
+         groups = {nodeid: Group(*group) for nodeid, group in value["groups"].items()}
+         stops = frozenset(Group(*group) for group in value["stops"])
+-        return Classification(tuple(value["waves"]), frozenset(value["continue_on_failure"]), groups, stops)
++        return Classification(
++            tuple(value["waves"]), frozenset(value["continue_on_failure"]), groups, stops, frozenset(), value["parents"]
++        )
+ 
+     def write_verdict(self, wave: int, blocked_by: str | None) -> None:
+         """Put the verdict for ``wave`` into the channel.
+diff --git a/src/pytest_waves/classify.py b/src/pytest_waves/classify.py
+index 2dd4da4..0e09790 100644
+--- a/src/pytest_waves/classify.py
++++ b/src/pytest_waves/classify.py
+@@ -9,6 +9,7 @@ docs/design/pytest-waves-architecture.md).
+ from __future__ import annotations
+ 
+ import os
++import re
+ from collections import Counter
+ from collections.abc import Callable, Iterable, Sequence
+ from pathlib import Path
+@@ -26,6 +27,76 @@ pytest = SimpleNamespace(**{name: getattr(pytest, name) for name in pytest.__all
+ _KEYWORD = "no_partial_selection"
+ 
+ 
++def declare(pieces: Sequence[str]) -> tuple[tuple[str, ...], dict[str, str]]:
++    """PROTOTYPE (structured declaration, braces): read the waves setting.
++
++    An entry is the name of a wave, or a wave with its subwaves in run order,
++    ``"web/{login, pages, logout}"``, which stands for web/login, web/pages and
++    web/logout, as in a shell.  Returns the waves and subwaves that hold tests,
++    in run order, and for each subwave its wave.
++
++    In a TOML file an entry is one string.  In an ini file pytest splits the
++    value at white space, so the pieces of an entry are put together again: a
++    piece with an open brace goes on until the brace is closed.
++    """
++    entries: list[str] = []
++    for piece in pieces:
++        if entries and entries[-1].count("{") > entries[-1].count("}"):
++            entries[-1] += " " + piece
++        else:
++            entries.append(piece)
++    waves: list[str] = []
++    parents: dict[str, str] = {}
++    declared: list[str] = []
++    for entry in entries:
++        match = _DIVIDED.fullmatch(entry)
++        if match is None and ("{" in entry or "}" in entry):
++            raise _wrong_entry(entry)
++        name = match[1] if match is not None else entry
++        if name in declared:
++            raise pytest.UsageError(f"waves: wave {name!r} is declared more than once")
++        declared.append(name)
++        if match is None:
++            waves.append(name)
++            continue
++        if "/" in name:  # DECIDED (2026-12-22): two levels only, and nothing that reads like three
++            raise pytest.UsageError(f'waves: {entry!r}: the name of a wave that has subwaves has no "/"')
++        names = [subwave.strip() for subwave in match[2].split(",")]
++        if len(names) > 1 and not names[-1]:
++            names.pop()  # RECOMMENDED, not decided: a comma after the last name is allowed
++        if not name or name != name.strip() or not all(names) or any("/" in subwave for subwave in names):
++            raise _wrong_entry(entry)
++        for subwave in names:
++            if len(subwave.split()) > 1:  # RECOMMENDED, not decided: most likely a comma is missing
++                raise pytest.UsageError(
++                    f"waves: subwave {subwave!r} of wave {name!r} has a space in its name: separate the subwaves with commas"
++                )
++            if names.count(subwave) > 1:
++                raise pytest.UsageError(f"waves: subwave {subwave!r} of wave {name!r} is declared more than once")
++            waves.append(f"{name}/{subwave}")
++            parents[f"{name}/{subwave}"] = name
++    for name in declared:  # RECOMMENDED, not decided: a wave of its own must not read like a subwave of a divided wave
++        wave = name.split("/", 1)[0]
++        if name in parents:
++            raise pytest.UsageError(f"waves: wave {name!r} is declared more than once")
++        if "/" in name and wave in parents.values():
++            raise pytest.UsageError(
++                f"waves: {name!r} reads like a subwave of wave {wave!r}, but it is not declared among its subwaves"
++            )
++    return tuple(waves), parents
++
++
++def _wrong_entry(entry: str) -> pytest.UsageError:
++    return pytest.UsageError(
++        f'waves: {entry!r} is not a wave with its subwaves, as in "web/{{login, pages, logout}}" '
++        "(a subwave has no subwaves of its own)"
++    )
++
++
++#: PROTOTYPE: a wave with its subwaves, "web/{login, pages, logout}".
++_DIVIDED = re.compile(r"\s*([^{}]*)/\{([^{}]*)\}\s*")
++
++
+ class Group(NamedTuple):
+     """A group: its wave, its kind and its key.  The same key in another wave, or of another kind, is another group."""
+ 
+@@ -68,6 +139,8 @@ class Classification(NamedTuple):
+     #: plan.  The channel does not carry them: the plan comes from a sequential run, and each worker
+     #: checks the selection of its own collection.
+     wholes: frozenset[Group] = frozenset()
++    #: PROTOTYPE (structured declaration): for each subwave, its wave.
++    parents: dict[str, str] = {}
+ 
+     def with_earlier(self, earlier: Classification | None) -> Classification:
+         """This one with the tests and the groups of an earlier collection of the session, which a plugin can still run (open item 28)."""
+@@ -146,21 +219,29 @@ def classify(
+     files with one node id are a configuration error (open item 25), and so
+     are two selected tests with one node id in two groups (open item 28).
+     """
+-    waves = tuple(config.getini("waves"))
++    pieces = config.getini("waves")
+     default = config.getini("waves_default")
+     continue_on_failure = config.getini("waves_continue_on_failure")
+-    if not (waves or default or continue_on_failure or any(_has_marker(item) for item in items)):
++    if not (pieces or default or continue_on_failure or any(_has_marker(item) for item in items)):
+         return None
+ 
+     # The declared order is the run order, so a name can appear in only one place.
+-    for name in waves:
+-        if waves.count(name) > 1:
+-            raise pytest.UsageError(f"waves: wave {name!r} is declared more than once")
++    waves, parents = declare(pieces)
++    divided = set(parents.values())
++    if default in divided:
++        raise pytest.UsageError(f"waves_default: wave {default!r} has subwaves; name one of them: {_subwaves(default, parents)}")
+     settings = {"waves_default": [default] if default else [], "waves_continue_on_failure": continue_on_failure}
+     for setting, names in settings.items():
+         for name in names:
+-            if name not in waves:
++            if name not in waves and not (setting == "waves_continue_on_failure" and name in divided):
+                 raise pytest.UsageError(f"{setting}: wave {name!r} is not declared in the waves setting")
++    for name in continue_on_failure:  # RECOMMENDED, not decided: it would have no effect, and only a failure would show that
++        wave = parents.get(name)
++        if wave is not None and wave not in continue_on_failure and wave != parents.get(waves[-1]) and name == _subwaves(wave, parents).split(", ")[-1]:
++            raise pytest.UsageError(
++                f"waves_continue_on_failure: {name!r} is the last subwave of wave {wave!r}, so it lets nothing run after a failure: "
++                f"for the waves after {wave!r} to run, name {wave!r}"
++            )
+     # Before any marker is classified: the markers of two files with one node id would be read as those of one.
+     paths: dict[str, Path] = {}
+     for file in files:
+@@ -175,7 +256,7 @@ def classify(
+     stop_values: dict[Group, dict[bool, str]] = {}
+     whole_values: dict[Group, dict[bool, str]] = {}
+     for item in items:
+-        wave = _wave(item, waves, default)
++        wave = _wave(item, waves, default, parents)
+         group = Group(wave, *_group(item))
+         if groups.setdefault(item.nodeid, group) != group:
+             raise _two_groups(item.nodeid, groups[item.nodeid], group)
+@@ -192,7 +273,7 @@ def classify(
+     if collection is not None:
+         asking = {(group.kind, group.key) for group, tests in whole_values.items() if True in tests}
+         for kind, item in _not_selected(selected, asking, collection):
+-            group = Group(_wave(item, waves, default), *_group(item))
++            group = Group(_wave(item, waves, default, parents), *_group(item))
+             _stops(item)
+             whole_values.setdefault(group, {}).setdefault(_whole(item, group.kind), item.nodeid)
+             if group.kind == kind:  # its own group is read as well, but not in each copy of its file (_Collection._with_given)
+@@ -205,7 +286,7 @@ def classify(
+         if group in wholes:
+             raise pytest.UsageError(_partial(config, group, list(others.values()), collection))
+     stops = frozenset(group for group, tests in stop_values.items() if True in tests)
+-    return Classification(waves, frozenset(continue_on_failure), groups, stops, wholes)
++    return Classification(waves, frozenset(continue_on_failure), groups, stops, wholes, parents)
+ 
+ 
+ def _disagree(group: Group, tests: dict[bool, str], keyword: str) -> pytest.UsageError:
+@@ -219,7 +300,11 @@ def _has_marker(item: pytest.Item) -> bool:
+     return item.get_closest_marker("wave") is not None or item.get_closest_marker("wave_group") is not None
+ 
+ 
+-def _wave(item: pytest.Item, waves: Sequence[str], default: str) -> str:
++def _subwaves(wave: str, parents: dict[str, str]) -> str:
++    return ", ".join(name for name, parent in parents.items() if parent == wave)
++
++
++def _wave(item: pytest.Item, waves: Sequence[str], default: str, parents: dict[str, str]) -> str:
+     """The name in the closest ``wave`` marker, or the default wave."""
+     marker = item.get_closest_marker("wave")
+     if marker is None:
+@@ -229,6 +314,10 @@ def _wave(item: pytest.Item, waves: Sequence[str], default: str) -> str:
+     if len(marker.args) != 1 or marker.kwargs or not isinstance(marker.args[0], str):
+         raise pytest.UsageError(f'{item.nodeid}: wave marker must have the form wave("name"), not {_written(marker)}')
+     if marker.args[0] not in waves:
++        if marker.args[0] in parents.values():  # PROTOTYPE: no implicit place inside a wave that has subwaves
++            raise pytest.UsageError(
++                f"{item.nodeid}: wave {marker.args[0]!r} has subwaves; name one of them: {_subwaves(marker.args[0], parents)}"
++            )
+         raise pytest.UsageError(f"{item.nodeid}: wave {marker.args[0]!r} is not declared in the waves setting")
+     return marker.args[0]
+ 
+diff --git a/src/pytest_waves/plugin.py b/src/pytest_waves/plugin.py
+index 69ddd5a..d857745 100644
+--- a/src/pytest_waves/plugin.py
++++ b/src/pytest_waves/plugin.py
+@@ -336,7 +336,7 @@ class _Run:
+                 self._channel.write_classification(self.worker, self.classification)
+             else:
+                 self._state = WaveState(
+-                    self.classification.waves, self.classification.continue_on_failure, self._failures
++                    self.classification.waves, self.classification.continue_on_failure, self._failures, self.classification.parents
+                 )
+             if not hasattr(session.items, "sort"):  # a hook can set another sequence, as a tuple, which pytest takes
+                 session.items = list(session.items)
+@@ -1635,15 +1635,31 @@ def _plan(classification: Classification, items: Sequence[pytest.Item]) -> Itera
+     selection, say so after their key (open items 17 and 21).
+     """
+     stops, wholes = classification.stops, classification.wholes
++    shown: set[str] = set()
+     for wave in classification.waves:
+-        yield f"wave {wave} (continue on failure)" if wave in classification.continue_on_failure else f"wave {wave}"
++        flag = " (continue on failure)" if wave in classification.continue_on_failure else ""
++        parent = classification.parents.get(wave)
++        if parent is not None:  # PROTOTYPE (subwaves)
++            if parent not in shown:
++                shown.add(parent)
++                yield f"wave {parent} (continue on failure)" if parent in classification.continue_on_failure else f"wave {parent}"
++            yield f"  subwave {wave.removeprefix(parent + '/')}{flag}"
++        else:
++            yield f"wave {wave}{flag}"
++        pad = "  " if parent is not None else ""
++        yield from _plan_groups(classification, items, wave, pad)
++
++
++def _plan_groups(classification: Classification, items: Sequence[pytest.Item], wave: str, pad: str) -> Iterator[str]:
++    stops, wholes = classification.stops, classification.wholes
++    if True:
+         tests: dict[Group, list[str]] = {}
+         for item in items:
+             group = classification.groups[item.nodeid]
+             if group.wave == wave:
+                 tests.setdefault(group, []).append(item.nodeid)
+         for group, nodeids in tests.items():
+-            line = f"  {title(group)} {group.key}"
++            line = f"{pad}  {title(group)} {group.key}"
+             flags = [flag for flag, groups in [("stop on failure", stops), ("no partial selection", wholes)] if group in groups]
+             yield f"{line} ({', '.join(flags)})" if flags else line
+-            yield from (f"    {nodeid}" for nodeid in nodeids)
++            yield from (f"{pad}    {nodeid}" for nodeid in nodeids)
+diff --git a/src/pytest_waves/scheduler.py b/src/pytest_waves/scheduler.py
+index 19c2651..321c254 100644
+--- a/src/pytest_waves/scheduler.py
++++ b/src/pytest_waves/scheduler.py
+@@ -325,7 +325,9 @@ class WaveScheduling:
+             self._unassigned[position[group.wave]].append(indices)
+             self._unfinished[position[group.wave]] += len(indices)
+         self._wave = [position[self.classification.groups[nodeid].wave] for nodeid in tests]
+-        self._state = WaveState(self.classification.waves, self.classification.continue_on_failure, self._failures)
++        self._state = WaveState(
++            self.classification.waves, self.classification.continue_on_failure, self._failures, self.classification.parents
++        )
+ 
+     def _pass_finished_waves(self) -> None:
+         """Go on to the next wave when every test of the current one has finished: the barrier.
+diff --git a/src/pytest_waves/state.py b/src/pytest_waves/state.py
+index dadd7d0..51a8bf4 100644
+--- a/src/pytest_waves/state.py
++++ b/src/pytest_waves/state.py
+@@ -83,8 +83,12 @@ class Failures:
+ 
+ 
+ class WaveState:
+-    def __init__(self, waves: Sequence[str], continue_on_failure: Collection[str], failures: Failures) -> None:
++    def __init__(
++        self, waves: Sequence[str], continue_on_failure: Collection[str], failures: Failures, parents: dict[str, str] | None = None
++    ) -> None:
+         self._waves = list(waves)
++        #: PROTOTYPE (subwaves): the wave of a subwave; a wave without subwaves is its own.
++        self._parents = dict(parents or {})
+         self._continue_on_failure = frozenset(continue_on_failure)
+         #: A wave with a failure that counts has failed.  The process that has the wave state adds the reports.
+         self._failures = failures
+@@ -108,10 +112,25 @@ class WaveState:
+     def _next_verdict(self) -> str | None:
+         if not self._verdicts:
+             return None  # nothing can block the first wave
+-        previous = self._waves[len(self._verdicts) - 1]
+-        cause = self._verdicts[-1]
+-        if cause is not None:
+-            return cause  # a blocked wave blocks the next one, for the same cause
+-        if self._failures.first(previous) is not None and previous not in self._continue_on_failure:
+-            return previous
++        index = len(self._verdicts)
++        previous = self._waves[index - 1]
++        if self._top(previous) == self._top(self._waves[index]):
++            # PROTOTYPE (subwaves): the next subwave of the same wave, by the policy as it is between waves.
++            cause = self._verdicts[-1]
++            if cause is not None:
++                return cause  # a blocked subwave blocks the next one, for the same cause
++            if self._failures.first(previous) is not None and previous not in self._continue_on_failure:
++                return previous
++            return None
++        # The next wave, or its first subwave: the wave before it counts as a whole.
++        wave = self._top(previous)
++        first = next(position for position, name in enumerate(self._waves) if self._top(name) == wave)
++        if self._verdicts[first] is not None:
++            return self._verdicts[first]  # that wave was blocked from outside, and so is this one
++        failed = any(self._failures.first(name) is not None for name in self._waves if self._top(name) == wave)
++        if failed and wave not in self._continue_on_failure:
++            return wave
+         return None
++
++    def _top(self, name: str) -> str:
++        return self._parents.get(name, name)

@@ -1,0 +1,31 @@
+pytest-timing 0.4.0
+Python 3.14.11, pytest 9.2.0, pytest-xdist 3.9.0
+-n 2 --timing-cpus 2: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler pytest_timing.xdist_scheduler.DurationScheduling, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+-n 2 --timing-memory 1g: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler pytest_timing.xdist_scheduler.DurationScheduling, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+-n 2 --timing-schedule=t.json (t.json from a run with --timing-json-file=t.json): exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler pytest_timing.xdist_scheduler.DurationScheduling, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+-n 2 --timing: exit 0 | 6 passed
+-n 2: exit 0 | 6 passed
+-n 2 --timing-cpus 2 --no-waves: exit 0 | 6 passed
+-n 2 --timing-schedule=t.json --no-waves: exit 0 | 6 passed
+
+pytest-xdist-load-testing 0.2.4
+Python 3.14.11, pytest 9.2.0, pytest-xdist 3.9.0
+-n 2 --load-test: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler pytest_xdist_load_testing.scheduler.LoadTestScheduler, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+-n 2: exit 0 | 6 passed
+
+pytest-rerunfailures 16.7
+Python 3.14.11, pytest 9.2.0, pytest-xdist 3.9.0
+-n 2 --reruns 1: exit 0 | 6 passed
+-n 2: exit 0 | 6 passed
+
+pytest-threadlanes 0.2.0 (it asks for -p no:warnings; it does not run with --lanes alone, nor right with --no-waves, with pytest-xdist 3.9.0)
+Python 3.14.11, pytest 9.2.0, pytest-xdist 3.8.0
+-n 2 --lanes 2 -p no:warnings: exit 3 | INTERNALERROR> AttributeError: 'WaveScheduling' object has no attribute 'numnodes' | no tests ran
+-n 2 -p no:warnings: exit 0 | 6 passed
+--lanes 2 -p no:warnings: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+-n 2 --lanes 2 -p no:warnings --no-waves: exit 0 | 6 passed
+the same with 0.3.0 itself
+-n 2 --lanes 2 -p no:warnings: exit 3 | INTERNALERROR> AttributeError: 'WaveScheduling' object has no attribute 'numnodes' | no tests ran
+-n 2 -p no:warnings: exit 0 | 6 passed
+--lanes 2 -p no:warnings: exit 3 | INTERNALERROR> AssertionError: assert None is not None | no tests ran
+-n 2 --lanes 2 -p no:warnings --no-waves: exit 0 | 6 passed

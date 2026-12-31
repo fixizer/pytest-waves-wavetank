@@ -1,0 +1,42 @@
+Python 3.11.15, pytest 9.0.0, pytest-xdist 3.8.0
+## a/1 fails once and passes when it is run again: everything runs
+  [seq] exit 0: a1.one=P a1.two=P a2.one=P a2.two=P b1.one=P b1.two=P b2.one=P b2.two=P c.one=P c.two=P
+  [-n 3] exit 0: a1.one=P a1.two=P a2.one=P a2.two=P b1.one=P b1.two=P b2.one=P b2.two=P c.one=P c.two=P
+## a/1 fails both times: a/2 is blocked by a/1, b and c by a
+  [seq] exit 1: a1.one=F a1.two=P a2.one=S a2.two=S b1.one=S b1.two=S b2.one=S b2.two=S c.one=S c.two=S
+      Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+      Skipped: wave 'b/1' is blocked: wave 'a' failed
+      Skipped: wave 'b/2' is blocked: wave 'a' failed
+      Skipped: wave 'c' is blocked: wave 'a' failed
+  [-n 3] exit 1: a1.one=F a1.two=P a2.one=S a2.two=S b1.one=S b1.two=S b2.one=S b2.two=S c.one=S c.two=S
+      Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+      Skipped: wave 'b/1' is blocked: wave 'a' failed
+      Skipped: wave 'b/2' is blocked: wave 'a' failed
+      Skipped: wave 'c' is blocked: wave 'a' failed
+## -x, a/1 fails: the run ends, the others are not reported
+  [seq] exit 1: a1.one=F
+      !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+  [-n 3] exit 2: a1.one=F
+      !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+      !!!!!!!!!!!! xdist.dsession.Interrupted: stopping after 1 failures !!!!!!!!!!!!!
+## --maxfail=2, a/1 and nothing else fails: the policy
+  [seq] exit 1: a1.one=F a1.two=P a2.one=S a2.two=S b1.one=S b1.two=S b2.one=S b2.two=S c.one=S c.two=S
+      Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+      Skipped: wave 'b/1' is blocked: wave 'a' failed
+      Skipped: wave 'b/2' is blocked: wave 'a' failed
+      Skipped: wave 'c' is blocked: wave 'a' failed
+  [-n 3] exit 1: a1.one=F a1.two=P a2.one=S a2.two=S b1.one=S b1.two=S b2.one=S b2.two=S c.one=S c.two=S
+      Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+      Skipped: wave 'b/1' is blocked: wave 'a' failed
+      Skipped: wave 'b/2' is blocked: wave 'a' failed
+      Skipped: wave 'c' is blocked: wave 'a' failed
+## a worker crashes in a/1: the run ends, the others are not reported
+  [-n 3] exit 1: a1.one=E
+      worker 'gw0' crashed while running 'tests/test_a1.py::test_one'
+      FAILED tests/test_a1.py::test_one - worker 'gw0' crashed while running 'tests...
+## a plugin runs a/2 before a/1, without pytest-xdist: a configuration error that names the subwaves
+  [seq] exit 4: 
+      ERROR: tests/test_a2.py::test_one: this test of wave 'a/2' starts while tests of wave 'a/1' have not run yet: a plugin or a hook runs the tests in an order of its own, so the waves do not hold. Run without it, or without waves (--no-waves)
+## a plugin runs b/2 before b/1: the same
+  [seq] exit 4: a1.one=P a1.two=P a2.one=P a2.two=P
+      ERROR: tests/test_b2.py::test_one: this test of wave 'b/2' starts while tests of wave 'b/1' have not run yet: a plugin or a hook runs the tests in an order of its own, so the waves do not hold. Run without it, or without waves (--no-waves)

@@ -1,0 +1,18 @@
+diff --git a/src/pytest_waves/plugin.py b/src/pytest_waves/plugin.py
+index 69ddd5a..2c61cf2 100644
+--- a/src/pytest_waves/plugin.py
++++ b/src/pytest_waves/plugin.py
+@@ -1389,6 +1389,13 @@ class _Controller:
+         with collection errors is stopped later, by the scheduler, once it
+         has compared the test lists of all workers (open item 18).
+         """
++        if self._config.getini("waves") and (self._scheduler is None or node not in self._scheduler.nodes):  # PROTOTYPE (0.4.0)
++            taken = getattr(self._config.pluginmanager.getplugin("dsession"), "sched", None)
++            named = "" if taken is None else f", with the scheduler {type(taken).__module__}.{type(taken).__qualname__}"
++            raise pytest.UsageError(
++                f"another plugin or a hook gives out the tests in a way of its own{named}, so they cannot run in waves: leave it out, or run "
++                "without waves (--no-waves)"
++            )
+         classification = self._channel.read_classification(node.workerinput[_WORKER])
+         if self._scheduler is not None:
+             self._scheduler.classification = classification

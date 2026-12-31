@@ -1,0 +1,159 @@
+Python 3.15.2, pytest 9.2.0, pytest-xdist 3.9.0
+## 1 all pass: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 0: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  [-n 3] exit 0: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  same outcomes, skip reasons and report.waves in both modes: True
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## 2 a/1 fails: a/2 blocked by a/1; b and c blocked by a: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: a1, args: []
+  [seq] exit 1: a1.one=F a1.two=P a2.one=S a2.two=S a2x.one=S a2x.two=S b1.one=S b1.two=S b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=S c.two=S
+  [-n 3] exit 1: a1.one=F a1.two=P a2.one=S a2.two=S a2x.one=S a2x.two=S b1.one=S b1.two=S b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=S c.two=S
+  same outcomes, skip reasons and report.waves in both modes: True
+     skip reason: Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+     skip reason: Skipped: wave 'b/1' is blocked: wave 'a' failed
+     skip reason: Skipped: wave 'b/2' is blocked: wave 'a' failed
+     skip reason: Skipped: wave 'c' is blocked: wave 'a' failed
+     report.waves skip: {'kind': 'blocked', 'cause': {'wave': 'a', 'group': None, 'test': None}}
+     report.waves skip: {'kind': 'blocked', 'cause': {'wave': 'a/1', 'group': None, 'test': None}}
+     -n 3: every test of a step ended before the next step began: True; workers: 1
+## 3 a/1 fails, a continues: a/2 blocked, b and c run: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure ['a'], failing: a1, args: []
+  [seq] exit 1: a1.one=F a1.two=P a2.one=S a2.two=S a2x.one=S a2x.two=S b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  [-n 3] exit 1: a1.one=F a1.two=P a2.one=S a2.two=S a2x.one=S a2x.two=S b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  same outcomes, skip reasons and report.waves in both modes: True
+     skip reason: Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+     report.waves skip: {'kind': 'blocked', 'cause': {'wave': 'a/1', 'group': None, 'test': None}}
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## 4 a/1 fails, a/1 continues: a/2 runs, b and c blocked: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure ['a/1'], failing: a1, args: []
+  [seq] exit 1: a1.one=F a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=S b1.two=S b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=S c.two=S
+  [-n 3] exit 1: a1.one=F a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=S b1.two=S b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=S c.two=S
+  same outcomes, skip reasons and report.waves in both modes: True
+     skip reason: Skipped: wave 'b/1' is blocked: wave 'a' failed
+     skip reason: Skipped: wave 'b/2' is blocked: wave 'a' failed
+     skip reason: Skipped: wave 'c' is blocked: wave 'a' failed
+     report.waves skip: {'kind': 'blocked', 'cause': {'wave': 'a', 'group': None, 'test': None}}
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## 5 a/1 fails, a/1 and a continue: everything runs: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure ['a/1', 'a'], failing: a1, args: []
+  [seq] exit 1: a1.one=F a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  [-n 3] exit 1: a1.one=F a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  same outcomes, skip reasons and report.waves in both modes: True
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## 6 a/2 fails (one of its two groups): b blocked: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: a2x, args: []
+  [seq] exit 1: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=F a2x.two=P b1.one=S b1.two=S b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=S c.two=S
+  [-n 3] exit 1: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=F a2x.two=P b1.one=S b1.two=S b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=S c.two=S
+  same outcomes, skip reasons and report.waves in both modes: True
+     skip reason: Skipped: wave 'b/1' is blocked: wave 'a' failed
+     skip reason: Skipped: wave 'b/2' is blocked: wave 'a' failed
+     skip reason: Skipped: wave 'c' is blocked: wave 'a' failed
+     report.waves skip: {'kind': 'blocked', 'cause': {'wave': 'a', 'group': None, 'test': None}}
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## 7 b/1 fails, b continues: b/2 blocked, c runs: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure ['b'], failing: b1, args: []
+  [seq] exit 1: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=F b1.two=P b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=P c.two=P
+  [-n 3] exit 1: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=F b1.two=P b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=P c.two=P
+  same outcomes, skip reasons and report.waves in both modes: True
+     skip reason: Skipped: wave 'b/2' is blocked: wave 'b/1' failed
+     report.waves skip: {'kind': 'blocked', 'cause': {'wave': 'b/1', 'group': None, 'test': None}}
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## 8 selection: only b and c: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: ['-k', 'test_b or test_c']
+  [seq] exit 0: b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  [-n 3] exit 0: b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  same outcomes, skip reasons and report.waves in both modes: True
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## 9 selection: only a/2 and c, a/2 fails: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: a2, args: ['-k', 'test_a2 or test_c.']
+  [seq] exit 1: a2.one=F a2.two=P a2x.one=P a2x.two=P c.one=S c.two=S
+  [-n 3] exit 1: a2.one=F a2.two=P a2x.one=P a2x.two=P c.one=S c.two=S
+  same outcomes, skip reasons and report.waves in both modes: True
+     skip reason: Skipped: wave 'c' is blocked: wave 'a' failed
+     report.waves skip: {'kind': 'blocked', 'cause': {'wave': 'a', 'group': None, 'test': None}}
+     -n 3: every test of a step ended before the next step began: True; workers: 2
+## 10 a/2 fails, a/2 and a continue: everything after it runs: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure ['a/2', 'a'], failing: a2, args: []
+  [seq] exit 1: a1.one=P a1.two=P a2.one=F a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  [-n 3] exit 1: a1.one=P a1.two=P a2.one=F a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  same outcomes, skip reasons and report.waves in both modes: True
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## 11 the last subwave of the last wave fails and continues: as without it: waves ['c', 'a/{1, 2}', 'b/{1, 2}'], continue on failure ['b/2'], failing: b2, args: []
+  [seq] exit 1: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=F b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  [-n 3] exit 1: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=F b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  same outcomes, skip reasons and report.waves in both modes: True
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## 12 a wave with / in its name that is not divided fails: everything after it is blocked by it: waves ['install/db', 'a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: db, args: []
+  [seq] exit 1: a1.one=S a1.two=S a2.one=S a2.two=S a2x.one=S a2x.two=S b1.one=S b1.two=S b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=S c.two=S db.one=F
+  [-n 3] exit 1: a1.one=S a1.two=S a2.one=S a2.two=S a2x.one=S a2x.two=S b1.one=S b1.two=S b2.one=S b2.two=S b2x.one=S b2x.two=S c.one=S c.two=S db.one=F
+  same outcomes, skip reasons and report.waves in both modes: True
+     skip reason: Skipped: wave 'a/1' is blocked: wave 'install/db' failed
+     skip reason: Skipped: wave 'a/2' is blocked: wave 'install/db' failed
+     skip reason: Skipped: wave 'b/1' is blocked: wave 'install/db' failed
+     skip reason: Skipped: wave 'b/2' is blocked: wave 'install/db' failed
+     skip reason: Skipped: wave 'c' is blocked: wave 'install/db' failed
+     report.waves skip: {'kind': 'blocked', 'cause': {'wave': 'install/db', 'group': None, 'test': None}}
+     -n 3: every test of a step ended before the next step began: True; workers: 1
+## 13 the same wave continues: everything runs: waves ['install/db', 'a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure ['install/db'], failing: db, args: []
+  [seq] exit 1: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P db.one=F
+  [-n 3] exit 1: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P db.one=F
+  same outcomes, skip reasons and report.waves in both modes: True
+     -n 3: every test of a step ended before the next step began: True; workers: 3
+## configuration errors
+## TO CONFIRM: a test directly in a divided wave: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: tests/test_p.py::test_one: wave 'a' has subwaves; name one of them: a/1, a/2
+  [-n 3] exit 4: ERROR: tests/test_p.py::test_one: wave 'a' has subwaves; name one of them: a/1, a/2
+  same outcomes, skip reasons and report.waves in both modes: True
+## TO CONFIRM: waves_default names a divided wave: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves_default: wave 'a' has subwaves; name one of them: a/1, a/2
+  [-n 3] exit 4: ERROR: waves_default: wave 'a' has subwaves; name one of them: a/1, a/2
+  same outcomes, skip reasons and report.waves in both modes: True
+## DECIDED: a third level, nested braces: waves ['a/{1, 2/{x, y}}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: 'a/{1, 2/{x, y}}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+  [-n 3] exit 4: ERROR: waves: 'a/{1, 2/{x, y}}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+  same outcomes, skip reasons and report.waves in both modes: True
+## DECIDED: a third level, / in a subwave: waves ['a/{1, 2/x}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: 'a/{1, 2/x}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+  [-n 3] exit 4: ERROR: waves: 'a/{1, 2/x}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+  same outcomes, skip reasons and report.waves in both modes: True
+## DECIDED: / in the name of a divided wave: waves ['x/a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: 'x/a/{1, 2}': the name of a wave that has subwaves has no "/"
+  [-n 3] exit 4: ERROR: waves: 'x/a/{1, 2}': the name of a wave that has subwaves has no "/"
+  same outcomes, skip reasons and report.waves in both modes: True
+## TO CONFIRM: a wave with and without subwaves: waves ['a', 'a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: wave 'a' is declared more than once
+  [-n 3] exit 4: ERROR: waves: wave 'a' is declared more than once
+  same outcomes, skip reasons and report.waves in both modes: True
+## TO CONFIRM: a wave divided twice: waves ['a/{1}', 'b/{1, 2}', 'a/{2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: wave 'a' is declared more than once
+  [-n 3] exit 4: ERROR: waves: wave 'a' is declared more than once
+  same outcomes, skip reasons and report.waves in both modes: True
+## TO CONFIRM: a subwave declared twice: waves ['a/{1, 2, 1}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: subwave '1' of wave 'a' is declared more than once
+  [-n 3] exit 4: ERROR: waves: subwave '1' of wave 'a' is declared more than once
+  same outcomes, skip reasons and report.waves in both modes: True
+## TO CONFIRM: empty braces: waves ['a/{}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: 'a/{}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+  [-n 3] exit 4: ERROR: waves: 'a/{}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+  same outcomes, skip reasons and report.waves in both modes: True
+## TO CONFIRM: a brace that is not closed: waves ['a/{1, 2', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: 'a/{1, 2 b/{1, 2} c' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+  [-n 3] exit 4: ERROR: waves: 'a/{1, 2 b/{1, 2} c' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+  same outcomes, skip reasons and report.waves in both modes: True
+## a subwave that is not declared, in a marker: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: tests/test_u.py::test_one: wave 'a/3' is not declared in the waves setting
+  [-n 3] exit 4: ERROR: tests/test_u.py::test_one: wave 'a/3' is not declared in the waves setting
+  same outcomes, skip reasons and report.waves in both modes: True
+## a subwave that is not declared, in waves_continue_on_failure: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure ['a/9'], failing: none, args: []
+  [seq] exit 4: ERROR: waves_continue_on_failure: wave 'a/9' is not declared in the waves setting
+  [-n 3] exit 4: ERROR: waves_continue_on_failure: wave 'a/9' is not declared in the waves setting
+  same outcomes, skip reasons and report.waves in both modes: True
+## QUESTION: a wave of its own that reads like a subwave: waves ['a/{1, 2}', 'a/3', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: 'a/3' reads like a subwave of wave 'a', but it is not declared among its subwaves
+  [-n 3] exit 4: ERROR: waves: 'a/3' reads like a subwave of wave 'a', but it is not declared among its subwaves
+  same outcomes, skip reasons and report.waves in both modes: True
+## QUESTION: a space in the name of a subwave (a missing comma): waves ['a/{1 2}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 4: ERROR: waves: subwave '1 2' of wave 'a' has a space in its name: separate the subwaves with commas
+  [-n 3] exit 4: ERROR: waves: subwave '1 2' of wave 'a' has a space in its name: separate the subwaves with commas
+  same outcomes, skip reasons and report.waves in both modes: True
+## QUESTION: the last subwave alone in waves_continue_on_failure, where another wave follows: waves ['a/{1, 2}', 'b/{1, 2}', 'c'], continue on failure ['a/2'], failing: a2, args: []
+  [seq] exit 4: ERROR: waves_continue_on_failure: 'a/2' is the last subwave of wave 'a', so it lets nothing run after a failure: for the waves after 'a' to run, name 'a'
+  [-n 3] exit 4: ERROR: waves_continue_on_failure: 'a/2' is the last subwave of wave 'a', so it lets nothing run after a failure: for the waves after 'a' to run, name 'a'
+  same outcomes, skip reasons and report.waves in both modes: True
+## accepted
+## QUESTION: a comma after the last subwave: waves ['a/{1, 2,}', 'b/{1, 2}', 'c'], continue on failure [], failing: none, args: []
+  [seq] exit 0: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  [-n 3] exit 0: a1.one=P a1.two=P a2.one=P a2.two=P a2x.one=P a2x.two=P b1.one=P b1.two=P b2.one=P b2.two=P b2x.one=P b2x.two=P c.one=P c.two=P
+  same outcomes, skip reasons and report.waves in both modes: True
+     -n 3: every test of a step ended before the next step began: True; workers: 3

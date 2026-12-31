@@ -1,0 +1,15 @@
+All tests of 8655840 with the prototypes in src/, on 2026-12-31:
+python -m pytest -p no:cacheprovider -n 8 -q
+
+## with subwaves/prototype.patch
+Python 3.15.2, pytest 9.2.0, pytest-xdist 3.9.0
+2450 passed in 193.67s (0:03:13)
+
+## with both patches
+Python 3.11.15, pytest 9.0.0, pytest-xdist 3.8.0
+FAILED tests/test_changes.py::test_test_with_another_node_id_that_a_worker_leaves_out_is_named_as_it_was_collected
+FAILED tests/test_parallel.py::test_worker_that_leaves_out_a_test_where_a_conftest_gives_the_scheduler_is_an_error[first]
+FAILED tests/test_parallel.py::test_worker_that_leaves_out_a_test_where_a_conftest_gives_the_scheduler_is_an_error[a wrapper]
+FAILED tests/test_parallel.py::test_worker_that_leaves_out_a_test_is_an_error_also_where_another_one_crashes_and_nothing_reports_it
+ERROR tests/test_changes.py::test_test_with_another_node_id_that_a_worker_leaves_out_is_named_as_it_was_collected
+4 failed, 2446 passed, 1 error in 165.52s (0:02:45)

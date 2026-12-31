@@ -1,0 +1,101 @@
+Python 3.11.15, pytest 9.0.0, pytest-xdist 3.8.0
+## pyproject.toml [tool.pytest]
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True
+## pytest.toml [pytest]
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True
+## pyproject.toml [tool.pytest.ini_options]
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True
+## pyproject.toml [tool.pytest.ini_options], the setting as one string
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True
+## pytest.ini, one wave on each line
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True
+## tox.ini, on one line
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True
+## setup.cfg, on one line
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True
+## pyproject.toml, one entry over several lines, a comma after the last subwave
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True
+## pytest.ini, one entry over several lines, a comma after the last subwave
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True
+## -o, over a pyproject.toml with other waves
+   plan: wave install | wave web |   subwave login |   subwave pages |   subwave logout | wave cleanup
+   login fails, web continues: exit 1: cleanup.cleanup=P install.install=P login.login=F logout.logout=S orders.detail=S orders.list=S reports.daily=S reports.monthly=S
+      Skipped: wave 'web/logout' is blocked: wave 'web/login' failed
+      Skipped: wave 'web/pages' is blocked: wave 'web/login' failed
+      the same with -n 2: True
+   a page fails, web/pages continues: exit 1: cleanup.cleanup=S install.install=P login.login=P logout.logout=P orders.detail=P orders.list=F reports.daily=P reports.monthly=P
+      Skipped: wave 'cleanup' is blocked: wave 'web' failed
+      the same with -n 2: True
+   the same as with the first configuration file: True

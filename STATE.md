@@ -83,13 +83,21 @@ Updated on 2026-12-31.
   `reviews/2026-12-31-full-check/` has what the review saw of each. The implementer recorded it with a6d2a10 and 41d5d18;
   `worker-reports/worker-report-41d5d18.md` is its final report.
 
+## Towards 0.4.0
+
+* On 2026-12-31 the user told the reviewer to go on as recommended with both open points: 0.4.0 begins with its documents, and "When releasing" in CLAUDE.md
+  names the two steps that a6d2a10 put into section 6 of the plan, with the script for the comparison of the built files in the project.
+* `blocks/stage-9-documents.txt` asks the implementer for three commits on a branch of their own, with nothing in `src/` or `tests/`: the release procedure; the
+  configuration error where a plugin gives pytest-xdist a scheduler of its own in a run with waves, decided by the user on 2026-12-29; and subwaves, decided on
+  2026-12-22.
+  `reviews/2026-12-31-0.4.0-trials/` has the prototypes that the rules of the block were tried with, the scripts of the trials and what they gave.
+* The user begins the round with a word of their own to the implementer. The rules that the block marks as to confirm, and its questions, come to the user with
+  the implementer's report.
+
 ## Next
 
-1. 0.4.0, on the user's word: subwaves, decided by the user on 2026-12-22, and a configuration error where a plugin gives pytest-xdist a scheduler of its
-   own in a run with waves, decided on 2026-12-29. The documents come first. A draft of the block is on the machine of the project; it was tried with
-   prototypes on 8655840 and has not been audited.
-2. For the user to decide with it: whether pytest-waves does more about `--sw`, which can leave out tests that have never run (item 5 of the open items);
-   and whether steps 2 and 3 of "To publish a release" in CLAUDE.md name the two steps that a6d2a10 put into section 6 of the plan, with a script for the
-   comparison of the files in the project.
-3. With the first commit that changes the tests: the time limit of the tests has to ring again until the run has ended (what let entry 396 hang), and the
+1. The review of the three commits. The first can go to `main` alone, on the user's word; the other two go there with their code.
+2. The code of 0.4.0: the error for another plugin's scheduler first, then subwaves (stage 9), each with its tests first and with the mutation check.
+3. For the user to decide: whether pytest-waves does more about `--sw`, which can leave out tests that have never run (item 5 of the open items).
+4. With the first commit that changes the tests: the time limit of the tests has to ring again until the run has ended (what let entry 396 hang), and the
    sentences that the README got on 2026-12-29 get tests.

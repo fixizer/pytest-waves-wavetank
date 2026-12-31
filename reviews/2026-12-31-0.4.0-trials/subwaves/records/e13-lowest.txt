@@ -1,0 +1,104 @@
+Python 3.11.15, pytest 9.0.0, pytest-xdist 3.8.0
+## the form
+   both: exit 0: wave web | subwave login | subwave pages | wave z
+## no space after the comma
+   both: exit 0: wave web | subwave login | subwave pages | wave z
+## white space inside the braces
+   both: exit 0: wave web | subwave login | subwave pages | wave z
+## in quotes in the ini file
+   TOML: -
+   ini:  exit 0: wave web | subwave login | subwave pages | wave z
+## a list that is split inside the braces, after a comma
+   TOML: exit 0: wave web | subwave login | subwave pages | wave z
+   ini:  -
+## the same, before a comma
+   TOML: exit 0: wave web | subwave login | subwave pages | wave z
+   ini:  -
+## the same, after the opening brace
+   TOML: exit 0: wave web | subwave login | subwave pages | wave z
+   ini:  -
+## the same, before the closing brace
+   TOML: exit 0: wave web | subwave login | subwave pages | wave z
+   ini:  -
+## the same, between two names without a comma
+   TOML: exit 4: ERROR: waves: subwave 'login pages' of wave 'web' has a space in its name: separate the subwaves with commas
+   ini:  -
+## the same, inside a name
+   TOML: exit 4: ERROR: waves: subwave 'log in' of wave 'web' has a space in its name: separate the subwaves with commas
+   ini:  -
+## a list that is split between the slash and the brace
+   TOML: exit 4: ERROR: waves: '{login, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+   ini:  -
+## a string over several lines
+   both: exit 0: wave web | subwave login | subwave pages | wave z
+## a space in the name of the wave
+   TOML: exit 0: wave my web | subwave login | subwave pages | wave z
+   ini:  exit 0: wave my | wave web | subwave login | subwave pages | wave z
+## a space before the slash
+   TOML: exit 4: ERROR: waves: 'web /{login, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+   ini:  exit 4: ERROR: waves: '/{login, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## a space after the slash
+   TOML: exit 4: ERROR: waves: 'web/ {login, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+   ini:  exit 4: ERROR: waves: '{login, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## a space before the name
+   TOML: exit 0: wave web | subwave login | subwave pages | wave z
+   ini:  -
+## a space after the brace
+   TOML: exit 0: wave web | subwave login | subwave pages | wave z
+   ini:  -
+## a brace that is not closed
+   both: exit 4: ERROR: waves: 'web/{login, pages z' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## a brace that is not closed, a second divided wave after it
+   both: exit 4: ERROR: waves: 'web/{login, pages api/{x, y} z' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## a brace that is not opened
+   TOML: exit 4: ERROR: waves: 'web/login, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+   ini:  exit 4: ERROR: waves: 'pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## empty braces
+   both: exit 4: ERROR: waves: 'web/{}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## white space alone in the braces
+   both: exit 4: ERROR: waves: 'web/{ }' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## a comma alone in the braces
+   both: exit 4: ERROR: waves: 'web/{,}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## an empty name between commas
+   both: exit 4: ERROR: waves: 'web/{login,, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## an empty name at the start
+   both: exit 4: ERROR: waves: 'web/{, login}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## a comma after the last name
+   both: exit 0: wave web | subwave login | subwave pages | wave z
+## two commas after the last name
+   both: exit 4: ERROR: waves: 'web/{login, pages,,}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## one subwave
+   both: exit 0: wave web | subwave login | wave z
+## no slash before the brace
+   both: exit 4: ERROR: waves: 'web{login, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## no name before the slash
+   both: exit 4: ERROR: waves: '/{login, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## no name and no slash
+   both: exit 4: ERROR: waves: '{login, pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## text after the brace
+   both: exit 4: ERROR: waves: 'web/{login, pages}x' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## a slash after the brace
+   both: exit 4: ERROR: waves: 'web/{login, pages}/x' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## two braces in one entry
+   both: exit 4: ERROR: waves: 'web/{login}{pages}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## nested braces
+   both: exit 4: ERROR: waves: 'web/{login, pages/{a, b}}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## a slash in a subwave
+   both: exit 4: ERROR: waves: 'web/{login, pages/a}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## a slash in the name of the divided wave
+   both: exit 4: ERROR: waves: 'a/web/{login}': the name of a wave that has subwaves has no "/"
+## a space in the name of a subwave
+   both: exit 4: ERROR: waves: subwave 'login pages' of wave 'web' has a space in its name: separate the subwaves with commas
+## a wave of its own that is one of the subwaves
+   both: exit 4: ERROR: waves: wave 'web/login' is declared more than once
+## a wave of its own that reads like a subwave, before the divided wave
+   both: exit 4: ERROR: waves: 'web/extra' reads like a subwave of wave 'web', but it is not declared among its subwaves
+## a wave of its own with a slash after the name of the divided wave
+   both: exit 4: ERROR: waves: 'web/' reads like a subwave of wave 'web', but it is not declared among its subwaves
+## a comma in the name of a wave that is not divided, as today
+   both: exit 0: wave a,b | wave z
+## a comma after a wave that is not divided, as today
+   both: exit 0: wave a, | wave z
+## braces in waves_continue_on_failure
+   TOML: exit 4: ERROR: waves_continue_on_failure: wave 'web/{login, pages}' is not declared in the waves setting
+   ini:  exit 4: ERROR: waves_continue_on_failure: wave 'web/{login,' is not declared in the waves setting

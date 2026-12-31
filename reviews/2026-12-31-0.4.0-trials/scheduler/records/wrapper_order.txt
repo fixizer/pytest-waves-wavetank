@@ -1,0 +1,5 @@
+pluggy 1.7.0
+the first plain, the later one plain: the later one stands outside
+the first plain, the later one tryfirst: the later one stands outside
+the first tryfirst, the later one plain: the first stands outside
+the first tryfirst, the later one tryfirst: the later one stands outside

@@ -1,0 +1,84 @@
+Python 3.11.15, pytest 9.0.0, pytest-xdist 3.8.0
+## one module over three subwaves: three groups, each in its subwave
+  [seq] exit 0: 
+      wave a
+        subwave 1
+          group tests/test_m.py
+            tests/test_m.py::test_one
+            tests/test_m.py::test_four
+        subwave 2
+          group tests/test_m.py
+            tests/test_m.py::test_two
+      wave b
+        subwave 1
+          group tests/test_m.py
+            tests/test_m.py::test_three
+        subwave 2
+      wave c
+## the same, a test of a/1 fails
+  [seq] exit 1: m.four=P m.one=F m.three=S m.two=S
+      Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+      Skipped: wave 'b/1' is blocked: wave 'a' failed
+      m.four {'wave': 'a/1', 'group': {'kind': 'module', 'key': 'tests/test_m.py'}, 'skip': None}
+      m.one {'wave': 'a/1', 'group': {'kind': 'module', 'key': 'tests/test_m.py'}, 'skip': None}
+      m.three {'wave': 'b/1', 'group': {'kind': 'module', 'key': 'tests/test_m.py'}, 'skip': {'kind': 'blocked', 'cause': {'wave': 'a', 'group': None, 'test': None}}}
+      m.two {'wave': 'a/2', 'group': {'kind': 'module', 'key': 'tests/test_m.py'}, 'skip': {'kind': 'blocked', 'cause': {'wave': 'a/1', 'group': None, 'test': None}}}
+  [-n 3] exit 1: m.four=P m.one=F m.three=S m.two=S
+      Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+      Skipped: wave 'b/1' is blocked: wave 'a' failed
+      m.four {'wave': 'a/1', 'group': {'kind': 'module', 'key': 'tests/test_m.py'}, 'skip': None}
+      m.one {'wave': 'a/1', 'group': {'kind': 'module', 'key': 'tests/test_m.py'}, 'skip': None}
+      m.three {'wave': 'b/1', 'group': {'kind': 'module', 'key': 'tests/test_m.py'}, 'skip': {'kind': 'blocked', 'cause': {'wave': 'a', 'group': None, 'test': None}}}
+      m.two {'wave': 'a/2', 'group': {'kind': 'module', 'key': 'tests/test_m.py'}, 'skip': {'kind': 'blocked', 'cause': {'wave': 'a/1', 'group': None, 'test': None}}}
+## one name in two subwaves: two groups
+  [seq] exit 0: 
+      wave a
+        subwave 1
+          named group db
+            tests/test_x.py::test_x1
+            tests/test_y.py::test_y1
+        subwave 2
+          named group db
+            tests/test_x.py::test_x2
+            tests/test_y.py::test_y2
+      wave b
+        subwave 1
+        subwave 2
+      wave c
+## the stop of a group in a/1, which continues: the group of the same name in a/2 runs; the cause has the wave a/1
+  [seq] exit 1: s.s1=F s.s2=S s.s3=P s.s4=P
+      Skipped: named group 'db' is stopped: tests/test_s.py::test_s1 failed
+      s.s1 {'wave': 'a/1', 'group': {'kind': 'name', 'key': 'db'}, 'skip': None}
+      s.s2 {'wave': 'a/1', 'group': {'kind': 'name', 'key': 'db'}, 'skip': {'kind': 'stopped', 'cause': {'wave': 'a/1', 'group': {'kind': 'name', 'key': 'db'}, 'test': 'tests/test_s.py::test_s1'}}}
+      s.s3 {'wave': 'a/2', 'group': {'kind': 'name', 'key': 'db'}, 'skip': None}
+      s.s4 {'wave': 'a/2', 'group': {'kind': 'name', 'key': 'db'}, 'skip': None}
+  [-n 3] exit 1: s.s1=F s.s2=S s.s3=P s.s4=P
+      Skipped: named group 'db' is stopped: tests/test_s.py::test_s1 failed
+      s.s1 {'wave': 'a/1', 'group': {'kind': 'name', 'key': 'db'}, 'skip': None}
+      s.s2 {'wave': 'a/1', 'group': {'kind': 'name', 'key': 'db'}, 'skip': {'kind': 'stopped', 'cause': {'wave': 'a/1', 'group': {'kind': 'name', 'key': 'db'}, 'test': 'tests/test_s.py::test_s1'}}}
+      s.s3 {'wave': 'a/2', 'group': {'kind': 'name', 'key': 'db'}, 'skip': None}
+      s.s4 {'wave': 'a/2', 'group': {'kind': 'name', 'key': 'db'}, 'skip': None}
+## whole-group selection: all of the module in a/1, none in a/2: runs
+  [seq] exit 0: w.w1=P w.w2=P
+  [-n 3] exit 0: w.w1=P w.w2=P
+## whole-group selection: one of two in a/1: the configuration error
+  [seq] exit 4: 
+      ERROR: group 'tests/test_w.py' of wave 'a/1' allows no partial selection (no_partial_selection=True), but the run leaves out tests/test_w.py::test_w2: select the whole group, as with: pytest tests/test_w.py
+  [-n 3] exit 4: 
+      ERROR: group 'tests/test_w.py' of wave 'a/1' allows no partial selection (no_partial_selection=True), but the run leaves out tests/test_w.py::test_w2: select the whole group, as with: pytest tests/test_w.py
+## two selected tests with one node id in two subwaves: the configuration error
+  [seq] exit 4: 
+      ERROR: two tests have the same node id, 'tests/test_d.py::test_d[x-y-z]', but not the same group: the group 'tests/test_d.py' of wave 'a/1' and the group 'tests/test_d.py' of wave 'a/2'. pytest-waves tells tests apart by their node ids: rename one of the two, or put both in one group of one wave
+  [-n 3] exit 4: 
+      ERROR: two tests have the same node id, 'tests/test_d.py::test_d[x-y-z]', but not the same group: the group 'tests/test_d.py' of wave 'a/1' and the group 'tests/test_d.py' of wave 'a/2'. pytest-waves tells tests apart by their node ids: rename one of the two, or put both in one group of one wave
+## a plugin has the session collect and run one file after another, a/1 fails: a/2 blocked by a/1, b/1 and c by a
+  [seq] exit 1: 1.one=F 2.one=S 3.one=S 4.one=S
+      Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+      Skipped: wave 'b/1' is blocked: wave 'a' failed
+      Skipped: wave 'c' is blocked: wave 'a' failed
+## the same, a continues
+  [seq] exit 1: 1.one=F 2.one=S 3.one=P 4.one=P
+      Skipped: wave 'a/2' is blocked: wave 'a/1' failed
+## Ctrl-C while a/1 runs: the run ends, nothing of the later subwaves runs or is reported
+  [seq] exit 2; reported: nothing; the last line: no tests ran
+  [-n 3] exit 2; reported: nothing; the last line: no tests ran

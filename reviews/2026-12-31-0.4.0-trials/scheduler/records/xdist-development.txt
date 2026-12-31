@@ -1,0 +1,28 @@
+Python 3.15.2, pytest 9.2.0, pytest-xdist 3.9.1.dev21+ge9e1e421f
+no stand-in: exit 0 | 6 passed
+a plain hook, registered in the pytest_configure of a plugin given with -p: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+a plain hook, registered in pytest_sessionstart: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+a plain hook, registered in a tryfirst pytest_configure: exit 0 | 6 passed
+a tryfirst hook: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+a trylast hook: exit 0 | 6 passed
+a wrapper that gives its own: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+a tryfirst wrapper that gives its own: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+the same, registered in pytest_sessionstart, later than that of pytest-waves: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+a wrapper that only looks: exit 0 | 6 passed
+a wrapper that puts its own around and hands everything on: exit 0 | 6 passed
+a tryfirst hook that gives none: exit 0 | 6 passed
+a wrapper that puts its own around, hands the workers on and hands out the tests itself: exit 3 | INTERNALERROR> RuntimeError: Unexpectedly no active workers available | 4 errors
+tryfirst, with -n 1: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+tryfirst, with --dist loadscope: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+tryfirst, with --no-waves: exit 0 | 6 passed
+tryfirst, with --waves-plan: exit 0 | no tests ran
+tryfirst, without -n: exit 0 | 6 passed
+tryfirst, a project without settings and markers: exit 0 | 1 passed
+tryfirst, a module that fails to import: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | ERROR test_broken.py - ImportError | 1 error
+the same with --continue-on-collection-errors: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | ERROR test_broken.py - ImportError | 1 error
+the same with -x: exit 2 | ERROR test_broken.py - ImportError | stopping after 1 failures | xdist.dsession.Interrupted: stopping after 1 failures | 1 error
+tryfirst, a marker with a wave that is not declared: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+tryfirst, a worker goes down before a test list has come: exit 5 | no tests ran
+tryfirst, a worker goes down after the test list of the other one has come: exit 4 | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler standin.Mine, so they cannot run in waves: leave it out, or run without waves (--no-waves) | no tests ran
+no stand-in, a worker goes down before a test list has come: exit 1 | ERROR gw0 - worker gw0 went down with no test running on it: Not properly ter... | 1 error
+no stand-in, a worker goes down after the test list of the other one has come: exit 1 | ERROR gw0 - worker gw0 went down with no test running on it: Not properly ter... | 1 error
