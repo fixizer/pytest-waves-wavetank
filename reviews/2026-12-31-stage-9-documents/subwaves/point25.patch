@@ -1,0 +1,30 @@
+diff --git a/src/pytest_waves/state.py b/src/pytest_waves/state.py
+--- a/src/pytest_waves/state.py
++++ b/src/pytest_waves/state.py
+@@ -95,6 +95,8 @@ class WaveState:
+         # One verdict for each wave that has received one, in wave order:
+         # None to run the wave, or the wave that caused its block.
+         self._verdicts: list[str | None] = []
++        #: PROTOTYPE (point 25): the waves and subwaves that had failed at their own barrier.
++        self._failed_at_barrier: set[str] = set()
+ 
+     def blocked_by(self, wave: str) -> str | None:
+         """Return the verdict for ``wave``: None to run it, or the wave that caused its block.
+@@ -114,6 +116,8 @@ class WaveState:
+             return None  # nothing can block the first wave
+         index = len(self._verdicts)
+         previous = self._waves[index - 1]
++        if self._failures.first(previous) is not None:
++            self._failed_at_barrier.add(previous)
+         if self._top(previous) == self._top(self._waves[index]):
+             # PROTOTYPE (subwaves): the next subwave of the same wave, by the policy as it is between waves.
+             cause = self._verdicts[-1]
+@@ -127,7 +131,7 @@ class WaveState:
+         first = next(position for position, name in enumerate(self._waves) if self._top(name) == wave)
+         if self._verdicts[first] is not None:
+             return self._verdicts[first]  # that wave was blocked from outside, and so is this one
+-        failed = any(self._failures.first(name) is not None for name in self._waves if self._top(name) == wave)
++        failed = any(name in self._failed_at_barrier or self._failures.first(name) is not None for name in self._waves if self._top(name) == wave)
+         if failed and wave not in self._continue_on_failure:
+             return wave
+         return None

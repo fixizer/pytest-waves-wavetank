@@ -1,0 +1,48 @@
+--- a/src/pytest_waves/plugin.py
++++ b/src/pytest_waves/plugin.py
+@@ -1389,15 +1389,37 @@
+         with collection errors is stopped later, by the scheduler, once it
+         has compared the test lists of all workers (open item 18).
+         """
++        if self._config.getini("waves") and (self._scheduler is None or node not in self._scheduler.nodes):  # PROTOTYPE (0.4.0)
++            self._refuse_another_scheduler()
+         classification = self._channel.read_classification(node.workerinput[_WORKER])
+         if self._scheduler is not None:
+             self._scheduler.classification = classification
+ 
++    def _refuse_another_scheduler(self) -> None:  # PROTOTYPE (0.4.0)
++        taken = getattr(self._config.pluginmanager.getplugin("dsession"), "sched", None)
++        named = "" if taken is None or isinstance(taken, WaveScheduling) else f", with the scheduler {type(taken).__module__}.{type(taken).__qualname__}"
++        # pluggy asks the last of this list first, so what follows the hook of pytest-waves is asked before it or is a wrapper.
++        hooks = self._config.hook.pytest_xdist_make_scheduler.get_hookimpls()
++        others = ", ".join(hook.plugin_name for hook in hooks[[hook.plugin for hook in hooks].index(self) + 1 :])
++        given = f" (pytest_xdist_make_scheduler of {others})" if others else ""
++        raise pytest.UsageError(
++            f"another plugin or a hook gives out the tests in a way of its own{named}{given}, so they cannot run in waves: leave it out, or run "
++            "without waves (--no-waves)"
++        )
++
++    def _refuse_a_test_not_given_out(self, test: str) -> None:  # PROTOTYPE (0.4.0), the second check
++        """A test of the run has failed, or a worker has left it out, before pytest-waves has assigned the tests: another scheduler has sent it."""
++        scheduler = self._scheduler
++        if scheduler is not None and scheduler._unfinished is None and scheduler.classification is not None and test in scheduler.classification.groups:
++            self._refuse_another_scheduler()
++
+     def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
+         """Give the report of a worker's test to the scheduler, which decides the verdicts from the reports.
+ 
+         In a sequential run, and in a run without the scheduler, there is nothing to do.
+         """
++        if report.failed:
++            self._refuse_a_test_not_given_out(report.nodeid)
+         if self._scheduler is not None:
+             self._scheduler.add_report(report)
+ 
+@@ -1457,6 +1479,7 @@
+         if _ERROR in getattr(node, "workeroutput", {}):  # a worker that has crashed has no output
+             raise pytest.UsageError(node.workeroutput[_ERROR])
+         if error is None and _LEFT_OUT in node.workeroutput:
++            self._refuse_a_test_not_given_out(node.workeroutput[_LEFT_OUT][0])
+             self._left_out.append((node.workerinput["workerid"], *node.workeroutput[_LEFT_OUT]))
+         self._crashed = self._crashed or error is not None
+         if error is None or self._scheduler is None or self._scheduler.crash_item(node) is not None:

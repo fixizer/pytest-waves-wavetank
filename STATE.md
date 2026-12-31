@@ -91,13 +91,20 @@ Updated on 2026-12-31.
   configuration error where a plugin gives pytest-xdist a scheduler of its own in a run with waves, decided by the user on 2026-12-29; and subwaves, decided on
   2026-12-22.
   `reviews/2026-12-31-0.4.0-trials/` has the prototypes that the rules of the block were tried with, the scripts of the trials and what they gave.
-* The user begins the round with a word of their own to the implementer. The rules that the block marks as to confirm, and its questions, come to the user with
-  the implementer's report.
+* The implementer pushed them the same day: bba569b, a8e6aee and 5825c89 on `stage-9-subwaves` (`worker-reports/worker-report-5825c89.md`).
+  `reviews/2026-12-31-stage-9-documents/` has their review: no rule is wrong, but situations of a release without an answer, sentences that hold only in some
+  cases, and gaps in the lists of tests.
+* In the evening of 2026-12-31 the user answered every point to confirm and every question as the reviewer recommended; that folder names them. Two of the
+  answers change something: `web/extra` beside `web/{login, pages}` is a configuration error, which narrows the decision of 2026-12-22, and the error for another
+  plugin's scheduler also comes where a test fails before pytest-waves has assigned the tests, and names who can have given the scheduler.
+  The user also said that the reviewer hands on the code without asking again if the review of the follow-up finds nothing wrong, for `stage-9-subwaves` alone.
+* `blocks/stage-9-followup.txt` asks for the follow-up, two commits with the two patches of that folder. The user begins it with a word to the implementer.
 
 ## Next
 
-1. The review of the three commits. The first can go to `main` alone, on the user's word; the other two go there with their code.
-2. The code of 0.4.0: the error for another plugin's scheduler first, then subwaves (stage 9), each with its tests first and with the mutation check.
+1. The review of the two commits. `main` stays at 41d5d18 until the code is there: the corrections of the release procedure lie behind the two commits that wait for their code.
+2. The code of 0.4.0: the error for another plugin's scheduler first, then subwaves (stage 9), each with its tests first and with the mutation check. The full
+   check, `main` and the release each wait for a word of the user.
 3. For the user to decide: whether pytest-waves does more about `--sw`, which can leave out tests that have never run (item 5 of the open items).
 4. With the first commit that changes the tests: the time limit of the tests has to ring again until the run has ended (what let entry 396 hang), and the
    sentences that the README got on 2026-12-29 get tests.

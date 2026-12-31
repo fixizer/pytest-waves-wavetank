@@ -1,0 +1,16 @@
+== test_login fails, taken back at the setup report of the first test of web/pages
+   point25   one    2x exit 1 install=passed login=failed login=rerun pages=skipped<web/login> pages2=skipped<web/login> logout=skipped<web/login> cleanup=skipped<web> last=skipped<web>
+   point25   -n2   30x exit 1 install=passed login=failed login=rerun pages=skipped<web/login> pages2=skipped<web/login> logout=skipped<web/login> cleanup=skipped<web> last=skipped<web>
+   point25   -n4   30x exit 1 install=passed login=failed login=rerun pages=skipped<web/login> pages2=skipped<web/login> logout=skipped<web/login> cleanup=skipped<web> last=skipped<web>
+== test_login fails, taken back at the start of the first test of web/pages
+   point25   one    2x exit 1 install=passed login=failed login=rerun pages=passed pages2=passed logout=passed cleanup=passed last=passed
+   point25   -n2   30x exit 1 install=passed login=failed login=rerun pages=skipped<web/login> pages2=skipped<web/login> logout=skipped<web/login> cleanup=skipped<web> last=skipped<web>
+   point25   -n4   30x exit 1 install=passed login=failed login=rerun pages=skipped<web/login> pages2=skipped<web/login> logout=skipped<web/login> cleanup=skipped<web> last=skipped<web>
+== test_login passes, a failure of it comes at the setup report of the first test of web/pages
+   point25   one    2x exit 1 install=passed login=passed login=failed pages=passed pages2=passed logout=passed cleanup=skipped<web> last=skipped<web>
+   point25   -n2   30x exit 1 install=passed login=passed login=failed pages=passed pages2=passed logout=passed cleanup=skipped<web> last=skipped<web>
+   point25   -n4   30x exit 1 install=passed login=passed login=failed pages=passed pages2=passed logout=passed cleanup=skipped<web> last=skipped<web>
+== test_login passes, a failure of it comes at the start of the first test of web/pages
+   point25   one    2x exit 1 install=passed login=passed login=failed pages=skipped<web/login> pages2=skipped<web/login> logout=skipped<web/login> cleanup=skipped<web> last=skipped<web>
+   point25   -n2   30x exit 1 install=passed login=passed login=failed pages=passed pages2=passed logout=passed cleanup=skipped<web> last=skipped<web>
+   point25   -n4   30x exit 1 install=passed login=passed login=failed pages=passed pages2=passed logout=passed cleanup=skipped<web> last=skipped<web>

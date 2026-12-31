@@ -1,0 +1,27 @@
+Python 3.15.2 pytest 9.2.0 pytest-xdist 3.9.0
+    [--tx 2*popen] exit code 0, 2 passed
+    [-d --tx 2*popen] exit code 4, a way of its own
+    [--dist load --tx 2*popen] exit code 4, a way of its own
+    [--dist each --tx 2*popen] exit code 4, a way of its own
+    [-n0 --tx 2*popen] exit code 0, 2 passed
+    [-n0] exit code 0, 2 passed
+    [] exit code 0, 2 passed
+    [-n2] exit code 4, a way of its own
+Python 3.11.15 pytest 9.0.0 pytest-xdist 3.8.0
+    [--tx 2*popen] exit code 0, 2 passed
+    [-d --tx 2*popen] exit code 4, a way of its own
+    [--dist load --tx 2*popen] exit code 4, a way of its own
+    [--dist each --tx 2*popen] exit code 4, a way of its own
+    [-n0 --tx 2*popen] exit code 0, 2 passed
+    [-n0] exit code 0, 2 passed
+    [] exit code 0, 2 passed
+    [-n2] exit code 4, a way of its own
+Python 3.15.2 pytest 9.2.0 pytest-xdist 3.9.1.dev21+ge9e1e421f
+    [--tx 2*popen] exit code 0, 2 passed
+    [-d --tx 2*popen] exit code 4, a way of its own
+    [--dist load --tx 2*popen] exit code 4, a way of its own
+    [--dist each --tx 2*popen] exit code 4, a way of its own
+    [-n0 --tx 2*popen] exit code 0, 2 passed
+    [-n0] exit code 0, 2 passed
+    [] exit code 0, 2 passed
+    [-n2] exit code 4, a way of its own

@@ -1,0 +1,18 @@
+== CTRL_C of the tests, a scheduler asked first
+   0.3.0  latest,low311,dev2,x380    exit 2  ran 0  1 failed | 
+   both   latest,low311,dev2,x380    exit 4  ran 0  ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves) | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out
+== CTRL_C of the tests, no other scheduler
+   0.3.0  latest,low311,dev2,x380    exit 2  ran 0  2 errors | 
+   both   latest,low311,dev2,x380    exit 2  ran 0  2 errors | 
+== in pytest_collection_modifyitems, a scheduler asked first
+   0.3.0  latest,low311,dev2,x380    exit 2  ran 0  2 failed | 
+   both   latest,low311,dev2,x380    exit 4  ran 0  ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves) | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out
+== in pytest_collection_modifyitems, no other scheduler
+   0.3.0  latest,low311,dev2,x380    exit 2  ran 0  2 errors | 
+   both   latest,low311,dev2,x380    exit 2  ran 0  2 errors | 
+== in pytest_collection, a scheduler asked first
+   0.3.0  latest,low311,dev2,x380    exit 2  ran 0  no tests ran | 
+   both   latest,low311,dev2,x380    exit 2  ran 0  no tests ran | 
+== in pytest_collection, no other scheduler
+   0.3.0  latest,low311,dev2,x380    exit 2  ran 0  2 errors | 
+   both   latest,low311,dev2,x380    exit 2  ran 0  2 errors | 

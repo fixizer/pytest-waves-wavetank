@@ -1,0 +1,249 @@
+ok   0 the kept files and those of the workflow
+ok   0 built under umask 002
+ok   0 built under umask 077
+ok   0 another version of setuptools, RECORD follows
+ok   0 written anew without a fault
+ok   0 in another order
+ok   0 not compressed
+ok   0 without SHA256SUMS
+ok   0 sticky bit
+ok   0 the owner may no longer execute, but others may
+ok   1 a changed byte in the wheel
+ok   1 a changed byte in the sdist
+ok   1 a member more in the wheel
+ok   1 a member less in the wheel
+ok   1 a member more in the sdist
+ok   1 a member less in the sdist
+ok   1 a name twice in the wheel
+ok   1 a name twice in the sdist
+ok   1 another line of WHEEL, RECORD follows
+ok   1 another builder, 'flit 3.12.0', RECORD follows
+ok   1 another builder, 'bdist_wheel (0.45.1)', RECORD follows
+ok   1 another builder, 'setuptools-fork (84.2.1)', RECORD follows
+ok   1 another builder, 'setuptools 84.2.1', RECORD follows
+ok   1 another builder, 'setuptools (84.2.1) x', RECORD follows
+ok   1 another builder, ' setuptools (84.2.1)', RECORD follows
+ok   1 another version, RECORD as it was
+ok   1 the line of WHEEL in RECORD alone
+ok   1 the line of another file in RECORD
+ok   1 a link in the place of a file, wheel
+ok   1 a link in the place of a file, sdist
+ok   1 a hard link in the place of a file, sdist
+ok   1 an executable bit in the wheel
+ok   1 an executable bit in the sdist
+ok   1 another version in the name of the wheel
+ok   1 another version in the name of the sdist
+ok   1 pytest_waves-0.2.1-py3-none-any.whl beside those of the workflow
+ok   1 pytest_waves-0.4.0-py3-none-any.whl beside those of the workflow
+ok   1 pytest_waves-0.2.1.tar.gz beside those of the workflow
+ok   1 pytest_waves-0.4.0.tar.gz beside those of the workflow
+ok   1 a file of another kind beside those of the workflow
+ok   1 SHA256SUMS beside those of the workflow
+ok   1 a directory beside those of the workflow
+ok   1 an executable bit of the others alone, sdist
+ok   0 a directory that nobody may enter
+ok   1 another builder in the kept wheel
+ok   1 a directory in the place of a file, sdist
+ok   1 another target of a link, sdist
+ok   0 the same link in both, sdist
+ok   1 another target of a link, wheel
+ok   1 a member of the wheel without a type, executable by its mode, kept
+ok   1 a member of the wheel without a type, executable by its mode, built
+ok   1 an executable bit in the kept wheel
+ok   1 a name twice in the kept wheel
+ok   1 another version and one more line in WHEEL
+ok   1 a second line Generator
+ok   1 an empty line in the place of Generator
+ok   1 another version, the line in RECORD empty
+ok   1 another version, RECORD follows and has another line of another file
+ok   1 another version, RECORD follows and has a line more
+ok   1 another version, RECORD without a line of WHEEL on both sides
+ok   1 another version, no RECORD on both sides
+ok   1 another version, WHEEL of a package inside of the wheel
+ok   1 both files with a fault each
+ok   1 another version, a wrong hash, built
+ok   1 another version, a wrong hash, kept
+ok   1 a wrong hash on both sides, WHEEL the same
+ok   1 another version, a wrong size, built
+ok   1 another version, a wrong size, kept
+ok   1 a wrong size on both sides, WHEEL the same
+ok   1 another version, no hash and no size, built
+ok   1 another version, no hash and no size, kept
+ok   1 no hash and no size on both sides, WHEEL the same
+ok   1 another version, no size, built
+ok   1 another version, no size, kept
+ok   1 no size on both sides, WHEEL the same
+ok   1 another version, a hash of another name, built
+ok   1 another version, a hash of another name, kept
+ok   1 a hash of another name on both sides, WHEEL the same
+ok   1 another version, a hash with its padding, built
+ok   1 another version, a hash with its padding, kept
+ok   1 a hash with its padding on both sides, WHEEL the same
+ok   1 another version, a field more before the hash, built
+ok   1 another version, a field more before the hash, kept
+ok   1 a field more before the hash on both sides, WHEEL the same
+ok   1 another version, a field more behind the size, built
+ok   1 another version, a field more behind the size, kept
+ok   1 a field more behind the size on both sides, WHEEL the same
+ok   1 another version, zeros before the size, built
+ok   1 another version, zeros before the size, kept
+ok   1 zeros before the size on both sides, WHEEL the same
+ok   1 another version, a size of 5000 digits, built
+ok   1 another version, a size of 5000 digits, kept
+ok   1 a size of 5000 digits on both sides, WHEEL the same
+ok   1 another version, its line twice, built
+ok   1 another version, its line twice, kept
+ok   1 its line twice on both sides, WHEEL the same
+ok   0 another version, sha384 in RECORD on both sides
+ok   0 another version, sha384 in RECORD on one side
+ok   0 another version, sha512 in RECORD on both sides
+ok   0 another version, sha512 in RECORD on one side
+ok   1 a byte far into a long line
+ok   1 a long line that goes on
+ok   1 a long line cut off
+ok   1 a line more at the end
+ok   1 a line less at the end
+ok   1 a byte near the beginning of a line
+ok   1 the first byte
+ok   0 the sides
+ok   2 only pytest_waves-0.3.0-py3-none-any.whl on the side of the workflow
+ok   2 only pytest_waves-0.3.0-py3-none-any.whl on the side of the kept ones
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, kept: no archive
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, kept: empty
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, kept: half
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, kept: without its last four bytes
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, kept: damaged inside
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, built: no archive
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, built: empty
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, built: half
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, built: without its last four bytes
+ok   2 pytest_waves-0.3.0-py3-none-any.whl, built: damaged inside
+ok   2 pytest_waves-0.3.0-py3-none-any.whl the same on both sides
+ok   2 only pytest_waves-0.3.0.tar.gz on the side of the workflow
+ok   2 only pytest_waves-0.3.0.tar.gz on the side of the kept ones
+ok   2 pytest_waves-0.3.0.tar.gz, kept: no archive
+ok   2 pytest_waves-0.3.0.tar.gz, kept: empty
+ok   2 pytest_waves-0.3.0.tar.gz, kept: half
+ok   2 pytest_waves-0.3.0.tar.gz, kept: without its last four bytes
+ok   2 pytest_waves-0.3.0.tar.gz, kept: damaged inside
+ok   2 pytest_waves-0.3.0.tar.gz, built: no archive
+ok   2 pytest_waves-0.3.0.tar.gz, built: empty
+ok   2 pytest_waves-0.3.0.tar.gz, built: half
+ok   2 pytest_waves-0.3.0.tar.gz, built: without its last four bytes
+ok   2 pytest_waves-0.3.0.tar.gz, built: damaged inside
+ok   2 pytest_waves-0.3.0.tar.gz the same on both sides
+ok   0 the sdist in two gzip parts, kept
+ok   1 a further gzip part with another conftest.py, kept
+ok   2 zero bytes and a further gzip part, kept
+ok   2 zero bytes behind the end, kept
+ok   2 other bytes behind the end, kept
+ok   2 the beginning of a gzip part behind the end, kept
+ok   0 the sdist in two gzip parts, built
+ok   1 a further gzip part with another conftest.py, built
+ok   2 zero bytes and a further gzip part, built
+ok   2 zero bytes behind the end, built
+ok   2 other bytes behind the end, built
+ok   2 the beginning of a gzip part behind the end, built
+ok   2 an empty directory
+ok   2 pytest_waves-0.2.1-py3-none-any.whl beside the kept files
+ok   2 pytest_waves-0.4.0.tar.gz beside the kept files
+ok   2 pytest_waves-0.3.0.zip beside the kept files
+ok   2 notes.txt beside the kept files
+ok   2 the same directory twice, kept
+ok   2 the same directory twice, built
+ok   2 a path that is not there
+ok   2 a file in the place of a directory
+ok   2 a fault in a copy of a kept file
+ok   2 a directory by the name of the wheel
+157 trials, 0 failed; exit codes: 0: 19, 1: 93, 2: 45
+without arguments: exit 2 and the docstring
+noticed a file is executable only by its owner's bit: an executable bit of the others alone, sdist
+noticed the executable bit of everything, not of files alone: a directory that nobody may enter
+noticed the executable bit is not compared: an executable bit in the wheel
+noticed the kind is not compared: a link in the place of a file, wheel
+noticed the target is not compared: another target of a link, sdist
+noticed the contents are not compared: a changed byte in the wheel
+noticed the members that only one has are not named: a member more in the wheel
+noticed only the members that the kept file lacks: a member less in the wheel
+noticed only the members that the built file lacks: a member more in the wheel
+noticed a name twice is not noticed: a name twice in the wheel
+noticed a name twice only in the built file: a name twice in the kept wheel
+noticed a name twice only in the kept file: a name twice in the wheel
+noticed the permissions differ otherwise: the kept files and those of the workflow
+noticed the times differ otherwise: the kept files and those of the workflow
+noticed the owner differs otherwise: the kept files and those of the workflow
+noticed the times are not counted: the kept files and those of the workflow
+noticed the owner is not counted: the kept files and those of the workflow
+noticed any builder: another builder, 'flit 3.12.0', RECORD follows
+noticed any line of WHEEL: another version of setuptools, RECORD follows
+noticed a builder that begins with setuptools: another builder, 'setuptools-fork (84.2.1)', RECORD follows
+noticed a line that begins as Generator does: another builder, 'setuptools (84.2.1) x', RECORD follows
+noticed WHEEL of any place: another version, WHEEL of a package inside of the wheel
+noticed the pattern on one side is enough: another builder, 'flit 3.12.0', RECORD follows
+noticed the pattern on the kept side is enough: another builder, 'flit 3.12.0', RECORD follows
+noticed the pattern on the built side is enough: another builder in the kept wheel
+noticed the number of lines is not compared: another version and one more line in WHEEL
+noticed a file cut off at its end is whole: pytest_waves-0.3.0.tar.gz, kept: without its last four bytes
+noticed the names of the files are not compared: another version in the name of the wheel
+noticed the same file given twice is not noticed: pytest_waves-0.3.0-py3-none-any.whl the same on both sides
+noticed the same file given twice is a difference: pytest_waves-0.3.0-py3-none-any.whl the same on both sides
+noticed what differs otherwise is lost: a changed byte in the wheel
+noticed the kept side may have more: pytest_waves-0.2.1-py3-none-any.whl beside the kept files
+noticed more on the kept side is a difference: pytest_waves-0.2.1-py3-none-any.whl beside the kept files
+noticed the built side may have more: pytest_waves-0.2.1-py3-none-any.whl beside those of the workflow
+noticed more on the built side stops the comparison: pytest_waves-0.2.1-py3-none-any.whl beside those of the workflow
+noticed SHA256SUMS counts on the kept side: the kept files and those of the workflow
+noticed SHA256SUMS does not count on the built side: SHA256SUMS beside those of the workflow
+noticed a missing file is a difference: only pytest_waves-0.3.0-py3-none-any.whl on the side of the workflow
+noticed a missing file is not noticed: only pytest_waves-0.3.0-py3-none-any.whl on the side of the workflow
+noticed a file that cannot be read is a difference: pytest_waves-0.3.0-py3-none-any.whl, kept: no archive
+noticed a file that cannot be read is not noticed: pytest_waves-0.3.0-py3-none-any.whl, kept: no archive
+noticed a directory that cannot be read is not noticed: a path that is not there
+noticed 1 goes before 2: the same directory twice, kept
+noticed only the first of the files is taken: pytest_waves-0.2.1-py3-none-any.whl beside those of the workflow
+noticed the last of the files is taken: pytest_waves-0.4.0-py3-none-any.whl beside those of the workflow
+noticed only the wheel is compared: the kept files and those of the workflow
+noticed only the sdist is compared: the kept files and those of the workflow
+noticed the number of members is not printed: the kept files and those of the workflow
+noticed the hash is not printed: the kept files and those of the workflow
+noticed a link in the wheel is a file: a link in the place of a file, wheel
+noticed the setuid bit is compared, wheel: the kept files and those of the workflow
+noticed the setuid bit is compared, sdist: sticky bit
+noticed a hard link is a symbolic one: a hard link in the place of a file, sdist
+noticed the target of a link in the sdist is not read: another target of a link, sdist
+noticed the exit code is always 0: a changed byte in the wheel
+noticed no Generator line at all: another version of setuptools, RECORD follows
+noticed the line Generator is named though WHEEL is the same: the sides
+noticed the line of WHEEL in RECORD is not checked: another version, RECORD as it was
+noticed the line of WHEEL in RECORD may be missing or come twice: another version, RECORD without a line of WHEEL on both sides
+noticed one right line of WHEEL in RECORD is enough: another version, its line twice, built
+noticed only the kept side is checked: another version, RECORD as it was
+noticed only the built side is checked: another version, RECORD without a line of WHEEL on both sides
+noticed the lines are checked against the WHEEL of the other side: another version of setuptools, RECORD follows
+noticed the size is not compared: another version, a wrong size, built
+noticed the hash is not compared: another version, RECORD as it was
+noticed the hash keeps its padding: the kept files and those of the workflow
+noticed sha256 alone: another version, sha384 in RECORD on both sides
+noticed any hash: another version, a hash of another name, built
+noticed any line of RECORD may differ where WHEEL does: another version, the line in RECORD empty
+noticed the line of WHEEL in RECORD differs otherwise: another version of setuptools, RECORD follows
+noticed the line of WHEEL in RECORD is named though WHEEL is the same: the line of WHEEL in RECORD alone
+noticed a line is shown from its beginning: a byte far into a long line
+noticed the first hundred bytes of a line: a byte far into a long line
+noticed nothing before the first byte that differs: a byte far into a long line
+noticed the place in the line is counted from 0: a byte far into a long line
+noticed a place before the beginning of the line: a byte near the beginning of a line
+noticed a line that is missing is not looked at: a line less at the end
+noticed the side of a file is not named: the sides
+noticed the end of the shorter line for the place that differs: a byte far into a long line
+noticed what stands behind the end of the sdist and is no gzip part is passed over: zero bytes and a further gzip part, kept
+noticed only the first gzip part is read: the sdist in two gzip parts, kept
+noticed zero bytes behind a part are passed over: zero bytes and a further gzip part, kept
+noticed the line of WHEEL in RECORD may be missing: another version, RECORD without a line of WHEEL on both sides
+noticed the line of WHEEL in RECORD may come twice: another version, its line twice, built
+noticed a field more before the hash is passed over: another version, a field more before the hash, built
+noticed what stands behind the size is passed over: another version, a field more behind the size, built
+noticed zeros before the size are passed over: another version, zeros before the size, built
+noticed a hash with its padding is right: another version, a hash with its padding, built
+noticed a member of the wheel without a type is a file: a member of the wheel without a type, executable by its mode, kept
+89 changes, 0 missed []

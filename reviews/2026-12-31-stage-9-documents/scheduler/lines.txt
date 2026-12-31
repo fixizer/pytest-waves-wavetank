@@ -1,0 +1,68 @@
+== tryfirst  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 1  ran 0  4 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== tryfirst, one worker  [-n1]
+   0.3.0  latest,lowest,pluggy160,pluggy150 1  ran 0  4 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== tryfirst wrapper registered later  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 1  ran 0  4 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of later), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== a plain hook asked before (registered later)  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 1  ran 0  4 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of plain-later), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== a plain hook of the conftest  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 0  ran 4  4 passed  | 
+   both   latest,lowest,pluggy160,pluggy150 0  ran 4  4 passed  | 
+== three hooks: gives, looks, plain before  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 1  ran 0  4 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of gives, looks), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== undeclared wave  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: test_b.py::test_b1: wave 'nope' is not declared in the waves setting
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== undeclared wave, no other scheduler  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: test_b.py::test_b1: wave 'nope' is not declared in the waves setting
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: test_b.py::test_b1: wave 'nope' is not declared in the waves setting
+== module fails  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 1  ran 0  5 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  1 error  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== module fails, continue  [-n2 --continue-on-collection-errors]
+   0.3.0  latest,lowest,pluggy160,pluggy150 1  ran 0  5 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  1 error  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== module fails, -x  [-n2 -x]
+   0.3.0  latest,lowest,pluggy160,pluggy150 2  ran 0  1 error  | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!! / !!!!!!!!!!!! xdist.dsession.Interrupted: stopping after 1 failures !!!!!!!!!!!!!
+   both   latest,lowest,pluggy160,pluggy150 2  ran 0  1 error  | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!! / !!!!!!!!!!!! xdist.dsession.Interrupted: stopping after 1 failures !!!!!!!!!!!!!
+== module fails, --maxfail=1  [-n2 --maxfail=1]
+   0.3.0  latest,lowest,pluggy160,pluggy150 2  ran 0  1 error  | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!! / !!!!!!!!!!!! xdist.dsession.Interrupted: stopping after 1 failures !!!!!!!!!!!!!
+   both   latest,lowest,pluggy160,pluggy150 2  ran 0  1 error  | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!! / !!!!!!!!!!!! xdist.dsession.Interrupted: stopping after 1 failures !!!!!!!!!!!!!
+== module fails, --maxfail=2  [-n2 --maxfail=2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 2  ran 0  3 errors  | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 3 failures !!!!!!!!!!!!!!!!!!!!!!!!!!! / !!!!!!!!!!!! xdist.dsession.Interrupted: stopping after 2 failures !!!!!!!!!!!!!
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  1 error  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== --no-waves  [-n2 --no-waves]
+   0.3.0  latest,lowest,pluggy160,pluggy150 0  ran 4  4 passed  | 
+   both   latest,lowest,pluggy160,pluggy150 0  ran 4  4 passed  | 
+== --waves-plan  [-n2 --waves-plan]
+   0.3.0  latest,lowest,pluggy160,pluggy150 0  ran 0  no tests ran  | 
+   both   latest,lowest,pluggy160,pluggy150 0  ran 0  no tests ran  | 
+== KeyboardInterrupt in the workers' collection  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 2  ran 0  2 failed  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== KeyboardInterrupt, no other scheduler  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 2  ran 0  2 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 2  ran 0  2 errors  | 
+== SIGINT to the controller while the workers collect  [-n2]
+   0.3.0  latest,pluggy160             2  ran 0  no tests ran  | !!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! / /root/.local/share/uv/python/cpython-3.15.2-linux-x86_64-gnu/lib/python3.15/threading.py:370: KeyboardInterrupt
+   0.3.0  lowest,pluggy150             2  ran 0  no tests ran  | !!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! / /root/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/threading.py:331: KeyboardInterrupt
+   both   latest,pluggy160             2  ran 0  no tests ran  | !!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! / /root/.local/share/uv/python/cpython-3.15.2-linux-x86_64-gnu/lib/python3.15/threading.py:370: KeyboardInterrupt
+   both   lowest,pluggy150             2  ran 0  no tests ran  | !!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! / /root/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/threading.py:331: KeyboardInterrupt
+== dsession taken away  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 1  ran 0  4 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== sched taken away  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 3  ran 0  no tests ran  | INTERNALERROR> AttributeError: 'DSession' object has no attribute 'sched'
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== --tx without -n  [-d --tx 2*popen]
+   0.3.0  latest,lowest,pluggy160,pluggy150 1  ran 0  4 errors  | 
+   both   latest,lowest,pluggy160,pluggy150 4  ran 0  no tests ran  | ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler conftest.Own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+== no waves declared  [-n2]
+   0.3.0  latest,lowest,pluggy160,pluggy150 0  ran 0  2 passed  | 
+   both   latest,lowest,pluggy160,pluggy150 0  ran 0  2 passed  | 

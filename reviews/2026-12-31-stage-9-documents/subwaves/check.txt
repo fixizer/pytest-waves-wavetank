@@ -1,0 +1,68 @@
+=== finding 2: the cause
+## install fails
+   one process  exit 1  test_i=failed test_l=skipped<install> test_p=skipped<install> test_o=skipped<install> test_c=skipped<install> test_z=skipped<install> 
+   -n2          exit 1  test_i=failed test_l=skipped<install> test_p=skipped<install> test_o=skipped<install> test_c=skipped<install> test_z=skipped<install> 
+## continue web/login, login and pages fail
+   one process  exit 1  test_i=passed test_l=failed test_p=failed test_o=skipped<web/pages> test_c=skipped<web> test_z=skipped<web> 
+   -n2          exit 1  test_i=passed test_l=failed test_p=failed test_o=skipped<web/pages> test_c=skipped<web> test_z=skipped<web> 
+## continue web, login and cleanup fail
+   one process  exit 1  test_i=passed test_l=failed test_p=skipped<web/login> test_o=skipped<web/login> test_c=failed test_z=skipped<cleanup> 
+   -n2          exit 1  test_i=passed test_l=failed test_p=skipped<web/login> test_o=skipped<web/login> test_c=failed test_z=skipped<cleanup> 
+=== finding 3: one file after the other
+## one run, login of the second file fails
+   one process  exit 1  test_l1=passed test_l2=failed test_p1=skipped<web/login> test_p2=skipped<web/login> test_c1=skipped<web> test_c2=skipped<web> 
+   -n2          exit 1  test_l1=passed test_l2=failed test_p2=skipped<web/login> test_p1=skipped<web/login> test_c1=skipped<web> test_c2=skipped<web> 
+## file after file, the same
+   one process  exit 1  test_l1=passed test_p1=passed test_c1=passed test_l2=failed test_p2=skipped<web/login> test_c2=skipped<web> 
+## file after file, login of the first file fails
+   one process  exit 1  test_l1=failed test_p1=skipped<web/login> test_c1=skipped<web> test_l2=passed test_p2=skipped<web/login> test_c2=skipped<web> 
+=== finding 6: a plugin of the controller takes a failure back, or reports one, when another test begins
+## prototype: login fails, taken back when logout begins
+   one process  exit 1  test_i=passed test_l=failed test_p=skipped<web/login> test_l=rerun test_o=skipped<web/login> test_c=passed test_z=passed 
+   -n2          exit 1  test_i=passed test_l=failed test_p=skipped<web/login> test_l=rerun test_o=skipped<web/login> test_c=skipped<web> test_z=skipped<web> 
+## prototype: login passes, a failure of it comes when logout begins
+   one process  exit 1  test_i=passed test_l=passed test_p=passed test_l=failed test_o=passed test_c=skipped<web> test_z=skipped<web> 
+   -n2          exit 1  test_i=passed test_l=passed test_p=passed test_l=failed test_o=passed test_c=skipped<web> test_z=skipped<web> 
+## prototype: login fails, taken back when cleanup begins
+   one process  exit 1  test_i=passed test_l=failed test_p=skipped<web/login> test_o=skipped<web/login> test_l=rerun test_c=skipped<web> test_z=skipped<web> 
+   -n2          exit 1  test_i=passed test_l=failed test_p=skipped<web/login> test_o=skipped<web/login> test_l=rerun test_c=skipped<web> test_z=skipped<web> 
+## prototype: login passes, a failure of it comes when cleanup begins
+   one process  exit 1  test_i=passed test_l=passed test_p=passed test_o=passed test_l=failed test_c=passed test_z=passed 
+   -n2          exit 1  test_i=passed test_l=passed test_p=passed test_o=passed test_l=failed test_c=passed test_z=passed 
+## 0.3.0, six waves: l fails, taken back when o begins
+   one process  exit 1  test_i=passed test_l=failed test_p=skipped<l> test_l=rerun test_o=skipped<l> test_c=skipped<l> test_z=skipped<l> 
+   -n2          exit 1  test_i=passed test_l=failed test_p=skipped<l> test_l=rerun test_o=skipped<l> test_c=skipped<l> test_z=skipped<l> 
+## 0.3.0, six waves: l passes, a failure of it comes when o begins
+   one process  exit 1  test_i=passed test_l=passed test_p=passed test_l=failed test_o=passed test_c=passed test_z=passed 
+   -n2          exit 1  test_i=passed test_l=passed test_p=passed test_l=failed test_o=passed test_c=passed test_z=passed 
+=== finding 9: comments in an entry
+## TOML, # pages,
+   one process  exit 4    | ERROR: waves: subwave '# pages' of wave 'web' has a space in its name: separate the subwaves with commas
+## TOML, #pages,
+   one process  exit 0  test_a=passed 
+## ini, # pages,
+   one process  exit 0  test_a=passed 
+## ini, login,  # first
+   one process  exit 4    | ERROR: waves: subwave '# first logout' of wave 'web' has a space in its name: separate the subwaves with commas
+=== finding 11d: one node id in two subwaves
+## two cases with one node id
+   one process  exit 4    | ERROR: two tests have the same node id, 'test_m.py::test_one[x-y-z]', but not the same group: the group 'test_m.py' of wave 'web/login' and the group 'test_m.py' of wave 'web/pages'. pytest-waves tells tests apart by their node ids: rename one of the two, or put both in one group of one wave
+=== finding 12: values that are no strings, [tool.pytest.ini_options]
+## 0.3.0, new: a table in place of the list
+   one process  exit 4    | ERROR: test_m.py::test_a: the test has no wave marker and waves_default is not set
+## 0.3.0, low: a table in place of the list
+   one process  exit 4    | ERROR: test_m.py::test_a: the test has no wave marker and waves_default is not set
+## 0.3.0: an array in the list, a test with a marker
+   one process  exit 3    | INTERNALERROR> TypeError: cannot use 'list' as a dict key (unhashable type: 'list')
+## 0.3.0: an array in the list, a test without a wave
+   one process  exit 4    | ERROR: test_m.py::test_a: the test has no wave marker and waves_default is not set
+## prototype, new: a table in place of the list
+   one process  exit 4    | ERROR: waves: '{web: [login, pages]}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## prototype, low: a table in place of the list
+   one process  exit 4    | ERROR: waves: '{web: [login, pages]}' is not a wave with its subwaves, as in "web/{login, pages, logout}" (a subwave has no subwaves of its own)
+## prototype: an array in the list, a test with a marker
+   one process  exit 3    | INTERNALERROR> TypeError: expected string or bytes-like object, got 'list'
+## prototype: an array in the list, a test without a wave
+   one process  exit 3    | INTERNALERROR> TypeError: expected string or bytes-like object, got 'list'
+## prototype: a number between the pieces of an entry
+   one process  exit 3    | INTERNALERROR> TypeError: can only concatenate str (not "int") to str

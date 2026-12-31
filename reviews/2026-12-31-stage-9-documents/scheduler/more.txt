@@ -1,0 +1,91 @@
+
+== The names in the error (the class is one of pytest-xdist itself, so it does not say who gave it)
+a tryfirst hook of the conftest   [-n2]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+a wrapper of the conftest   [-n2]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+a wrapper of the old kind   [-n2]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+a plain hook of the conftest, asked after pytest-waves   [-n2]
+    prototype, latest, lowest, development: exit code 0; ran 4: a1 a2 c1 c2; 4 passed
+a module given with -p   [-n2 -p mine]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling (pytest_xdist_make_scheduler of mine), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+a plain hook asked after pytest-waves, and a tryfirst one   [-n2 -p mine]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling (pytest_xdist_make_scheduler of mine), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+a wrapper that only looks, and a tryfirst hook   [-n2 -p mine]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling (pytest_xdist_make_scheduler of mine, PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+an object without a name   [-n2]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling (pytest_xdist_make_scheduler of NUMBER), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+an object with a name   [-n2]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling (pytest_xdist_make_scheduler of my-plugin), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+the attribute sched replaced, by no hook that gives a scheduler   [-n1]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; 1 error
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling, so they cannot run in waves: leave it out, or run without waves (--no-waves)
+a conftest in a directory that is asked for   [-n2 sub]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler xdist.scheduler.load.LoadScheduling (pytest_xdist_make_scheduler of PROJECT/sub/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+the hook called twice by a wrapper   [-n2]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own (pytest_xdist_make_scheduler of PROJECT/conftest.py), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+pytest-timing   [-n2 --timing-cpus=4]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler pytest_timing.xdist_scheduler.DurationScheduling (pytest_xdist_make_scheduler of pytest_timing), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+pytest-xdist-load-testing   [-n2 --load-test]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler pytest_xdist_load_testing.scheduler.LoadTestScheduler (pytest_xdist_make_scheduler of load_test_plugin), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+
+== What a plugin logs before the tests are assigned
+a worker logs the start of a test of the run in its collection   [-n2]
+    0.3.0, latest, lowest, development: exit code 0; ran 4: a1 a2 c1 c2; 4 passed
+a worker logs the start of a test of the run in its collection   [-n2]
+    prototype, latest, lowest, development: exit code 0; ran 4: a1 a2 c1 c2; 4 passed
+the controller logs a start and a passed call of a test of the run   [-n2]
+    0.3.0, latest, lowest, development: exit code 0; ran 4: a1 a2 c1 c2; 5 passed
+the controller logs a start and a passed call of a test of the run   [-n2]
+    prototype, latest, lowest, development: exit code 0; ran 4: a1 a2 c1 c2; 5 passed
+the controller logs a start and a skipped setup of a test of the run   [-n2]
+    0.3.0, latest, lowest, development: exit code 0; ran 4: a1 a2 c1 c2; 4 passed, 1 skipped
+the controller logs a start and a skipped setup of a test of the run   [-n2]
+    prototype, latest, lowest, development: exit code 0; ran 4: a1 a2 c1 c2; 4 passed, 1 skipped
+the controller logs a failed call of something else   [-n2]
+    0.3.0, latest, lowest, development: exit code 2; ran 0: ; 1 failed
+the controller logs a failed call of something else   [-n2]
+    prototype, latest, lowest, development: exit code 2; ran 0: ; 1 failed
+the controller logs a failed call of a test of the run   [-n2]
+    0.3.0, latest, lowest, development: exit code 2; ran 0: ; 1 failed
+the controller logs a failed call of a test of the run   [-n2]
+    prototype, latest, lowest, development: exit code 4; ran 0: ; 1 failed
+        ERROR: another plugin or a hook gives out the tests in a way of its own, so they cannot run in waves: leave it out, or run without waves (--no-waves)
+
+== pytest-threadlanes 0.2.0 with pytest-xdist 3.8.0, as it is and with the attribute numnodes that it reads from the scheduler
+--lanes=2   [-n2 --lanes=2]
+    0.3.0, x380: exit code 3; ran 0: ; no tests ran
+        INTERNALERROR> AttributeError: 'WaveScheduling' object has no attribute 'numnodes'
+--lanes=2   [-n2 --lanes=2]
+    prototype, x380: exit code 3; ran 0: ; no tests ran
+        INTERNALERROR> AttributeError: 'WaveScheduling' object has no attribute 'numnodes'
+--lanes=2   [-n2 --lanes=2]
+    0.3.0 with numnodes, x380: exit code none (stopped after 40 s); ran 40435: a1 a2 a1 a2 a1 a2 a1 a2 ...; 
+--lanes=2   [-n2 --lanes=2]
+    prototype with numnodes, x380: exit code 4; ran 0: ; no tests ran
+        ERROR: another plugin or a hook gives out the tests in a way of its own, with the scheduler pytest_threadlanes.controller.LaneMux (pytest_xdist_make_scheduler of lanes-controller), so they cannot run in waves: leave it out, or run without waves (--no-waves)
+--lanes=2   [-n2 --lanes=2]
+    prototype with numnodes, the failed or left-out test alone, x380: exit code none (stopped after 40 s); ran 39879: a1 a2 a1 a2 a1 a2 a1 a2 ...; 
+without its option   [-n2]
+    0.3.0, x380: exit code 0; ran 4: a1 a2 c1 c2; 4 passed
+without its option   [-n2]
+    prototype, x380: exit code 0; ran 4: a1 a2 c1 c2; 4 passed
+without its option   [-n2]
+    0.3.0 with numnodes, x380: exit code 0; ran 4: a1 a2 c1 c2; 4 passed
+without its option   [-n2]
+    prototype with numnodes, x380: exit code 0; ran 4: a1 a2 c1 c2; 4 passed
+without its option   [-n2]
+    prototype with numnodes, the failed or left-out test alone, x380: exit code 0; ran 4: a1 a2 c1 c2; 4 passed

@@ -1,0 +1,13 @@
+== two commands in a row
+push of main: exit 1
+push of the tag: exit 0
+8fc3459	HEAD
+8fc3459	refs/heads/main
+af44f56	refs/heads/release-1
+813ec1f	refs/tags/v1
+af44f56	refs/tags/v1^{}
+== joined with &&
+exit 1
+8fc3459	HEAD
+8fc3459	refs/heads/main
+af44f56	refs/heads/release-1

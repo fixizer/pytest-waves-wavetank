@@ -1,0 +1,119 @@
+== around, all at once   [-n2]
+  0.3.0   latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  rule    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  both    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+== around, a worker with its list   [-n2]
+  0.3.0   latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  rule    latest,lowest,dev     4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== around, a worker in an object   [-n2]
+  0.3.0   latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  rule    latest,lowest,dev     4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== down before, asked first   [-n2]
+  0.3.0   latest,lowest,dev     5 -                        ran 0  ============================ no tests ran  ===================
+  rule    latest,lowest,dev     5 -                        ran 0  ============================ no tests ran  ===================
+  both    latest,lowest,dev     5 -                        ran 0  ============================ no tests ran  ===================
+== down before, wrapper   [-n2]
+  0.3.0   latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw0 - worker gw0 went down with no test running on it: Not properly ter...
+  rule    latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw0 - worker gw0 went down with no test running on it: Not properly ter...
+  both    latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw0 - worker gw0 went down with no test running on it: Not properly ter...
+== down before, none   [-n2]
+  0.3.0   latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw0 - worker gw0 went down with no test running on it: Not properly ter...
+  rule    latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw0 - worker gw0 went down with no test running on it: Not properly ter...
+  both    latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw0 - worker gw0 went down with no test running on it: Not properly ter...
+== down after, asked first   [-n2]
+  0.3.0   latest,lowest,dev     0 -                        ran 0  ============================ no tests ran  ===================
+  rule    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== down after, wrapper   [-n2]
+  0.3.0   latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw1 - worker gw1 went down with no test running on it: Not properly ter...
+  rule    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== down after, none   [-n2]
+  0.3.0   latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw1 - worker gw1 went down with no test running on it: Not properly ter...
+  rule    latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw1 - worker gw1 went down with no test running on it: Not properly ter...
+  both    latest,lowest,dev     1 -                        ran 0  =============================== 1 error  ===================== ERROR gw1 - worker gw1 went down with no test running on it: Not properly ter...
+== beside, add_node   [-n2]
+  0.3.0   latest,dev           1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_b.py::test_b2 - Failed: wave 'two' has no verdict, so the test was...
+  0.3.0   lowest               1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_a.py::test_a2 - Failed: wave 'one' has no verdict, so the test was...
+  rule    latest,dev           1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_b.py::test_b2 - Failed: wave 'two' has no verdict, so the test was...
+  rule    lowest               1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_a.py::test_a2 - Failed: wave 'one' has no verdict, so the test was...
+  both    latest,lowest,dev     4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow ERROR test_b.py::test_b1 - Failed: wave 'two' has no verdict, so the test was...
+== beside, add_node and lists   [-n2]
+  0.3.0   latest,lowest,dev     1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_a.py::test_a2 - Failed: wave 'one' has no verdict, so the test was...
+  rule    latest,dev           1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_a.py::test_a2 - Failed: wave 'one' has no verdict, so the test was...
+  rule    lowest               1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_b.py::test_b2 - Failed: wave 'two' has no verdict, so the test was...
+  both    latest,lowest        4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow ERROR test_b.py::test_b1 - Failed: wave 'two' has no verdict, so the test was...
+  both    dev                  4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow ERROR test_a.py::test_a1 - Failed: wave 'one' has no verdict, so the test was...
+== beside, all but schedule   [-n2]
+  0.3.0   latest,lowest,dev     3 -                        ran 0  =============================== 1 error  ===================== INTERNALERROR> ValueError: list.remove(x): x not in list
+  rule    latest,lowest,dev     3 -                        ran 0  =============================== 1 error  ===================== INTERNALERROR> ValueError: list.remove(x): x not in list
+  both    latest,lowest,dev     4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow ERROR test_a.py::test_a1 - Failed: wave 'one' has no verdict, so the test was...
+== beside, one test each   [-n2 test_a.py::test_a1 test_b.py::test_b1]
+  0.3.0   latest,lowest,dev     1 -                        ran 0  ============================== 2 errors  =====================
+  rule    latest,lowest,dev     1 -                        ran 0  ============================== 2 errors  =====================
+  both    latest,lowest,dev     4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== beside, plans as well   [-n2]
+  0.3.0   latest,lowest,dev     3 -                        ran 3  ========================= 2 passed, 2 errors  ================ INTERNALERROR> ValueError: list.remove(x): x not in list
+  rule    latest,lowest,dev     3 -                        ran 3  ========================= 2 passed, 2 errors  ================ INTERNALERROR> ValueError: list.remove(x): x not in list
+  both    latest,lowest,dev     3 -                        ran 3  ========================= 2 passed, 2 errors  ================ INTERNALERROR> ValueError: list.remove(x): x not in list
+== asked first, --tx   [-d --tx 2*popen]
+  0.3.0   latest,lowest        1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_a.py::test_a2 - Failed: wave 'one' has no verdict, so the test was...
+  0.3.0   dev                  1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_b.py::test_b2 - Failed: wave 'two' has no verdict, so the test was...
+  rule    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== asked first, -n0   [-n0]
+  0.3.0   latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  rule    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  both    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+== asked first, no -n   []
+  0.3.0   latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  rule    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  both    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+== swapped, -n1   [-n1]
+  0.3.0   latest,lowest,dev     1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_c.py::test_c1 - Failed: wave 'three' has no verdict, so the test w...
+  rule    latest,lowest,dev     1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_c.py::test_c1 - Failed: wave 'three' has no verdict, so the test w...
+  both    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow ERROR test_a.py::test_a1 - Failed: wave 'one' has no verdict, so the test was...
+== asked first, wrong node id   [-n2 test_a.py::nope]
+  0.3.0   latest,dev           4 -                        ran 0  (no match in any of [<Module test_a.py>])                              ERROR: not found: /root/pytest-waves-review-records/work/fifth/stage9/sched-check/work-3/asked_first_wrong_nod
+  0.3.0   lowest               5 -                        ran 0  ============================ no tests ran  ===================
+  rule    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== none, wrong node id   [-n2 test_a.py::nope]
+  0.3.0   latest,dev           4 -                        ran 0  (no match in any of [<Module test_a.py>])                              ERROR: not found: /root/pytest-waves-review-records/work/fifth/stage9/sched-check/work-3/none_wrong_node_id_0_
+  0.3.0   lowest               5 -                        ran 0  ============================ no tests ran  ===================
+  rule    latest,dev           4 -                        ran 0  (no match in any of [<Module test_a.py>])                              ERROR: not found: /root/pytest-waves-review-records/work/fifth/stage9/sched-check/work-3/none_wrong_node_id_ru
+  rule    lowest               5 -                        ran 0  ============================ no tests ran  ===================
+  both    latest,dev           4 -                        ran 0  (no match in any of [<Module test_a.py>])                              ERROR: not found: /root/pytest-waves-review-records/work/fifth/stage9/sched-check/work-3/none_wrong_node_id_bo
+  both    lowest               5 -                        ran 0  ============================ no tests ran  ===================
+== asked first, hook's error   [-n2]
+  0.3.0   latest,dev           4 -                        ran 0  ERROR: of a hook                                                       ERROR: of a hook
+  0.3.0   lowest               3 -                        ran 0  ============================ no tests ran  =================== INTERNALERROR> AssertionError: ('test_a.py::test_a1', <WorkerController gw1>)
+  rule    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== asked first, no test   [-n2 -k nothing]
+  0.3.0   latest,lowest,dev     5 -                        ran 0  ============================ no tests ran  ===================
+  rule    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== asked first, other lists   [-n2]
+  0.3.0   latest,lowest,dev     1 -                        ran 0  =============================== 1 error  =====================
+  rule    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Own           ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== only the first worker   [-n2]
+  0.3.0   latest               1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_b.py::test_b2 - Failed: wave 'two' has no verdict, so the test was...
+  0.3.0   lowest,dev           1 -                        ran 0  ============================== 6 errors  ===================== ERROR test_a.py::test_a2 - Failed: wave 'one' has no verdict, so the test was...
+  rule    latest,lowest,dev     4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+  both    latest,lowest,dev     4 S conftest.Shape         ran 0  ERROR: another plugin or a hook gives out the tests in a way of its ow
+== a plugin logs a start   [-n2]
+  0.3.0   latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  rule    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  both    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+== a worker logs a start   [-n2]
+  0.3.0   latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  rule    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+  both    latest,lowest,dev     0 -                        ran 6  ============================== 6 passed  =====================
+== a failure in the first wave   [-n2]
+  0.3.0   latest,lowest,dev     1 -                        ran 2  ==================== 1 failed, 2 passed, 4 skipped  ==========
+  rule    latest,lowest,dev     1 -                        ran 2  ==================== 1 failed, 2 passed, 4 skipped  ==========
+  both    latest,lowest,dev     1 -                        ran 2  ==================== 1 failed, 2 passed, 4 skipped  ==========

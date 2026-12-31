@@ -1,0 +1,447 @@
+[
+ [
+  "a file is executable only by its owner's bit",
+  "bool(self.mode & 0o111)",
+  "bool(self.mode & 0o100)"
+ ],
+ [
+  "the executable bit of everything, not of files alone",
+  "return self.kind == \"file\" and bool(self.mode & 0o111)",
+  "return bool(self.mode & 0o111)"
+ ],
+ [
+  "the executable bit is not compared",
+  "elif a.executable != b.executable:",
+  "elif False:"
+ ],
+ [
+  "the kind is not compared",
+  "if a.kind != b.kind:",
+  "if False:"
+ ],
+ [
+  "the target is not compared",
+  "elif a.target != b.target:",
+  "elif False:"
+ ],
+ [
+  "the contents are not compared",
+  "elif a.content != b.content:",
+  "elif False:"
+ ],
+ [
+  "the members that only one has are not named",
+  "for name in sorted(old.keys() ^ new.keys()):",
+  "for name in ():"
+ ],
+ [
+  "only the members that the kept file lacks",
+  "for name in sorted(old.keys() ^ new.keys()):",
+  "for name in sorted(new.keys() - old.keys()):"
+ ],
+ [
+  "only the members that the built file lacks",
+  "for name in sorted(old.keys() ^ new.keys()):",
+  "for name in sorted(old.keys() - new.keys()):"
+ ],
+ [
+  "a name twice is not noticed",
+  "if times > 1:",
+  "if times > 2:"
+ ],
+ [
+  "a name twice only in the built file",
+  "for side, members in (\"kept\", kept), (\"built\", built):",
+  "for side, members in ((\"built\", built),):"
+ ],
+ [
+  "a name twice only in the kept file",
+  "for side, members in (\"kept\", kept), (\"built\", built):",
+  "for side, members in ((\"kept\", kept),):"
+ ],
+ [
+  "the permissions differ otherwise",
+  "natural[f\"who may read and write, {a.mode:o} and {b.mode:o}\"] += 1",
+  "wrong.append(\"mode\")"
+ ],
+ [
+  "the times differ otherwise",
+  "natural[\"the time\"] += a.time != b.time",
+  "wrong += [\"time\"] * (a.time != b.time)"
+ ],
+ [
+  "the owner differs otherwise",
+  "natural[\"the owner\"] += a.owner != b.owner",
+  "wrong += [\"owner\"] * (a.owner != b.owner)"
+ ],
+ [
+  "the times are not counted",
+  "natural[\"the time\"] += a.time != b.time",
+  "pass"
+ ],
+ [
+  "the owner is not counted",
+  "natural[\"the owner\"] += a.owner != b.owner",
+  "pass"
+ ],
+ [
+  "any builder",
+  "GENERATOR = re.compile(rb\"Generator: setuptools \\([^\\s()]+\\)\")",
+  "GENERATOR = re.compile(rb\"Generator: .*\")"
+ ],
+ [
+  "any line of WHEEL",
+  "GENERATOR = re.compile(rb\"Generator: setuptools \\([^\\s()]+\\)\")",
+  "GENERATOR = re.compile(rb\".*\")"
+ ],
+ [
+  "a builder that begins with setuptools",
+  "GENERATOR = re.compile(rb\"Generator: setuptools \\([^\\s()]+\\)\")",
+  "GENERATOR = re.compile(rb\"Generator: setuptools.*\")"
+ ],
+ [
+  "a line that begins as Generator does",
+  "GENERATOR = re.compile(rb\"Generator: setuptools \\([^\\s()]+\\)\")",
+  "GENERATOR = re.compile(rb\"Generator: setuptools \\([^\\s()]+\\).*\")"
+ ],
+ [
+  "WHEEL of any place",
+  "WHEEL = re.compile(r\"[^/]+\\.dist-info/WHEEL\")",
+  "WHEEL = re.compile(r\".+\\.dist-info/WHEEL\")"
+ ],
+ [
+  "the pattern on one side is enough",
+  "x == y or pattern.fullmatch(x) and pattern.fullmatch(y)",
+  "x == y or pattern.fullmatch(x) or pattern.fullmatch(y)"
+ ],
+ [
+  "the pattern on the kept side is enough",
+  "x == y or pattern.fullmatch(x) and pattern.fullmatch(y)",
+  "x == y or pattern.fullmatch(x)"
+ ],
+ [
+  "the pattern on the built side is enough",
+  "x == y or pattern.fullmatch(x) and pattern.fullmatch(y)",
+  "x == y or pattern.fullmatch(y)"
+ ],
+ [
+  "the number of lines is not compared",
+  "return len(a) == len(b) and all(",
+  "return all("
+ ],
+ [
+  "a file cut off at its end is whole",
+  "if not stream.eof:",
+  "if False:"
+ ],
+ [
+  "the names of the files are not compared",
+  "if len(files) == 2 and files[\"kept\"] != files[\"built\"]:",
+  "if False:"
+ ],
+ [
+  "the same file given twice is not noticed",
+  "if len(data) == 2 and data[\"kept\"] == data[\"built\"]:",
+  "if False:"
+ ],
+ [
+  "the same file given twice is a difference",
+  "unable.append(f\"{files['built']} is the same",
+  "wrong.append(f\"{files['built']} is the same"
+ ],
+ [
+  "what differs otherwise is lost",
+  "wrong += [f\"{files['built']}: {what}\" for what in otherwise]",
+  "pass"
+ ],
+ [
+  "the kept side may have more",
+  "unable += [f\"{directories['kept']} has",
+  "none = [f\"{directories['kept']} has"
+ ],
+ [
+  "more on the kept side is a difference",
+  "unable += [f\"{directories['kept']} has",
+  "wrong += [f\"{directories['kept']} has"
+ ],
+ [
+  "the built side may have more",
+  "wrong += [f\"{directories['built']} has",
+  "none = [f\"{directories['built']} has"
+ ],
+ [
+  "more on the built side stops the comparison",
+  "wrong += [f\"{directories['built']} has",
+  "unable += [f\"{directories['built']} has"
+ ],
+ [
+  "SHA256SUMS counts on the kept side",
+  "names[\"kept\"] = [name for name in names[\"kept\"] if name != \"SHA256SUMS\"]",
+  "pass"
+ ],
+ [
+  "SHA256SUMS does not count on the built side",
+  "names[\"kept\"] = [name for name in names[\"kept\"] if name != \"SHA256SUMS\"]",
+  "names = {side: [name for name in names[side] if name != \"SHA256SUMS\"] for side in names}"
+ ],
+ [
+  "a missing file is a difference",
+  "unable.append(f\"{directory} has no file *{suffix}\")",
+  "wrong.append(f\"{directory} has no file *{suffix}\")"
+ ],
+ [
+  "a missing file is not noticed",
+  "unable.append(f\"{directory} has no file *{suffix}\")",
+  "pass"
+ ],
+ [
+  "a file that cannot be read is a difference",
+  "unable.append(f\"{path} cannot be read",
+  "wrong.append(f\"{path} cannot be read"
+ ],
+ [
+  "a file that cannot be read is not noticed",
+  "unable.append(f\"{path} cannot be read: {type(error).__name__}: {error}\")",
+  "pass"
+ ],
+ [
+  "a directory that cannot be read is not noticed",
+  "unable.append(f\"{directory} cannot be read: {error}\")",
+  "pass"
+ ],
+ [
+  "1 goes before 2",
+  "code = 2 if unable else 1 if wrong else 0",
+  "code = 1 if wrong else 2 if unable else 0"
+ ],
+ [
+  "only the first of the files is taken",
+  "files[side] = (on_both_sides or candidates[side])[0]",
+  "files[side] = candidates[side][0]"
+ ],
+ [
+  "the last of the files is taken",
+  "files[side] = (on_both_sides or candidates[side])[0]",
+  "files[side] = candidates[side][-1]"
+ ],
+ [
+  "only the wheel is compared",
+  "READERS = {\".whl\": read_wheel, \".tar.gz\": read_sdist}",
+  "READERS = {\".whl\": read_wheel}"
+ ],
+ [
+  "only the sdist is compared",
+  "READERS = {\".whl\": read_wheel, \".tar.gz\": read_sdist}",
+  "READERS = {\".tar.gz\": read_sdist}"
+ ],
+ [
+  "the number of members is not printed",
+  "print(f\"  compared {len(both)} members",
+  "print(f\"  members"
+ ],
+ [
+  "the hash is not printed",
+  ", SHA-256 {hashlib.sha256(data[side]).hexdigest()}",
+  ""
+ ],
+ [
+  "a link in the wheel is a file",
+  "stat.S_IFLNK: \"symbolic link\"",
+  "stat.S_IFLNK: \"file\""
+ ],
+ [
+  "the setuid bit is compared, wheel",
+  "Member(kind, \"\", mode & 0o777, archive.read(info)",
+  "Member(kind, \"\", mode & 0o777, archive.read(info) + bytes([mode >> 9 & 7])"
+ ],
+ [
+  "the setuid bit is compared, sdist",
+  "Member(kind, info.linkname, info.mode & 0o777, content",
+  "Member(kind, info.linkname, info.mode & 0o777, content + bytes([info.mode >> 9 & 7])"
+ ],
+ [
+  "a hard link is a symbolic one",
+  "\"hard link\" if info.islnk()",
+  "\"symbolic link\" if info.islnk()"
+ ],
+ [
+  "the target of a link in the sdist is not read",
+  "Member(kind, info.linkname,",
+  "Member(kind, \"\","
+ ],
+ [
+  "the exit code is always 0",
+  "    return code\n",
+  "    return 0\n"
+ ],
+ [
+  "no Generator line at all",
+  "if a != b and differ_only_in(GENERATOR, a, b):",
+  "if False:"
+ ],
+ [
+  "the line Generator is named though WHEEL is the same",
+  "if a != b and differ_only_in(GENERATOR, a, b):",
+  "if differ_only_in(GENERATOR, a, b):"
+ ],
+ [
+  "the line of WHEEL in RECORD is not checked",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if False:"
+ ],
+ [
+  "the line of WHEEL in RECORD may be missing or come twice",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if any(line not in right_lines(wheel, content) for line in found):"
+ ],
+ [
+  "one right line of WHEEL in RECORD is enough",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if not any(line in right_lines(wheel, content) for line in found):"
+ ],
+ [
+  "only the kept side is checked",
+  "for side, text, content in (\"kept\", records[0], a), (\"built\", records[1], b):",
+  "for side, text, content in [(\"kept\", records[0], a)]:"
+ ],
+ [
+  "only the built side is checked",
+  "for side, text, content in (\"kept\", records[0], a), (\"built\", records[1], b):",
+  "for side, text, content in [(\"built\", records[1], b)]:"
+ ],
+ [
+  "the lines are checked against the WHEEL of the other side",
+  "for side, text, content in (\"kept\", records[0], a), (\"built\", records[1], b):",
+  "for side, text, content in (\"kept\", records[0], b), (\"built\", records[1], a):"
+ ],
+ [
+  "the size is not compared",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if len(found) != 1 or found[0].rpartition(b\",\")[0] not in [line.rpartition(b\",\")[0] for line in right_lines(wheel, content)]:"
+ ],
+ [
+  "the hash is not compared",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if len(found) != 1 or re.sub(rb\"=[^,]*\", b\"\", found[0]) not in [re.sub(rb\"=[^,]*\", b\"\", line) for line in right_lines(wheel, content)]:"
+ ],
+ [
+  "the hash keeps its padding",
+  ".digest()).rstrip(b\"=\")",
+  ".digest())"
+ ],
+ [
+  "sha256 alone",
+  "for algorithm in \"sha256\", \"sha384\", \"sha512\":",
+  "for algorithm in (\"sha256\",):"
+ ],
+ [
+  "any hash",
+  "for algorithm in \"sha256\", \"sha384\", \"sha512\":",
+  "for algorithm in \"md5\", \"sha1\", \"sha256\", \"sha384\", \"sha512\":"
+ ],
+ [
+  "any line of RECORD may differ where WHEEL does",
+  "if a != b and differ_only_in(of_wheel, *records):",
+  "if a != b:"
+ ],
+ [
+  "the line of WHEEL in RECORD differs otherwise",
+  "if a != b and differ_only_in(of_wheel, *records):",
+  "if False:"
+ ],
+ [
+  "the line of WHEEL in RECORD is named though WHEEL is the same",
+  "if a != b and differ_only_in(of_wheel, *records):",
+  "if differ_only_in(of_wheel, *records):"
+ ],
+ [
+  "a line is shown from its beginning",
+  "line[max(byte - 40, 0):byte + 60]",
+  "line[:byte + 60]"
+ ],
+ [
+  "the first hundred bytes of a line",
+  "line[max(byte - 40, 0):byte + 60]",
+  "line[:100]"
+ ],
+ [
+  "nothing before the first byte that differs",
+  "line[max(byte - 40, 0):byte + 60]",
+  "line[byte:byte + 60]"
+ ],
+ [
+  "the place in the line is counted from 0",
+  "at byte {byte + 1},",
+  "at byte {byte},"
+ ],
+ [
+  "a place before the beginning of the line",
+  "line[max(byte - 40, 0):byte + 60]",
+  "line[byte - 40:byte + 60]"
+ ],
+ [
+  "a line that is missing is not looked at",
+  "byte = 0 if None in pair else sum(1 for _ in itertools.takewhile(lambda two: two[0] == two[1], zip(*pair)))",
+  "byte = sum(1 for _ in itertools.takewhile(lambda two: two[0] == two[1], zip(*pair)))"
+ ],
+ [
+  "the side of a file is not named",
+  "print(f\"{side}: {path}, ",
+  "print(f\"{path}, "
+ ],
+ [
+  "the end of the shorter line for the place that differs",
+  "two[0] == two[1], zip(*pair)",
+  "True, zip(*pair)"
+ ],
+ [
+  "what stands behind the end of the sdist and is no gzip part is passed over",
+  "    while data:\n",
+  "    while data.startswith(b\"\\x1f\\x8b\"):\n"
+ ],
+ [
+  "only the first gzip part is read",
+  "        data = stream.unused_data\n",
+  "        data = b\"\"\n"
+ ],
+ [
+  "zero bytes behind a part are passed over",
+  "        data = stream.unused_data\n",
+  "        data = stream.unused_data.lstrip(b\"\\0\")\n"
+ ],
+ [
+  "the line of WHEEL in RECORD may be missing",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if len(found) > 1 or any(line not in right_lines(wheel, content) for line in found):"
+ ],
+ [
+  "the line of WHEEL in RECORD may come twice",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if not found or any(line not in right_lines(wheel, content) for line in found):"
+ ],
+ [
+  "a field more before the hash is passed over",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if len(found) != 1 or found[0].rpartition(b\",sha\")[2] not in [line.rpartition(b\",sha\")[2] for line in right_lines(wheel, content)]:"
+ ],
+ [
+  "what stands behind the size is passed over",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if len(found) != 1 or not any(found[0].startswith(line) for line in right_lines(wheel, content)):"
+ ],
+ [
+  "zeros before the size are passed over",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if len(found) != 1 or re.sub(rb\",0+\", b\",\", found[0]) not in right_lines(wheel, content):"
+ ],
+ [
+  "a hash with its padding is right",
+  "if len(found) != 1 or found[0] not in right_lines(wheel, content):",
+  "if len(found) != 1 or found[0].replace(b\"=,\", b\",\") not in right_lines(wheel, content):"
+ ],
+ [
+  "a member of the wheel without a type is a file",
+  "kinds = {stat.S_IFREG:",
+  "kinds = {0: \"file\", stat.S_IFREG:"
+ ]
+]

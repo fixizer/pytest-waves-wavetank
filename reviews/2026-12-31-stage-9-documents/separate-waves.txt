@@ -1,0 +1,18 @@
+       []                                                         login FAILED pages SKIPPED logout SKIPPED cleanup SKIPPED
+       ['web-login']                                              login FAILED pages PASSED logout PASSED cleanup PASSED
+       ['web-pages']                                              login FAILED pages SKIPPED logout SKIPPED cleanup SKIPPED
+       ['web-logout']                                             login FAILED pages SKIPPED logout SKIPPED cleanup SKIPPED
+       ['cleanup']                                                login FAILED pages SKIPPED logout SKIPPED cleanup SKIPPED
+       ['web-login', 'web-pages']                                 login FAILED pages PASSED logout PASSED cleanup PASSED
+       ['web-login', 'web-logout']                                login FAILED pages PASSED logout PASSED cleanup PASSED
+       ['web-login', 'cleanup']                                   login FAILED pages PASSED logout PASSED cleanup PASSED
+       ['web-pages', 'web-logout']                                login FAILED pages SKIPPED logout SKIPPED cleanup SKIPPED
+       ['web-pages', 'cleanup']                                   login FAILED pages SKIPPED logout SKIPPED cleanup SKIPPED
+       ['web-logout', 'cleanup']                                  login FAILED pages SKIPPED logout SKIPPED cleanup SKIPPED
+       ['web-login', 'web-pages', 'web-logout']                   login FAILED pages PASSED logout PASSED cleanup PASSED
+       ['web-login', 'web-pages', 'cleanup']                      login FAILED pages PASSED logout PASSED cleanup PASSED
+       ['web-login', 'web-logout', 'cleanup']                     login FAILED pages PASSED logout PASSED cleanup PASSED
+       ['web-pages', 'web-logout', 'cleanup']                     login FAILED pages SKIPPED logout SKIPPED cleanup SKIPPED
+       ['web-login', 'web-pages', 'web-logout', 'cleanup']        login FAILED pages PASSED logout PASSED cleanup PASSED
+WANTED divided, with web in the list                              login FAILED pages SKIPPED logout SKIPPED cleanup PASSED
+of the 16 lists for separate waves, 0 give what is wanted
